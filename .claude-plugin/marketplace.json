@@ -1,0 +1,11 @@
+{
+  "name": "transcription-cours-video",
+  "owner": { "name": "Justin Rouzier" },
+  "plugins": [
+    {
+      "name": "transcription-cours-video",
+      "source": "./",
+      "description": "Transcrit un cours vidéo en local et en tire un texte rédigé, un résumé et un PDF."
+    }
+  ]
+}

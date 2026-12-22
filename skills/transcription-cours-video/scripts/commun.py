@@ -1,0 +1,70 @@
+"""Ce que les scripts partagent : dossiers, JSON, horodatages."""
+import json
+import os
+import re
+import sys
+import unicodedata
+from pathlib import Path
+
+for flux in (sys.stdin, sys.stdout, sys.stderr):
+    if hasattr(flux, "reconfigure"):
+        flux.reconfigure(encoding="utf-8")
+
+SKILL = Path(__file__).resolve().parent.parent
+# La variable sert aux tests : ils ne touchent jamais le vrai dossier de l'utilisateur.
+MAISON = Path(os.environ.get("TRANSCRIPTION_COURS_MAISON") or Path.home() / ".transcription-cours-video")
+
+
+def lire_json(chemin, defaut=None):
+    chemin = Path(chemin)
+    if not chemin.exists():
+        return defaut
+    return json.loads(chemin.read_text(encoding="utf-8-sig"))
+
+
+def ecrire(chemin, texte):
+    """Écrit en entier ou pas du tout : une coupure ne laisse pas de fichier tronqué."""
+    chemin = Path(chemin)
+    chemin.parent.mkdir(parents=True, exist_ok=True)
+    provisoire = chemin.with_name(chemin.name + ".tmp")
+    provisoire.write_text(texte, encoding="utf-8", newline="\n")
+    provisoire.replace(chemin)
+
+
+def ecrire_json(chemin, donnees):
+    ecrire(chemin, json.dumps(donnees, ensure_ascii=False, indent=2) + "\n")
+
+
+def lire_jsonl(chemin):
+    """Lignes valides ; une dernière ligne coupée par un arrêt brutal est ignorée."""
+    chemin = Path(chemin)
+    if not chemin.exists():
+        return []
+    lignes = [l for l in chemin.read_text(encoding="utf-8-sig").split("\n") if l.strip()]
+    donnees = []
+    for i, ligne in enumerate(lignes):
+        try:
+            donnees.append(json.loads(ligne))
+        except json.JSONDecodeError:
+            if i < len(lignes) - 1:
+                raise ValueError(f"{chemin}, ligne {i + 1} : JSON invalide") from None
+    return donnees
+
+
+def hms(secondes, separateur=":"):
+    """35:10, ou 1:02:03 après une heure. Avec un autre séparateur : 00-35-10."""
+    s = int(secondes)
+    h, m, s = s // 3600, s % 3600 // 60, s % 60
+    if separateur != ":":
+        return separateur.join(f"{x:02d}" for x in (h, m, s))
+    return f"{h}:{m:02d}:{s:02d}" if h else f"{m:02d}:{s:02d}"
+
+
+def slug(texte, longueur=50):
+    """Nom de fichier sûr partout : ASCII, minuscules, tirets."""
+    ascii_ = unicodedata.normalize("NFKD", texte or "").encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", ascii_.lower()).strip("-")[:longueur].strip("-")
+
+
+def erreur(message):
+    sys.exit(f"ERREUR : {message}")

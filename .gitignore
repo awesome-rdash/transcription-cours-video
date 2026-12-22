@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+desktop.ini
+# Essais réels : contenus de cours, jamais versionnés
+/essais/

@@ -1,0 +1,10 @@
+faster-whisper==1.2.1
+# faster-whisper 1.2.1 échoue avec PyAV 19 (metadata_errors)
+av>=15,<16
+numpy
+pillow
+markdown
+pypdf
+# chiffrement AES-256 du PDF protégé par mot de passe
+cryptography
+yt-dlp[default]

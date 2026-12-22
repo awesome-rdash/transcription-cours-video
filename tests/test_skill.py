@@ -1,0 +1,350 @@
+"""Tests sans réseau ni modèle. À lancer avec le Python de l'environnement du skill :
+
+    <python> -m unittest discover -s tests
+"""
+import io
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
+
+RACINE = Path(__file__).resolve().parent.parent
+SKILL = RACINE / "skills" / "transcription-cours-video"
+MAISON = tempfile.TemporaryDirectory()
+os.environ["TRANSCRIPTION_COURS_MAISON"] = MAISON.name
+sys.path.insert(0, str(SKILL / "scripts"))
+
+import numpy as np  # noqa: E402
+
+import commun  # noqa: E402
+import cours  # noqa: E402
+import diapos  # noqa: E402
+import parties  # noqa: E402
+import pdf  # noqa: E402
+import recuperer  # noqa: E402
+import transcrire  # noqa: E402
+
+
+def seg(debut, fin, texte="mot"):
+    return {"debut": debut, "fin": fin, "texte": texte}
+
+
+def muet(f, *a, **k):
+    sortie = io.StringIO()
+    with redirect_stdout(sortie):
+        r = f(*a, **k)
+    return r, sortie.getvalue()
+
+
+class AvecDossier(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.tmp = Path(self._tmp.name)
+        cours.REGISTRE.unlink(missing_ok=True)
+
+    def creer(self, **infos):
+        return cours.creer(self.tmp, {"titre": "Cours d'essai", "id": "essai:1", **infos})[0]
+
+
+class Decoupage(unittest.TestCase):
+    D = [{"n": 1, "debut": 5, "titre": "A"}, {"n": 2, "debut": 30, "titre": "B"}, {"n": 3, "debut": 31, "titre": "C"}, {"n": 4, "debut": 60, "titre": "D"}]
+
+    def test_chaque_passage_va_a_la_diapo_affichee_en_son_milieu(self):
+        p = parties.decouper([seg(0, 4), seg(6, 29), seg(28, 40), seg(58, 61), seg(59, 65)], self.D)
+        self.assertEqual([len(s) for _, s in p], [2, 0, 2, 1])
+
+    def test_aucun_passage_perdu_ni_double(self):
+        segments = [seg(i, i + 1.5, f"m{i}") for i in range(0, 90)]
+        p = parties.decouper(segments, self.D)
+        self.assertEqual([s for _, ss in p for s in ss], segments)
+        lots = parties.en_lots(p, 20)
+        self.assertEqual([x for l in lots for x in l], p)
+
+    def test_sans_diapo_des_parties_de_dix_minutes(self):
+        p = parties.decouper([seg(0, 10), seg(700, 710), seg(1300, 1310)], [])
+        self.assertEqual([d["debut"] for d, _ in p], [0, 600, 1200])
+        self.assertEqual([len(s) for _, s in p], [1, 1, 1])
+
+
+def diapo(*blocs, fond=245):
+    """Vignette avec un bandeau de modèle commun et des blocs de « texte »."""
+    v = np.full((diapos.H, diapos.L), fond, np.uint8)
+    v[0:4, :] = 60
+    for y, x, largeur in blocs:
+        v[y:y + 4, x:x + largeur:2] = 20
+    return v
+
+
+class Images(unittest.TestCase):
+    A1 = diapo((10, 10, 100), (25, 10, 120))
+    A2 = diapo((10, 10, 100), (25, 10, 120), (35, 10, 130), (45, 10, 110))
+    B = diapo((12, 40, 80), (30, 20, 100), (50, 20, 120), (60, 20, 90))
+
+    def chaine(self, vignettes, pas=2):
+        temps = [i * pas for i in range(len(vignettes))]
+        plages, fixe = diapos.detecter(vignettes, temps, 0.01)
+        return diapos.dedoublonner([{"debut": t, "i": i} for t, i in plages], lambda x, y: diapos.meme_diapo(vignettes[x["i"]], vignettes[y["i"]], fixe))
+
+    def test_animation_fondue_dans_sa_version_complete(self):
+        r = self.chaine([self.A1] * 5 + [self.A2] * 5 + [self.B] * 5)
+        self.assertEqual(r, [{"debut": 0, "i": 9}, {"debut": 20, "i": 14}])
+
+    def test_deux_diapos_du_meme_modele_restent_distinctes(self):
+        self.assertFalse(diapos.meme_diapo(self.A2, self.B))
+        self.assertTrue(diapos.meme_diapo(self.A1, self.A2))
+        self.assertFalse(diapos.meme_diapo(self.A2, self.A1))
+
+    def test_transition_ignoree(self):
+        fondu = ((self.A1.astype(int) + self.B) // 2).astype(np.uint8)
+        r = self.chaine([self.A1] * 5 + [fondu] + [self.B] * 5)
+        self.assertEqual([d["i"] for d in r], [4, 10])
+
+    def test_camera_dans_un_coin_ignoree(self):
+        alea = np.random.default_rng(1)
+        def camera(v):
+            v = v.copy()
+            v[60:90, 110:160] = alea.integers(0, 255, (30, 50))
+            return v
+        self.assertEqual(len(self.chaine([camera(self.A1) for _ in range(20)] + [camera(self.B) for _ in range(20)])), 2)
+
+    def test_dedoublonnage_par_le_texte(self):
+        liste = [{"debut": 0, "titre": "Plan", "texte": "un"}, {"debut": 9, "titre": "Plan", "texte": "un deux"},
+                 {"debut": 12, "titre": "", "texte": ""}, {"debut": 20, "titre": "Plan", "texte": "autre"}]
+        r = diapos.dedoublonner(liste, diapos.meme_texte)
+        self.assertEqual([(d["debut"], d["texte"]) for d in r], [(0, "un deux"), (20, "autre")])
+
+
+class Video(AvecDossier):
+    """Une petite vidéo fabriquée ici, du fichier jusqu'aux images."""
+
+    def fabriquer(self):
+        import av
+        chemin = self.tmp / "source.mp4"
+        with av.open(str(chemin), "w") as c:
+            v = c.add_stream("mpeg4", rate=5)
+            v.width, v.height, v.pix_fmt, v.gop_size = 640, 360, "yuv420p", 10
+            s = c.add_stream("aac", rate=16000)
+            s.layout = "mono"
+            for i in range(150):
+                grise = [Images.A1, Images.A2, Images.B][i // 50].repeat(4, 0).repeat(4, 1)
+                for p in v.encode(av.VideoFrame.from_ndarray(np.stack([grise] * 3, -1), format="rgb24")):
+                    c.mux(p)
+            for i in range(30):
+                son = av.AudioFrame.from_ndarray(np.zeros((1, 16000), np.float32), format="fltp", layout="mono")
+                son.sample_rate, son.pts = 16000, i * 16000
+                for p in s.encode(son):
+                    c.mux(p)
+            for flux in (v, s):
+                for p in flux.encode():
+                    c.mux(p)
+        return chemin
+
+    def test_audio_puis_images(self):
+        source, d = self.fabriquer(), self.creer()
+        audio, fin = recuperer.copier(str(source), d, "audio", debut=10, duree=5)
+        self.assertEqual(audio.name, "audio.m4a")
+        self.assertAlmostEqual(fin, 5, delta=0.2)
+        vignettes, temps = diapos.parcourir(source)
+        plages, fixe = diapos.detecter(vignettes, temps, 0.01)
+        gardees = diapos.dedoublonner([{"debut": t, "titre": None, "i": i} for t, i in plages], lambda x, y: diapos.meme_diapo(vignettes[x["i"]], vignettes[y["i"]], fixe))
+        self.assertEqual(len(gardees), 2)
+        self.assertAlmostEqual(gardees[1]["debut"], 20, delta=2.1)
+        diapos.enregistrer(d, gardees, diapos.images_a(source, [temps[g.pop("i")] for g in gardees]))
+        diapos.titrer(d, {"1": "Première diapo", "2": "Été : l'eau"})
+        self.assertEqual(sorted(f.name[4:] for f in (d / "images").iterdir()), sorted(["00-00-00_premiere-diapo.png", f"{commun.hms(gardees[1]['debut'], '-')}_ete-l-eau.png"]))
+
+    def test_retirer_une_image_qui_n_est_pas_une_diapo(self):
+        source, d = self.fabriquer(), self.creer()
+        diapos.enregistrer(d, [{"debut": 0, "titre": None}, {"debut": 20, "titre": None}], diapos.images_a(source, [15, 25]))
+        self.assertEqual([x["n"] for x in diapos.titrer(d, {"1": "A", "2": None})], [1])
+        self.assertEqual(len(list((d / "images").iterdir())), 1)
+
+
+class FauxModele:
+    """Rend un passage de 10 s par tranche d'audio ; peut tomber en panne en route."""
+
+    def __init__(self, panne_apres=None):
+        self.panne_apres = panne_apres
+
+    def transcribe(self, audio, **_):
+        def passages():
+            for k in range(len(audio) // (10 * transcrire.HZ)):
+                if k == self.panne_apres:
+                    raise RuntimeError("coupure")
+                yield SimpleNamespace(start=k * 10, end=k * 10 + 10, text=f" t{int(audio[k * 10 * transcrire.HZ])} ")
+        return passages(), SimpleNamespace(language="fr")
+
+
+class Reprise(AvecDossier):
+    # La valeur du son est le numéro de sa tranche : un décalage faux se verrait.
+    AUDIO = np.repeat(np.arange(12, dtype=np.float32), 10 * transcrire.HZ)
+
+    def lancer(self, d, modeles, appareil="cpu"):
+        etat = commun.lire_json(d / "travail" / "transcription.json", {"modele": "faux", "langue": None})
+        with mock.patch.object(transcrire, "lire_audio", return_value=self.AUDIO), \
+             mock.patch.object(transcrire, "materiel", return_value="test"), \
+             mock.patch.object(transcrire, "charger_modele", side_effect=modeles):
+            return muet(transcrire.lancer, d, etat, appareil, {})
+
+    def verifier(self, d):
+        s = commun.lire_jsonl(d / "travail" / "segments.jsonl")
+        self.assertEqual([(x["debut"], x["texte"]) for x in s], [(k * 10.0, f"t{k}") for k in range(12)])
+        self.assertEqual(commun.lire_json(d / "travail" / "transcription.json")["etat"], "fini")
+
+    def test_reprend_apres_une_coupure_au_milieu_d_une_ligne(self):
+        d = self.creer()
+        with self.assertRaises(RuntimeError):
+            self.lancer(d, [FauxModele(panne_apres=5)])
+        fichier = d / "travail" / "segments.jsonl"
+        self.assertEqual(len(commun.lire_jsonl(fichier)), 5)
+        with open(fichier, "a", encoding="utf-8", newline="\n") as f:
+            f.write('{"debut": 50.0, "fin": 60')
+        _, sortie = self.lancer(d, [FauxModele()])
+        self.assertIn("Reprise à 00:50, 5 passages", sortie)
+        self.verifier(d)
+
+    def test_carte_graphique_en_panne_suite_sur_processeur(self):
+        d = self.creer()
+        _, sortie = self.lancer(d, [FauxModele(panne_apres=3), FauxModele()], "cuda")
+        self.assertIn("Suite sur processeur", sortie)
+        self.verifier(d)
+
+    def test_ligne_invalide_au_milieu_signalee(self):
+        f = self.tmp / "x.jsonl"
+        f.write_text('{"a": 1}\n{"b"\n{"c": 3}\n', encoding="utf-8")
+        with self.assertRaises(ValueError):
+            commun.lire_jsonl(f)
+
+
+class Registre(AvecDossier):
+    def test_vert_orange_rouge(self):
+        d = self.creer(id="youtube:aaaaaaaaaaa")
+        videos = [{"titre": "Un", "lien": "https://youtu.be/aaaaaaaaaaa", "duree": 60}, {"titre": "De|ux", "lien": "https://youtu.be/bbbbbbbbbbb"}]
+        t = lambda: cours.tableau(videos, commun.lire_json(cours.REGISTRE, {}))
+        self.assertIn("| 🟠 | 1 |", t())
+        for f in cours.FICHIERS:
+            (d / f).write_text("x", encoding="utf-8")
+        self.assertIn("| ✅ | 1 |", t())
+        self.assertIn("| 🔴 | 2 | [De\\|ux]", t())
+        (d / "resume.md").unlink()
+        self.assertIn("| 🟠 | 1 |", t())
+
+    def test_un_cours_deja_commence_est_repris(self):
+        d = self.creer()
+        self.assertEqual(cours.creer(self.tmp, {"titre": "Autre nom", "id": "essai:1"}), (d, False))
+        self.assertNotEqual(cours.creer(self.tmp, {"titre": "Cours d'essai", "id": "essai:2"})[0], d)
+
+    def test_identifiants(self):
+        g = "01234567-89ab-cdef-0123-456789abcdef"
+        self.assertEqual(cours.identifiant({"lien": f"https://x.hosted.panopto.com/Panopto/Pages/Viewer.aspx?id={g.upper()}&start=3"}), "panopto:" + g)
+        self.assertEqual(cours.identifiant({"lien": "https://www.youtube.com/watch?list=x&v=abcdefghijk"}), "youtube:abcdefghijk")
+
+    def test_nettoyer_ne_touche_que_l_audio_et_la_video(self):
+        d = self.creer()
+        for n in ("audio.m4a", "video.mkv", "segments.jsonl"):
+            (d / "travail" / n).write_text("x", encoding="utf-8")
+        self.assertEqual(sorted(cours.nettoyer(d)), ["audio.m4a", "video.mkv"])
+        self.assertTrue((d / "travail" / "segments.jsonl").exists())
+
+
+class Documents(AvecDossier):
+    def preparer(self, redige, corrections="", **infos):
+        d = self.creer(**infos)
+        t = d / "travail"
+        commun.ecrire(t / "segments.jsonl", "".join(json.dumps(s) + "\n" for s in [seg(0, 9, "On donne 5 mg deux fois."), seg(30, 39, "Attention à la suite.")]))
+        commun.ecrire_json(t / "transcription.json", {"etat": "fini", "modele": "faux"})
+        commun.ecrire_json(t / "diapos.json", [{"n": 1, "debut": 0, "titre": "Dose", "image": None}, {"n": 2, "debut": 25, "titre": "Suite", "image": None}])
+        muet(parties.ecrire_lots, parties.Cours(d), 1800)
+        commun.ecrire(t / "lots" / "01.redige.md", redige)
+        commun.ecrire(t / "lots" / "01.resume.md", "## Traitement\n\n- 5 mg\n")
+        commun.ecrire(t / "lots" / "01.corrections.jsonl", corrections)
+        return d
+
+    def test_controle_voit_une_dose_inventee_et_une_diapo_oubliee(self):
+        ok, sortie = muet(parties.controler, parties.Cours(self.preparer("{{diapo 1}}\n\nOn donne 50 mg.")))
+        self.assertFalse(ok)
+        self.assertIn("manquantes [2]", sortie)
+        self.assertIn("nombres absents de la source : ['50']", sortie)
+        self.assertIn("non repris : ['5']", sortie)
+
+    def test_controle_accepte_un_texte_fidele(self):
+        doute = json.dumps({"t": 30, "type": "doute", "sujet": "terme", "origine": "la suite"}) + "\n"
+        d = self.preparer("## Traitement\n\n{{diapo 1}}\n\nOn donne 5 mg, 2 fois.\n\n{{diapo 2}}\n\n🗣 Suite [⚠ à vérifier, 00:30].", doute)
+        ok, sortie = muet(parties.controler, parties.Cours(d))
+        self.assertTrue(ok, sortie)
+        self.assertIn("À REGARDER : 0", sortie)
+
+    def test_un_lot_redige_n_est_jamais_ecrase(self):
+        d = self.preparer("{{diapo 1}} {{diapo 2}}")
+        with self.assertRaises(SystemExit):
+            muet(parties.ecrire_lots, parties.Cours(d), 100)
+
+    def test_pdf_sans_les_champs_facultatifs(self):
+        d = self.preparer("## Traitement\n\n{{diapo 1}}\n\n5 mg <b>\n\n{{diapo 2}}")
+        muet(parties.assembler, parties.Cours(d))
+        page = pdf.page_html(d)
+        for absent in ("None", "Semestre", "UE ", "Faites un don", "Ressource associée"):
+            self.assertNotIn(absent, page)
+        self.assertIn("Cours d&#x27;essai", page)
+        self.assertIn("usage personnel, ne pas diffuser", page)
+
+    def test_pdf_avec_les_champs(self):
+        d = self.preparer("{{diapo 1}}\n\n{{diapo 2}}", ue_numero="2.11", ue_nom="Pharmaco & co", semestre="3", etudiant="Camille Exemple", date_acces="2026-12-01T09:05+01:00")
+        muet(parties.assembler, parties.Cours(d))
+        page = pdf.page_html(d)
+        for present in ("UE 2.11 · Pharmaco &amp; co", "Camille Exemple", "1er décembre 2026 à 9 h 05"):
+            self.assertIn(present, page)
+
+    def test_pdf_protege(self):
+        from pypdf import PasswordType, PdfReader, PdfWriter
+        clair, protege = self.tmp / "a.pdf", self.tmp / "b.pdf"
+        w = PdfWriter()
+        w.add_blank_page(100, 100)
+        w.write(str(clair))
+        pdf.chiffrer(clair, protege, "été-42")
+        r = PdfReader(str(protege))
+        self.assertTrue(r.is_encrypted)
+        self.assertEqual(r.decrypt("faux"), PasswordType.NOT_DECRYPTED)
+        self.assertNotEqual(r.decrypt("été-42"), PasswordType.NOT_DECRYPTED)
+
+
+class Adresses(AvecDossier):
+    def test_l_adresse_du_flux_ne_sort_jamais(self):
+        d = self.creer()
+        adresse = "https://127.0.0.1:9/secret-jeton/master.m3u8"
+        r = subprocess.run([sys.executable, str(SKILL / "scripts" / "recuperer.py"), "audio", str(d), "-"], input=adresse, capture_output=True, text=True, encoding="utf-8")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertNotIn("secret-jeton", r.stdout + r.stderr)
+        for f in self.tmp.rglob("*"):
+            if f.is_file():
+                self.assertNotIn(b"secret-jeton", f.read_bytes())
+
+    def test_sous_titres(self):
+        vtt = "WEBVTT\n\n1\n00:00:01.500 --> 00:00:04.000 align:start\n<v Prof>Bonjour &amp; bienvenue\n\n00:01:00.000 --> 00:01:02.000\nla suite\nici\n"
+        self.assertEqual(recuperer.lire_sous_titres(vtt), [seg(1.5, 4, "Bonjour & bienvenue"), seg(60, 62, "la suite ici")])
+
+
+class Depot(unittest.TestCase):
+    FICHIERS = [f for f in RACINE.rglob("*") if f.is_file() and f.suffix in {".md", ".py", ".json", ".ps1", ".txt"} and not {".git", "essais"} & set(f.relative_to(RACINE).parts)]
+
+    def test_aucun_chemin_de_machine_et_fins_de_ligne_lf(self):
+        for f in self.FICHIERS:
+            contenu = f.read_bytes()
+            self.assertNotIn(b"\r\n", contenu, f)
+            self.assertIsNone(re.search(rb"[A-Z]:[\\/]+(Users|Git)[\\/]|/c/(Users|Git)/", contenu) if f != Path(__file__).resolve() else None, f)
+
+    def test_versions_egales(self):
+        plugin = json.loads((RACINE / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
+        self.assertEqual(plugin["version"], json.loads((SKILL / "credits.json").read_text(encoding="utf-8"))["version"])
+
+
+if __name__ == "__main__":
+    unittest.main()
