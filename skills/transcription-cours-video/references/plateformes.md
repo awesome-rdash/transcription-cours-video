@@ -41,8 +41,8 @@ La page d'un cours Moodle ne contient en général que des liens vers les vidéo
 
 1. L'utilisateur ouvre la page du cours et se connecte.
 2. La page d'un lien (`/mod/url/view.php?id=<n>&redirect=0`) montre sa cible sans l'ouvrir : lire ainsi tous les liens du cours avec `fetch`, sans en renvoyer les paramètres autres que `id`.
-3. Relever les activités vidéo : liens vers Panopto ou un autre hébergeur, vidéos intégrées (`iframe`), fichiers déposés (`/mod/resource/`, `/pluginfile.php/`). Relever aussi le nom du cours, l'UE et l'intervenant pour la page de garde, et les supports PDF proposés, utiles comme ressource associée.
-4. Les supports PDF sont à télécharger par l'utilisateur lui-même : demander le fichier s'il en veut un comme ressource associée.
+3. Relever les activités vidéo : liens vers Panopto ou un autre hébergeur, vidéos intégrées (`iframe`), fichiers déposés (`/mod/resource/`, `/pluginfile.php/`). Relever aussi le nom du cours, l'UE et l'intervenant pour la page de garde, et les supports PDF proposés, utiles comme support projeté ou document associé.
+4. Les supports PDF sont à télécharger par l'utilisateur lui-même : demander surtout celui des diapos projetées, qui donne des images nettes.
 5. Pour Panopto, **ouvrir le lien depuis Moodle** et non l'adresse directe : c'est ce passage qui ouvre la session Panopto. Suivre alors « Panopto ».
 
 ## Panopto

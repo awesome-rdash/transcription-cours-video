@@ -129,6 +129,8 @@ def ecrire_lots(c, mots_max):
             lignes += [f"## diapo {d['n']} · {hms(d['debut'])} · {d.get('titre') or 'sans titre'}"]
             if d.get("image"):
                 lignes.append(f"image : {d['image']}")
+            if s := d.get("support"):
+                lignes.append(f"support : {s['fichier']}, page {s['page']}" + ("" if s["pris"] == "page" else " (diffère par endroits de ce qui était projeté : l'image fait foi)"))
             if d.get("texte"):
                 lignes.append("texte de la diapo : " + " / ".join(x.strip() for x in d["texte"].splitlines() if x.strip()))
             lignes += [f"[{hms(s['debut'])}] {s['texte']}" for s in segs] + [""]

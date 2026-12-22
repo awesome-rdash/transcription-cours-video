@@ -5,6 +5,8 @@ numpy
 pillow
 markdown
 pypdf
+# rendu des pages du support projeté
+pypdfium2
 # chiffrement AES-256 du PDF protégé par mot de passe
 cryptography
 yt-dlp[default]

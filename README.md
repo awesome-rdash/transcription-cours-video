@@ -19,6 +19,8 @@ Il faut Claude Code (terminal, ou onglet Code de l'application de bureau) et Pyt
 
 Au premier lancement, le skill propose d'installer son environnement Python dans `~/.transcription-cours-video/`, avec tes réglages et la liste des vidéos déjà faites. Il ne demande rien d'autre au système : pas de `ffmpeg`, et la carte graphique est facultative.
 
+Si tu as le fichier des diapos projetées, donne-le : ses pages remplacent les captures de la vidéo, bien plus nettes. PDF de préférence ; un PPTX demande LibreOffice.
+
 Ensuite, dans Claude Code : « Transcris cette vidéo : <lien ou fichier> ».
 
 ## Ce qui sort de ta machine

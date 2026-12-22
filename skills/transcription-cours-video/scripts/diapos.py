@@ -27,16 +27,25 @@ def changes(a, b):
     return np.abs(a.astype(np.int16) - b.astype(np.int16)) > ECART
 
 
-def zone_fixe(vignettes):
-    """Exclut ce qui bouge sans arrêt, comme la caméra de l'intervenant dans un coin."""
+def hors_bandes(vignettes):
+    """Exclut lignes et colonnes toujours noires : comptées comme contenu, les bandes feraient paraître pareilles deux diapos différentes."""
     import numpy as np
+    clair = np.max(vignettes, axis=0) > 24
+    zone = np.outer(clair.any(1), clair.any(0))
+    return zone if zone.any() else np.ones_like(zone)
+
+
+def zone_fixe(vignettes):
+    """Exclut les bandes et ce qui bouge sans arrêt, comme la caméra de l'intervenant dans un coin."""
+    import numpy as np
+    utile = hors_bandes(vignettes)
     if len(vignettes) < 20:
-        return np.ones(vignettes[0].shape, bool)
+        return utile
     mouvement = np.zeros(vignettes[0].shape, np.int32)
     for a, b in zip(vignettes, vignettes[1:]):
         mouvement += np.abs(a.astype(np.int16) - b.astype(np.int16)) > 8
     fixe = mouvement < 0.3 * (len(vignettes) - 1)
-    return fixe if fixe.mean() > 0.2 else np.ones_like(fixe)
+    return fixe & utile if (fixe & utile).mean() > 0.2 else utile
 
 
 def detecter(vignettes, temps, seuil=SEUIL):
@@ -60,9 +69,11 @@ def detecter(vignettes, temps, seuil=SEUIL):
 def meme_diapo(a, b, fixe=None):
     """Vrai si b montre a, éventuellement complétée : une animation ajoute, elle n'efface pas."""
     import numpy as np
-    fixe = np.ones(a.shape, bool) if fixe is None else fixe
-    fond = np.bincount(a[fixe].ravel(), minlength=256).argmax()
-    encre = (np.abs(a.astype(np.int16) - int(fond)) > ECART) & fixe
+    fixe = hors_bandes([a, b]) if fixe is None else fixe
+    fond, fond_b = (int(np.bincount(x[fixe].ravel(), minlength=256).argmax()) for x in (a, b))
+    if abs(fond - fond_b) > ECART:
+        return False
+    encre = (np.abs(a.astype(np.int16) - fond) > ECART) & fixe
     if not encre.any():
         return not changes(a, b)[fixe].any()
     return bool(changes(a, b)[encre].mean() <= PERTE)
@@ -73,6 +84,12 @@ def meme_texte(a, b):
     ta, tb = (a.get("titre") or "").strip(), (b.get("titre") or "").strip()
     xa, xb = " ".join((a.get("texte") or "").split()), " ".join((b.get("texte") or "").split())
     return (ta == tb and xa in xb) or (not tb and not xb)
+
+
+def titres_differents(a, b):
+    """Une seule dose change parfois entre deux diapos : le titre les sépare mieux que l'image."""
+    ta, tb = (" ".join((x.get("titre") or "").split()).casefold() for x in (a, b))
+    return bool(ta and tb and ta != tb)
 
 
 def dedoublonner(diapos, pareil):
@@ -304,7 +321,7 @@ if __name__ == "__main__":
         fins = [dernier_visible(d["debut"], t, sources) for d, t in zip(brutes, fins)]
         for image, d, t in zip(lire_images(sources, fins), brutes, fins):
             d["t_image"], d["v"] = t, None if image is None else vignette(image)
-        diapos = dedoublonner(brutes, lambda x, y: meme_texte(x, y) if x["v"] is None or y["v"] is None else meme_diapo(x["v"], y["v"]))
+        diapos = dedoublonner(brutes, lambda x, y: meme_texte(x, y) if x["v"] is None or y["v"] is None else not titres_differents(x, y) and meme_diapo(x["v"], y["v"]))
         images = lire_images(sources, [d.pop("t_image") for d in diapos])
         for d in diapos:
             del d["v"]

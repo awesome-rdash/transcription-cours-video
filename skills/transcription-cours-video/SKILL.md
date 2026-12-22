@@ -43,7 +43,7 @@ La personne répond une fois, puis laisse tourner : une question oubliée ici l'
 
 1. **Vidéos** : s'il y en a plusieurs, lesquelles faire, même si l'utilisateur a donné le lien de tout le cours. Annoncer la durée totale, le temps de calcul (environ 27 min par heure de cours sur un processeur courant, avant le test) et la place (environ 50 Mo par heure d'audio, 150 Mo à 1 Go par heure de vidéo).
 2. **Droits** : a-t-il l'accord de l'intervenant, de l'auteur ou de la plateforme (ou une licence qui le permet), et à quelles conditions ? Noter la réponse telle quelle (`accord`, `partage`) et la respecter. Si le support porte une mention (« ne peut être reproduit ni diffusé… »), la signaler et l'ajouter à `partage`. Dire que l'audio est transcrit sur sa machine, mais que **le texte et les images des diapos sont lus par Claude, donc envoyés à Anthropic** : un accord « rien ne sort de chez toi » ne couvre pas cela.
-3. **Ressource associée**, facultative : PDF, PPTX, notes, glossaire. Elle améliore nettement les termes techniques.
+3. **Support projeté** : a-t-il le fichier des diapos montrées dans la vidéo ? PDF de préférence, une diapo par page ; sinon PPTX, PPT ou ODP (il faut alors LibreOffice). Ses pages remplacent les captures de la vidéo : images nettes, et termes techniques mieux reconnus. S'il en existe un sur la page du cours, le dire. **Autres documents** utiles, facultatifs : notes, polycopié, glossaire.
 4. **Sous-titres existants**, s'il y en a : partir d'eux ou transcrire. Fournis par l'auteur, ils valent souvent mieux que Whisper ; automatiques, ils sont plutôt moins bons.
 5. **Dossier d'enregistrement.**
 6. **Audio et vidéo** : garder ou supprimer à la fin.
@@ -72,7 +72,7 @@ Si l'utilisateur a choisi de partir de sous-titres existants : `recuperer.py sou
 ```
 <py> <skill>/scripts/recuperer.py audio <cours> <source>
 <py> <skill>/scripts/recuperer.py video <cours> <source>      # inutile pour un fichier local
-<py> <skill>/scripts/ressource.py <cours> <fichiers associés>  # texte page par page dans travail/ressource.md
+<py> <skill>/scripts/ressource.py <cours> <support et autres documents>  # texte page par page dans travail/ressource.md
 ```
 
 Ne jamais écrire l'adresse directe d'un flux dans un fichier ni dans un argument de commande : la passer sur l'entrée standard avec `-` comme source. Seul le lien de la page est gardé.
@@ -83,6 +83,20 @@ Panopto se récupère en une fois avec `recuperer.py page`, voir `references/pla
 
 - horodatages fournis par la plateforme : `diapos.py horodatages <cours> [vidéo]`, liste `[{"t", "titre", "texte"}]` sur l'entrée standard ;
 - sinon : `diapos.py detecter <cours> <vidéo>`. Trop ou trop peu de diapos : relancer avec un autre `--seuil` (plus bas, plus de diapos).
+
+**Support projeté fourni** : remplacer les captures par ses pages.
+
+```
+<py> <skill>/scripts/support.py remplacer <cours> <support>
+```
+
+Une page identique à la capture est prise d'office. Si elle diffère par endroits, elle est seulement proposée. Regarder toutes les planches `travail/support-NN.png` (à gauche la capture, à droite la page), les pages à choisir d'abord :
+
+- différence sans portée (caméra dans un coin, pointeur, animation pas finie) : `support.py page <cours> 3 7` ;
+- annotation de l'intervenant, chiffre ou texte modifié depuis : garder la capture, c'est elle qui a été montrée ;
+- mauvaise page prise d'office : `support.py capture <cours> 5`.
+
+Aucune correspondance : les captures restent, le dire dans le bilan. Un support reçu plus tard se traite de même, sans refaire la rédaction ; relancer ensuite `parties.py assembler`, et le PDF s'il existe.
 
 Lire ensuite les planches `travail/planche-NN.png` (neuf diapos par image) et donner les titres manquants : `diapos.py titrer <cours>` avec `{"3": "Titre court", "7": null}`. `null` retire ce qui n'est pas une diapo (caméra, bureau, doublon). Titres courts, repris de la diapo. À finir avant l'étape 5, car les numéros sont ensuite figés.
 

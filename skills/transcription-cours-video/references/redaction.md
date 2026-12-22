@@ -4,7 +4,7 @@ Entrée : `travail/lots/NN.md`. Sorties, dans le même dossier : `NN.redige.md`,
 
 ## 1. Situer
 
-Pour chaque diapo du lot, savoir ce qu'elle affiche : lire `texte de la diapo` s'il est là, sinon regarder l'image. Chercher dans `travail/ressource.md` les pages correspondantes (recherche par mots, sans tout lire).
+Pour chaque diapo du lot, savoir ce qu'elle affiche : lire `texte de la diapo` s'il est là, sinon regarder l'image. Chercher dans `travail/ressource.md` les pages correspondantes (la ligne `support` du lot donne la page ; sinon recherche par mots, sans tout lire).
 
 ## 2. Corriger la reconnaissance vocale
 

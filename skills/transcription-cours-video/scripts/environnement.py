@@ -23,7 +23,7 @@ def v(n):
     except m.PackageNotFoundError: return None
 print(json.dumps({n: v(n) for n in %r}))
 """
-PAQUETS = ["faster-whisper", "av", "numpy", "pillow", "markdown", "pypdf", "cryptography", "yt-dlp", "nvidia-cublas-cu12", "nvidia-cudnn-cu12"]
+PAQUETS = ["faster-whisper", "av", "numpy", "pillow", "markdown", "pypdf", "pypdfium2", "cryptography", "yt-dlp", "nvidia-cublas-cu12", "nvidia-cudnn-cu12"]
 
 
 def etat():

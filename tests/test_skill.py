@@ -29,6 +29,7 @@ import diapos  # noqa: E402
 import parties  # noqa: E402
 import pdf  # noqa: E402
 import recuperer  # noqa: E402
+import support  # noqa: E402
 import transcrire  # noqa: E402
 
 
@@ -102,6 +103,21 @@ class Images(unittest.TestCase):
         self.assertTrue(diapos.meme_diapo(self.A1, self.A2))
         self.assertFalse(diapos.meme_diapo(self.A2, self.A1))
 
+    def test_bandes_noires_ne_fondent_pas_deux_diapos(self):
+        def encadrer(v):
+            v = v.copy()
+            v[:, :20] = v[:, 140:] = 0
+            return v
+        clair, sombre = np.full((90, 160), 250, np.uint8), np.full((90, 160), 60, np.uint8)
+        un, deux = clair.copy(), clair.copy()
+        un[30:34, 40:80] = deux[50:54, 40:80] = 0
+        sombre[30:34, 40:80] = 250
+        for a, b in ((un, deux), (sombre, un)):
+            self.assertFalse(diapos.meme_diapo(encadrer(a), encadrer(b)))
+        self.assertTrue(diapos.meme_diapo(encadrer(un), encadrer(np.minimum(un, deux))))
+        self.assertTrue(diapos.titres_differents({"titre": "Dose A"}, {"titre": "Dose B"}))
+        self.assertFalse(diapos.titres_differents({"titre": "Dose"}, {"titre": None}))
+
     def test_transition_ignoree(self):
         fondu = ((self.A1.astype(int) + self.B) // 2).astype(np.uint8)
         r = self.chaine([self.A1] * 5 + [fondu] + [self.B] * 5)
@@ -129,6 +145,71 @@ class Images(unittest.TestCase):
                  {"debut": 12, "titre": "", "texte": ""}, {"debut": 20, "titre": "Plan", "texte": "autre"}]
         r = diapos.dedoublonner(liste, diapos.meme_texte)
         self.assertEqual([(d["debut"], d["texte"]) for d in r], [(0, "un deux"), (20, "autre")])
+
+
+class Support(AvecDossier):
+    """Un support PDF fabriqué ici, et des captures floues de ses pages, avec bandes noires."""
+
+    def page(self, titre, lignes, fond="white", encre="black"):
+        from PIL import Image, ImageDraw, ImageFont
+        im = Image.new("RGB", (960, 720), fond)
+        for k, x in enumerate([titre, *lignes]):
+            ImageDraw.Draw(im).text((60, 50 + 110 * k), x, fill=encre, font=ImageFont.load_default(56))
+        return im
+
+    def capture(self, page):
+        from PIL import Image
+        im = Image.new("RGB", (640, 360))
+        im.paste(page.resize((320, 240)).resize((480, 360)), (80, 0))
+        return im
+
+    def test_pages_identiques_prises_et_pages_differentes_proposees(self):
+        from PIL import Image, ImageDraw
+        pages = [self.page("Titre", ["Cours"], "darkred", "white"), self.page("Dose A", ["Sachet 5 g", "Eau 200 mL"]), self.page("Dose B", ["Sachet 10 g", "Eau 200 mL"]),
+                 self.page("Signes", ["Soif", "Fatigue", "Pli"]), self.page("Plan", ["Un", "Deux"]), self.page("Fin", ["Questions"])]
+        pdf_ = self.tmp / "support.pdf"
+        pages[0].save(pdf_, save_all=True, append_images=pages[1:])
+        annotee = pages[3].copy()
+        ImageDraw.Draw(annotee).ellipse((40, 150, 500, 330), outline="red", width=12)
+        vues = [pages[0], pages[2], annotee, None, pages[1]]
+        camera = Image.fromarray(np.random.default_rng(1).integers(0, 255, (9, 16, 3), np.uint8)).resize((640, 360))
+        d = self.creer()
+        fiche = []
+        for n, v in enumerate(vues, 1):
+            (camera if v is None else self.capture(v)).save(d / "images" / f"{n}.png")
+            fiche.append({"n": n, "debut": n * 10.0, "titre": None, "texte": None, "image": f"images/{n}.png"})
+        commun.ecrire_json(d / "travail" / "diapos.json", fiche)
+        etat = lambda: [((x.get("support") or {}).get("page"), (x.get("support") or {}).get("pris")) for x in commun.lire_json(d / "travail" / "diapos.json")]
+
+        def largeur(n):
+            with Image.open(d / "images" / f"{n}.png") as im:
+                return im.size[0]
+
+        attendu = [(1, "page"), (3, "page"), (4, "capture"), (None, None), (2, "page")]
+        support.remplacer(d, [pdf_])
+        self.assertEqual(etat(), attendu)
+        self.assertEqual([largeur(n) for n in range(1, 6)], [1600, 1600, 640, 640, 1600])
+        # Relancer repart des captures d'origine.
+        support.remplacer(d, [pdf_])
+        self.assertEqual(etat(), attendu)
+        self.assertEqual(support.choisir(d, {3, 4}, "page"), [3])
+        self.assertEqual(support.choisir(d, {1}, "capture"), [1])
+        self.assertEqual((largeur(1), largeur(3)), (640, 1600))
+        # Un fichier illisible ne touche à rien.
+        avant = etat()
+        (self.tmp / "abime.pdf").write_bytes(b"rien")
+        with self.assertRaises(SystemExit):
+            support.remplacer(d, [self.tmp / "abime.pdf"])
+        self.assertEqual((etat(), largeur(1)), (avant, 640))
+        # Titres, numéros décalés et lots suivent.
+        diapos.titrer(d, {"1": "Titre", "2": "Dose B", "3": "Signes", "4": None, "5": "Dose A"})
+        self.assertEqual(support.choisir(d, {4}, "capture"), [4])
+        commun.ecrire(d / "travail" / "segments.jsonl", json.dumps(seg(21, 25, "Sachet.")) + "\n")
+        commun.ecrire_json(d / "travail" / "transcription.json", {"etat": "fini", "modele": "faux"})
+        muet(parties.ecrire_lots, parties.Cours(d), 1800)
+        lot = (d / "travail" / "lots" / "01.md").read_text(encoding="utf-8")
+        self.assertIn("support : support.pdf, page 3\n", lot)
+        self.assertIn("page 2 (diffère", lot)
 
 
 class Video(AvecDossier):
