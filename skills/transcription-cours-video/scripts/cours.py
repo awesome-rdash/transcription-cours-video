@@ -16,7 +16,7 @@ from pathlib import Path
 from commun import MAISON, ecrire_json, erreur, hms, lire_json, slug
 
 REGISTRE = MAISON / "registre.json"
-FICHIERS = ["transcription-brute.md", "texte-redige.md", "resume.md", "corrections.md", "document.pdf"]
+FICHIERS = ["transcription-brute.md", "texte-redige.md", "resume.md", "corrections.md"]
 # Repris d'un cours à l'autre depuis reglages.json, pour ne pas les redemander.
 REPRIS = ["realise_par", "organisme", "logo", "diplome", "annee_etude", "annee_universitaire", "semestre"]
 
@@ -40,9 +40,11 @@ def identifiant(video):
 
 
 def statut(ident, registre):
-    """Lu sur le disque : fait seulement si tous les fichiers sont encore là, PDF compris."""
+    """Lu sur le disque : fait seulement si tous les fichiers voulus sont encore là."""
     dossier = registre.get(ident, {}).get("dossier")
-    if dossier and all((Path(dossier) / f).exists() for f in FICHIERS):
+    infos = lire_json(Path(dossier) / "travail" / "infos.json", {}) if dossier else {}
+    voulus = FICHIERS + (["document.pdf"] if infos.get("pdf") else [])
+    if dossier and all((Path(dossier) / f).exists() for f in voulus):
         return "✅"
     if dossier and (Path(dossier) / "travail" / "infos.json").exists():
         return "🟠"

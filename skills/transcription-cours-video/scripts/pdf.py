@@ -203,6 +203,7 @@ if __name__ == "__main__":
     a = a.parse_args()
     dossier = Path(a.dossier).resolve()
     contenu = page_html(dossier)
+    a.proteger = a.proteger or lire_json(dossier / "travail" / "infos.json", {}).get("pdf") == "protégé"
     mdp = demander_mot_de_passe() if a.proteger else None
     if a.proteger and not mdp:
         erreur("pas de mot de passe donné : aucun PDF créé.")

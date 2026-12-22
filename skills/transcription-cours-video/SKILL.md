@@ -1,6 +1,6 @@
 ---
 name: transcription-cours-video
-description: Transcrit en local tout contenu parlé enregistré (cours, conférence, webinaire, formation ou recommandations en vidéo, par exemple les premiers secours en équipe) depuis un fichier, YouTube, Panopto, Moodle ou une autre plateforme, une vidéo ou toute une liste, et en tire un texte rédigé fidèle avec les images des diapos, un résumé, la liste des corrections et un PDF. À utiliser dès que l'utilisateur donne une vidéo ou un audio de ce genre, ou le lien d'une page de cours ou d'une playlist, et veut une transcription, des notes, un résumé, un polycopié ou « ce que dit l'intervenant », même sans prononcer le mot transcription ; aussi pour savoir quelles vidéos sont déjà faites, reprendre une transcription coupée, trancher les passages douteux ou refaire le PDF. Pas pour sous-titrer ou monter une vidéo.
+description: Transcrit en local tout contenu parlé enregistré (cours, conférence, webinaire, formation ou recommandations en vidéo, par exemple les premiers secours en équipe) depuis un fichier, YouTube, Panopto, Moodle ou une autre plateforme, une vidéo ou toute une liste, et en tire un texte rédigé fidèle avec les images des diapos, un résumé, la liste des corrections et, sur demande, un PDF. À utiliser dès que l'utilisateur donne une vidéo ou un audio de ce genre, ou le lien d'une page de cours ou d'une playlist, et veut une transcription, des notes, un résumé, un polycopié ou « ce que dit l'intervenant », même sans prononcer le mot transcription ; aussi pour savoir quelles vidéos sont déjà faites, reprendre une transcription coupée, trancher les passages douteux, faire ou refaire le PDF. Pas pour sous-titrer ou monter une vidéo.
 ---
 
 # Transcription d'une vidéo parlée
@@ -25,31 +25,33 @@ python <skill>/scripts/environnement.py verifier
 
 `~/.transcription-cours-video/reglages.json` garde ce qui est propre à l'utilisateur, pour ne pas le redemander. Tout est facultatif : `realise_par` (nom à mettre sur le PDF), `organisme`, `logo` (chemin d'une image), `diplome`, `annee_etude`, `annee_universitaire`, `semestre`, `dossier` (enregistrement par défaut), `appareil` (`cpu` ou `cuda`), `coeurs`, `lots`. Y écrire seulement ce que l'utilisateur a donné et accepté de garder.
 
-## 1. Cadrer
+## 1. Regarder la source
 
-Demander en une seule fois ce qui n'est pas déjà dit ou dans les réglages :
-
-- **Source** : fichier, page de cours, vidéo ou playlist.
-- **Ressource associée**, facultative : PDF, PPTX, notes, glossaire. Elle améliore nettement les termes techniques.
-- **Dossier d'enregistrement.**
-- **Droits** : a-t-il l'accord de l'intervenant, de l'auteur ou de la plateforme (ou une licence qui le permet), et à quelles conditions ? Noter la réponse telle quelle (`accord`, `partage`) et la respecter. Si le support porte une mention (« ne peut être reproduit ni diffusé… »), la signaler et l'ajouter à `partage`. Dire que l'audio est transcrit sur sa machine, mais que **le texte et les images des diapos sont lus par Claude, donc envoyés à Anthropic** : un accord « rien ne sort de chez toi » ne couvre pas cela.
-- **Audio et vidéo** : garder ou supprimer à la fin.
-- **PDF** : protégé par un mot de passe ou non.
-- **Page de garde** : intervenant, auteurs du support, organisme, nom de la personne qui réalise le document ; pour un cours, aussi diplôme, année, semestre, UE, type et numéro de séance. Lire d'abord la page de la vidéo et la première page de la ressource, puis demander seulement ce qui manque et a un sens pour ce contenu : pas de semestre pour une conférence. Une information inconnue reste vide, sa ligne disparaît ; ne jamais la deviner.
-
-Plateforme avec compte : l'adresse directe du flux peut s'ouvrir sans connexion. Pour Panopto elle passe par le presse-papiers, sans que Claude la voie. Ailleurs, prévenir si elle doit passer par la conversation ; si l'utilisateur ne le veut pas, suivre « Presse-papiers » dans `references/plateformes.md`.
-
-## 2. Lister et valider le périmètre
-
-Lire `references/plateformes.md` pour toute source en ligne. Puis afficher la liste avec l'état de chaque cours :
+Sans rien télécharger. Demander d'abord la source si elle manque : fichier, page de cours, vidéo ou playlist. Lire `references/plateformes.md` pour toute source en ligne. Puis obtenir la liste avec l'état de chaque vidéo :
 
 ```
 <py> <skill>/scripts/recuperer.py lister <playlist YouTube | dossier> | <py> <skill>/scripts/cours.py lister
 ```
 
-Pour une plateforme lue dans le navigateur, donner à `cours.py lister` un tableau JSON `[{"titre", "date", "duree" (secondes), "lien"}]` sur l'entrée standard. Recopier le tableau obtenu dans la réponse : ✅ fait (PDF compris), 🟠 commencé, 🔴 pas encore fait.
+Pour une plateforme lue dans le navigateur, donner à `cours.py lister` un tableau JSON `[{"titre", "date", "duree" (secondes), "lien"}]` sur l'entrée standard. Recopier le tableau obtenu dans la réponse : ✅ fait, 🟠 commencé, 🔴 pas encore fait.
 
-S'il y a plusieurs vidéos, **demander lesquelles faire**, même si l'utilisateur a donné le lien de tout le cours. Annoncer ensuite la durée totale, le temps de calcul (environ 27 min par heure de cours sur un processeur courant, avant le test) et la place (environ 50 Mo par heure d'audio, 150 Mo à 1 Go par heure de vidéo). **Ne rien télécharger avant l'accord.**
+Relever au passage ce que la page et la première page de la ressource disent de l'intervenant, de l'organisme et du cours, et si des sous-titres existent : autant de questions en moins.
+
+## 2. Tout demander en un seul bloc
+
+La personne répond une fois, puis laisse tourner : une question oubliée ici l'interrompra plus tard. Poser donc **toutes** les questions dans un même message numéroté, avant tout téléchargement, sans celles dont la réponse est déjà dite, lue dans la source ou dans les réglages. Proposer pour chacune une réponse par défaut, pour qu'on puisse répondre « ok » ou « 3 : non ». Droits et choix des vidéos n'ont pas de défaut.
+
+1. **Vidéos** : s'il y en a plusieurs, lesquelles faire, même si l'utilisateur a donné le lien de tout le cours. Annoncer la durée totale, le temps de calcul (environ 27 min par heure de cours sur un processeur courant, avant le test) et la place (environ 50 Mo par heure d'audio, 150 Mo à 1 Go par heure de vidéo).
+2. **Droits** : a-t-il l'accord de l'intervenant, de l'auteur ou de la plateforme (ou une licence qui le permet), et à quelles conditions ? Noter la réponse telle quelle (`accord`, `partage`) et la respecter. Si le support porte une mention (« ne peut être reproduit ni diffusé… »), la signaler et l'ajouter à `partage`. Dire que l'audio est transcrit sur sa machine, mais que **le texte et les images des diapos sont lus par Claude, donc envoyés à Anthropic** : un accord « rien ne sort de chez toi » ne couvre pas cela.
+3. **Ressource associée**, facultative : PDF, PPTX, notes, glossaire. Elle améliore nettement les termes techniques.
+4. **Sous-titres existants**, s'il y en a : partir d'eux ou transcrire. Fournis par l'auteur, ils valent souvent mieux que Whisper ; automatiques, ils sont plutôt moins bons.
+5. **Dossier d'enregistrement.**
+6. **Audio et vidéo** : garder ou supprimer à la fin.
+7. **PDF** : en veut-il un, en plus des fichiers `.md` ? Si oui, protégé par un mot de passe ou non. Dire qu'il demandera de trancher les passages douteux.
+8. **Page de garde, seulement si PDF** : dans la même question, lister ce qui a été trouvé et ce qui manque : intervenant, auteurs du support, organisme, nom de la personne qui réalise le document ; pour un cours, aussi diplôme, année, semestre, UE, type et numéro de séance. Ne citer que ce qui a un sens pour ce contenu : pas de semestre pour une conférence. Une information inconnue reste vide, sa ligne disparaît ; ne jamais la deviner.
+9. **Adresse du flux**, seulement pour une plateforme avec compte autre que Panopto : elle peut s'ouvrir sans connexion. Prévenir si elle doit passer par la conversation ; si l'utilisateur ne le veut pas, suivre « Presse-papiers » dans `references/plateformes.md`. Pour Panopto elle passe toujours par le presse-papiers, sans que Claude la voie : prévenir que son contenu sera remplacé.
+
+**Ne rien télécharger avant la réponse.** Ensuite, ne redemander que ce qu'on ne pouvait pas savoir avant : le feu vert après l'extrait de l'étape 4, et les passages douteux à la fin.
 
 ## 3. Récupérer
 
@@ -59,13 +61,13 @@ Un dossier par cours. Les informations connues vont sur l'entrée standard :
 <py> <skill>/scripts/cours.py creer <dossier d'enregistrement> <<'FIN'
 {"titre": "", "lien": "", "date_video": "AAAA-MM-JJ", "intervenant": "", "auteurs_support": [], "organisme": "",
  "diplome": "", "annee_etude": "", "annee_universitaire": "", "semestre": "", "ue_numero": "", "ue_nom": "",
- "type": "CM, conférence, formation...", "numero": "", "ressource": "nom et version", "accord": "", "partage": "", "realise_par": ""}
+ "type": "CM, conférence, formation...", "numero": "", "ressource": "nom et version", "accord": "", "partage": "", "realise_par": "", "pdf": false}
 FIN
 ```
 
-Omettre les champs vides. `fichier` remplace `lien` pour un fichier local. `cours.py completer <cours>` ajoute ou corrige ensuite.
+`pdf` : `false`, `true` ou `"protégé"`. Omettre les champs vides. `fichier` remplace `lien` pour un fichier local. `cours.py completer <cours>` ajoute ou corrige ensuite.
 
-**Des sous-titres existent déjà ?** Le signaler et proposer de partir d'eux : `recuperer.py sous-titres <cours> <fichier|url>`. Fournis par l'auteur, ils valent souvent mieux que Whisper ; automatiques, ils sont plutôt moins bons. L'étape 4 est alors inutile.
+Si l'utilisateur a choisi de partir de sous-titres existants : `recuperer.py sous-titres <cours> <fichier|url>`. L'étape 4 est alors inutile.
 
 ```
 <py> <skill>/scripts/recuperer.py audio <cours> <source>
@@ -127,9 +129,11 @@ Pour garder le même plan partout, décider d'abord des grandes parties (`##`) �
 - `controler` : corriger tout ce qui est « À CORRIGER » ; examiner « À REGARDER », où un nombre absent de la source peut être une invention.
 - `echantillon` tire dix passages au hasard. Vérifier que chaque information se retrouve dans le lot rédigé, sans changement de sens, et que les paragraphes lus ne contiennent rien d'absent du lot source. De préférence par un sous-agent qui n'a pas rédigé. Une information perdue ou inventée : corriger, puis relire tout le lot concerné, car ce n'est probablement pas la seule.
 
-## 7. Faire trancher, puis générer le PDF
+## 7. Faire trancher les doutes, et le PDF s'il est voulu
 
-Le PDF est la version finale : il ne se fait **qu'une fois chaque doute et chaque écart tranché par la personne qui le génère**. Le script le refuse sinon.
+**Sans PDF** : montrer la liste de `parties.py a-lever <cours>` et proposer de trancher, sans l'exiger. Les points laissés ouverts gardent leur marque `⚠` dans le texte. S'il en tranche, suivre 2 à 4 ci-dessous, puis relancer `controler` et `assembler`.
+
+**Avec PDF** : c'est la version finale, elle ne se fait **qu'une fois chaque doute et chaque écart tranché par la personne qui la génère**. Le script la refuse sinon. L'utilisateur peut aussi le demander plus tard : poser alors la question 8 de l'étape 2.
 
 1. `parties.py a-lever <cours>` liste les points numérotés. Ne garder que ce qui change un fait ou une conduite : une nuance de mots suit la diapo sans question (`references/redaction.md`). Les présenter tous en une fois, avec pour chacun la minute, le lien de la page, ce qui a été entendu, ce que dit la diapo ou la ressource, et les choix possibles. Proposer une lecture si elle est probable, en disant sur quoi elle repose, mais **ne jamais décider à la place de la personne**, même si la réponse paraît évidente.
 2. La personne réécoute, cherche ou répond. « Impossible à savoir » est une réponse : le passage est alors retiré, ou gardé avec la mention *(inaudible)*, comme elle le souhaite.
@@ -145,12 +149,14 @@ FIN
 5. Générer. Le script relance le contrôle et l'assemblage :
 
 ```
-<py> <skill>/scripts/pdf.py <cours> [--proteger]
+<py> <skill>/scripts/pdf.py <cours>
 ```
 
-`--proteger` ouvre une fenêtre où l'utilisateur tape lui-même le mot de passe : le prévenir avant de lancer. Ne jamais demander, lire ni transmettre ce mot de passe dans la conversation. Dire que les `.md` et les images restent lisibles sans mot de passe, et qu'un mot de passe perdu ne se retrouve pas, mais que le PDF peut être refait.
+Avec `"pdf": "protégé"` (ou `--proteger`), le script ouvre une fenêtre où l'utilisateur tape lui-même le mot de passe : le prévenir avant de lancer. Ne jamais demander, lire ni transmettre ce mot de passe dans la conversation. Dire que les `.md` et les images restent lisibles sans mot de passe, et qu'un mot de passe perdu ne se retrouve pas, mais que le PDF peut être refait.
 
-Regarder les deux premières pages du PDF, puis, si l'utilisateur a choisi de ne pas garder les médias, `cours.py nettoyer <cours>`.
+Regarder les deux premières pages du PDF.
+
+**Dans les deux cas**, si l'utilisateur a choisi de ne pas garder les médias : `cours.py nettoyer <cours>`.
 
 **Bilan** : les fichiers, le nombre de corrections, les décisions prises, ce qui manque ou n'a pas pu être vérifié.
 
@@ -158,7 +164,7 @@ Regarder les deux premières pages du PDF, puis, si l'utilisateur a choisi de ne
 
 ```
 <cours>/
-  document.pdf             page de garde, fiche technique, sommaire, résumé, texte, corrections et décisions
+  document.pdf             seulement si demandé : page de garde, fiche technique, sommaire, résumé, texte, corrections et décisions
   texte-redige.md          texte rédigé, avec les images
   resume.md                liste à puces par partie
   corrections.md           corrections, incertitudes, écarts avec la ressource, décisions

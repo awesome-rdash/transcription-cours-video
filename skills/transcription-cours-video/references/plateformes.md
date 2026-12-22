@@ -67,7 +67,7 @@ La page d'un cours Moodle ne contient en général que des liens vers les vidéo
 
 ## YouTube
 
-`recuperer.py` accepte directement l'adresse d'une vidéo ou d'une playlist (`lister`, `audio`, `video`, `sous-titres`). Rappeler à l'étape des droits que les conditions de YouTube n'autorisent pas le téléchargement sans accord de l'auteur ou licence qui le permet. Vidéo privée ou réservée aux membres : demander un fichier, ne pas utiliser les cookies.
+`recuperer.py` accepte directement l'adresse d'une vidéo ou d'une playlist (`lister`, `audio`, `video`, `sous-titres`). Rappeler dans la question des droits que les conditions de YouTube n'autorisent pas le téléchargement sans accord de l'auteur ou licence qui le permet. Vidéo privée ou réservée aux membres : demander un fichier, ne pas utiliser les cookies.
 
 Si YouTube refuse soudain, `yt-dlp` est sans doute trop ancien : proposer de relancer `environnement.py installer` après `<py> -m pip install -U "yt-dlp[default]"`.
 

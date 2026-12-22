@@ -1,7 +1,7 @@
 {
   "name": "transcription-cours-video",
   "version": "0.1.0",
-  "description": "Transcrit en local un cours, une conférence ou toute vidéo parlée et en tire un texte rédigé, un résumé et un PDF.",
+  "description": "Transcrit en local un cours, une conférence ou toute vidéo parlée et en tire un texte rédigé, un résumé et, sur demande, un PDF.",
   "author": { "name": "Justin Rouzier" },
   "license": "MIT"
 }

@@ -271,6 +271,12 @@ class Registre(AvecDossier):
             (d / f).write_text("x", encoding="utf-8")
         self.assertIn("| ✅ | 1 |", t())
         self.assertIn("| 🔴 | 2 | [De\\|ux]", t())
+        # Le PDF ne compte que s'il a été demandé.
+        infos = d / "travail" / "infos.json"
+        commun.ecrire_json(infos, {**commun.lire_json(infos), "pdf": "protégé"})
+        self.assertIn("| 🟠 | 1 |", t())
+        (d / "document.pdf").write_text("x", encoding="utf-8")
+        self.assertIn("| ✅ | 1 |", t())
         (d / "resume.md").unlink()
         self.assertIn("| 🟠 | 1 |", t())
 

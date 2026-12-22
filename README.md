@@ -1,8 +1,10 @@
 # transcription-cours-video
 
-Skill Claude Code qui transcrit **en local** un cours, une conférence, une formation ou toute vidéo parlée, et en tire un texte rédigé avec les images des diapos, un résumé, la liste des corrections et un PDF.
+Skill Claude Code qui transcrit **en local** un cours, une conférence, une formation ou toute vidéo parlée, et en tire un texte rédigé avec les images des diapos, un résumé, la liste des corrections et, si tu le veux, un PDF.
 
-Le PDF n'est produit qu'une fois les passages douteux tranchés par la personne qui le génère. Il peut être protégé par un mot de passe.
+Toutes les questions (vidéos à faire, droits, dossier, PDF ou non…) sont posées en une fois, avant de commencer.
+
+Le PDF est facultatif. Il n'est produit qu'une fois les passages douteux tranchés par la personne qui le génère. Il peut être protégé par un mot de passe.
 
 Sources : fichier vidéo ou audio, YouTube, Panopto (aussi depuis Moodle), autres plateformes au flux lisible.
 
