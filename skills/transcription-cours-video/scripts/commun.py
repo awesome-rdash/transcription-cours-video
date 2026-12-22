@@ -3,6 +3,7 @@ import json
 import os
 import re
 import sys
+import time
 import unicodedata
 from pathlib import Path
 
@@ -28,7 +29,14 @@ def ecrire(chemin, texte):
     chemin.parent.mkdir(parents=True, exist_ok=True)
     provisoire = chemin.with_name(chemin.name + ".tmp")
     provisoire.write_text(texte, encoding="utf-8", newline="\n")
-    provisoire.replace(chemin)
+    for essai in range(5):
+        try:
+            provisoire.replace(chemin)
+            return
+        except PermissionError:    # antivirus ou aperçu qui tient le fichier un instant (Windows)
+            if essai == 4:
+                raise
+            time.sleep(0.3)
 
 
 def ecrire_json(chemin, donnees):

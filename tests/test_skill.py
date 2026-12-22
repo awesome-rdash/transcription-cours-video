@@ -115,6 +115,15 @@ class Images(unittest.TestCase):
             return v
         self.assertEqual(len(self.chaine([camera(self.A1) for _ in range(20)] + [camera(self.B) for _ in range(20)])), 2)
 
+    def test_bandes_noires_retirees_sauf_diapo_sombre(self):
+        from PIL import Image, ImageDraw
+        im = Image.new("RGB", (160, 90), "black")
+        im.paste("white", (20, 0, 140, 90))
+        self.assertEqual(diapos.sans_bandes(im).size, (120, 90))
+        sombre = Image.new("RGB", (160, 90), "black")
+        ImageDraw.Draw(sombre).text((40, 40), "Titre", fill="white")
+        self.assertEqual(diapos.sans_bandes(sombre).size, (160, 90))
+
     def test_dedoublonnage_par_le_texte(self):
         liste = [{"debut": 0, "titre": "Plan", "texte": "un"}, {"debut": 9, "titre": "Plan", "texte": "un deux"},
                  {"debut": 12, "titre": "", "texte": ""}, {"debut": 20, "titre": "Plan", "texte": "autre"}]
@@ -157,13 +166,33 @@ class Video(AvecDossier):
         gardees = diapos.dedoublonner([{"debut": t, "titre": None, "i": i} for t, i in plages], lambda x, y: diapos.meme_diapo(vignettes[x["i"]], vignettes[y["i"]], fixe))
         self.assertEqual(len(gardees), 2)
         self.assertAlmostEqual(gardees[1]["debut"], 20, delta=2.1)
-        diapos.enregistrer(d, gardees, diapos.images_a(source, [temps[g.pop("i")] for g in gardees]))
+        diapos.enregistrer(d, gardees, diapos.lire_images(diapos.lire_sources(d, source), [temps[g.pop("i")] for g in gardees]))
         diapos.titrer(d, {"1": "Première diapo", "2": "Été : l'eau"})
         self.assertEqual(sorted(f.name[4:] for f in (d / "images").iterdir()), sorted(["00-00-00_premiere-diapo.png", f"{commun.hms(gardees[1]['debut'], '-')}_ete-l-eau.png"]))
 
+    def test_horodatages_de_la_plateforme(self):
+        source, d = self.fabriquer(), self.creer()
+        liste = [{"t": 0, "titre": "Plan", "texte": "a"}, {"t": 10, "titre": "", "texte": "a b"}, {"t": 20, "titre": "Suite", "texte": "c"}]
+        r = subprocess.run([sys.executable, str(SKILL / "scripts" / "diapos.py"), "horodatages", str(d), str(source)], input=json.dumps(liste), capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        x = commun.lire_json(d / "travail" / "diapos.json")
+        self.assertEqual([(i["debut"], i["titre"], i["texte"]) for i in x], [(0, "Plan", "a b"), (20, "Suite", "c")])
+
+    def test_video_decalee_par_le_montage(self):
+        source, d = self.fabriquer(), self.creer()
+        # Cours monté : 0-8 s du cours = 11-19 s de la vidéo, puis 8-15 s = 21-28 s ; rien après.
+        commun.ecrire_json(d / "travail" / "horodatages.json", {"videos": [{"fichier": str(source), "segments": [[0, 11, 8], [8, 21, 15]]}], "diapos": [{"t": 0}, {"t": 8}, {"t": 20, "titre": "hors vidéo", "texte": "x"}]})
+        r = subprocess.run([sys.executable, str(SKILL / "scripts" / "diapos.py"), "horodatages", str(d)], capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        x = commun.lire_json(d / "travail" / "diapos.json")
+        self.assertEqual([(i["debut"], bool(i["image"])) for i in x], [(0, True), (8, True), (20, False)])
+        for i, reference in zip(x, diapos.lire_images(diapos.lire_sources(d, source), [18.3, 27.9])):
+            montree = next(diapos.lire_images(diapos.lire_sources(d, d / i["image"]), [0]))
+            self.assertFalse(diapos.changes(diapos.vignette(reference), diapos.vignette(montree)).any())
+
     def test_retirer_une_image_qui_n_est_pas_une_diapo(self):
         source, d = self.fabriquer(), self.creer()
-        diapos.enregistrer(d, [{"debut": 0, "titre": None}, {"debut": 20, "titre": None}], diapos.images_a(source, [15, 25]))
+        diapos.enregistrer(d, [{"debut": 0, "titre": None}, {"debut": 20, "titre": None}], diapos.lire_images(diapos.lire_sources(d, source), [15, 25]))
         self.assertEqual([x["n"] for x in diapos.titrer(d, {"1": "A", "2": None})], [1])
         self.assertEqual(len(list((d / "images").iterdir())), 1)
 
@@ -179,7 +208,7 @@ class FauxModele:
             for k in range(len(audio) // (10 * transcrire.HZ)):
                 if k == self.panne_apres:
                     raise RuntimeError("coupure")
-                yield SimpleNamespace(start=k * 10, end=k * 10 + 10, text=f" t{int(audio[k * 10 * transcrire.HZ])} ")
+                yield SimpleNamespace(start=k * 10, end=k * 10 + 10, text=f" t{int(audio[k * 10 * transcrire.HZ])} ", words=None)
         return passages(), SimpleNamespace(language="fr")
 
 
@@ -216,6 +245,14 @@ class Reprise(AvecDossier):
         _, sortie = self.lancer(d, [FauxModele(panne_apres=3), FauxModele()], "cuda")
         self.assertIn("Suite sur processeur", sortie)
         self.verifier(d)
+
+    def test_phrases_coupees_sans_perdre_de_mot(self):
+        mots = [SimpleNamespace(word=f" {m}", start=t, end=t + 0.9) for t, m in enumerate("Un deux trois quatre cinq six. Sept huit".split())]
+        mots += [SimpleNamespace(word=" neuf", start=20, end=21)] + [SimpleNamespace(word=f" m{t}", start=t, end=t + 1) for t in range(21, 60)]
+        r = list(transcrire.en_phrases([SimpleNamespace(words=mots), SimpleNamespace(words=None, start=70, end=71, text="fin")]))
+        self.assertEqual("".join(p.text for p in r), "".join(m.word for m in mots) + "fin")
+        self.assertEqual([p.text.strip() for p in r[:2]], ["Un deux trois quatre cinq six.", "Sept huit"])
+        self.assertTrue(all(p.end - p.start <= 26 for p in r))
 
     def test_ligne_invalide_au_milieu_signalee(self):
         f = self.tmp / "x.jsonl"
@@ -282,6 +319,27 @@ class Documents(AvecDossier):
         self.assertTrue(ok, sortie)
         self.assertIn("À REGARDER : 0", sortie)
 
+    def test_pas_de_pdf_tant_qu_un_doute_reste(self):
+        corr = "".join(json.dumps(x) + "\n" for x in [
+            {"t": 30, "type": "doute", "origine": "la suite"}, {"t": 5, "type": "ecart", "origine": "5 mg"}, {"t": 6, "type": "correction", "origine": "a"}])
+        d = self.preparer("{{diapo 1}}\n\n5 mg, 2 fois.\n\n{{diapo 2}}\n\nSuite [⚠ à vérifier, 00:30].", corr)
+        with self.assertRaises(SystemExit) as e:
+            muet(pdf.page_html, d)
+        self.assertIn("2 doute(s) ou écart(s)", str(e.exception))
+        with self.assertRaises(SystemExit):
+            parties.lever(parties.Cours(d), {"1": "ok", "9": "?"})
+        self.assertEqual([x["t"] for x in parties.a_lever(parties.Cours(d))], [5, 30])
+        self.assertEqual(parties.lever(parties.Cours(d), {"1": "garder l'oral"}), 1)
+        self.assertEqual(parties.lever(parties.Cours(d), {"1": "« la suite » confirmé à l'écoute"}), 0)
+        # La marque ⚠ doit avoir quitté le texte.
+        with self.assertRaises(SystemExit):
+            muet(pdf.page_html, d)
+        f = d / "travail" / "lots" / "01.redige.md"
+        commun.ecrire(f, f.read_text(encoding="utf-8").replace(" [⚠ à vérifier, 00:30]", ""))
+        page, _ = muet(pdf.page_html, d)
+        self.assertIn("2 incertitude(s)", page)
+        self.assertIn("la suite » confirmé", page)
+
     def test_un_lot_redige_n_est_jamais_ecrase(self):
         d = self.preparer("{{diapo 1}} {{diapo 2}}")
         with self.assertRaises(SystemExit):
@@ -289,17 +347,15 @@ class Documents(AvecDossier):
 
     def test_pdf_sans_les_champs_facultatifs(self):
         d = self.preparer("## Traitement\n\n{{diapo 1}}\n\n5 mg <b>\n\n{{diapo 2}}")
-        muet(parties.assembler, parties.Cours(d))
-        page = pdf.page_html(d)
+        page, _ = muet(pdf.page_html, d)
         for absent in ("None", "Semestre", "UE ", "Faites un don", "Ressource associée"):
             self.assertNotIn(absent, page)
         self.assertIn("Cours d&#x27;essai", page)
         self.assertIn("usage personnel, ne pas diffuser", page)
 
     def test_pdf_avec_les_champs(self):
-        d = self.preparer("{{diapo 1}}\n\n{{diapo 2}}", ue_numero="2.11", ue_nom="Pharmaco & co", semestre="3", etudiant="Camille Exemple", date_acces="2026-12-01T09:05+01:00")
-        muet(parties.assembler, parties.Cours(d))
-        page = pdf.page_html(d)
+        d = self.preparer("{{diapo 1}}\n\n{{diapo 2}}", ue_numero="2.11", ue_nom="Pharmaco & co", semestre="3", realise_par="Camille Exemple", date_acces="2026-12-01T09:05+01:00")
+        page, _ = muet(pdf.page_html, d)
         for present in ("UE 2.11 · Pharmaco &amp; co", "Camille Exemple", "1er décembre 2026 à 9 h 05"):
             self.assertIn(present, page)
 
@@ -326,6 +382,17 @@ class Adresses(AvecDossier):
         for f in self.tmp.rglob("*"):
             if f.is_file():
                 self.assertNotIn(b"secret-jeton", f.read_bytes())
+
+    def test_horodatages_d_un_extrait(self):
+        d = [{"t": t} for t in (0, 50, 130, 200, 700)]
+        self.assertEqual([x["t"] for x in recuperer.recadrer(d, 100, 300)], [0, 30, 100])
+        self.assertEqual(recuperer.recadrer(d), d)
+
+    def test_segments_d_un_extrait(self):
+        s = [[0, 213, 1000], [1000, 1300, 4000]]
+        self.assertEqual(recuperer.recadrer_segments(s), (0, None, s))
+        self.assertEqual(recuperer.recadrer_segments(s, 900, 200), (1112, 288, [[0, 1, 100], [100, 188, 200]]))
+        self.assertIsNone(recuperer.recadrer_segments(s, 5000, 10))
 
     def test_sous_titres(self):
         vtt = "WEBVTT\n\n1\n00:00:01.500 --> 00:00:04.000 align:start\n<v Prof>Bonjour &amp; bienvenue\n\n00:01:00.000 --> 00:01:02.000\nla suite\nici\n"

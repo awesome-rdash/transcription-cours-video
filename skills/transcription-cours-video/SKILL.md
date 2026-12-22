@@ -1,11 +1,13 @@
 ---
 name: transcription-cours-video
-description: Transcrit en local un cours vidéo ou audio (fichier, Panopto, Moodle, YouTube ou autre plateforme, une vidéo ou toute une liste) et en tire un texte rédigé fidèle avec les images des diapos, un résumé, la liste des corrections et un PDF. À utiliser dès que l'utilisateur donne un cours, une conférence, un amphi ou un webinaire enregistré, ou le lien d'une page de cours, et veut une transcription, des notes, un résumé, un polycopié ou « ce que dit le prof », même sans prononcer le mot transcription ; aussi pour savoir quels cours sont déjà faits, reprendre une transcription coupée ou refaire le PDF. Pas pour sous-titrer ou monter une vidéo.
+description: Transcrit en local tout contenu parlé enregistré (cours, conférence, webinaire, formation ou recommandations en vidéo, par exemple les premiers secours en équipe) depuis un fichier, YouTube, Panopto, Moodle ou une autre plateforme, une vidéo ou toute une liste, et en tire un texte rédigé fidèle avec les images des diapos, un résumé, la liste des corrections et un PDF. À utiliser dès que l'utilisateur donne une vidéo ou un audio de ce genre, ou le lien d'une page de cours ou d'une playlist, et veut une transcription, des notes, un résumé, un polycopié ou « ce que dit l'intervenant », même sans prononcer le mot transcription ; aussi pour savoir quelles vidéos sont déjà faites, reprendre une transcription coupée, trancher les passages douteux ou refaire le PDF. Pas pour sous-titrer ou monter une vidéo.
 ---
 
-# Transcription d'un cours vidéo
+# Transcription d'une vidéo parlée
 
-Produire des documents qui remplacent l'écoute du cours, pour un humain comme pour une IA. Deux qualités priment : **ne rien perdre** de ce que l'enseignant dit et **ne rien ajouter**. Un étudiant révisera dessus ; une dose devinée est pire qu'une dose marquée douteuse.
+Produire des documents qui remplacent l'écoute, pour un humain comme pour une IA. Deux qualités priment : **ne rien perdre** de ce que l'intervenant dit et **ne rien ajouter**. Quelqu'un apprendra ou agira d'après ce texte ; une dose devinée est pire qu'une dose marquée douteuse.
+
+« Cours » désigne ici tout contenu parlé : cours, conférence, vidéo YouTube, formation, recommandations. L'utilisateur n'est pas forcément étudiant, ni l'intervenant enseignant : reprendre leurs mots.
 
 Ce qui est mécanique est fait par les scripts de `scripts/`. Ne pas relire le cours entier à chaque étape : les scripts découpent, assemblent et contrôlent, Claude lit un lot à la fois.
 
@@ -19,9 +21,9 @@ python <skill>/scripts/environnement.py verifier
 
 - `"pret": true` : `<py>` est la valeur de `python`. Tous les autres scripts se lancent avec `<py>`.
 - Sinon, dire ce qui sera installé (environnement Python dans `~/.transcription-cours-video/`, environ 500 Mo, puis un modèle d'environ 1,6 Go au premier usage), **attendre l'accord**, puis `environnement.py installer`.
-- Carte NVIDIA présente sans `bibliotheques_nvidia` : proposer `installer --nvidia` (plus de 1 Go). Facultatif, le processeur suffit. Une fois installé, comparer avec `transcrire.py tester --appareil cpu` puis `cuda`, et garder le plus rapide dans les réglages.
+- Carte NVIDIA présente sans `bibliotheques_nvidia` : proposer `installer --nvidia` (plus de 1 Go). Facultatif, le processeur suffit ; à l'essai, une MX450 de 2 Go allait 3,5 fois plus vite. Une fois installé, comparer avec `transcrire.py tester --appareil cpu` puis `cuda`, et garder le plus rapide dans les réglages.
 
-`~/.transcription-cours-video/reglages.json` garde ce qui est propre à l'utilisateur, pour ne pas le redemander. Tout est facultatif : `etudiant`, `organisme`, `logo` (chemin d'une image), `diplome`, `annee_etude`, `annee_universitaire`, `semestre`, `dossier` (enregistrement par défaut), `appareil` (`cpu` ou `cuda`), `coeurs`, `lots`. Y écrire seulement ce que l'utilisateur a donné et accepté de garder.
+`~/.transcription-cours-video/reglages.json` garde ce qui est propre à l'utilisateur, pour ne pas le redemander. Tout est facultatif : `realise_par` (nom à mettre sur le PDF), `organisme`, `logo` (chemin d'une image), `diplome`, `annee_etude`, `annee_universitaire`, `semestre`, `dossier` (enregistrement par défaut), `appareil` (`cpu` ou `cuda`), `coeurs`, `lots`. Y écrire seulement ce que l'utilisateur a donné et accepté de garder.
 
 ## 1. Cadrer
 
@@ -30,12 +32,12 @@ Demander en une seule fois ce qui n'est pas déjà dit ou dans les réglages :
 - **Source** : fichier, page de cours, vidéo ou playlist.
 - **Ressource associée**, facultative : PDF, PPTX, notes, glossaire. Elle améliore nettement les termes techniques.
 - **Dossier d'enregistrement.**
-- **Droits** : a-t-il l'accord de l'enseignant ou de la plateforme, et à quelles conditions ? Noter la réponse telle quelle (`accord`, `partage`) et la respecter. Dire que l'audio est transcrit sur sa machine, mais que **le texte et les images des diapos sont lus par Claude, donc envoyés à Anthropic** : un accord « rien ne sort de chez toi » ne couvre pas cela.
+- **Droits** : a-t-il l'accord de l'intervenant, de l'auteur ou de la plateforme (ou une licence qui le permet), et à quelles conditions ? Noter la réponse telle quelle (`accord`, `partage`) et la respecter. Si le support porte une mention (« ne peut être reproduit ni diffusé… »), la signaler et l'ajouter à `partage`. Dire que l'audio est transcrit sur sa machine, mais que **le texte et les images des diapos sont lus par Claude, donc envoyés à Anthropic** : un accord « rien ne sort de chez toi » ne couvre pas cela.
 - **Audio et vidéo** : garder ou supprimer à la fin.
 - **PDF** : protégé par un mot de passe ou non.
-- **Page de garde** : enseignant, auteurs du support, établissement, diplôme, année, semestre, UE, type et numéro de séance. Lire d'abord la page du cours et la première page de la ressource, puis demander seulement ce qui manque. Une information inconnue reste vide, sa ligne disparaît ; ne jamais la deviner.
+- **Page de garde** : intervenant, auteurs du support, organisme, nom de la personne qui réalise le document ; pour un cours, aussi diplôme, année, semestre, UE, type et numéro de séance. Lire d'abord la page de la vidéo et la première page de la ressource, puis demander seulement ce qui manque et a un sens pour ce contenu : pas de semestre pour une conférence. Une information inconnue reste vide, sa ligne disparaît ; ne jamais la deviner.
 
-Plateforme avec compte : prévenir que l'adresse du flux audio passera par la conversation (elle peut s'ouvrir sans connexion). Si l'utilisateur ne le veut pas, suivre « Presse-papiers » dans `references/plateformes.md`.
+Plateforme avec compte : l'adresse directe du flux peut s'ouvrir sans connexion. Pour Panopto elle passe par le presse-papiers, sans que Claude la voie. Ailleurs, prévenir si elle doit passer par la conversation ; si l'utilisateur ne le veut pas, suivre « Presse-papiers » dans `references/plateformes.md`.
 
 ## 2. Lister et valider le périmètre
 
@@ -45,9 +47,9 @@ Lire `references/plateformes.md` pour toute source en ligne. Puis afficher la li
 <py> <skill>/scripts/recuperer.py lister <playlist YouTube | dossier> | <py> <skill>/scripts/cours.py lister
 ```
 
-Pour une plateforme lue dans le navigateur, donner à `cours.py lister` un tableau JSON `[{"titre", "date", "duree" (secondes), "lien"}]` sur l'entrée standard. Recopier le tableau obtenu dans la réponse : ✅ fait, 🟠 commencé, 🔴 pas encore fait.
+Pour une plateforme lue dans le navigateur, donner à `cours.py lister` un tableau JSON `[{"titre", "date", "duree" (secondes), "lien"}]` sur l'entrée standard. Recopier le tableau obtenu dans la réponse : ✅ fait (PDF compris), 🟠 commencé, 🔴 pas encore fait.
 
-S'il y a plusieurs vidéos, **demander lesquelles faire**, même si l'utilisateur a donné le lien de tout le cours. Annoncer ensuite la durée totale, le temps de calcul (environ 27 min par heure de cours sur un processeur courant, avant le test) et la place (environ 50 Mo par heure d'audio, 300 Mo à 1 Go par heure de vidéo). **Ne rien télécharger avant l'accord.**
+S'il y a plusieurs vidéos, **demander lesquelles faire**, même si l'utilisateur a donné le lien de tout le cours. Annoncer ensuite la durée totale, le temps de calcul (environ 27 min par heure de cours sur un processeur courant, avant le test) et la place (environ 50 Mo par heure d'audio, 150 Mo à 1 Go par heure de vidéo). **Ne rien télécharger avant l'accord.**
 
 ## 3. Récupérer
 
@@ -57,7 +59,7 @@ Un dossier par cours. Les informations connues vont sur l'entrée standard :
 <py> <skill>/scripts/cours.py creer <dossier d'enregistrement> <<'FIN'
 {"titre": "", "lien": "", "date_video": "AAAA-MM-JJ", "intervenant": "", "auteurs_support": [], "organisme": "",
  "diplome": "", "annee_etude": "", "annee_universitaire": "", "semestre": "", "ue_numero": "", "ue_nom": "",
- "type_seance": "CM", "numero_seance": "", "ressource": "nom et version", "accord": "", "partage": "", "etudiant": ""}
+ "type": "CM, conférence, formation...", "numero": "", "ressource": "nom et version", "accord": "", "partage": "", "realise_par": ""}
 FIN
 ```
 
@@ -73,12 +75,16 @@ Omettre les champs vides. `fichier` remplace `lien` pour un fichier local. `cour
 
 Ne jamais écrire l'adresse directe d'un flux dans un fichier ni dans un argument de commande : la passer sur l'entrée standard avec `-` comme source. Seul le lien de la page est gardé.
 
+Panopto se récupère en une fois avec `recuperer.py page`, voir `references/plateformes.md`.
+
 **Images des diapos** :
 
 - horodatages fournis par la plateforme : `diapos.py horodatages <cours> [vidéo]`, liste `[{"t", "titre", "texte"}]` sur l'entrée standard ;
 - sinon : `diapos.py detecter <cours> <vidéo>`. Trop ou trop peu de diapos : relancer avec un autre `--seuil` (plus bas, plus de diapos).
 
 Lire ensuite les planches `travail/planche-NN.png` (neuf diapos par image) et donner les titres manquants : `diapos.py titrer <cours>` avec `{"3": "Titre court", "7": null}`. `null` retire ce qui n'est pas une diapo (caméra, bureau, doublon). Titres courts, repris de la diapo. À finir avant l'étape 5, car les numéros sont ensuite figés.
+
+Sans diapos : pour une démonstration filmée, garder les images qui montrent un geste, un schéma ou un matériel. Si l'image n'apporte rien (intervenant face caméra), sauter cette étape ; le texte est alors découpé toutes les dix minutes.
 
 ## 4. Transcrire
 
@@ -108,20 +114,35 @@ Après une coupure, relancer la même commande : elle repart du dernier passage 
 
 Pour garder le même plan partout, décider d'abord des grandes parties (`##`) à partir des titres de `travail/diapos.json`. Au-delà de trois lots, et si des sous-agents sont disponibles, en confier un par lot, trois à la fois au plus. Donner à chacun : le chemin du lot, `references/redaction.md`, la liste des grandes parties avec leurs diapos, les termes du cours, `travail/ressource.md`. Son texte revient dans les fichiers, pas dans la conversation.
 
-## 6. Assembler et vérifier
+## 6. Vérifier
 
 ```
 <py> <skill>/scripts/cours.py completer <cours>      # {"redaction_modele": "...", "redaction_effort": "...", "manques": ["12:00-13:30 inaudible"]}
 <py> <skill>/scripts/parties.py controler <cours>
-<py> <skill>/scripts/parties.py assembler <cours>
 <py> <skill>/scripts/parties.py echantillon <cours>
+<py> <skill>/scripts/parties.py assembler <cours>
 ```
 
 - `redaction_modele` : le modèle qui a rédigé. `redaction_effort` : seulement si l'utilisateur ou la session l'indique.
 - `controler` : corriger tout ce qui est « À CORRIGER » ; examiner « À REGARDER », où un nombre absent de la source peut être une invention.
 - `echantillon` tire dix passages au hasard. Vérifier que chaque information se retrouve dans le lot rédigé, sans changement de sens, et que les paragraphes lus ne contiennent rien d'absent du lot source. De préférence par un sous-agent qui n'a pas rédigé. Une information perdue ou inventée : corriger, puis relire tout le lot concerné, car ce n'est probablement pas la seule.
 
-Puis le PDF :
+## 7. Faire trancher, puis générer le PDF
+
+Le PDF est la version finale : il ne se fait **qu'une fois chaque doute et chaque écart tranché par la personne qui le génère**. Le script le refuse sinon.
+
+1. `parties.py a-lever <cours>` liste les points numérotés. Ne garder que ce qui change un fait ou une conduite : une nuance de mots suit la diapo sans question (`references/redaction.md`). Les présenter tous en une fois, avec pour chacun la minute, le lien de la page, ce qui a été entendu, ce que dit la diapo ou la ressource, et les choix possibles. Proposer une lecture si elle est probable, en disant sur quoi elle repose, mais **ne jamais décider à la place de la personne**, même si la réponse paraît évidente.
+2. La personne réécoute, cherche ou répond. « Impossible à savoir » est une réponse : le passage est alors retiré, ou gardé avec la mention *(inaudible)*, comme elle le souhaite.
+3. Noter ses réponses, toutes ensemble car les numéros changent après chaque appel :
+
+```
+<py> <skill>/scripts/parties.py lever <cours> <<'FIN'
+{"1": "confirmé à l'écoute : 5 mg", "2": "garder l'oral et citer la diapo"}
+FIN
+```
+
+4. Mettre `NN.redige.md` et `NN.resume.md` en accord avec chaque décision et retirer les marques `[⚠ à vérifier, ...]` correspondantes.
+5. Générer. Le script relance le contrôle et l'assemblage :
 
 ```
 <py> <skill>/scripts/pdf.py <cours> [--proteger]
@@ -131,19 +152,19 @@ Puis le PDF :
 
 Regarder les deux premières pages du PDF, puis, si l'utilisateur a choisi de ne pas garder les médias, `cours.py nettoyer <cours>`.
 
-**Bilan** : les fichiers, le nombre de corrections, les passages à vérifier les plus importants (avec leur minute), les écarts avec la ressource, ce qui manque ou n'a pas pu être vérifié.
+**Bilan** : les fichiers, le nombre de corrections, les décisions prises, ce qui manque ou n'a pas pu être vérifié.
 
 ## Fichiers produits
 
 ```
 <cours>/
-  cours.pdf                page de garde, fiche technique, sommaire, résumé, cours, corrections
-  cours-redige.md          texte rédigé, avec les images
+  document.pdf             page de garde, fiche technique, sommaire, résumé, texte, corrections et décisions
+  texte-redige.md          texte rédigé, avec les images
   resume.md                liste à puces par partie
-  corrections.md           corrections, passages à vérifier, écarts avec la ressource
+  corrections.md           corrections, incertitudes, écarts avec la ressource, décisions
   transcription-brute.md   sortie de la reconnaissance vocale, jamais modifiée
   images/                  012_00-35-10_titre-court.png
   travail/                 données des scripts : reprise, lots, informations de la page de garde
 ```
 
-Ces documents contiennent le cours d'un tiers : ne pas les commiter, les publier ni les envoyer sans demande expresse de l'utilisateur et sans rappeler les conditions notées.
+Ces documents contiennent le travail d'un tiers : ne pas les commiter, les publier ni les envoyer sans demande expresse de l'utilisateur et sans rappeler les conditions notées.

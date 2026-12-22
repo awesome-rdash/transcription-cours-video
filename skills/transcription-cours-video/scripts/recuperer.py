@@ -3,6 +3,9 @@
     recuperer.py lister <url YouTube|dossier|fichier>       JSON, à donner à cours.py lister
     recuperer.py audio  <cours> <source> [--debut S --duree S]
     recuperer.py video  <cours> <source> [--debut S --duree S]
+    recuperer.py page   <cours> [--debut S --duree S]       tout d'un coup, depuis le presse-papiers :
+                                                             {"audio": url, "videos": [{"url", "segments"}],
+                                                              "diapos": [{"t", "titre", "texte"}]}
     recuperer.py sous-titres <cours> <fichier .vtt/.srt|url YouTube> [--langue fr]
 
 <source> : un fichier, une adresse YouTube, « - » (adresse d'un flux lue sur l'entrée
@@ -57,21 +60,54 @@ def lister(source):
     return videos
 
 
+def lire_presse_papiers(attendu):
+    """Lit le presse-papiers et le vide, seulement si c'est bien le contenu attendu."""
+    import tkinter
+    racine = tkinter.Tk()
+    racine.withdraw()
+    try:
+        contenu = racine.clipboard_get().strip()
+        if not contenu.startswith(attendu):
+            erreur("le presse-papiers ne contient pas ce qui était attendu : recliquer sur le bouton de la page.")
+        racine.clipboard_clear()
+        racine.clipboard_append(" ")
+        racine.update()
+        return contenu
+    except tkinter.TclError:
+        erreur("le presse-papiers est vide ou illisible.")
+    finally:
+        racine.destroy()
+
+
+def recadrer(diapos, debut=0, duree=None):
+    """Horodatages d'un extrait : la diapo déjà affichée au début est gardée, à 0."""
+    diapos = sorted(diapos, key=lambda d: d["t"])
+    avant = [d for d in diapos if d["t"] <= debut]
+    dedans = avant[-1:] + [d for d in diapos if d["t"] > debut and (duree is None or d["t"] < debut + duree)]
+    return [{**d, "t": round(max(d["t"] - debut, 0), 2)} for d in dedans]
+
+
+def recadrer_segments(segments, debut=0, duree=None):
+    """Un cours monté a une vidéo décalée par rapport à l'audio. Chaque segment dit
+    [début dans le cours, début dans la vidéo, fin dans le cours].
+    Rend (début et durée à prendre dans la vidéo, segments de l'extrait)."""
+    limite = float("inf") if duree is None else debut + duree
+    gardes = [[max(c, debut), v + max(debut - c, 0), min(f, limite)] for c, v, f in segments]
+    gardes = [x for x in gardes if x[2] > x[0]]
+    if not gardes:
+        return None
+    if not debut and duree is None:
+        return 0, None, gardes
+    v0 = max(min(v for _, v, _ in gardes) - 1, 0)
+    v1 = max(v + f - c for c, v, f in gardes)
+    return v0, v1 - v0, [[c - debut, v - v0, f - debut] for c, v, f in gardes]
+
+
 def lire_adresse(source):
     if source == "-":
         adresse = sys.stdin.readline().strip()
     elif source == "presse-papiers":
-        import tkinter
-        racine = tkinter.Tk()
-        racine.withdraw()
-        try:
-            adresse = racine.clipboard_get().strip()
-        except tkinter.TclError:
-            adresse = ""
-        racine.clipboard_clear()
-        racine.clipboard_append(" ")
-        racine.update()
-        racine.destroy()
+        adresse = lire_presse_papiers("https://")
     else:
         return source
     if not adresse.startswith("https://"):
@@ -79,7 +115,7 @@ def lire_adresse(source):
     return adresse
 
 
-def copier(source, dossier, genre, debut=0, duree=None):
+def copier(source, dossier, genre, debut=0, duree=None, nom=None):
     """Copie une piste sans la réencoder ; avec debut, l'extrait commence à 0."""
     import av
     options = {"reconnect": "1", "reconnect_streamed": "1"} if source.startswith("http") else {}
@@ -90,10 +126,11 @@ def copier(source, dossier, genre, debut=0, duree=None):
         # La plus large : un flux HLS propose souvent plusieurs tailles.
         piste = max(pistes, key=lambda p: p.codec_context.width) if genre == "video" else pistes[0]
         extension = ".m4a" if piste.codec_context.name == "aac" else ".mka" if genre == "audio" else ".mkv"
-        sortie = Path(dossier) / "travail" / (genre + extension)
+        sortie = Path(dossier) / "travail" / ((nom or genre) + extension)
         partiel = sortie.with_name(f"partiel-{sortie.name}")
         origine = (entree.start_time or 0) / 1e6
-        if debut:
+        # Un saut dans un flux HLS peut tomber sur la fin du flux : lire depuis le début.
+        if debut and "://" not in source:
             entree.seek(int((origine + debut) * 1e6))
         fin = 0
         with av.open(str(partiel), "w") as s:
@@ -187,7 +224,7 @@ def importer_sous_titres(dossier, source, langue):
 
 if __name__ == "__main__":
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument("action", choices=["lister", "audio", "video", "sous-titres"])
+    a.add_argument("action", choices=["lister", "audio", "video", "page", "sous-titres"])
     a.add_argument("cible")
     a.add_argument("source", nargs="?")
     a.add_argument("--debut", type=float, default=0)
@@ -197,27 +234,48 @@ if __name__ == "__main__":
     if a.action == "lister":
         print(json.dumps(lister(a.cible), ensure_ascii=False))
         sys.exit()
-    if not a.source or not (Path(a.cible) / "travail" / "infos.json").exists():
+    if not (a.source or a.action == "page") or not (Path(a.cible) / "travail" / "infos.json").exists():
         erreur("indiquer un dossier créé par cours.py, puis la source.")
     if a.action == "sous-titres":
         n, origine = importer_sous_titres(a.cible, a.source, a.langue)
         print(f"{n} passages importés, sous-titres {origine}.")
         sys.exit()
-    source = lire_adresse(a.source)
-    try:
-        if est_youtube(source):
-            if a.debut or a.duree:
-                erreur("pas d'extrait direct depuis YouTube : récupérer la vidéo, puis relancer sur le fichier.")
-            fichier, fin = telecharger_youtube(source, a.cible, a.action)
-        else:
-            if "://" not in source and not Path(source).is_file():
-                erreur(f"fichier introuvable : {source}")
-            fichier, fin = copier(source, a.cible, a.action, a.debut, a.duree)
-    except Exception as e:
-        # Les erreurs réseau citent l'adresse du flux : ne pas la laisser passer.
-        message = re.sub(r"https?://\S+", "<adresse masquée>", str(e).replace(source, "<adresse masquée>") if "://" in source else str(e))
-        erreur(f"{type(e).__name__} : {message}")
-    if a.action == "audio":
-        infos = Path(a.cible) / "travail" / "infos.json"
-        ecrire_json(infos, {**lire_json(infos), "duree": round(fin)})
-    print(f"{fichier.name} : {fichier.stat().st_size / 1e6:.0f} Mo, {fin / 60:.1f} min")
+    recu = {}
+    if a.action == "page":
+        recu = json.loads(lire_presse_papiers("{"))
+        sources = [("audio", recu["audio"], a.debut, a.duree)] if recu.get("audio") else []
+        videos = []
+        for v in recu.get("videos") or []:
+            if part := recadrer_segments(v["segments"], a.debut, a.duree):
+                sources.append((f"video-{len(videos) + 1}", v["url"], *part[:2]))
+                videos.append(part[2])
+        if not sources or not all(x[1].startswith("https://") for x in sources):
+            erreur("aucune adresse https:// reçue.")
+    else:
+        sources = [(a.action, lire_adresse(a.source), a.debut, a.duree)]
+    fichiers = {}
+    for nom, source, debut, duree in sources:
+        genre = nom.split("-")[0]
+        try:
+            if est_youtube(source):
+                if a.debut or a.duree:
+                    erreur("pas d'extrait direct depuis YouTube : récupérer la vidéo, puis relancer sur le fichier.")
+                fichier, fin = telecharger_youtube(source, a.cible, genre)
+            else:
+                if "://" not in source and not Path(source).is_file():
+                    erreur(f"fichier introuvable : {source}")
+                fichier, fin = copier(source, a.cible, genre, debut, duree, nom)
+        except Exception as e:
+            # Les erreurs réseau citent l'adresse du flux : ne pas la laisser passer.
+            message = str(e).replace(source, "<adresse masquée>") if "://" in source else str(e)
+            erreur(f"{nom}, {type(e).__name__} : " + re.sub(r"https?://\S+", "<adresse masquée>", message))
+        fichiers[nom] = fichier.name
+        if genre == "audio":
+            infos = Path(a.cible) / "travail" / "infos.json"
+            ecrire_json(infos, {**lire_json(infos), "duree": round(fin)})
+        print(f"{fichier.name} : {fichier.stat().st_size / 1e6:.0f} Mo, {fin / 60:.1f} min")
+    if recu:
+        diapos = recadrer([{k: d.get(k) for k in ("t", "titre", "texte")} for d in recu.get("diapos") or []], a.debut, a.duree)
+        ecrire_json(Path(a.cible) / "travail" / "horodatages.json", {
+            "videos": [{"fichier": fichiers[f"video-{i}"], "segments": s} for i, s in enumerate(videos, 1)], "diapos": diapos})
+        print(f"horodatages.json : {len(diapos)} changements de diapo, dont {sum(bool(d['texte']) for d in diapos)} avec texte")

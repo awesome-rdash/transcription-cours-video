@@ -14,6 +14,7 @@ import sys
 import time
 from datetime import datetime
 from pathlib import Path
+from types import SimpleNamespace
 
 from commun import MAISON, ecrire, ecrire_json, erreur, hms, lire_json, lire_jsonl
 
@@ -24,6 +25,23 @@ def point_de_reprise(passages):
     return passages[-1]["fin"] if passages else 0.0
 
 
+def en_phrases(segments):
+    """Coupe les passages de 30 s aux fins de phrase et aux silences, d'après l'heure de chaque mot."""
+    for segment in segments:
+        if not segment.words:
+            yield segment
+            continue
+        mots = []
+        for mot in segment.words:
+            if mots:
+                duree, fin = mots[-1].end - mots[0].start, mots[-1].word.strip()[-1:]
+                if mot.start - mots[-1].end > 1.5 or (fin in ".?!…" and duree > 4) or (fin in ",;:" and duree > 15) or duree > 25:
+                    yield SimpleNamespace(start=mots[0].start, end=mots[-1].end, text="".join(m.word for m in mots))
+                    mots = []
+            mots.append(mot)
+        yield SimpleNamespace(start=mots[0].start, end=mots[-1].end, text="".join(m.word for m in mots))
+
+
 def ecrire_au_fil(chemin, passages, decalage, suivi=None):
     """Ajoute les passages un par un, chacun écrit sur le disque avant le suivant."""
     n = 0
@@ -32,7 +50,7 @@ def ecrire_au_fil(chemin, passages, decalage, suivi=None):
             texte = p.text.strip()
             if not texte:
                 continue
-            ligne = {"debut": round(p.start + decalage, 2), "fin": round(p.end + decalage, 2), "texte": texte}
+            ligne = {"debut": round(float(p.start) + decalage, 2), "fin": round(float(p.end) + decalage, 2), "texte": texte}
             f.write(json.dumps(ligne, ensure_ascii=False) + "\n")
             f.flush()
             os.fsync(f.fileno())
@@ -80,8 +98,8 @@ def charger_modele(nom, appareil, reglages):
 
 
 def options(etat, reglages):
-    # Horodatages internes gardés : sans eux, un passage dure 30 s et déborde sur la diapo suivante.
-    return {"language": etat.get("langue"), "batch_size": reglages.get("lots", 4), "hotwords": etat.get("mots_donnes") or None, "without_timestamps": False}
+    # Heure de chaque mot plutôt que « without_timestamps=False », qui perdait 6 % des mots à l'essai.
+    return {"language": etat.get("langue"), "batch_size": reglages.get("lots", 4), "hotwords": etat.get("mots_donnes") or None, "word_timestamps": True}
 
 
 def materiel(appareil):
@@ -114,7 +132,7 @@ def tester(dossier, etat, appareil, reglages, debut):
     modele = charger_modele(etat["modele"], appareil, reglages)
     t = time.time()
     passages, infos = modele.transcribe(extrait, **options(etat, reglages))
-    for p in passages:
+    for p in en_phrases(passages):
         print(f"[{hms(debut + p.start)}] {p.text.strip()}")
     calcul = time.time() - t
     vitesse = len(extrait) / HZ / calcul
@@ -156,7 +174,7 @@ def lancer(dossier, etat, appareil, reglages):
             modele = charger_modele(etat["modele"], appareil, reglages)
             suite, infos = modele.transcribe(audio[int(depart * HZ):], **options(etat, reglages))
             etat["langue"] = infos.language
-            ecrire_au_fil(segments, suite, depart, suivi)
+            ecrire_au_fil(segments, en_phrases(suite), depart, suivi)
             etat["calcul_s"] = round(deja + time.time() - t)
             break
         except Exception as e:

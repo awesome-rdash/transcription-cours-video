@@ -1,8 +1,9 @@
-"""Met le cours en page : page de garde, fiche technique, sommaire, résumé, cours, corrections.
+"""Met en page : page de garde, fiche technique, sommaire, résumé, texte rédigé, corrections.
 
     pdf.py <cours> [--proteger]
 
-Imprime avec Chrome, Edge ou Chromium, sans fenêtre. Sans navigateur, laisse cours.html à imprimer.
+Refuse tant qu'un doute ou un écart n'a pas été tranché (parties.py a-lever).
+Imprime avec Chrome, Edge ou Chromium, sans fenêtre. Sans navigateur, laisse document.html à imprimer.
 --proteger : l'utilisateur tape un mot de passe dans une fenêtre. Il n'est ni affiché ni enregistré.
 """
 import argparse
@@ -18,7 +19,8 @@ from datetime import datetime
 from html import escape
 from pathlib import Path
 
-from commun import SKILL, ecrire, erreur, hms, lire_json, lire_jsonl
+from commun import SKILL, ecrire, erreur, hms, lire_json
+from parties import Cours, a_lever, assembler, controler
 
 MOIS = "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split()
 CSS = """
@@ -27,7 +29,7 @@ CSS = """
 * { box-sizing: border-box; }
 body { font: 10.5pt/1.5 "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: #1d2733; margin: 0; }
 a { color: #0f5c7a; text-decoration: none; overflow-wrap: anywhere; }
-.garde { page: garde; height: 296mm; padding: 24mm 22mm 20mm 32mm; border-left: 10mm solid #0f5c7a; display: flex; flex-direction: column; }
+.garde { page: garde; height: 296.9mm; padding: 24mm 22mm 20mm 32mm; border-left: 10mm solid #0f5c7a; display: flex; flex-direction: column; }
 .garde .organisme { font-size: 15pt; font-weight: 600; } .garde .diplome { font-size: 11.5pt; color: #51606f; margin-top: 1.5mm; }
 .garde img { max-height: 22mm; max-width: 70mm; margin-bottom: 6mm; display: block; }
 .garde .centre { margin: auto 0; } .garde .ue { font-size: 13pt; color: #0f5c7a; font-weight: 600; margin-bottom: 5mm; }
@@ -35,7 +37,7 @@ a { color: #0f5c7a; text-decoration: none; overflow-wrap: anywhere; }
 .garde .bas { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm 10mm; border-top: .4mm solid #c9d3dc; padding-top: 7mm; }
 .garde .bas span { display: block; font-size: 9pt; color: #51606f; } .garde .bas b { font-size: 12pt; font-weight: 600; }
 section { break-before: page; }
-h2.section { font-size: 20pt; margin: 0 0 6mm; color: #0f5c7a; }
+section h2.section { font-size: 20pt; margin: 0 0 6mm; padding: 0; border: 0; color: #0f5c7a; }
 .fiche h3 { font-size: 11.5pt; color: #0f5c7a; margin: 5mm 0 1.5mm; break-after: avoid; }
 .fiche dl { display: grid; grid-template-columns: 46mm 1fr; gap: 1mm 4mm; margin: 0; font-size: 9.5pt; line-height: 1.4; }
 .fiche dt { color: #51606f; } .fiche dd { margin: 0; } .avertissement { font-size: 8.5pt; color: #51606f; margin-top: 3mm; line-height: 1.4; }
@@ -45,8 +47,8 @@ h2.section { font-size: 20pt; margin: 0 0 6mm; color: #0f5c7a; }
 .contenu h3 { font-size: 11.5pt; margin: 6mm 0 2mm; break-after: avoid; } .contenu p { margin: 0 0 2.5mm; }
 .contenu p:has(> img) { break-after: avoid; } .contenu img { max-width: 120mm; max-height: 72mm; border: .3mm solid #c9d3dc; display: block; }
 .contenu ul, .contenu ol { margin: 0 0 3mm; padding-left: 6mm; }
-table { border-collapse: collapse; width: 100%; font-size: 8.5pt; } th, td { border: .3mm solid #c9d3dc; padding: 1.2mm 2mm; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
-th { background: #eef3f6; } tr { break-inside: avoid; }
+table { border-collapse: collapse; width: 100%; font-size: 8.5pt; } th, td { border: .3mm solid #c9d3dc; padding: 1.2mm 2mm; text-align: left; vertical-align: top; overflow-wrap: break-word; }
+th { background: #eef3f6; white-space: nowrap; } tr { break-inside: avoid; }
 """
 
 
@@ -96,8 +98,8 @@ def garde(i, dossier):
     e = lambda k: escape(str(i.get(k) or ""))
     logo = Path(i["logo"]).expanduser() if i.get("logo") else None
     ue = " · ".join(x for x in [f"UE {e('ue_numero')}" if i.get("ue_numero") else "", e("ue_nom")] if x)
-    seance = " ".join(x for x in [e("type_seance"), e("numero_seance")] if x)
-    faits = [("Enseignant", e("intervenant")), ("Année universitaire", e("annee_universitaire")), ("Semestre", e("semestre")),
+    seance = " ".join(x for x in [e("type"), e("numero")] if x)
+    faits = [("Intervenant", e("intervenant")), ("Année universitaire", e("annee_universitaire")), ("Semestre", e("semestre")),
              ("Date de la vidéo", escape(date_fr(i.get("date_video")) or "")), ("Durée", hms(i["duree"]) if i.get("duree") else "")]
     return f"""<div class="garde"><div>
 {f'<img src="{integrer(logo)}" alt="">' if logo and logo.is_file() else ''}
@@ -114,9 +116,9 @@ def fiche(i, t, credits, corrections):
     auteurs = ", ".join(auteurs) if isinstance(auteurs, list) else auteurs
     manques = i.get("manques") or []
     return f"""<section class="fiche"><h2 class="section">Fiche technique</h2>
-<div class="alerte">Texte produit par une IA à partir de l'enregistrement, non relu par l'enseignant.
-{compte('correction')} correction(s), {compte('doute')} passage(s) à vérifier, {compte('ecart')} écart(s) avec la ressource : voir la fin du document.</div>
-{lignes("Source", [("Cours récupéré depuis", lien(i.get('lien')) or e(i.get('fichier') and Path(i['fichier']).name)), ("Par", e(i.get('etudiant'))), ("Accès le", e(date_fr(i.get('date_acces')))), ("Ressource associée", e(i.get('ressource'))), ("Parties manquantes", e(' ; '.join(manques) if isinstance(manques, list) else manques))])}
+<div class="alerte">Texte produit par une IA à partir de l'enregistrement, non relu par l'intervenant.
+{compte('correction')} correction(s) de la transcription. {compte('doute') + compte('ecart')} incertitude(s) ou écart(s), tous tranchés par {e(i.get('realise_par')) or 'la personne qui a réalisé ce document'} : voir la fin du document.</div>
+{lignes("Source", [("Vidéo récupérée depuis", lien(i.get('lien')) or e(i.get('fichier') and Path(i['fichier']).name)), ("Par", e(i.get('realise_par'))), ("Accès le", e(date_fr(i.get('date_acces')))), ("Ressource associée", e(i.get('ressource'))), ("Parties manquantes", e(' ; '.join(manques) if isinstance(manques, list) else manques))])}
 {lignes("Droits", [("Intervenant", e(i.get('intervenant'))), ("Auteurs du support", e(auteurs)), ("Organisme", e(i.get('organisme'))), ("Accord", e(i.get('accord'))), ("Partage", e(i.get('partage') or 'usage personnel, ne pas diffuser'))])}
 {lignes("Transcription audio", [("Logiciel", e(t.get('logiciel'))), ("Modèle", e(t.get('modele'))), ("Langue", e(t.get('langue'))), ("Machine", e(t.get('materiel'))), ("Temps de calcul", f"{t['calcul_s'] / 60:.0f} min" if t.get('calcul_s') else ''), ("Faite le", e(date_fr(t.get('date')))), ("Volume", f"{t['mots']} mots" if t.get('mots') else '')])}
 {lignes("Rédaction et résumé", [("Modèle d'IA", e(i.get('redaction_modele'))), ("Niveau d'effort", e(i.get('redaction_effort')))])}
@@ -126,22 +128,23 @@ def fiche(i, t, credits, corrections):
 
 def page_html(dossier):
     dossier = Path(dossier)
-    infos = lire_json(dossier / "travail" / "infos.json")
-    if infos is None:
-        erreur("indiquer un dossier créé par cours.py.")
-    if absents := [f for f in ("cours-redige.md", "resume.md", "corrections.md") if not (dossier / f).exists()]:
-        erreur("lancer d'abord parties.py assembler. Il manque : " + ", ".join(absents))
-    corrections = [c for f in sorted((dossier / "travail" / "lots").glob("*.corrections.jsonl")) for c in lire_jsonl(f)]
+    c = Cours(dossier)
+    if points := a_lever(c):
+        erreur(f"{len(points)} doute(s) ou écart(s) à trancher avant le PDF : voir « parties.py a-lever ».")
+    if not controler(c):
+        erreur("le contrôle signale des points à corriger : aucun PDF créé.")
+    assembler(c)
+    infos, corrections = c.infos, c.corrections()
     sections, sommaire = [], []
-    for nom, titre in (("resume", "Résumé"), ("cours-redige", "Cours rédigé"), ("corrections", "Corrections et passages à vérifier")):
+    for nom, titre in (("resume", "Résumé"), ("texte-redige", "Texte rédigé"), ("corrections", "Corrections et décisions")):
         contenu, toc = rendre(corps(dossier / f"{nom}.md"), dossier, nom)
         sections.append(f'<section class="contenu" id="{nom}"><h2 class="section">{titre}</h2>{contenu}</section>')
-        sommaire.append(f'<li><a href="#{nom}"><b>{titre}</b></a>{toc if nom == "cours-redige" else ""}</li>')
+        sommaire.append(f'<li><a href="#{nom}"><b>{titre}</b></a>{toc if nom == "texte-redige" else ""}</li>')
     return f"""<!DOCTYPE html><html lang="{escape(infos.get('langue_document') or 'fr')}"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'">
 <title>{escape(infos['titre'])}</title><style>{CSS}</style></head><body>
 {garde(infos, dossier)}
-{fiche(infos, lire_json(dossier / 'travail' / 'transcription.json', {}), lire_json(SKILL / 'credits.json'), corrections)}
+{fiche(infos, c.transcription, lire_json(SKILL / 'credits.json'), corrections)}
 <section class="sommaire"><h2 class="section">Sommaire</h2><ul>{''.join(sommaire)}</ul></section>
 {''.join(sections)}</body></html>
 """
@@ -204,20 +207,20 @@ if __name__ == "__main__":
     if a.proteger and not mdp:
         erreur("pas de mot de passe donné : aucun PDF créé.")
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
-        html, brut = Path(tmp) / "cours.html", Path(tmp) / "cours.pdf"
+        html, brut = Path(tmp) / "document.html", Path(tmp) / "document.pdf"
         ecrire(html, contenu)
         programme = navigateur()
         if not programme or not imprimer(html, brut, programme):
             if a.proteger:
                 erreur("impression impossible (Chrome, Edge ou Chromium nécessaire) : aucun PDF protégé créé.")
-            ecrire(dossier / "cours.html", contenu)
-            print("Pas de navigateur utilisable : ouvrir cours.html et l'imprimer en PDF.")
+            ecrire(dossier / "document.html", contenu)
+            print("Pas de navigateur utilisable : ouvrir document.html et l'imprimer en PDF.")
             sys.exit()
         try:
             if mdp:
-                chiffrer(brut, dossier / "cours.pdf", mdp)
+                chiffrer(brut, dossier / "document.pdf", mdp)
             else:
-                shutil.copyfile(brut, dossier / "cours.pdf")
+                shutil.copyfile(brut, dossier / "document.pdf")
         except PermissionError:
-            erreur("cours.pdf est ouvert dans un autre programme : le fermer, puis relancer.")
-    print(f"cours.pdf écrit{', protégé par mot de passe' if mdp else ''} ({(dossier / 'cours.pdf').stat().st_size / 1e6:.1f} Mo).")
+            erreur("document.pdf est ouvert dans un autre programme : le fermer, puis relancer.")
+    print(f"document.pdf écrit{', protégé par mot de passe' if mdp else ''} ({(dossier / 'document.pdf').stat().st_size / 1e6:.1f} Mo).")

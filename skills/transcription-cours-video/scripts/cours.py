@@ -16,9 +16,9 @@ from pathlib import Path
 from commun import MAISON, ecrire_json, erreur, hms, lire_json, slug
 
 REGISTRE = MAISON / "registre.json"
-FICHIERS = ["transcription-brute.md", "cours-redige.md", "resume.md", "corrections.md"]
+FICHIERS = ["transcription-brute.md", "texte-redige.md", "resume.md", "corrections.md", "document.pdf"]
 # Repris d'un cours à l'autre depuis reglages.json, pour ne pas les redemander.
-REPRIS = ["etudiant", "organisme", "logo", "diplome", "annee_etude", "annee_universitaire", "semestre"]
+REPRIS = ["realise_par", "organisme", "logo", "diplome", "annee_etude", "annee_universitaire", "semestre"]
 
 
 def identifiant(video):
@@ -40,7 +40,7 @@ def identifiant(video):
 
 
 def statut(ident, registre):
-    """Lu sur le disque : un cours dont les fichiers ont disparu n'est plus « fait »."""
+    """Lu sur le disque : fait seulement si tous les fichiers sont encore là, PDF compris."""
     dossier = registre.get(ident, {}).get("dossier")
     if dossier and all((Path(dossier) / f).exists() for f in FICHIERS):
         return "✅"
@@ -84,7 +84,7 @@ def creer(racine, infos):
 
 def nettoyer(dossier):
     """Ne touche qu'aux médias que le skill a lui-même mis dans travail/."""
-    retires = [f for motif in ("audio.*", "video.*") for f in (Path(dossier) / "travail").glob(motif)]
+    retires = [f for motif in ("audio.*", "video.*", "video-*.*") for f in (Path(dossier) / "travail").glob(motif)]
     for f in retires:
         f.unlink()
     return [f.name for f in retires]

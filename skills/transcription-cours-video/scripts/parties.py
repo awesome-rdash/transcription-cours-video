@@ -1,11 +1,14 @@
 """Découpe la transcription, assemble et contrôle les documents rédigés.
 
     parties.py decouper    <cours> [--mots 1800]   transcription-brute.md et travail/lots/NN.md
-    parties.py assembler   <cours>                 cours-redige.md, resume.md, corrections.md
+    parties.py assembler   <cours>                 texte-redige.md, resume.md, corrections.md
     parties.py controler   <cours>                 diapos, liens, marques, chiffres
+    parties.py a-lever     <cours>                 doutes et écarts que la personne doit trancher
+    parties.py lever       <cours> < {"1": "décision", ...}   note ses décisions
     parties.py echantillon <cours> [--n 10]        passages au hasard, à retrouver dans le texte rédigé
 """
 import argparse
+import json
 import random
 import re
 import sys
@@ -16,7 +19,7 @@ from commun import ecrire, erreur, hms, lire_json, lire_jsonl
 FIN_ENTETE = "\n---\n\n"
 MARQUE = re.compile(r"\{\{diapo (\d+)\}\}")
 DOUTE = re.compile(r"\[⚠ à vérifier, ([\d:]+)\]")
-TYPES = {"correction": "Corrections", "doute": "Passages à vérifier", "ecart": "Écarts avec la ressource"}
+TYPES = {"correction": "Corrections", "doute": "Incertitudes", "ecart": "Écarts avec la ressource"}
 NOMBRES = {m: str(n) for n, m in enumerate(
     "zéro un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize".split())}
 NOMBRES |= {"une": "1", "vingt": "20", "trente": "30", "quarante": "40", "cinquante": "50", "soixante": "60", "cent": "100", "mille": "1000"}
@@ -52,7 +55,7 @@ def entete(infos, transcription, nature):
     modele = " ".join(x for x in [transcription.get("logiciel"), transcription.get("modele")] if x)
     redaction = " ".join(x for x in [infos.get("redaction_modele"), infos.get("redaction_effort")] if x)
     lignes = [
-        ("Cours", infos.get("titre")), ("Enseignant", infos.get("intervenant")), ("Date de la vidéo", infos.get("date_video")),
+        ("Titre", infos.get("titre")), ("Intervenant", infos.get("intervenant")), ("Date de la vidéo", infos.get("date_video")),
         ("Durée", hms(infos["duree"]) if infos.get("duree") else None), ("Page de la vidéo", infos.get("lien")),
         ("Transcription", " · ".join(x for x in [(transcription.get("date") or "")[:10], modele] if x)),
         ("Rédaction", redaction if nature != "Transcription brute" else None), ("Partage", infos.get("partage")),
@@ -141,9 +144,9 @@ def tableau_corrections(corrections):
         if not lignes:
             blocs.append("Aucun.\n")
             continue
-        blocs.append("| Moment | Sujet | Entendu | Retenu | Justification |\n|---|---|---|---|---|")
+        blocs.append("| Moment | Sujet | Entendu | Retenu | Justification | Décision |\n|---|---|---|---|---|---|")
         for x in lignes:
-            cases = [hms(x["t"]), *(str(x.get(k) or "").replace("|", "\\|").replace("\n", " ") for k in ("sujet", "origine", "correction", "justification"))]
+            cases = [hms(x["t"]), *(str(x.get(k) or "").replace("|", "\\|").replace("\n", " ") for k in ("sujet", "origine", "correction", "justification", "decision"))]
             blocs.append("| " + " | ".join(cases) + " |")
         blocs.append("")
     return "\n".join(blocs)
@@ -162,12 +165,34 @@ def assembler(c):
         redige = remplacer_marques(redige, c.diapos)
     except ValueError as e:
         erreur(str(e))
-    legende = "🗣 : dit à l'oral, absent de la diapo. Sans marque : figure aussi sur la diapo. ⚠ : à vérifier dans la vidéo.\n\n"
-    ecrire(c.dossier / "cours-redige.md", entete(c.infos, c.transcription, "Cours rédigé") + legende + redige)
+    # Sans image de diapo, la distinction oral / diapo n'a pas de sens.
+    legende = "" if not any(d.get("image") for d in c.diapos) else "🗣 : la suite du paragraphe ou de la puce n'est dite qu'à l'oral. Sans marque : figure aussi sur la diapo.\n\n"
+    if a_lever(c):
+        legende += "⚠ : à vérifier dans la vidéo.\n\n"
+    ecrire(c.dossier / "texte-redige.md", entete(c.infos, c.transcription, "Texte rédigé") + legende + redige)
     resume = joindre(f.read_text(encoding="utf-8-sig") for f in c.morceaux("resume.md"))
     ecrire(c.dossier / "resume.md", entete(c.infos, c.transcription, "Résumé") + resume)
     ecrire(c.dossier / "corrections.md", entete(c.infos, c.transcription, "Corrections") + tableau_corrections(corrections))
-    print("Écrits : cours-redige.md, resume.md, corrections.md")
+    print("Écrits : texte-redige.md, resume.md, corrections.md")
+
+
+def a_lever(c):
+    """Doutes et écarts sans décision, dans l'ordre du cours : leur numéro sert à y répondre."""
+    return [x for x in c.corrections() if x["type"] in ("doute", "ecart") and not x.get("decision")]
+
+
+def lever(c, decisions):
+    ouverts = a_lever(c)
+    for numero, decision in decisions.items():
+        if not (numero.isdigit() and 1 <= int(numero) <= len(ouverts)) or not str(decision).strip():
+            erreur(f"point {numero} inconnu ou décision vide : rien n'est noté.")
+    choisis = {json.dumps(ouverts[int(n) - 1], sort_keys=True): str(d).strip() for n, d in decisions.items()}
+    for f in c.morceaux("corrections.jsonl"):
+        lignes = lire_jsonl(f)
+        if any(json.dumps(x, sort_keys=True) in choisis for x in lignes):
+            lignes = [{**x, "decision": choisis[json.dumps(x, sort_keys=True)]} if json.dumps(x, sort_keys=True) in choisis else x for x in lignes]
+            ecrire(f, "".join(json.dumps(x, ensure_ascii=False) + "\n" for x in lignes))
+    return len(ouverts) - len(choisis)
 
 
 def nombres(texte):
@@ -188,15 +213,15 @@ def controler(c):
         mots_redige += len(texte.split())
         vues += [int(n) for n in MARQUE.findall(texte)]
         corrections = lire_jsonl(corr)
-        doutes = {hms(x["t"]) for x in corrections if x["type"] == "doute"}
+        doutes = {hms(x["t"]) for x in corrections if x["type"] == "doute" and not x.get("decision")}
         marques = set(DOUTE.findall(texte))
         if mal := [m for m in re.findall(r"\[⚠[^\]]*\]", texte) if not DOUTE.fullmatch(m)]:
             erreurs.append(f"{redige.name} : marques mal écrites {mal}")
         if seuls := marques ^ doutes:
-            erreurs.append(f"{redige.name} : doutes d'un seul côté (texte ou corrections) : {sorted(seuls)}")
+            erreurs.append(f"{redige.name} : marques ⚠ sans doute ouvert, ou doutes ouverts sans marque : {sorted(seuls)}")
         sans_marques = DOUTE.sub("", MARQUE.sub("", texte))
         source_nette = re.sub(r"^(## .*|image : .*|# Lot .*)$|^\[[\d:]+\]", "", source, flags=re.M)
-        justifies = nombres(" ".join(str(x.get(k) or "") for x in corrections for k in ("origine", "correction")))
+        justifies = nombres(" ".join(str(x.get(k) or "") for x in corrections for k in ("origine", "correction", "decision")))
         titres = nombres(" ".join(d.get("titre") or "" for d in c.diapos))
         if ajoutes := nombres(sans_marques) - nombres(source_nette) - justifies - titres:
             a_voir.append(f"{redige.name} : nombres absents de la source : {sorted(ajoutes)}")
@@ -235,7 +260,7 @@ def echantillon(c, n, graine):
 
 if __name__ == "__main__":
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument("action", choices=["decouper", "assembler", "controler", "echantillon"])
+    a.add_argument("action", choices=["decouper", "assembler", "controler", "a-lever", "lever", "echantillon"])
     a.add_argument("dossier")
     a.add_argument("--mots", type=int, default=1800)
     a.add_argument("--n", type=int, default=10)
@@ -248,5 +273,12 @@ if __name__ == "__main__":
         assembler(c)
     elif a.action == "controler":
         sys.exit(0 if controler(c) else 1)
+    elif a.action == "a-lever":
+        points = a_lever(c)
+        for n, x in enumerate(points, 1):
+            print(f"{n}. [{hms(x['t'])}] {'Doute' if x['type'] == 'doute' else 'Écart'} ({x.get('sujet') or 'autre'}) : entendu « {x['origine']} ». {x.get('justification') or ''}")
+        print(f"{len(points)} point(s) à trancher.")
+    elif a.action == "lever":
+        print(f"Décisions notées. Reste {lever(c, json.load(sys.stdin))} point(s) à trancher. Mettre le texte rédigé en accord, puis relancer « controler ».")
     else:
         echantillon(c, a.n, a.graine)
