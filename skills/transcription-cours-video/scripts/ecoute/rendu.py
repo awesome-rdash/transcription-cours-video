@@ -1,6 +1,6 @@
 """Un bloc de texte rédigé, mis en forme pour la page d'écoute."""
 
-from mise_en_page import rendre
+from pdf.contenu import rendre
 from redaction.marques import DOUTE
 
 

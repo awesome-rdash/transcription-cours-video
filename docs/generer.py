@@ -2,8 +2,8 @@
 
 <python de l'environnement du skill> docs/generer.py
 
-Les étapes, les repères et les avertissements viennent de la notice du PDF (mise_en_page.py), l'usage des scripts
-de leur docstring. Le reste s'écrit ici. Un test vérifie que index.html est à jour.
+Les étapes, les repères et les avertissements viennent de la notice du PDF (scripts/pdf/), l'usage des scripts
+de leur docstring. Le reste est dans textes.py. Un test vérifie que index.html est à jour.
 """
 
 import ast

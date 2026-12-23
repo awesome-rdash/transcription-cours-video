@@ -2,7 +2,7 @@
 @page {
   size: A4;
   margin: 16mm 16mm 18mm;
-  @bottom-left { /* texte écrit par mise_en_page.py */
+  @bottom-left { /* texte écrit par scripts/pdf/pied.py */
     width: 150mm;
     white-space: pre-line;
     font: 8pt/1.4 "Segoe UI", Arial, sans-serif;
