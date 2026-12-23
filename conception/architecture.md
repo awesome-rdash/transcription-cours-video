@@ -1,0 +1,103 @@
+# Architecture du skill
+
+Pour l'agent de conception. `<skill>` est `skills/transcription-cours-video/`.
+
+## Vue d'ensemble
+
+```
+<skill>/
+  SKILL.md        sommaire lu à chaque usage : but, règles jamais négociables, tableau des étapes
+  etapes/         une étape = un fichier, lu au moment de la faire
+  references/     lu seulement quand une étape y renvoie
+  scripts/        ce qui est mécanique
+  assets/         style, icônes, page d'écoute
+  credits.json    version et crédits affichés dans le PDF
+conception/       ces consignes, hors du skill : l'agent de génération ne les lit pas
+docs/             documentation visuelle, écrite par docs/generer.py
+tests/            un fichier de tests par domaine
+```
+
+## Consignes (`.md` du skill)
+
+| Dossier | Contenu | Lu par |
+|---|---|---|
+| `SKILL.md` | but, « ne jamais modifier le skill », démarrer, règles jamais négociables, tableau étape, fichier, scripts | l'agent, toujours |
+| `etapes/N-nom.md` | le déroulé d'une étape : commandes, ordre, ce qu'on dit à la personne | l'agent, à l'étape N |
+| `references/questions.md`, `installation.md`, `reecrire-un-cours.md`, `sources-externes.md` | un sujet annexe | l'agent, sur renvoi |
+| `references/relecture-complete.md` | consigne du sous-agent Opus qui relit | le sous-agent |
+| `references/redaction/` | consigne du sous-agent qui rédige un lot, à lire en entier, dans l'ordre | le sous-agent |
+| `references/plateformes/` | une plateforme par fichier | l'agent, selon la source |
+| `references/formats/` | contrats de données : `reglages.json`, `infos.json`, `corrections.jsonl`, dossier du cours | l'agent et le concepteur |
+
+Règles :
+
+- Un fichier donné à un sous-agent se suffit : le sous-agent ne voit pas `SKILL.md`.
+- Un format de fichier se décrit dans `references/formats/`, nulle part ailleurs. Le script qui lit ce fichier suit ce texte.
+- Une règle dont l'oubli abîme le document (relecture complète, décisions de la personne) a aussi un refus dans un script : `scripts/cours/verrous.py`. Une consigne seule peut être sautée.
+- Le texte des consignes a été réglé par l'expérience. Pour le changer, voir `recettes/modifier-une-consigne.md`.
+
+## Scripts
+
+```
+scripts/
+  N-verbe-objet.py   point d'entrée de l'étape N
+  socle/             sans connaissance du métier
+  cours/             le dossier d'un cours, lu par tous les domaines
+  environnement/     étape 0 : Python, paquets, carte graphique
+  recuperation/      étape 1 : audio, vidéo, sous-titres, documents
+  diapos/            étape 2 : détection, images, support projeté
+  transcription/     étape 3 : reconnaissance vocale, reprise, relecture d'un passage
+  redaction/         étapes 4 à 6 : lots, contrôles, assemblage, décisions
+  ecoute/            étape 6 : page d'écoute et report des corrections
+  pdf/               étape 7 : HTML, notice, impression, mot de passe
+  livraison/         étape 8 : copie des fichiers finaux, nettoyage
+```
+
+Chaque dossier a un `__init__.py` vide. Sans lui, un paquet installé du même nom (`pdf`, par exemple) passerait devant.
+
+### Point d'entrée
+
+Un script numéroté contient son aide (la docstring), ses arguments et les appels. Aucune logique : elle est dans le dossier du domaine. 80 lignes au plus.
+
+- Son nom et ses options sont une interface : les consignes, la documentation et les habitudes en dépendent. Ne pas les changer sans le décider (`conception/decisions/`).
+- Sa docstring est lue par `docs/generer.py`. Forme d'une ligne de commande : `N-nom.py commande <cours> [--option]`, puis au moins deux espaces, puis l'explication.
+- Il n'importe jamais un autre point d'entrée.
+
+### Couches
+
+Un fichier n'importe que plus bas que lui :
+
+1. `socle/` : bibliothèque standard seulement. `0-installer-environnement.py` tourne avant que l'environnement existe.
+2. `cours/` : `socle`.
+3. domaines : `socle`, `cours`, et un domaine d'une étape antérieure (`pdf` lit `redaction`, `ecoute` lit `pdf.contenu`). Jamais de cycle.
+4. points d'entrée.
+
+Les bibliothèques lourdes (`av`, `fitz`, `markdown`, `faster_whisper`, `numpy`) s'importent dans la fonction qui s'en sert. Importer un module ne doit rien coûter : les tests et `verifier` tournent sans elles.
+
+### Où ranger
+
+| Quoi | Où |
+|---|---|
+| lire ou écrire un fichier, horodatage, nom de fichier sûr, message d'erreur | `socle/` |
+| ce qu'est un cours : dossier, parties, lots, corrections, relecture humaine, refus avant PDF, registre | `cours/` |
+| un contrôle du texte rédigé | `redaction/controles/`, un fichier par contrôle, inscrit dans `ensemble.py` |
+| une partie du PDF | `pdf/`, un fichier par partie |
+| la description des étapes et des repères, reprise par la notice du PDF et par `docs/` | `pdf/etapes.py`, `pdf/reperes.py` |
+| une plateforme | `recuperation/<plateforme>.py` et `references/plateformes/<plateforme>.md` |
+
+Un module fait 200 lignes au plus. Au-delà, il porte deux sujets : le couper.
+
+## Assets
+
+```
+assets/
+  icones/    un fichier .svg par encadré
+  pdf/       document.css
+  ecoute/    ecoute.html, ecoute.css, modules JavaScript de la page
+```
+
+## Tests
+
+`tests/test_<domaine>.py` pour chaque dossier de `scripts/`, `tests/outils.py` pour ce que les tests partagent, `tests/test_depot.py` pour les règles de ce fichier : tailles, noms interdits, couches, chemins cités dans les consignes, scripts cités dans `SKILL.md` et dans `pdf/etapes.py`.
+
+Un test qui échoue dans `test_depot.py` signale une règle d'architecture rompue. Corriger le rangement, pas le test.

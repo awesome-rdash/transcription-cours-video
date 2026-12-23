@@ -1,0 +1,34 @@
+# Vérifier une modification du skill
+
+À lancer depuis la racine du dépôt, avec le Python de l'environnement du skill (`<py>`) :
+`~/.transcription-cours-video/venv/Scripts/python` sous Windows, `~/.transcription-cours-video/venv/bin/python` ailleurs.
+
+## Toujours
+
+```
+<py> -m unittest discover -s tests
+uvx ruff check
+uvx ruff format --check
+```
+
+Les tests tournent sans réseau ni modèle. `tests/test_depot.py` vérifie les règles de `conception/architecture.md`.
+
+## Selon ce qui a changé
+
+| Changement | À faire |
+|---|---|
+| notice du PDF, icône, crédits, aide d'un script | `<py> docs/generer.py`, puis commiter `docs/index.html`. Un test signale une page périmée. |
+| mise en page du PDF | `<py> <skill>/scripts/7-creer-pdf.py <cours d'essai>`, regarder les deux premières pages, une page avec un encadré, la notice. |
+| page d'écoute | `<py> <skill>/scripts/6-ecouter-et-corriger.py ouvrir <cours d'essai>` : lecture, correction d'un bloc, réponse à un doute, « J'ai fini », puis `reprendre`. |
+| consigne (`SKILL.md`, `etapes/`, `references/`) | relire le fichier seul, comme l'agent qui ne connaît rien d'autre. Si elle va à un sous-agent, vérifier qu'elle se suffit. |
+| comportement visible par l'utilisateur | `README.md`. |
+
+Les cours d'essai sont dans `essais/`, jamais versionné : ce sont des contenus de tiers. Travailler sur une copie.
+
+## Version
+
+La même dans `.claude-plugin/plugin.json` et `<skill>/credits.json` (un test le vérifie). La monter quand le comportement ou les consignes changent.
+
+## Ce que les tests ne couvrent pas
+
+Une transcription réelle de bout en bout, avec Whisper et un agent de génération qui suit `SKILL.md`. Avant de publier une version qui touche au déroulé, la faire sur une vidéo courte.
