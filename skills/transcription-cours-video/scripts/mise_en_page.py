@@ -122,6 +122,7 @@ def fiche(infos, transcription, credits, corrections):
             "Partage": info("partage") or "usage personnel, ne pas diffuser",
         },
         "Transcription audio": {
+            "Mode": info("mode"),
             "Logiciel": releve("logiciel"),
             "Modèle": releve("modele"),
             "Langue": releve("langue"),
@@ -135,6 +136,7 @@ def fiche(infos, transcription, credits, corrections):
             "Niveau d'effort": info("redaction_effort"),
             "Relecture complète": info("relecture_modele"),
         },
+        "Vérification des doutes": {"Sources consultées": sources(corrections) or "aucune"},
         "Outil": {
             "Nom": texte(credits["outil"]),
             "Conçu par": texte(credits["auteur"]),
@@ -162,6 +164,14 @@ def alerte(infos, corrections):
     return f"""<div class="alerte">Texte produit par une IA à partir de l'enregistrement, non relu par l'intervenant.
 {corrigees} correction(s) de la transcription.
 {tranchees} incertitude(s) ou écart(s), {issue} : voir la fin du document.</div>"""
+
+
+def sources(corrections):
+    """Chaque source une seule fois, même citée pour plusieurs points ou plusieurs pages."""
+    uniques = {}
+    for s in (s for c in corrections for s in c.get("sources") or []):
+        uniques[s["titre"]] = uniques.get(s["titre"]) or s.get("lien")
+    return "<br>".join(lien(url, titre) for titre, url in uniques.items())
 
 
 def definitions(titre, lignes):
@@ -234,9 +244,9 @@ def enumerer(valeurs, separateur):
     return texte(separateur.join(valeurs) if isinstance(valeurs, list) else valeurs)
 
 
-def lien(url):
-    adresse = escape(url or "")
-    return f'<a href="{adresse}">{adresse}</a>' if re.match(r"https?://", url or "") else adresse
+def lien(url, titre=None):
+    adresse, visible = escape(url or ""), escape(titre or url or "")
+    return f'<a href="{adresse}">{visible}</a>' if re.match(r"https?://", url or "") else visible
 
 
 def date_fr(valeur):

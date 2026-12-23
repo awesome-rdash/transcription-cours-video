@@ -194,6 +194,17 @@ def ecrire_lots(c, mots_max):
     print(f"{len(lots)} lots, {len(c.parties)} diapos ou parties, {compter_mots(c.segments)} mots.")
 
 
+def justifier(correction):
+    """Justification, suivie des sources consultées."""
+
+    def citer(s):
+        titre = f"[{s['titre']}]({s['lien']})" if s.get("lien") else s["titre"]
+        return titre + (f", {s['page']}" if s.get("page") else "")
+
+    sources = " ; ".join(map(citer, correction.get("sources") or []))
+    return " ".join(x for x in (correction.get("justification"), sources and f"Source : {sources}.") if x)
+
+
 def tableau_corrections(corrections):
     blocs = []
     for type_, titre in TYPES.items():
@@ -203,7 +214,7 @@ def tableau_corrections(corrections):
             blocs.append("Aucun.\n")
             continue
         blocs.append("| Moment | Sujet | Entendu | Retenu | Justification | Décision |\n|---|---|---|---|---|---|")
-        for x in lignes:
+        for x in ({**x, "justification": justifier(x)} for x in lignes):
             champs = [str(x.get(k) or "") for k in ("sujet", "origine", "correction", "justification", "decision")]
             cases = [hms(x["t"]), *(v.replace("|", "\\|").replace("\n", " ") for v in champs)]
             blocs.append("| " + " | ".join(cases) + " |")
@@ -288,8 +299,8 @@ def nombres(texte):
 def lister_points(points):
     for n, x in enumerate(points, 1):
         nature = "Doute" if x["type"] == "doute" else "Écart"
-        sujet, justification = x.get("sujet") or "autre", x.get("justification") or ""
-        print(f"{n}. [{hms(x['t'])}] {nature} ({sujet}) : entendu « {x['origine']} ». {justification}")
+        sujet = x.get("sujet") or "autre"
+        print(f"{n}. [{hms(x['t'])}] {nature} ({sujet}) : entendu « {x['origine']} ». {justifier(x)}")
     print(f"{len(points)} point(s) à trancher.")
 
 

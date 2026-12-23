@@ -3,7 +3,7 @@
     transcrire.py tester <cours> [--appareil cpu|cuda] [--debut S]   90 s : qualité et durée estimée
     transcrire.py lancer <cours> [--appareil cpu|cuda]               cours entier, ou suite d'un cours coupé
 
-Options : --modele large-v3-turbo, --langue fr (détectée sinon), --mots "terme, nom propre, ..."
+Options : --langue fr (détectée sinon), --mots "terme, nom propre, ...", --modele (sinon, selon le mode du cours)
 Chaque passage est écrit dans travail/segments.jsonl dès qu'il est prêt.
 """
 
@@ -21,6 +21,7 @@ from environnement import carte_nvidia
 from commun import MAISON, ecrire, ecrire_json, erreur, hms, lire_json, lire_jsonl
 
 HZ = 16000
+MODELES = {"rapide": "large-v3-turbo", "complet": "large-v3"}  # « mode » de travail/infos.json
 
 
 def point_de_reprise(passages):
@@ -105,6 +106,13 @@ def charger_nvidia():
                     pass
 
 
+def modele_du_mode(dossier):
+    mode = lire_json(Path(dossier) / "travail" / "infos.json", {}).get("mode") or "rapide"
+    if mode not in MODELES:
+        erreur(f"mode « {mode} » inconnu : {' ou '.join(MODELES)}.")
+    return MODELES[mode]
+
+
 def charger_modele(nom, appareil, reglages):
     if appareil == "cuda":
         charger_nvidia()
@@ -155,13 +163,19 @@ def tester(dossier, etat, appareil, reglages, debut):
     total = len(audio) / HZ
     debut = min(total / 3 if debut is None else debut, max(total - 90, 0))
     extrait = audio[int(debut * HZ) : int((debut + 90) * HZ)]
-    modele = charger_modele(etat["modele"], appareil, reglages)
-    t = time.time()
-    passages, infos = modele.transcribe(extrait, **options(etat, reglages))
-    for p in en_phrases(passages):
-        print(f"[{hms(debut + p.start)}] {p.text.strip()}")
+    try:
+        modele = charger_modele(etat["modele"], appareil, reglages)
+        t = time.time()
+        passages, infos = modele.transcribe(extrait, **options(etat, reglages))
+        for p in en_phrases(passages):
+            print(f"[{hms(debut + p.start)}] {p.text.strip()}")
+    except Exception as e:
+        if appareil == "cpu":
+            raise
+        print(f"Carte graphique abandonnée ({e}). Essai sur processeur.", flush=True)
+        return tester(dossier, etat, "cpu", reglages, debut)
     calcul, duree = time.time() - t, len(extrait) / HZ
-    print(f"\nLangue : {infos.language}. {materiel(appareil)}.")
+    print(f"\nLangue : {infos.language}. Modèle {etat['modele']}, {materiel(appareil)}.")
     print(f"{duree:.0f} s d'audio en {calcul:.0f} s.", end=" ")
     print(f"Cours de {hms(total)} : environ {total * calcul / duree / 60:.0f} min de calcul.")
 
@@ -257,7 +271,7 @@ def main():
     reglages = lire_json(MAISON / "reglages.json", {})
     # Une reprise garde les choix du premier lancement.
     etat = lire_json(Path(args.dossier) / "travail" / "transcription.json", {})
-    etat["modele"] = etat.get("modele") or args.modele or "large-v3-turbo"
+    etat["modele"] = etat.get("modele") or args.modele or modele_du_mode(args.dossier)
     etat["langue"] = etat.get("langue") or args.langue
     etat["mots_donnes"] = args.mots or etat.get("mots_donnes")
     appareil = args.appareil or reglages.get("appareil") or "cpu"
