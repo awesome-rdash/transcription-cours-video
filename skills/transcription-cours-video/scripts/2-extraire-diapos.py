@@ -1,12 +1,11 @@
 """Une image par diapo, avec son horodatage.
 
-    diapos.py detecter    <cours> [vidéo] [--seuil 0.04]     cherche les changements d'image
-    diapos.py horodatages <cours> [vidéo] [< liste.json]     part des horodatages de la plateforme :
-                                                             travail/horodatages.json (recuperer.py page), sinon
-                                                             [{"t": 12.5, "titre": "", "texte": ""}, ...]
-Sans <vidéo> : celles récupérées par « recuperer.py page », calées sur l'audio.
-    diapos.py titrer      <cours>  < titres.json             {"1": "Titre", "2": null}, null = pas une
-                                                             diapo, fondue dans la précédente
+    2-extraire-diapos.py detecter    <cours> [vidéo] [--seuil 0.04]   cherche les changements d'image
+    2-extraire-diapos.py horodatages <cours> [vidéo] [< liste.json]   part des horodatages de la plateforme
+    2-extraire-diapos.py titrer      <cours>  < titres.json           {"1": "Titre", "2": null}, null = pas une
+                                                                      diapo, fondue dans la précédente
+Horodatages : travail/horodatages.json (1-recuperer-video.py page), sinon [{"t": 12.5, "titre": "", "texte": ""}, ...]
+Sans <vidéo> : celles récupérées par « 1-recuperer-video.py page », calées sur l'audio.
 """
 
 import argparse
@@ -15,6 +14,7 @@ import sys
 from pathlib import Path
 
 from commun import ecrire_json, erreur, hms, lire_json, slug
+from images import planches, sans_bandes
 
 L, H = 160, 90  # vignettes comparées
 ECART = 25  # un pixel a changé au-delà de cet écart de gris (0-255)
@@ -218,20 +218,6 @@ def nom_image(d):
     return f"{d['n']:03d}_{hms(d['debut'], '-')}_{slug(d.get('titre')) or 'sans-titre'}.png"
 
 
-def sans_bandes(image):
-    """Retire les bandes noires. Une diapo à fond noir est laissée entière : ses bords ne sont pas nets."""
-    clair = image.convert("L").point(lambda v: 255 if v > 24 else 0)
-    boite = clair.getbbox()
-    if not boite or boite == (0, 0, *image.size):
-        return image
-    net = clair.crop(boite)
-    droite, bas = net.size
-    contours = ((0, 0, 1, bas), (droite - 1, 0, droite, bas), (0, 0, droite, 1), (0, bas - 1, droite, bas))
-    bords = [net.crop(b) for b in contours]
-    nets = all(b.histogram()[255] > 0.5 * b.width * b.height for b in bords)
-    return image.crop(boite) if nets else image
-
-
 def enregistrer(dossier, diapos, images):
     from PIL import Image
 
@@ -248,30 +234,6 @@ def enregistrer(dossier, diapos, images):
             pil.save(dossier / d["image"], optimize=True)
     ecrire_json(dossier / "travail" / "diapos.json", diapos)
     return planches(dossier, diapos)
-
-
-def planches(dossier, diapos):
-    """Planches de 9 diapos numérotées : une seule image à lire pour donner les titres."""
-    from PIL import Image, ImageDraw, ImageFont
-
-    for ancienne in (dossier / "travail").glob("planche-*.png"):
-        ancienne.unlink()
-    a_voir = [d for d in diapos if d["image"]]
-    faites = []
-    for i in range(0, len(a_voir), 9):
-        planche = Image.new("RGB", (1560, 980), "white")
-        dessin = ImageDraw.Draw(planche)
-        for k, d in enumerate(a_voir[i : i + 9]):
-            x, y = k % 3 * 520, k // 3 * 326
-            with Image.open(dossier / d["image"]) as im:
-                im = im.convert("RGB")
-                im.thumbnail((512, 290))
-                planche.paste(im, (x + 4, y + 30))
-            dessin.text((x + 6, y + 4), f"{d['n']}   {hms(d['debut'])}", fill="red", font=ImageFont.load_default(20))
-        chemin = dossier / "travail" / f"planche-{i // 9 + 1:02d}.png"
-        planche.save(chemin)
-        faites.append(chemin.name)
-    return faites
 
 
 def depuis_images(sources, seuil):
@@ -356,7 +318,7 @@ def main():
 
     travail = Path(args.dossier) / "travail"
     if not (travail / "infos.json").exists():
-        erreur("indiquer un dossier créé par cours.py.")
+        erreur("indiquer un dossier créé par 0-suivre-cours.py.")
     if any((travail / "lots").glob("*.redige.md")):
         erreur("la rédaction a commencé : changer les diapos décalerait les numéros.")
     if args.action == "titrer":

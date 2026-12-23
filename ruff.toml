@@ -11,4 +11,4 @@ ignore = ["B905"]
 max-complexity = 12
 
 [lint.isort]
-known-first-party = ["commun", "cours", "diapos", "mise_en_page", "parties", "pdf", "recuperer", "support", "transcrire"]
+known-first-party = ["commun", "images", "mise_en_page", "redaction"]

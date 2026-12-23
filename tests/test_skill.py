@@ -12,6 +12,7 @@ import sys
 import tempfile
 import unittest
 from contextlib import redirect_stdout
+from importlib import import_module
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
@@ -25,13 +26,19 @@ sys.path.insert(0, str(SKILL / "scripts"))
 import numpy as np  # noqa: E402
 
 import commun  # noqa: E402
-import cours  # noqa: E402
-import diapos  # noqa: E402
-import parties  # noqa: E402
-import pdf  # noqa: E402
-import recuperer  # noqa: E402
-import support  # noqa: E402
-import transcrire  # noqa: E402
+import images  # noqa: E402
+import redaction  # noqa: E402
+
+# Un nom qui commence par un chiffre ne s'importe pas avec « import ».
+cours = import_module("0-suivre-cours")
+recuperer = import_module("1-recuperer-video")
+diapos = import_module("2-extraire-diapos")
+support = import_module("2-analyser-support")
+transcrire = import_module("3-transcrire-audio")
+decoupage = import_module("4-decouper-en-lots")
+doutes = import_module("6-trancher-doutes")
+pdf = import_module("7-creer-pdf")
+livraison = import_module("8-livrer-fichiers")
 
 
 def seg(debut, fin, texte="mot"):
@@ -65,18 +72,18 @@ class Decoupage(unittest.TestCase):
     ]
 
     def test_chaque_passage_va_a_la_diapo_affichee_en_son_milieu(self):
-        p = parties.decouper([seg(0, 4), seg(6, 29), seg(28, 40), seg(58, 61), seg(59, 65)], self.D)
+        p = redaction.decouper([seg(0, 4), seg(6, 29), seg(28, 40), seg(58, 61), seg(59, 65)], self.D)
         self.assertEqual([len(s) for _, s in p], [2, 0, 2, 1])
 
     def test_aucun_passage_perdu_ni_double(self):
         segments = [seg(i, i + 1.5, f"m{i}") for i in range(0, 90)]
-        p = parties.decouper(segments, self.D)
+        p = redaction.decouper(segments, self.D)
         self.assertEqual([s for _, ss in p for s in ss], segments)
-        lots = parties.en_lots(p, 20)
+        lots = decoupage.en_lots(p, 20)
         self.assertEqual([x for lot in lots for x in lot], p)
 
     def test_sans_diapo_des_parties_de_dix_minutes(self):
-        p = parties.decouper([seg(0, 10), seg(700, 710), seg(1300, 1310)], [])
+        p = redaction.decouper([seg(0, 10), seg(700, 710), seg(1300, 1310)], [])
         self.assertEqual([d["debut"] for d, _ in p], [0, 600, 1200])
         self.assertEqual([len(s) for _, s in p], [1, 1, 1])
 
@@ -150,10 +157,10 @@ class Images(unittest.TestCase):
 
         im = Image.new("RGB", (160, 90), "black")
         im.paste("white", (20, 0, 140, 90))
-        self.assertEqual(diapos.sans_bandes(im).size, (120, 90))
+        self.assertEqual(images.sans_bandes(im).size, (120, 90))
         sombre = Image.new("RGB", (160, 90), "black")
         ImageDraw.Draw(sombre).text((40, 40), "Titre", fill="white")
-        self.assertEqual(diapos.sans_bandes(sombre).size, (160, 90))
+        self.assertEqual(images.sans_bandes(sombre).size, (160, 90))
 
     def test_dedoublonnage_par_le_texte(self):
         liste = [
@@ -237,7 +244,7 @@ class Support(AvecDossier):
         self.assertEqual(support.choisir(d, {4}, "capture"), [4])
         commun.ecrire(d / "travail" / "segments.jsonl", json.dumps(seg(21, 25, "Sachet.")) + "\n")
         commun.ecrire_json(d / "travail" / "transcription.json", {"etat": "fini", "modele": "faux"})
-        muet(parties.ecrire_lots, parties.Cours(d), 1800)
+        muet(decoupage.ecrire_lots, redaction.Cours(d), 1800)
         lot = (d / "travail" / "lots" / "01.md").read_text(encoding="utf-8")
         self.assertIn("support : support.pdf, page 3\n", lot)
         self.assertIn("page 2 (diffère", lot)
@@ -299,7 +306,7 @@ class Video(AvecDossier):
             {"t": 20, "titre": "Suite", "texte": "c"},
         ]
         r = subprocess.run(
-            [sys.executable, str(SKILL / "scripts" / "diapos.py"), "horodatages", str(d), str(source)],
+            [sys.executable, str(SKILL / "scripts" / "2-extraire-diapos.py"), "horodatages", str(d), str(source)],
             input=json.dumps(liste),
             capture_output=True,
             text=True,
@@ -320,7 +327,7 @@ class Video(AvecDossier):
             },
         )
         r = subprocess.run(
-            [sys.executable, str(SKILL / "scripts" / "diapos.py"), "horodatages", str(d)],
+            [sys.executable, str(SKILL / "scripts" / "2-extraire-diapos.py"), "horodatages", str(d)],
             capture_output=True,
             text=True,
             encoding="utf-8",
@@ -467,17 +474,17 @@ class Registre(AvecDossier):
         d = self.creer()
         for n in ("audio.m4a", "video.mkv", "segments.jsonl"):
             (d / "travail" / n).write_text("x", encoding="utf-8")
-        self.assertEqual(sorted(cours.nettoyer(d)), ["audio.m4a", "video.mkv"])
+        self.assertEqual(sorted(livraison.nettoyer(d)), ["audio.m4a", "video.mkv"])
         self.assertTrue((d / "travail" / "segments.jsonl").exists())
 
     def test_livrer_copie_les_fichiers_finaux_sans_ecraser_ceux_d_un_autre(self):
         d, final = self.creer(), self.tmp / "final"
         with self.assertRaises(SystemExit):
-            cours.livrer(d, final)
+            livraison.livrer(d, final)
         self.assertFalse(final.exists())
         for f in ("texte-redige.md", "resume.md", "images/1.png"):
             (d / f).write_text("v1", encoding="utf-8")
-        cible = cours.livrer(d, final)
+        cible = livraison.livrer(d, final)
         self.assertEqual(
             sorted(f.relative_to(cible).as_posix() for f in cible.rglob("*") if f.is_file()),
             ["images/1.png", "texte-redige.md"],
@@ -485,32 +492,32 @@ class Registre(AvecDossier):
         # Une nouvelle version remplace la précédente, avec le PDF fait entre-temps.
         (d / "texte-redige.md").write_text("v2", encoding="utf-8")
         (d / "document.pdf").write_text("pdf", encoding="utf-8")
-        self.assertEqual(cours.livrer(d, final), cible)
+        self.assertEqual(livraison.livrer(d, final), cible)
         self.assertEqual((cible / "texte-redige.md").read_text(encoding="utf-8"), "v2")
         self.assertTrue((cible / "Cours d'essai.pdf").exists())
         # Le PDF seul, à côté d'un fichier du même nom qui n'est pas à nous.
         seul = self.tmp / "seul"
-        self.assertEqual(cours.livrer(d, seul, pdf_seul=True), (seul / "Cours d'essai.pdf").resolve())
+        self.assertEqual(livraison.livrer(d, seul, pdf_seul=True), (seul / "Cours d'essai.pdf").resolve())
         # Le nom change : l'ancienne copie est remplacée, un fichier d'une autre origine reste.
         (seul / "à moi.pdf").write_text("x", encoding="utf-8")
         infos = d / "travail" / "infos.json"
         commun.ecrire_json(infos, {**commun.lire_json(infos), "numero": "4", "type": "CM"})
-        cours.livrer(d, seul, pdf_seul=True)
-        cours.livrer(d, final)
+        livraison.livrer(d, seul, pdf_seul=True)
+        livraison.livrer(d, final)
         self.assertEqual({f.name for f in seul.iterdir()}, {"à moi.pdf", "CM 4 - Cours d'essai.pdf"})
         self.assertEqual([f.name for f in cible.glob("*.pdf")], ["CM 4 - Cours d'essai.pdf"])
         autre = self.tmp / "autre" / "CM 4 - Cours d'essai.pdf"
         commun.ecrire(autre, "à garder")
         with self.assertRaises(SystemExit):
-            cours.livrer(d, autre.parent, pdf_seul=True)
+            livraison.livrer(d, autre.parent, pdf_seul=True)
         self.assertEqual(autre.read_text(encoding="utf-8"), "à garder")
         # Même emplacement que le travail : refusé, rien n'est touché.
         with self.assertRaises(SystemExit):
-            cours.livrer(d, d.parent)
+            livraison.livrer(d, d.parent)
 
     def test_nom_du_pdf(self):
         self.assertEqual(
-            cours.nom_pdf(
+            livraison.nom_pdf(
                 {
                     "titre": "Tube digestif : IPP / anti-H2 ?",
                     "semestre": "3",
@@ -521,7 +528,7 @@ class Registre(AvecDossier):
             ),
             "S3 - UE 2.11 - CM 4 - Tube digestif IPP anti-H2.pdf",
         )
-        self.assertEqual(cours.nom_pdf({"titre": "Une conférence", "type": "conférence"}), "Une conférence.pdf")
+        self.assertEqual(livraison.nom_pdf({"titre": "Une conférence", "type": "conférence"}), "Une conférence.pdf")
 
 
 class Documents(AvecDossier):
@@ -543,14 +550,14 @@ class Documents(AvecDossier):
                 {"n": 2, "debut": 25, "titre": "Suite", "image": None},
             ],
         )
-        muet(parties.ecrire_lots, parties.Cours(d), 1800)
+        muet(decoupage.ecrire_lots, redaction.Cours(d), 1800)
         commun.ecrire(t / "lots" / "01.redige.md", redige)
         commun.ecrire(t / "lots" / "01.resume.md", "## Traitement\n\n- 5 mg\n")
         commun.ecrire(t / "lots" / "01.corrections.jsonl", corrections)
         return d
 
     def test_controle_voit_une_dose_inventee_et_une_diapo_oubliee(self):
-        ok, sortie = muet(parties.controler, parties.Cours(self.preparer("{{diapo 1}}\n\nOn donne 50 mg.")))
+        ok, sortie = muet(redaction.controler, redaction.Cours(self.preparer("{{diapo 1}}\n\nOn donne 50 mg.")))
         self.assertFalse(ok)
         self.assertIn("manquantes [2]", sortie)
         self.assertIn("nombres absents de la source : ['50']", sortie)
@@ -562,7 +569,7 @@ class Documents(AvecDossier):
             "## Traitement\n\n{{diapo 1}}\n\nOn donne 5 mg, 2 fois.\n\n{{diapo 2}}\n\n🗣 Suite [⚠ à vérifier, 00:30].",
             doute,
         )
-        ok, sortie = muet(parties.controler, parties.Cours(d))
+        ok, sortie = muet(redaction.controler, redaction.Cours(d))
         self.assertTrue(ok, sortie)
         self.assertIn("À REGARDER : 0", sortie)
 
@@ -580,10 +587,10 @@ class Documents(AvecDossier):
             muet(pdf.page_html, d)
         self.assertIn("2 doute(s) ou écart(s)", str(e.exception))
         with self.assertRaises(SystemExit):
-            parties.lever(parties.Cours(d), {"1": "ok", "9": "?"})
-        self.assertEqual([x["t"] for x in parties.a_lever(parties.Cours(d))], [5, 30])
-        self.assertEqual(parties.lever(parties.Cours(d), {"1": "garder l'oral"}), 1)
-        self.assertEqual(parties.lever(parties.Cours(d), {"1": "« la suite » confirmé à l'écoute"}), 0)
+            doutes.lever(redaction.Cours(d), {"1": "ok", "9": "?"})
+        self.assertEqual([x["t"] for x in redaction.a_lever(redaction.Cours(d))], [5, 30])
+        self.assertEqual(doutes.lever(redaction.Cours(d), {"1": "garder l'oral"}), 1)
+        self.assertEqual(doutes.lever(redaction.Cours(d), {"1": "« la suite » confirmé à l'écoute"}), 0)
         # La marque ⚠ doit avoir quitté le texte.
         with self.assertRaises(SystemExit):
             muet(pdf.page_html, d)
@@ -596,7 +603,7 @@ class Documents(AvecDossier):
     def test_un_lot_redige_n_est_jamais_ecrase(self):
         d = self.preparer("{{diapo 1}} {{diapo 2}}")
         with self.assertRaises(SystemExit):
-            muet(parties.ecrire_lots, parties.Cours(d), 100)
+            muet(decoupage.ecrire_lots, redaction.Cours(d), 100)
 
     def test_pdf_sans_les_champs_facultatifs(self):
         d = self.preparer("## Traitement\n\n{{diapo 1}}\n\n5 mg <b>\n\n{{diapo 2}}")
@@ -649,6 +656,44 @@ class Documents(AvecDossier):
         self.assertIn("sauf 1 doute(s) maintenu(s)", page)
         self.assertIn("Encadré Doute", page)
 
+    def test_notice_selon_le_cours(self):
+        d = self.preparer("{{diapo 1}}\n\n5 mg, 2 fois.\n\n{{diapo 2}}")
+        page, _ = muet(pdf.page_html, d)
+        for present in ("Pas d'image de diapo", "Pas de relecture complète", "Aucun point", "Origine : <span"):
+            self.assertIn(present, page)
+        self.assertNotIn("Dit à l'oral seulement", page)
+
+        travail = d / "travail"
+        commun.ecrire(d / "images" / "a.png", "x")
+        fiche = commun.lire_json(travail / "diapos.json")
+        fiche[0].update(image="images/a.png", support={"pris": "page", "fichier": "s.pdf", "page": 1})
+        fiche[1]["image"] = "images/a.png"
+        commun.ecrire_json(travail / "diapos.json", fiche)
+        commun.ecrire_json(
+            travail / "transcription.json",
+            {"etat": "fini", "logiciel": "whisper 1", "modele": "turbo", "mots": 9, "calcul_s": 120},
+        )
+        points = [{"t": t, "type": "ecart", "origine": "5 mg", "decision": "garder l'oral"} for t in (5, 6)]
+        commun.ecrire(travail / "lots" / "01.corrections.jsonl", "".join(json.dumps(p) + "\n" for p in points))
+        cours.completer(d, {"relecture_modele": "Opus", "realise_par": "Camille Exemple"})
+        page = re.sub(r"</?span[^>]*>", "", muet(pdf.page_html, d)[0])
+        for present in (
+            "2 diapos : 1 page du support et 1 capture de la vidéo.",
+            "9 mots. 2 min de calcul. Logiciel : whisper 1, modèle turbo.",
+            "Relecture complète par Opus.",
+            "2 points tranchés par Camille Exemple.",
+            "Dit à l'oral seulement",
+        ):
+            self.assertIn(present, page)
+
+    def test_notice_cite_des_scripts_qui_existent(self):
+        page, _ = muet(pdf.page_html, self.preparer("{{diapo 1}} {{diapo 2}}"))
+        cites = set(re.findall(r"\d-[\w-]+\.py", page))
+        self.assertEqual({c[0] for c in cites}, set("1234567"))
+        for documentation in [SKILL / "SKILL.md", RACINE / "README.md", *(SKILL / "references").glob("*.md")]:
+            cites |= set(re.findall(r"[\w-]+\.py\b", documentation.read_text(encoding="utf-8")))
+        self.assertEqual([c for c in sorted(cites) if not (SKILL / "scripts" / c).exists()], [])
+
     def test_pdf_protege(self):
         from pypdf import PasswordType, PdfReader, PdfWriter
 
@@ -668,7 +713,7 @@ class Adresses(AvecDossier):
         d = self.creer()
         adresse = "https://127.0.0.1:9/secret-jeton/master.m3u8"
         r = subprocess.run(
-            [sys.executable, str(SKILL / "scripts" / "recuperer.py"), "audio", str(d), "-"],
+            [sys.executable, str(SKILL / "scripts" / "1-recuperer-video.py"), "audio", str(d), "-"],
             input=adresse,
             capture_output=True,
             text=True,

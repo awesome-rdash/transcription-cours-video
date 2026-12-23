@@ -1,7 +1,7 @@
 """Vérifie ou installe l'environnement Python durable. Bibliothèque standard seulement.
 
-python environnement.py verifier
-python environnement.py installer [--nvidia]
+python 0-installer-environnement.py verifier
+python 0-installer-environnement.py installer [--nvidia]
 """
 
 import argparse
@@ -11,7 +11,7 @@ import shutil
 import subprocess
 import sys
 
-from commun import MAISON, SKILL, erreur
+from commun import MAISON, SKILL, carte_nvidia, erreur
 
 VENV = MAISON / "venv"
 PYTHON = VENV / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
@@ -36,13 +36,6 @@ PAQUETS = [
     "nvidia-cublas-cu12",
     "nvidia-cudnn-cu12",
 ]
-
-
-def carte_nvidia():
-    if not shutil.which("nvidia-smi"):
-        return None
-    commande = ["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader"]
-    return subprocess.run(commande, capture_output=True, text=True).stdout.strip() or None
 
 
 def etat():

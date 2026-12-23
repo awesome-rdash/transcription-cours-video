@@ -1,12 +1,12 @@
 """Liste les vidéos, récupère l'audio, la vidéo ou des sous-titres existants.
 
-    recuperer.py lister <url YouTube|dossier|fichier>       JSON, à donner à cours.py lister
-    recuperer.py audio  <cours> <source> [--debut S --duree S]
-    recuperer.py video  <cours> <source> [--debut S --duree S]
-    recuperer.py page   <cours> [--debut S --duree S]       tout d'un coup, depuis le presse-papiers :
-                                                             {"audio": url, "videos": [{"url", "segments"}],
-                                                              "diapos": [{"t", "titre", "texte"}]}
-    recuperer.py sous-titres <cours> <fichier .vtt/.srt|url YouTube> [--langue fr]
+    1-recuperer-video.py lister <url YouTube|dossier|fichier>    JSON, à donner à 0-suivre-cours.py lister
+    1-recuperer-video.py audio  <cours> <source> [--debut S --duree S]
+    1-recuperer-video.py video  <cours> <source> [--debut S --duree S]
+    1-recuperer-video.py page   <cours> [--debut S --duree S]    tout d'un coup, depuis le presse-papiers :
+                                                                 {"audio": url, "videos": [{"url", "segments"}],
+                                                                  "diapos": [{"t", "titre", "texte"}]}
+    1-recuperer-video.py sous-titres <cours> <fichier .vtt/.srt|url YouTube> [--langue fr]
 
 <source> : un fichier, une adresse YouTube, « - » (adresse d'un flux lue sur l'entrée
 standard) ou « presse-papiers » (adresse lue dans le presse-papiers, puis effacée).
@@ -357,7 +357,7 @@ def main():
         return
     est_un_cours = (Path(args.cible) / "travail" / "infos.json").exists()
     if not est_un_cours or not (args.source or args.action == "page"):
-        erreur("indiquer un dossier créé par cours.py, puis la source.")
+        erreur("indiquer un dossier créé par 0-suivre-cours.py, puis la source.")
     if args.action == "sous-titres":
         n, origine = importer_sous_titres(args.cible, args.source, args.langue)
         print(f"{n} passages importés, sous-titres {origine}.")

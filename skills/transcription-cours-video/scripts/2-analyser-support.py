@@ -1,8 +1,8 @@
 """Remplace les captures de la vidéo par les pages du support projeté (PDF, PPTX, PPT, ODP), plus nettes.
 
-    support.py remplacer <cours> <fichier> [<fichier> ...]   après « diapos.py detecter » ou « horodatages »
-    support.py page      <cours> 3 7                         prend la page du support pour ces diapos
-    support.py capture   <cours> 3 7                         remet la capture de la vidéo pour ces diapos
+    2-analyser-support.py remplacer <cours> <fichier> [<fichier> ...]   après 2-extraire-diapos.py
+    2-analyser-support.py page      <cours> 3 7                         prend la page du support pour ces diapos
+    2-analyser-support.py capture   <cours> 3 7                         remet la capture de la vidéo pour ces diapos
 
 Seules les pages identiques à la capture sont prises d'office. Une page qui diffère par endroits (annotation, chiffre
 changé, animation en cours, caméra dans un coin) est seulement proposée. Captures et pages restent dans travail/.
@@ -16,7 +16,7 @@ import tempfile
 from pathlib import Path
 
 from commun import ecrire_json, erreur, hms, lire_json
-from diapos import planches, sans_bandes
+from images import planches, sans_bandes
 
 TAILLE = (320, 180)  # images comparées
 SEUIL = 0.9  # ressemblance (corrélation, 1 = identique) pour prendre la page d'office
@@ -173,7 +173,7 @@ def remplacer(dossier, fichiers):
     diapos = lire_json(fiche)
     avec = [d for d in diapos or [] if d.get("image")]
     if not avec:
-        erreur("pas d'image de diapo : lancer d'abord « diapos.py detecter » ou « horodatages ».")
+        erreur("pas d'image de diapo : lancer d'abord « 2-extraire-diapos.py detecter » ou « horodatages ».")
     for x in ("captures", "pages"):
         (dossier / "travail" / x).mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:

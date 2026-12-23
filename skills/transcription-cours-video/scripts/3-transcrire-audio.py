@@ -1,7 +1,7 @@
 """Transcription locale avec faster-whisper, qui reprend après une coupure.
 
-    transcrire.py tester <cours> [--appareil cpu|cuda] [--debut S]   90 s : qualité et durée estimée
-    transcrire.py lancer <cours> [--appareil cpu|cuda]               cours entier, ou suite d'un cours coupé
+    3-transcrire-audio.py tester <cours> [--appareil cpu|cuda] [--debut S]   90 s : qualité et durée estimée
+    3-transcrire-audio.py lancer <cours> [--appareil cpu|cuda]               cours entier, ou suite d'un cours coupé
 
 Options : --modele large-v3-turbo, --langue fr (détectée sinon), --mots "terme, nom propre, ..."
 Chaque passage est écrit dans travail/segments.jsonl dès qu'il est prêt.
@@ -16,9 +16,7 @@ from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
 
-from environnement import carte_nvidia
-
-from commun import MAISON, ecrire, ecrire_json, erreur, hms, lire_json, lire_jsonl
+from commun import MAISON, carte_nvidia, ecrire, ecrire_json, erreur, hms, lire_json, lire_jsonl
 
 HZ = 16000
 
@@ -142,7 +140,7 @@ def materiel(appareil):
 def lire_audio(dossier):
     fichiers = [f for f in (Path(dossier) / "travail").glob("audio.*")]
     if not fichiers:
-        erreur("pas d'audio dans travail/ : lancer d'abord recuperer.py audio.")
+        erreur("pas d'audio dans travail/ : lancer d'abord 1-recuperer-video.py audio.")
     from faster_whisper.audio import decode_audio
 
     # shortcut: tout l'audio en mémoire (environ 230 Mo par heure), à découper au-delà de 10 h.

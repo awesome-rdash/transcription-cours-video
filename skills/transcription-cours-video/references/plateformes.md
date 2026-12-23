@@ -14,7 +14,7 @@
 Quand l'utilisateur ne s'y oppose pas, l'adresse d'un flux peut passer par la conversation. Elle va alors sur l'entrée standard, jamais dans un fichier ni un argument :
 
 ```
-<py> <skill>/scripts/recuperer.py audio <cours> - <<'FIN'
+<py> <skill>/scripts/1-recuperer-video.py audio <cours> - <<'FIN'
 <adresse>
 FIN
 ```
@@ -33,7 +33,7 @@ b.onclick = () => navigator.clipboard.writeText(adresse).then(() => { b.textCont
 document.body.append(b); 'bouton ajouté'
 ```
 
-Cliquer dessus, puis lancer `recuperer.py audio <cours> presse-papiers`, qui lit l'adresse et vide le presse-papiers. Signaler que l'historique du presse-papiers (Windows + V) peut en garder une copie s'il est activé.
+Cliquer dessus, puis lancer `1-recuperer-video.py audio <cours> presse-papiers`, qui lit l'adresse et vide le presse-papiers. Signaler que l'historique du presse-papiers (Windows + V) peut en garder une copie s'il est activé.
 
 ## Moodle
 
@@ -59,18 +59,18 @@ La page d'un cours Moodle ne contient en général que des liens vers les vidéo
 4. Récupérer le tout, puis les images :
 
 ```
-<py> <skill>/scripts/recuperer.py page <cours>
-<py> <skill>/scripts/diapos.py horodatages <cours>
+<py> <skill>/scripts/1-recuperer-video.py page <cours>
+<py> <skill>/scripts/2-extraire-diapos.py horodatages <cours>
 ```
 
-`page` prend l'audio, la vidéo des diapos et leur texte, puis vide le presse-papiers. `horodatages` cale les images sur l'audio, même si l'enregistrement a été monté, et fond les animations d'une même diapo. Sans horodatage : `diapos.py detecter <cours>`.
+`page` prend l'audio, la vidéo des diapos et leur texte, puis vide le presse-papiers. `horodatages` cale les images sur l'audio, même si l'enregistrement a été monté, et fond les animations d'une même diapo. Sans horodatage : `2-extraire-diapos.py detecter <cours>`.
 
 ## YouTube
 
-`recuperer.py` accepte directement l'adresse d'une vidéo ou d'une playlist (`lister`, `audio`, `video`, `sous-titres`). Rappeler dans la question des droits que les conditions de YouTube n'autorisent pas le téléchargement sans accord de l'auteur ou licence qui le permet. Vidéo privée ou réservée aux membres : demander un fichier, ne pas utiliser les cookies.
+`1-recuperer-video.py` accepte directement l'adresse d'une vidéo ou d'une playlist (`lister`, `audio`, `video`, `sous-titres`). Rappeler dans la question des droits que les conditions de YouTube n'autorisent pas le téléchargement sans accord de l'auteur ou licence qui le permet. Vidéo privée ou réservée aux membres : demander un fichier, ne pas utiliser les cookies.
 
-Si YouTube refuse soudain, `yt-dlp` est sans doute trop ancien : proposer de relancer `environnement.py installer` après `<py> -m pip install -U "yt-dlp[default]"`.
+Si YouTube refuse soudain, `yt-dlp` est sans doute trop ancien : proposer de relancer `0-installer-environnement.py installer` après `<py> -m pip install -U "yt-dlp[default]"`.
 
 ## Autre plateforme
 
-Chercher dans la page, dans l'ordre : un bouton de téléchargement prévu par la plateforme, une balise `<video>` ou `<audio>` avec une adresse, un fichier `.m3u8` ou `.mp4` parmi les requêtes réseau. `recuperer.py` lit un fichier direct ou un flux HLS non chiffré. Rien de lisible : demander un fichier.
+Chercher dans la page, dans l'ordre : un bouton de téléchargement prévu par la plateforme, une balise `<video>` ou `<audio>` avec une adresse, un fichier `.m3u8` ou `.mp4` parmi les requêtes réseau. `1-recuperer-video.py` lit un fichier direct ou un flux HLS non chiffré. Rien de lisible : demander un fichier.

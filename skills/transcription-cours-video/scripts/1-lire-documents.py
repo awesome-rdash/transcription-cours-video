@@ -1,6 +1,6 @@
 """Texte d'une ressource associée (PDF, PPTX, texte), page par page, dans travail/ressource.md.
 
-ressource.py <cours> <fichier> [<fichier> ...]
+1-lire-documents.py <cours> <fichier> [<fichier> ...]
 """
 
 import re

@@ -11,7 +11,7 @@ Prévois deux emplacements, qui peuvent être le même :
 
 Tu peux fixer une règle par type de contenu, par exemple « mes cours de la fac : toujours ici, dans le dossier du semestre et de l'UE ». Dis-le à Claude, il la garde dans tes réglages et ne repose plus la question.
 
-Le PDF est facultatif. Il n'est produit qu'une fois les passages douteux présentés à la personne qui le génère ; un doute qui subsiste y est signalé par une icône. Avant cela, Opus relit tout le texte contre la transcription et les diapos. Il peut être protégé par un mot de passe. L'essentiel y est en gras, et les mises en garde, points importants et points à retenir sont dans des encadrés avec une icône. Il est livré sous un nom lisible, par exemple `S3 - UE 2.11 - CM 4 - Médicaments du tube digestif.pdf`.
+Le PDF est facultatif. Il n'est produit qu'une fois les passages douteux présentés à la personne qui le génère ; un doute qui subsiste y est signalé par une icône. Avant cela, Opus relit tout le texte contre la transcription et les diapos. Il peut être protégé par un mot de passe. L'essentiel y est en gras, et les mises en garde, points importants et points à retenir sont dans des encadrés avec une icône. La dernière page est une notice : les étapes, qui les fait (ordinateur, IA, humain), et ce qui s'est passé pour ce document. Il est livré sous un nom lisible, par exemple `S3 - UE 2.11 - CM 4 - Médicaments du tube digestif.pdf`.
 
 Sources : fichier vidéo ou audio, YouTube, Panopto (aussi depuis Moodle), autres plateformes au flux lisible.
 
@@ -42,6 +42,8 @@ L'audio n'en sort pas. Le texte transcrit et les images des diapos sont lus par 
 ~/.transcription-cours-video/venv/Scripts/python -m unittest discover -s tests      (Windows)
 ~/.transcription-cours-video/venv/bin/python -m unittest discover -s tests          (macOS, Linux)
 ```
+
+Les scripts portent le numéro de leur étape dans `SKILL.md` ; ceux sans numéro sont partagés.
 
 Style, réglé dans `ruff.toml` (avec [uv](https://docs.astral.sh/uv/)) :
 

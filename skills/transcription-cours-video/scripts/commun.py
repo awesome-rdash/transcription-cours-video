@@ -1,8 +1,10 @@
-"""Ce que les scripts partagent : dossiers, JSON, horodatages."""
+"""Ce que les scripts partagent : dossiers, JSON, horodatages, carte graphique."""
 
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
 import time
 import unicodedata
@@ -75,5 +77,19 @@ def slug(texte, longueur=50):
     return re.sub(r"[^a-z0-9]+", "-", ascii_.lower()).strip("-")[:longueur].strip("-")
 
 
+def carte_nvidia():
+    if not shutil.which("nvidia-smi"):
+        return None
+    commande = ["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader"]
+    return subprocess.run(commande, capture_output=True, text=True).stdout.strip() or None
+
+
 def erreur(message):
     sys.exit(f"ERREUR : {message}")
+
+
+def fiche_du_cours(dossier):
+    fiche = Path(dossier) / "travail" / "infos.json"
+    if not fiche.exists():
+        erreur(f"{dossier} n'est pas un dossier de cours.")
+    return fiche

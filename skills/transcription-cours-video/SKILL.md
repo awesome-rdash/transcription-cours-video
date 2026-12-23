@@ -9,19 +9,19 @@ Produire des documents qui remplacent l'écoute, pour un humain comme pour une I
 
 « Cours » désigne ici tout contenu parlé : cours, conférence, vidéo YouTube, formation, recommandations. L'utilisateur n'est pas forcément étudiant, ni l'intervenant enseignant : reprendre leurs mots.
 
-Ce qui est mécanique est fait par les scripts de `scripts/`. Ne pas relire le cours entier à chaque étape : les scripts découpent, assemblent et contrôlent, Claude lit un lot à la fois.
+Ce qui est mécanique est fait par les scripts de `scripts/`. Ne pas relire le cours entier à chaque étape : les scripts découpent, assemblent et contrôlent, Claude lit un lot à la fois. Le numéro d'un script est celui de son étape ; ceux sans numéro (`commun.py`, `images.py`, `redaction.py`, `mise_en_page.py`) sont partagés et ne se lancent pas.
 
 ## Démarrer
 
 `<skill>` est le dossier de ce fichier. Lancer avec le Python du système (3.10 ou plus) :
 
 ```
-python <skill>/scripts/environnement.py verifier
+python <skill>/scripts/0-installer-environnement.py verifier
 ```
 
 - `"pret": true` : `<py>` est la valeur de `python`. Tous les autres scripts se lancent avec `<py>`.
-- Sinon, dire ce qui sera installé (environnement Python dans `~/.transcription-cours-video/`, environ 500 Mo, puis un modèle d'environ 1,6 Go au premier usage), **attendre l'accord**, puis `environnement.py installer`.
-- Carte NVIDIA présente sans `bibliotheques_nvidia` : proposer `installer --nvidia` (plus de 1 Go). Facultatif, le processeur suffit ; à l'essai, une MX450 de 2 Go allait 3,5 fois plus vite. Une fois installé, comparer avec `transcrire.py tester --appareil cpu` puis `cuda`, et garder le plus rapide dans les réglages.
+- Sinon, dire ce qui sera installé (environnement Python dans `~/.transcription-cours-video/`, environ 500 Mo, puis un modèle d'environ 1,6 Go au premier usage), **attendre l'accord**, puis `0-installer-environnement.py installer`.
+- Carte NVIDIA présente sans `bibliotheques_nvidia` : proposer `installer --nvidia` (plus de 1 Go). Facultatif, le processeur suffit ; à l'essai, une MX450 de 2 Go allait 3,5 fois plus vite. Une fois installé, comparer avec `3-transcrire-audio.py tester --appareil cpu` puis `cuda`, et garder le plus rapide dans les réglages.
 
 `~/.transcription-cours-video/reglages.json` garde ce qui est propre à l'utilisateur, pour ne pas le redemander. Tout est facultatif : `realise_par` (nom à mettre sur le PDF), `organisme`, `logo` (chemin d'une image), `diplome`, `annee_etude`, `annee_universitaire`, `semestre`, `dossier` (fichiers de travail, par défaut), `dossier_final` (fichiers finaux, par défaut), `appareil` (`cpu` ou `cuda`), `coeurs`, `lots`, `emplacements`. Y écrire seulement ce que l'utilisateur a donné et accepté de garder.
 
@@ -36,19 +36,21 @@ python <skill>/scripts/environnement.py verifier
 - `<semestre>` et `<UE>` viennent de la source ou de la personne, jamais devinés. `<UE>` est le dossier **déjà présent** qui porte ce numéro d'UE (2.5 et 2.05 sont la même, 2.1 et 2.11 non) ; son nom peut différer d'un emplacement à l'autre. Plusieurs : demander lequel. Aucun : pour le travail, le créer sur le modèle de ses voisins (`UE 2.5 Processus infectieux`) et l'annoncer avec les chemins ; pour les fichiers finaux, demander.
 - `pdf_seul` : livrer avec `--pdf-seul`. Sans PDF demandé, ne rien livrer et le dire.
 
-## 1. Regarder la source
+## 0. Préparer
+
+### Regarder la source
 
 Sans rien télécharger. Demander d'abord la source si elle manque : fichier, page de cours, vidéo ou playlist. Lire `references/plateformes.md` pour toute source en ligne. Puis obtenir la liste avec l'état de chaque vidéo :
 
 ```
-<py> <skill>/scripts/recuperer.py lister <playlist YouTube | dossier> | <py> <skill>/scripts/cours.py lister
+<py> <skill>/scripts/1-recuperer-video.py lister <playlist YouTube | dossier> | <py> <skill>/scripts/0-suivre-cours.py lister
 ```
 
-Pour une plateforme lue dans le navigateur, donner à `cours.py lister` un tableau JSON `[{"titre", "date", "duree" (secondes), "lien"}]` sur l'entrée standard. Recopier le tableau obtenu dans la réponse : ✅ fait, 🟠 commencé, 🔴 pas encore fait.
+Pour une plateforme lue dans le navigateur, donner à `0-suivre-cours.py lister` un tableau JSON `[{"titre", "date", "duree" (secondes), "lien"}]` sur l'entrée standard. Recopier le tableau obtenu dans la réponse : ✅ fait, 🟠 commencé, 🔴 pas encore fait.
 
 Relever au passage ce que la page et la première page de la ressource disent de l'intervenant, de l'organisme et du cours, et si des sous-titres existent : autant de questions en moins.
 
-## 2. Tout demander en un seul bloc
+### Tout demander en un seul bloc
 
 La personne répond une fois, puis laisse tourner : une question oubliée ici l'interrompra plus tard. Poser donc **toutes** les questions dans un même message numéroté, avant tout téléchargement, sans celles dont la réponse est déjà dite, lue dans la source ou dans les réglages. Proposer pour chacune une réponse par défaut, pour qu'on puisse répondre « ok » ou « 3 : non ». Droits et choix des vidéos n'ont pas de défaut.
 
@@ -78,105 +80,107 @@ La personne répond une fois, puis laisse tourner : une question oubliée ici l'
    - Panopto : elle passe toujours par le presse-papiers, sans que Claude la voie. Prévenir que son contenu sera remplacé.
    - Autre plateforme : prévenir si elle doit passer par la conversation ; si l'utilisateur ne le veut pas, suivre « Presse-papiers » dans `references/plateformes.md`.
 
-**Ne rien télécharger avant la réponse.** Ensuite, ne redemander que ce qu'on ne pouvait pas savoir avant : le feu vert après l'extrait de l'étape 4, et les passages douteux à la fin.
+**Ne rien télécharger avant la réponse.** Ensuite, ne redemander que ce qu'on ne pouvait pas savoir avant : le feu vert après l'extrait de l'étape 3, et les passages douteux à la fin.
 
-## 3. Récupérer
+## 1. Récupérer
 
 Un dossier par cours. Les informations connues vont sur l'entrée standard :
 
 ```
-<py> <skill>/scripts/cours.py creer <dossier de travail> <<'FIN'
+<py> <skill>/scripts/0-suivre-cours.py creer <dossier de travail> <<'FIN'
 {"titre": "", "lien": "", "date_video": "AAAA-MM-JJ", "intervenant": "", "auteurs_support": [], "organisme": "",
  "diplome": "", "annee_etude": "", "annee_universitaire": "", "semestre": "", "ue_numero": "", "ue_nom": "",
  "type": "CM, conférence, formation...", "numero": "", "ressource": "nom et version", "accord": "", "partage": "", "realise_par": "", "pdf": false}
 FIN
 ```
 
-`pdf` : `false`, `true` ou `"protégé"`. Omettre les champs vides. `fichier` remplace `lien` pour un fichier local. `cours.py completer <cours>` ajoute ou corrige ensuite.
+`pdf` : `false`, `true` ou `"protégé"`. Omettre les champs vides. `fichier` remplace `lien` pour un fichier local. `0-suivre-cours.py completer <cours>` ajoute ou corrige ensuite.
 
-Si l'utilisateur a choisi de partir de sous-titres existants : `recuperer.py sous-titres <cours> <fichier|url>`. L'étape 4 est alors inutile.
+Si l'utilisateur a choisi de partir de sous-titres existants : `1-recuperer-video.py sous-titres <cours> <fichier|url>`. L'étape 3 est alors inutile.
 
 ```
-<py> <skill>/scripts/recuperer.py audio <cours> <source>
-<py> <skill>/scripts/recuperer.py video <cours> <source>      # inutile pour un fichier local
-<py> <skill>/scripts/ressource.py <cours> <support et autres documents>  # texte page par page dans travail/ressource.md
+<py> <skill>/scripts/1-recuperer-video.py audio <cours> <source>
+<py> <skill>/scripts/1-recuperer-video.py video <cours> <source>      # inutile pour un fichier local
+<py> <skill>/scripts/1-lire-documents.py <cours> <support et autres documents>  # texte page par page dans travail/ressource.md
 ```
 
 Ne jamais écrire l'adresse directe d'un flux dans un fichier ni dans un argument de commande : la passer sur l'entrée standard avec `-` comme source. Seul le lien de la page est gardé.
 
-Panopto se récupère en une fois avec `recuperer.py page`, voir `references/plateformes.md`.
+Panopto se récupère en une fois avec `1-recuperer-video.py page`, voir `references/plateformes.md`.
 
-**Images des diapos** :
+## 2. Extraire les diapos
 
-- horodatages fournis par la plateforme : `diapos.py horodatages <cours> [vidéo]`, liste `[{"t", "titre", "texte"}]` sur l'entrée standard ;
-- sinon : `diapos.py detecter <cours> <vidéo>`. Trop ou trop peu de diapos : relancer avec un autre `--seuil` (plus bas, plus de diapos).
+Une image par diapo :
+
+- horodatages fournis par la plateforme : `2-extraire-diapos.py horodatages <cours> [vidéo]`, liste `[{"t", "titre", "texte"}]` sur l'entrée standard ;
+- sinon : `2-extraire-diapos.py detecter <cours> <vidéo>`. Trop ou trop peu de diapos : relancer avec un autre `--seuil` (plus bas, plus de diapos).
 
 **Support projeté fourni** : remplacer les captures par ses pages.
 
 ```
-<py> <skill>/scripts/support.py remplacer <cours> <support>
+<py> <skill>/scripts/2-analyser-support.py remplacer <cours> <support>
 ```
 
 Une page identique à la capture est prise d'office. Si elle diffère par endroits, elle est seulement proposée. Regarder toutes les planches `travail/support-NN.png` (à gauche la capture, à droite la page), les pages à choisir d'abord :
 
-- différence sans portée (caméra dans un coin, pointeur, animation pas finie) : `support.py page <cours> 3 7` ;
+- différence sans portée (caméra dans un coin, pointeur, animation pas finie) : `2-analyser-support.py page <cours> 3 7` ;
 - annotation de l'intervenant, chiffre ou texte modifié depuis : garder la capture, c'est elle qui a été montrée ;
-- mauvaise page prise d'office : `support.py capture <cours> 5`.
+- mauvaise page prise d'office : `2-analyser-support.py capture <cours> 5`.
 
-Aucune correspondance : les captures restent, le dire dans le bilan. Un support reçu plus tard se traite de même, sans refaire la rédaction ; relancer ensuite `parties.py assembler`, et le PDF s'il existe.
+Aucune correspondance : les captures restent, le dire dans le bilan. Un support reçu plus tard se traite de même, sans refaire la rédaction ; relancer ensuite `5-controler-et-assembler.py assembler`, et le PDF s'il existe.
 
-Lire ensuite les planches `travail/planche-NN.png` (neuf diapos par image) et donner les titres manquants : `diapos.py titrer <cours>` avec `{"3": "Titre court", "7": null}`. `null` retire ce qui n'est pas une diapo (caméra, bureau, doublon). Titres courts, repris de la diapo. À finir avant l'étape 5, car les numéros sont ensuite figés.
+Lire ensuite les planches `travail/planche-NN.png` (neuf diapos par image) et donner les titres manquants : `2-extraire-diapos.py titrer <cours>` avec `{"3": "Titre court", "7": null}`. `null` retire ce qui n'est pas une diapo (caméra, bureau, doublon). Titres courts, repris de la diapo. À finir avant l'étape 4, car les numéros sont ensuite figés.
 
 Sans diapos : pour une démonstration filmée, garder les images qui montrent un geste, un schéma ou un matériel. Si l'image n'apporte rien (intervenant face caméra), sauter cette étape ; le texte est alors découpé toutes les dix minutes.
 
-## 4. Transcrire
+## 3. Transcrire
 
 Toujours en local. Un service en ligne seulement si l'utilisateur le demande expressément.
 
 Choisir dans la ressource et les titres des diapos 20 à 60 termes techniques et noms propres (pas de mots courants, la place est limitée) :
 
 ```
-<py> <skill>/scripts/transcrire.py tester <cours> --langue fr --mots "terme, nom propre, ..."
+<py> <skill>/scripts/3-transcrire-audio.py tester <cours> --langue fr --mots "terme, nom propre, ..."
 ```
 
 Montrer l'extrait et la durée estimée, puis demander le feu vert. Lancer en tâche de fond, avec les mêmes options :
 
 ```
-<py> <skill>/scripts/transcrire.py lancer <cours> --langue fr --mots "..."
+<py> <skill>/scripts/3-transcrire-audio.py lancer <cours> --langue fr --mots "..."
 ```
 
 Après une coupure, relancer la même commande : elle repart du dernier passage écrit. Ne pas modifier `travail/segments.jsonl`.
 
-## 5. Corriger et rédiger, un lot à la fois
+## 4. Corriger et rédiger, un lot à la fois
 
 ```
-<py> <skill>/scripts/parties.py decouper <cours>
+<py> <skill>/scripts/4-decouper-en-lots.py <cours>
 ```
 
 écrit `transcription-brute.md` et des lots `travail/lots/NN.md` (diapos, texte de la diapo s'il est connu, passages horodatés). Lire `references/redaction.md`, puis pour chaque lot écrire `NN.redige.md`, `NN.resume.md` et `NN.corrections.jsonl`.
 
 Pour garder le même plan partout, décider d'abord des grandes parties (`##`) à partir des titres de `travail/diapos.json`. Au-delà de trois lots, et si des sous-agents sont disponibles, en confier un par lot, trois à la fois au plus. Donner à chacun : le chemin du lot, `references/redaction.md`, la liste des grandes parties avec leurs diapos, les termes du cours, `travail/ressource.md`. Son texte revient dans les fichiers, pas dans la conversation.
 
-## 6. Vérifier
+## 5. Contrôler et relire
 
 ```
-<py> <skill>/scripts/cours.py completer <cours>      # {"redaction_modele": "...", "redaction_effort": "...", "manques": ["12:00-13:30 inaudible"]}
-<py> <skill>/scripts/parties.py controler <cours>
-<py> <skill>/scripts/parties.py assembler <cours>
+<py> <skill>/scripts/0-suivre-cours.py completer <cours>      # {"redaction_modele": "...", "redaction_effort": "...", "manques": ["12:00-13:30 inaudible"]}
+<py> <skill>/scripts/5-controler-et-assembler.py controler <cours>
+<py> <skill>/scripts/5-controler-et-assembler.py assembler <cours>
 ```
 
 - `redaction_modele` : le modèle qui a rédigé. `redaction_effort` : seulement si l'utilisateur ou la session l'indique. `relecture_modele` : le modèle qui a fait la relecture complète, une fois faite.
 - `controler` : corriger tout ce qui est « À CORRIGER » ; examiner « À REGARDER », où un nombre absent de la source peut être une invention.
 
-**Relecture complète par Opus, toujours**, avant l'étape 7. Un sous-agent Opus (`model: "opus"`) qui n'a pas rédigé, un pour trois lots au plus. Lui donner les chemins de `NN.md`, `NN.redige.md`, `NN.resume.md`, `NN.corrections.jsonl`, des images et de `references/redaction.md`. Il compare tout le lot, dans les deux sens, et cherche surtout :
+**Relecture complète par Opus, toujours**, avant l'étape 6. Un sous-agent Opus (`model: "opus"`) qui n'a pas rédigé, un pour trois lots au plus. Lui donner les chemins de `NN.md`, `NN.redige.md`, `NN.resume.md`, `NN.corrections.jsonl`, des images et de `references/redaction.md`. Il compare tout le lot, dans les deux sens, et cherche surtout :
 
 - une phrase de l'oral, même fidèle, que la diapo **contredit ou précise** sur une conduite, sans que ce soit noté : sens d'un délai (avant ou après), effet inverse, condition ;
 - une négation, un « sauf », un chiffre ou un nom perdu, ajouté ou changé ;
 - dans le résumé, un mot qui restreint ou élargit ce qui a été dit, une complication ou une condition oubliée.
 
-Il rend une liste (moment, texte, source, diapo, gravité) sans rien modifier. Vérifier chaque point sur le lot et l'image, corriger ce qui est une faute de rédaction, noter les écarts et les doutes dans `NN.corrections.jsonl`, puis relancer `controler`. Sans Opus disponible : le dire dans le bilan, et vérifier au moins les dix passages au hasard de `parties.py echantillon <cours>`.
+Il rend une liste (moment, texte, source, diapo, gravité) sans rien modifier. Vérifier chaque point sur le lot et l'image, corriger ce qui est une faute de rédaction, noter les écarts et les doutes dans `NN.corrections.jsonl`, puis relancer `controler`. Sans Opus disponible : le dire dans le bilan, et vérifier au moins les dix passages au hasard de `5-controler-et-assembler.py echantillon <cours>`.
 
-## 7. Faire trancher les doutes
+## 6. Faire trancher les doutes
 
 - **Sans PDF** : montrer la liste et proposer de trancher, sans l'exiger. Les points laissés ouverts gardent leur marque `⚠` dans le texte.
 - **Avec PDF** : c'est la version finale, elle ne se fait **qu'une fois chaque doute et chaque écart tranché par la personne qui la génère**, ou noté « doute maintenu » (point 3). Le script la refuse sinon.
@@ -184,7 +188,7 @@ Il rend une liste (moment, texte, source, diapo, gravité) sans rien modifier. V
 1. **Lister** les points numérotés :
 
    ```
-   <py> <skill>/scripts/parties.py a-lever <cours>
+   <py> <skill>/scripts/6-trancher-doutes.py lister <cours>
    ```
 
    Ne garder que ce qui change un fait ou une conduite : une nuance de mots suit la diapo sans question (`references/redaction.md`).
@@ -195,7 +199,7 @@ Il rend une liste (moment, texte, source, diapo, gravité) sans rien modifier. V
 4. **Noter** ses réponses, toutes ensemble car les numéros changent après chaque appel :
 
 ```
-<py> <skill>/scripts/parties.py lever <cours> <<'FIN'
+<py> <skill>/scripts/6-trancher-doutes.py noter <cours> <<'FIN'
 {"1": "confirmé à l'écoute : 5 mg", "2": "garder l'oral et citer la diapo"}
 FIN
 ```
@@ -203,15 +207,15 @@ FIN
 5. **Mettre en accord** `NN.redige.md` et `NN.resume.md` avec chaque décision, et retirer les marques `[⚠ à vérifier, ...]` correspondantes.
 6. **Relancer** `controler` et `assembler`. Inutile si un PDF suit : il le fait.
 
-## 8. Faire le PDF, s'il est voulu
+## 7. Faire le PDF, s'il est voulu
 
-L'utilisateur peut aussi le demander plus tard : poser alors la question 8 de l'étape 2, puis faire l'étape 7.
+L'utilisateur peut aussi le demander plus tard : poser alors la question 8 de l'étape 0, puis faire l'étape 6.
 
 ```
-<py> <skill>/scripts/pdf.py <cours>
+<py> <skill>/scripts/7-creer-pdf.py <cours>
 ```
 
-Regarder les deux premières pages du PDF, et une page avec un encadré.
+Regarder les deux premières pages du PDF, une page avec un encadré, et la notice en dernière page. Elle dit comment le document a été fait et se remplit seule.
 
 **Mot de passe**, avec `"pdf": "protégé"` (ou `--proteger`) :
 
@@ -219,14 +223,14 @@ Regarder les deux premières pages du PDF, et une page avec un encadré.
 - ne jamais demander, lire ni transmettre ce mot de passe dans la conversation ;
 - dire que les `.md` et les images restent lisibles sans mot de passe, et qu'un mot de passe perdu ne se retrouve pas, mais que le PDF peut être refait.
 
-**Cours rédigé avant la mise en valeur** (ni gras ni encadrés) : si la personne refait son PDF, proposer de l'ajouter dans les `NN.redige.md` et `NN.resume.md` d'après « Mettre en valeur » de `references/redaction.md`, sans changer un mot, puis relancer `pdf.py`.
+**Cours rédigé avant la mise en valeur** (ni gras ni encadrés) : si la personne refait son PDF, proposer de l'ajouter dans les `NN.redige.md` et `NN.resume.md` d'après « Mettre en valeur » de `references/redaction.md`, sans changer un mot, puis relancer `7-creer-pdf.py`.
 
-## 9. Livrer et faire le bilan
+## 8. Livrer et faire le bilan
 
 Copier les fichiers finaux, avec ou sans PDF, sauf si les deux emplacements sont le même :
 
 ```
-<py> <skill>/scripts/cours.py livrer <cours> <dossier final>      # --pdf-seul : seulement le PDF
+<py> <skill>/scripts/8-livrer-fichiers.py livrer <cours> <dossier final>      # --pdf-seul : seulement le PDF
 ```
 
 - Le relancer après toute modification du texte ou du PDF.
@@ -234,7 +238,7 @@ Copier les fichiers finaux, avec ou sans PDF, sauf si les deux emplacements sont
 - Emplacements identiques et PDF fait : `livrer <cours> <cours> --pdf-seul` pose la copie bien nommée à côté de `document.pdf`.
 - PDF protégé : rappeler que le texte rédigé copié à côté se lit sans mot de passe, et proposer `--pdf-seul`.
 
-Puis, si l'utilisateur a choisi de ne pas garder les médias : `cours.py nettoyer <cours>`.
+Puis, si l'utilisateur a choisi de ne pas garder les médias : `8-livrer-fichiers.py nettoyer <cours>`.
 
 **Bilan** : les deux emplacements, les fichiers, le nombre de corrections, les décisions prises, les doutes maintenus, ce qui manque ou n'a pas pu être vérifié.
 
@@ -244,7 +248,7 @@ Dans le dossier de travail ; `livrer` copie `texte-redige.md`, `images/` et le P
 
 ```
 <cours>/
-  document.pdf             seulement si demandé : page de garde, fiche technique, sommaire, résumé, texte, corrections et décisions
+  document.pdf             seulement si demandé : page de garde, fiche technique, sommaire, résumé, texte, corrections et décisions, notice
   texte-redige.md          texte rédigé, avec les images
   resume.md                liste à puces par partie
   corrections.md           corrections, incertitudes, écarts avec la ressource, décisions

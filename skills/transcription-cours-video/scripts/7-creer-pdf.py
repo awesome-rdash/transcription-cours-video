@@ -1,8 +1,8 @@
-"""Fait document.pdf à partir des fichiers assemblés par parties.py.
+"""Fait document.pdf à partir des fichiers assemblés à l'étape 5.
 
-    pdf.py <cours> [--proteger]
+    7-creer-pdf.py <cours> [--proteger]
 
-Refuse tant qu'un doute ou un écart n'a pas été tranché (parties.py a-lever).
+Refuse tant qu'un doute ou un écart n'a pas été tranché (6-trancher-doutes.py lister).
 Imprime avec Chrome, Edge ou Chromium, sans fenêtre. Sans navigateur, laisse document.html à imprimer.
 --proteger : l'utilisateur tape un mot de passe dans une fenêtre. Il n'est ni affiché ni enregistré.
 """
@@ -16,7 +16,7 @@ from pathlib import Path
 
 from commun import ecrire, erreur, lire_json
 from mise_en_page import composer
-from parties import Cours, a_lever, assembler, controler
+from redaction import Cours, a_lever, assembler, controler
 
 COMMANDES = [
     "chrome",
@@ -39,7 +39,7 @@ def page_html(dossier):
     """Contrôle, assemble, puis met en page."""
     cours = Cours(dossier)
     if points := a_lever(cours):
-        erreur(f"{len(points)} doute(s) ou écart(s) à trancher avant le PDF : voir « parties.py a-lever ».")
+        erreur(f"{len(points)} doute(s) ou écart(s) à trancher avant le PDF : voir « 6-trancher-doutes.py lister ».")
     if not controler(cours):
         erreur("le contrôle signale des points à corriger : aucun PDF créé.")
     assembler(cours)

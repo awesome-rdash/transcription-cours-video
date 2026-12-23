@@ -24,7 +24,7 @@ Le modèle écrit ce qui sonne pareil : « syndrome de l'aïeul » pour « syndr
 - **`ecart`** : on sait ce qui a été dit, mais la ressource ou la diapo **contredit un fait ou une conduite** : chiffre, dose, nom, négation, condition, chose à faire. Garder les mots de l'intervenant et signaler l'écart. L'aligner en silence cacherait une information utile.
 - **Simple différence de mots** (« à haut risque » pour « à risque ») : ce n'est pas un écart. Prendre la formulation de la diapo, sans parenthèse ni question, et noter une ligne `correction` de sujet `formulation`. Des parenthèses et des questions pour chaque nuance rendraient le texte illisible et lasseraient la personne, qui répondrait sans lire aux vraies questions.
 
-Doutes et écarts sont ensuite tranchés par la personne qui génère le document (champ `decision`, ajouté par `parties.py lever`). Ne pas remplir ce champ soi-même. Donner dans `justification` ce qu'il faut pour décider vite : ce que montre la diapo, la page de la ressource.
+Doutes et écarts sont ensuite tranchés par la personne qui génère le document (champ `decision`, ajouté par `6-trancher-doutes.py noter`). Ne pas remplir ce champ soi-même. Donner dans `justification` ce qu'il faut pour décider vite : ce que montre la diapo, la page de la ressource.
 
 ## 3. Rédiger
 
