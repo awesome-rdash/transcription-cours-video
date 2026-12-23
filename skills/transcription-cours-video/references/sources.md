@@ -1,10 +1,10 @@
 # Vérifier les doutes dans des sources fiables
 
-Étape du mode complet, sur les seuls points affichés par `6-trancher-doutes.py lister`. Elle aide la personne à trancher, elle ne tranche pas : une source dit ce qui est **exact**, pas ce qui a été **dit**. Si l'intervenant s'est trompé, ses mots restent dans le texte et l'écart est signalé.
+Étape faite si la personne a activé les sources externes, sur les seuls points affichés par `6-trancher-doutes.py lister`. Elle aide la personne à trancher, elle ne tranche pas : une source dit ce qui est **exact**, pas ce qui a été **dit**. Si l'intervenant s'est trompé, ses mots restent dans le texte et l'écart est signalé.
 
 ## Où chercher
 
-D'abord les documents donnés par la personne (`travail/ressource.md`), puis, selon le sujet :
+D'abord les documents donnés par la personne (`travail/ressource.md`), puis les `sources` de `~/.transcription-cours-video/reglages.json` dont `pour` correspond au contenu, puis, selon le sujet :
 
 - **Médecine et soins** :
   1. le référentiel du collège national des enseignants de la spécialité (édition la plus récente), souvent en accès libre sur le site du collège ou de la société savante ;

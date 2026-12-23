@@ -20,10 +20,10 @@ python <skill>/scripts/0-installer-environnement.py verifier
 ```
 
 - `"pret": true` : `<py>` est la valeur de `python`. Tous les autres scripts se lancent avec `<py>`.
-- Sinon, dire ce qui sera installé (environnement Python dans `~/.transcription-cours-video/`, environ 500 Mo, puis au premier usage un modèle d'environ 1,6 Go, ou 3,1 Go pour le mode complet), **attendre l'accord**, puis `0-installer-environnement.py installer`.
+- Sinon, dire ce qui sera installé (environnement Python dans `~/.transcription-cours-video/`, environ 500 Mo, puis au premier usage un modèle d'environ 1,6 Go, ou 3,1 Go pour `large-v3`), **attendre l'accord**, puis `0-installer-environnement.py installer`.
 - Carte NVIDIA présente sans `bibliotheques_nvidia` : proposer `installer --nvidia` (plus de 1 Go). Facultatif, le processeur suffit ; à l'essai, une MX450 de 2 Go allait 3,5 fois plus vite. Une fois installé, comparer avec `3-transcrire-audio.py tester --appareil cpu` puis `cuda`, et garder le plus rapide dans les réglages.
 
-`~/.transcription-cours-video/reglages.json` garde ce qui est propre à l'utilisateur, pour ne pas le redemander. Tout est facultatif : `realise_par` (nom à mettre sur le PDF), `organisme`, `logo` (chemin d'une image), `diplome`, `annee_etude`, `annee_universitaire`, `semestre`, `dossier` (fichiers de travail, par défaut), `dossier_final` (fichiers finaux, par défaut), `appareil` (`cpu` ou `cuda`), `coeurs`, `lots`, `emplacements`. Y écrire seulement ce que l'utilisateur a donné et accepté de garder.
+`~/.transcription-cours-video/reglages.json` garde ce qui est propre à l'utilisateur, pour ne pas le redemander. Tout est facultatif : `realise_par` (nom à mettre sur le PDF), `organisme`, `logo` (chemin d'une image), `diplome`, `annee_etude`, `annee_universitaire`, `semestre`, `dossier` (fichiers de travail, par défaut), `dossier_final` (fichiers finaux, par défaut), `appareil` (`cpu` ou `cuda`), `coeurs`, `lots`, `emplacements`, `sources`. Y écrire seulement ce que l'utilisateur a donné et accepté de garder.
 
 `emplacements` : règles de rangement par type de contenu, prioritaires sur `dossier` et `dossier_final`. Exemple :
 
@@ -35,6 +35,12 @@ python <skill>/scripts/0-installer-environnement.py verifier
 - Choisir la règle dont `pour` correspond au contenu ; aucune ou plusieurs : poser la question 5.
 - `<semestre>` et `<UE>` viennent de la source ou de la personne, jamais devinés. `<UE>` est le dossier **déjà présent** qui porte ce numéro d'UE (2.5 et 2.05 sont la même, 2.1 et 2.11 non) ; son nom peut différer d'un emplacement à l'autre. Plusieurs : demander lequel. Aucun : pour le travail, le créer sur le modèle de ses voisins (`UE 2.5 Processus infectieux`) et l'annoncer avec les chemins ; pour les fichiers finaux, demander.
 - `pdf_seul` : livrer avec `--pdf-seul`. Sans PDF demandé, ne rien livrer et le dire.
+
+`sources` : sources externes que la personne veut toujours voir consultées, en plus de celles de `references/sources.md`. `ou` est une adresse ou un fichier :
+
+```
+"sources": [{"pour": "cours de médecine", "titre": "Référentiel du collège de cardiologie, 2022", "ou": "D:/Livres/cardio.pdf"}]
+```
 
 ## 0. Préparer
 
@@ -56,7 +62,7 @@ La personne répond une fois, puis laisse tourner : une question oubliée ici l'
 
 1. **Vidéos**, s'il y en a plusieurs : lesquelles faire, même si l'utilisateur a donné le lien de tout le cours. Annoncer :
    - la durée totale ;
-   - le temps de calcul : environ 27 min par heure de cours sur un processeur courant en mode rapide, nettement plus en mode complet ; l'étape 3 le mesure ;
+   - le temps de calcul : environ 27 min par heure de cours sur un processeur courant avec `large-v3-turbo`, bien plus avec `large-v3` ; l'étape 3 le mesure ;
    - la place : environ 50 Mo par heure d'audio, 150 Mo à 1 Go par heure de vidéo.
 2. **Droits** : a-t-il l'accord de l'intervenant, de l'auteur ou de la plateforme (ou une licence qui le permet), et à quelles conditions ?
    - Noter la réponse telle quelle (`accord`, `partage`) et la respecter.
@@ -79,9 +85,12 @@ La personne répond une fois, puis laisse tourner : une question oubliée ici l'
 9. **Adresse du flux**, seulement pour une plateforme avec compte : elle peut s'ouvrir sans connexion.
    - Panopto : elle passe toujours par le presse-papiers, sans que Claude la voie. Prévenir que son contenu sera remplacé.
    - Autre plateforme : prévenir si elle doit passer par la conversation ; si l'utilisateur ne le veut pas, suivre « Presse-papiers » dans `references/plateformes.md`.
-10. **Mode**, « rapide » par défaut. Les deux gardent la relecture complète et les doutes à trancher :
-    - **rapide** : modèle `large-v3-turbo` ; les doutes sont vérifiés seulement avec la diapo, le support et les documents fournis ;
-    - **complet** : modèle `large-v3`, plus lourd et plus lent ; les doutes et les écarts sont aussi cherchés dans des sources externes fiables (collèges d'enseignants de médecine, HAS…). Dire que les termes cherchés partent sur internet, jamais le nom de l'intervenant ni le texte du cours.
+10. **Modèle de transcription**, `large-v3-turbo` par défaut :
+    - **`large-v3-turbo`** : plus rapide, avec un risque d'erreurs. Dire que chaque passage douteux aura une deuxième lecture, puis une troisième avec `large-v3` si le doute subsiste, à condition que ce modèle soit installé et que la machine le supporte. S'il n'est pas installé, demander ici l'accord pour le télécharger (3,1 Go) ;
+    - **`large-v3`** : meilleur sur certains termes médicaux, mais à l'essai il a sauté des passages et en a inventé un ; environ 7 fois plus lent sur une carte de 2 Go. Il demande une carte graphique, de préférence avec plus de 2 Go de mémoire. Sans elle, le calcul se fait sur le processeur : le dire.
+11. **Sources externes**, non par défaut : chercher aussi les doutes et les écarts dans des sources fiables ? Citer celles qui serviraient : les `sources` des réglages dont `pour` correspond au contenu, puis les collèges d'enseignants, la HAS… (`references/sources.md`).
+    - Si la personne en ajoute une qu'elle veut toujours utiliser, proposer de la garder dans `sources`.
+    - Dire que les termes cherchés partent sur internet, jamais le nom de l'intervenant ni le texte du cours.
 
 **Ne rien télécharger avant la réponse.** Ensuite, ne redemander que ce qu'on ne pouvait pas savoir avant : le feu vert après l'extrait de l'étape 3, et les passages douteux à la fin.
 
@@ -93,11 +102,11 @@ Un dossier par cours. Les informations connues vont sur l'entrée standard :
 <py> <skill>/scripts/0-suivre-cours.py creer <dossier de travail> <<'FIN'
 {"titre": "", "lien": "", "date_video": "AAAA-MM-JJ", "intervenant": "", "auteurs_support": [], "organisme": "",
  "diplome": "", "annee_etude": "", "annee_universitaire": "", "semestre": "", "ue_numero": "", "ue_nom": "",
- "type": "CM, conférence, formation...", "numero": "", "ressource": "nom et version", "accord": "", "partage": "", "realise_par": "", "mode": "rapide", "pdf": false}
+ "type": "CM, conférence, formation...", "numero": "", "ressource": "nom et version", "accord": "", "partage": "", "realise_par": "", "modele": "large-v3-turbo", "sources_externes": false, "pdf": false}
 FIN
 ```
 
-`mode` : `"rapide"` ou `"complet"`. `pdf` : `false`, `true` ou `"protégé"`. Omettre les champs vides. `fichier` remplace `lien` pour un fichier local. `0-suivre-cours.py completer <cours>` ajoute ou corrige ensuite.
+`modele` : `"large-v3-turbo"` ou `"large-v3"`. `sources_externes` : `true` ou `false`. `pdf` : `false`, `true` ou `"protégé"`. Omettre les champs vides. `fichier` remplace `lien` pour un fichier local. `0-suivre-cours.py completer <cours>` ajoute ou corrige ensuite.
 
 Si l'utilisateur a choisi de partir de sous-titres existants : `1-recuperer-video.py sous-titres <cours> <fichier|url>`. L'étape 3 est alors inutile.
 
@@ -146,7 +155,7 @@ Choisir dans la ressource et les titres des diapos 20 à 60 termes techniques et
 <py> <skill>/scripts/3-transcrire-audio.py tester <cours> --langue fr --mots "terme, nom propre, ..."
 ```
 
-Le mode du cours choisit le modèle. Une carte graphique de 2 Go peut manquer de mémoire pour `large-v3` : le script continue alors sur le processeur, plus lent. Montrer l'extrait, la durée estimée et l'appareil, puis demander le feu vert. Si `large-v3` est trop long, proposer de passer en rapide (`0-suivre-cours.py completer`) avant `lancer` : ensuite, le modèle ne change plus. Lancer en tâche de fond, avec les mêmes options :
+Le modèle est celui choisi à la question 10. Une carte graphique de 2 Go peut manquer de mémoire pour `large-v3` : le script continue alors sur le processeur, plus lent. `"lots": 1` dans les réglages l'évite, mais ralentit un peu `large-v3-turbo`. Montrer l'extrait, la durée estimée et l'appareil, puis demander le feu vert. Si `large-v3` est trop long, proposer `large-v3-turbo` (`"modele"`, avec `0-suivre-cours.py completer`) avant `lancer` : ensuite, le modèle ne change plus. Lancer en tâche de fond, avec les mêmes options :
 
 ```
 <py> <skill>/scripts/3-transcrire-audio.py lancer <cours> --langue fr --mots "..."
@@ -186,7 +195,7 @@ Il rend une liste (moment, texte, source, diapo, gravité) sans rien modifier. V
 ## 6. Faire trancher les doutes
 
 - **Sans PDF** : montrer la liste et proposer de trancher, sans l'exiger. Les points laissés ouverts gardent leur marque `⚠` dans le texte.
-- **Avec PDF** : c'est la version finale, elle ne se fait **qu'une fois chaque doute et chaque écart tranché par la personne qui la génère**, ou noté « doute maintenu » (point 4). Le script la refuse sinon.
+- **Avec PDF** : c'est la version finale, elle ne se fait **qu'une fois chaque doute et chaque écart tranché par la personne qui la génère**, ou noté « doute maintenu » (point 5). Le script la refuse sinon.
 
 1. **Lister** les points numérotés :
 
@@ -195,12 +204,22 @@ Il rend une liste (moment, texte, source, diapo, gravité) sans rien modifier. V
    ```
 
    Ne garder que ce qui change un fait ou une conduite : une nuance de mots suit la diapo sans question (`references/redaction.md`).
-2. **Vérifier dans des sources externes**, seulement en mode complet, ou si la personne le demande ici. Suivre `references/sources.md`, puis relancer `lister`, qui affiche alors les sources.
-3. **Demander**, tous les points en une fois, avec pour chacun la minute, le lien de la page, ce qui a été entendu, ce que dit la diapo ou la ressource, la source trouvée s'il y en a une, et les choix possibles. Proposer une lecture si elle est probable, en disant sur quoi elle repose, mais **ne jamais décider à la place de la personne**, même si la réponse paraît évidente.
-4. **Attendre** : la personne réécoute, cherche ou répond. « Impossible à savoir » est une réponse : le passage est alors retiré, ou gardé avec la mention *(inaudible)*, comme elle le souhaite.
+2. **Réécouter** les points qui peuvent venir de la reconnaissance vocale, tant que l'audio est là :
+
+   ```
+   <py> <skill>/scripts/3-transcrire-audio.py relire <cours>
+   <py> <skill>/scripts/3-transcrire-audio.py relire <cours> --modele large-v3 --moments "32:34, 1:02:12"
+   ```
+
+   - Deuxième lecture : la première commande, sur tous les points. Elle porte sur 30 s, 10 avant et 20 après : le découpage change, donc souvent le résultat aussi. Pour un trou sans parole, donner son début avec `--moments`, et un moment toutes les 20 s s'il est long. Si la relecture est vide ou bien plus courte que la première, relancer avec un moment décalé de 10 à 20 s.
+   - Troisième lecture : la seconde commande, seulement sur ce qui reste douteux. Si `large-v3` est absent, le script refuse : ne pas le télécharger sans accord. S'il échoue ou si la mémoire manque, en rester à la deuxième lecture et le dire.
+   - Ajouter à `justification` : « Relecture automatique (<modèle>) : « … » », même si elle dit la même chose. Ne jamais remplacer le texte d'office : une relecture peut perdre de la parole ou en inventer (« Sous-titrage Société Radio-Canada » est une invention connue), et deux lectures identiques ne prouvent rien : le point reste à trancher par la personne.
+3. **Vérifier dans des sources externes**, seulement si `sources_externes` est activé, ou si la personne le demande ici. Suivre `references/sources.md`, puis relancer `lister`, qui affiche alors les sources.
+4. **Demander**, tous les points en une fois, avec pour chacun la minute, le lien de la page, ce qui a été entendu, ce que dit la diapo ou la ressource, la source trouvée s'il y en a une, et les choix possibles. Proposer une lecture si elle est probable, en disant sur quoi elle repose, mais **ne jamais décider à la place de la personne**, même si la réponse paraît évidente.
+5. **Attendre** : la personne réécoute, cherche ou répond. « Impossible à savoir » est une réponse : le passage est alors retiré, ou gardé avec la mention *(inaudible)*, comme elle le souhaite.
 
    Un doute qui subsiste et peut compter pour la pratique ne bloque pas le PDF, mais **s'y voit** : le noter `doute maintenu : <pourquoi>` et en faire un encadré `**Doute** :` (`references/redaction.md`). Claude peut le noter lui-même après avoir présenté le point : signaler un doute n'est pas le trancher.
-5. **Noter** ses réponses, toutes ensemble car les numéros changent après chaque appel :
+6. **Noter** ses réponses, toutes ensemble car les numéros changent après chaque appel :
 
 ```
 <py> <skill>/scripts/6-trancher-doutes.py noter <cours> <<'FIN'
@@ -208,8 +227,8 @@ Il rend une liste (moment, texte, source, diapo, gravité) sans rien modifier. V
 FIN
 ```
 
-6. **Mettre en accord** `NN.redige.md` et `NN.resume.md` avec chaque décision, et retirer les marques `[⚠ à vérifier, ...]` correspondantes.
-7. **Relancer** `controler` et `assembler`. Inutile si un PDF suit : il le fait.
+7. **Mettre en accord** `NN.redige.md` et `NN.resume.md` avec chaque décision, et retirer les marques `[⚠ à vérifier, ...]` correspondantes.
+8. **Relancer** `controler` et `assembler`. Inutile si un PDF suit : il le fait.
 
 ## 7. Faire le PDF, s'il est voulu
 

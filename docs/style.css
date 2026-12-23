@@ -1,0 +1,128 @@
+:root { --fond: #f6f8fa; --carte: #fff; --texte: #1d2733; --doux: #51606f; --trait: #c9d3dc; --marque: #0f5c7a;
+  --ordinateur: #5f6d7b; --IA: #0f5c7a; --humain: #a85f00; --toi: #fdf3dc; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) {
+  :root { --fond: #121a22; --carte: #1b2630; --texte: #e4eaf0; --doux: #a5b3c0; --trait: #35444f; --marque: #6cc0df;
+    --ordinateur: #a5b3c0; --IA: #6cc0df; --humain: #f0ae4e; --toi: #3a2f19; }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--fond); color: var(--texte); font: 16px/1.55 "Segoe UI", system-ui, sans-serif; }
+header, main, footer { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+header { padding-top: 48px; }
+h1 { margin: 0; font-size: clamp(1.8rem, 5vw, 2.8rem); line-height: 1.15; text-wrap: balance; }
+h2 { margin: 0 0 6px; font-size: 1.6rem; color: var(--marque); }
+h3 { margin: 0 0 4px; font-size: 1.08rem; }
+p { margin: 0 0 8px; }
+a { color: var(--marque); }
+code, pre { font-family: Consolas, ui-monospace, monospace; font-size: .86em; overflow-wrap: anywhere; }
+pre { margin: 8px 0 0; padding: 12px; overflow-x: auto; background: var(--fond); border-radius: 6px; }
+section > h3 { margin-top: 24px; }
+section { padding: 40px 0 8px; scroll-margin-top: 36px; }
+.intro { max-width: 68ch; color: var(--doux); }
+header .intro { margin: 12px 0 24px; font-size: 1.12rem; }
+nav { position: sticky; top: 0; z-index: 1; background: var(--fond); border-bottom: 1px solid var(--trait); }
+nav div { display: flex; gap: 4px 20px; max-width: 1080px; margin: 0 auto; padding: 10px 20px; overflow-x: auto;
+  scrollbar-width: none; }
+nav a { white-space: nowrap; text-decoration: none; }
+.carte { padding: 16px 18px; background: var(--carte); border: 1px solid var(--trait); border-radius: 8px; }
+.grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 14px;
+  margin: 16px 0; }
+
+.deux { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+
+/* Qui fait quoi : mêmes couleurs que la notice du PDF */
+.ordinateur { --c: var(--ordinateur); } .IA { --c: var(--IA); } .humain { --c: var(--humain); }
+.roles p, .legende span { position: relative; margin: 0; padding-left: 18px; }
+.roles p::before, .legende span::before { content: ""; position: absolute; left: 0; top: .48em; width: 10px;
+  height: 10px; border-radius: 50%; background: var(--c); }
+.roles b, .legende b { color: var(--c); }
+.legende { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 12px 0; }
+
+/* Chemin */
+.chemin { display: grid; grid-template-columns: 1.15fr 5fr 1.15fr 2fr; gap: 12px; margin: 20px 0; }
+.groupe { padding: 12px; border: 2px dashed var(--trait); border-radius: 10px; }
+.groupe > small { display: block; min-height: 3em; margin-bottom: 8px; line-height: 1.4; color: var(--doux); }
+.cases { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+.case { display: flex; flex-direction: column; min-height: 118px; padding: 10px; color: inherit; background: var(--carte);
+  border: 1px solid var(--trait); border-radius: 8px; font-family: inherit; font-size: .9rem; line-height: 1.3; text-align: left; cursor: pointer; }
+.case:hover { border-color: var(--marque); }
+.case:focus { outline: 3px solid var(--marque); outline-offset: 1px; }
+.case b { font-size: 1.3rem; color: var(--marque); }
+.case .points { display: flex; gap: 5px; margin-top: auto; padding-top: 8px; }
+.case i { width: 11px; height: 11px; border-radius: 50%; background: var(--c); }
+@media (max-width: 960px) {
+  .chemin { grid-template-columns: 1fr; }
+  .groupe > small { min-height: 0; }
+  .cases { grid-auto-flow: row; }
+  .case { flex-direction: row; align-items: center; gap: 12px; min-height: 0; }
+  .case .points { margin: 0 0 0 auto; padding: 0; }
+}
+
+/* Détail des étapes */
+.etape { display: grid; grid-template-columns: 44px 1fr; margin: 0; }
+.etape > .n { position: relative; font-size: 1.5rem; font-weight: 700; color: var(--marque); }
+.etape:not(:last-child) > .n::after { content: ""; position: absolute; left: 7px; top: 42px; bottom: 4px;
+  border-left: 2px solid var(--trait); }
+.etape > .carte { position: relative; margin-bottom: 10px; padding-right: 110px; }
+.detail, .fermer { padding: 4px 12px; color: var(--marque); background: none; border: 1px solid; border-radius: 4px;
+  font: inherit; cursor: pointer; }
+.detail { position: absolute; top: 14px; right: 14px; }
+.panneau { inset: 0 0 0 auto; width: min(100%, max(46vw, 420px)); height: 100dvh; max-height: none; margin: 0;
+  padding: 16px 24px 32px; overflow-y: auto; color: var(--texte); background: var(--carte); border: 0;
+  border-left: 3px solid var(--marque); box-shadow: -6px 0 18px #0004; }
+.panneau h2 { margin: 4px 0 12px; }
+.panneau h3 { margin-top: 20px; }
+.panneau pre { white-space: pre-wrap; }
+.fermer { position: sticky; top: 0; float: right; background: var(--carte); }
+.toi { margin: 14px 0 0; padding: 8px 12px; background: var(--toi); border-left: 4px solid var(--humain);
+  border-radius: 4px; }
+@media (max-width: 720px) { .etape { grid-template-columns: 30px 1fr; } .etape > .carte { padding-right: 18px; }
+  .detail { position: static; margin-top: 10px; } }
+
+/* Exemple : le papier reste clair, comme le PDF */
+.papier { padding: 16px 18px; color: #1d2733; background: #fff; border: 1px solid var(--trait); border-radius: 8px; }
+.papier h3, .grille .carte > h3 { margin-bottom: 8px; }
+.icone { width: 1.15em; height: 1.15em; vertical-align: -.22em; }
+.encadre { position: relative; margin: 10px 0; padding: 9px 12px 9px 42px; border-left: 5px solid; border-radius: 4px; }
+.encadre .icone { position: absolute; left: 12px; top: 11px; width: 20px; height: 20px; }
+.attention { border-color: #c0392b; background: #fdecea; }
+.retenir { border-color: #0f5c7a; background: #e8f3f7; }
+.doute { border-color: #6b3fa0; background: #f3ecfa; }
+.diapo { margin: 0 0 12px; padding: 14px; color: #fff; background: #0f5c7a; border-radius: 4px; }
+.diapo b { display: block; font-size: 1.15rem; }
+.entendu { font-style: italic; }
+mark { padding: 0 3px; color: #1d2733; background: #ffd98a; border-radius: 3px; }
+
+/* Doutes, choix */
+.large { overflow-x: auto; }
+table { width: 100%; min-width: 640px; border-collapse: collapse; background: var(--carte); }
+th, td { padding: 10px 12px; border: 1px solid var(--trait); text-align: left; vertical-align: top; }
+thead th { color: var(--doux); font-size: .9rem; }
+.pastille { padding: 1px 10px; color: var(--humain); border: 1px solid; border-radius: 1em; font-weight: 600; white-space: nowrap; }
+.lectures { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 16px 0;
+  padding: 0; list-style: none; counter-reset: l; }
+.lectures li { counter-increment: l; padding: 12px 14px; background: var(--carte); border: 1px solid var(--trait);
+  border-top: 4px solid var(--marque); border-radius: 8px; font-size: .94rem; }
+.lectures h3::before { content: counter(l) ". "; }
+.lectures .facultatif { border-style: dashed; border-top-style: solid; border-top-color: var(--trait); }
+.lectures li:last-child { border-top-color: var(--humain); background: var(--toi); }
+
+/* PDF, fichiers */
+.pages { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 12px; margin: 16px 0; padding: 0;
+  list-style: none; }
+.pages li { aspect-ratio: 210 / 270; padding: 12px; color: #51606f; background: #fff; border: 1px solid var(--trait);
+  border-radius: 3px; box-shadow: 0 2px 6px #0002; font-size: .82rem; line-height: 1.35; }
+.pages b { display: block; margin-bottom: 6px; color: #0f5c7a; font-size: .95rem; }
+.pages li:first-child { border-left: 10px solid #0f5c7a; }
+.reperes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 8px 24px; }
+.reperes div { display: flex; gap: 10px; }
+.reperes span { flex: 0 0 24px; text-align: center; }
+.reperes .icone { width: 20px; height: 20px; }
+.reperes p, .arbre dd { margin: 0; }
+.local { border-top: 5px solid var(--ordinateur); } .claude { border-top: 5px solid var(--IA); }
+.web { border-top: 5px dashed var(--humain); }
+.arbre { display: grid; grid-template-columns: max-content 1fr; gap: 6px 20px; margin: 0; }
+.arbre .final { font-weight: 700; color: var(--marque); }
+@media (max-width: 560px) { .arbre { grid-template-columns: 1fr; gap: 0; } .arbre dd { margin-bottom: 8px; color: var(--doux); } }
+footer { margin-top: 40px; padding-bottom: 40px; font-size: .9rem; color: var(--doux); }

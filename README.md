@@ -2,6 +2,8 @@
 
 Skill Claude Code qui transcrit **en local** un cours, une conférence, une formation ou toute vidéo parlée, et en tire un texte rédigé avec les images des diapos, un résumé, la liste des corrections et, si tu le veux, un PDF.
 
+**En images** : [docs/index.html](docs/index.html), à ouvrir dans un navigateur. Les étapes, qui les fait, ce qui arrive aux passages douteux et comment lire le PDF.
+
 Toutes les questions (vidéos à faire, droits, dossiers, PDF ou non…) sont posées en une fois, avant de commencer.
 
 Prévois deux emplacements, qui peuvent être le même :
@@ -13,10 +15,12 @@ Tu peux fixer une règle par type de contenu, par exemple « mes cours de la fac
 
 Le PDF est facultatif. Il n'est produit qu'une fois les passages douteux présentés à la personne qui le génère ; un doute qui subsiste y est signalé par une icône. Avant cela, Opus relit tout le texte contre la transcription et les diapos. Il peut être protégé par un mot de passe. L'essentiel y est en gras, et les mises en garde, points importants et points à retenir sont dans des encadrés avec une icône. La dernière page est une notice : les étapes, qui les fait (ordinateur, IA, humain), et ce qui s'est passé pour ce document. Il est livré sous un nom lisible, par exemple `S3 - UE 2.11 - CM 4 - Médicaments du tube digestif.pdf`.
 
-Deux modes, au choix :
+Deux choix, indépendants :
 
-- **rapide**, par défaut : modèle `large-v3-turbo` ; les doutes sont vérifiés avec les diapos et les documents que tu fournis ;
-- **complet** : modèle `large-v3`, plus lent (3,1 Go) ; les doutes sont aussi cherchés dans des sources externes fiables (collèges d'enseignants de médecine, HAS…), listées en page 2 du PDF. C'est toujours toi qui tranches.
+- **modèle de transcription** : `large-v3-turbo`, par défaut, plus rapide mais avec un risque d'erreurs ; ou `large-v3` (3,1 Go), meilleur sur certains termes, mais qui saute parfois des passages ou en invente, bien plus lent et qui demande une carte graphique. Avec turbo, un passage douteux est relu une deuxième fois, puis une troisième avec `large-v3` s'il est installé et que ta machine le supporte ;
+- **sources externes**, désactivées par défaut : les doutes sont aussi cherchés dans des sources fiables (collèges d'enseignants de médecine, HAS…), et dans celles que tu as fait garder dans tes réglages. Elles sont listées en page 2 du PDF.
+
+C'est toujours toi qui tranches.
 
 Sources : fichier vidéo ou audio, YouTube, Panopto (aussi depuis Moodle), autres plateformes au flux lisible.
 
@@ -37,7 +41,7 @@ Ensuite, dans Claude Code : « Transcris cette vidéo : <lien ou fichier> ».
 
 ## Ce qui sort de ta machine
 
-L'audio n'en sort pas. Le texte transcrit et les images des diapos sont lus par Claude pour corriger et rédiger, donc envoyés à Anthropic. Vérifie que l'accord de l'intervenant le permet. Le mode complet envoie aussi quelques termes à un moteur de recherche, sans nom ni extrait du cours.
+L'audio n'en sort pas. Le texte transcrit et les images des diapos sont lus par Claude pour corriger et rédiger, donc envoyés à Anthropic. Vérifie que l'accord de l'intervenant le permet. Les sources externes, si tu les actives, envoient aussi quelques termes à un moteur de recherche, sans nom ni extrait du cours.
 
 ## Développer
 
@@ -49,6 +53,8 @@ L'audio n'en sort pas. Le texte transcrit et les images des diapos sont lus par 
 ```
 
 Les scripts portent le numéro de leur étape dans `SKILL.md` ; ceux sans numéro sont partagés.
+
+`docs/index.html` est écrite par `docs/generer.py`, à relancer avec le même Python après une modification de la notice du PDF, d'une icône, des crédits ou de l'aide d'un script. Un test signale une page périmée.
 
 Style, réglé dans `ruff.toml` (avec [uv](https://docs.astral.sh/uv/)) :
 

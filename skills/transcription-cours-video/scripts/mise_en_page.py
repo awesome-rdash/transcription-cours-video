@@ -17,6 +17,72 @@ ASSETS = SKILL / "assets"
 MOIS = "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split()
 # Fichier assemblé par redaction.py, titre dans le PDF.
 SECTIONS = {"resume": "Résumé", "texte-redige": "Texte rédigé", "corrections": "Corrections et décisions"}
+# Notice : (étape, {qui: ce qu'il fait}, scripts). Le rang est le numéro de l'étape. Repris par docs/generer.py.
+ETAPES = [
+    (
+        "Récupérer",
+        {"ordinateur": "copie l'audio, la vidéo et les documents du cours."},
+        "1-recuperer-video.py, 1-lire-documents.py",
+    ),
+    (
+        "Extraire les diapos",
+        {
+            "ordinateur": "extrait une image par diapo, ou prend la page du support s'il est fourni.",
+            "IA": "donne les titres, et choisit l'image quand la vidéo et le support diffèrent.",
+        },
+        "2-extraire-diapos.py, 2-analyser-support.py",
+    ),
+    (
+        "Transcrire",
+        {"ordinateur": "écrit tout ce qui est dit, par reconnaissance vocale, sans rien envoyer en ligne."},
+        "3-transcrire-audio.py",
+    ),
+    (
+        "Rédiger",
+        {
+            "ordinateur": "coupe la transcription en lots.",
+            "IA": "corrige les mots mal reconnus, rédige et résume, avec la consigne de ne rien ajouter.",
+        },
+        "4-decouper-en-lots.py",
+    ),
+    (
+        "Contrôler et relire",
+        {
+            "ordinateur": "cherche les diapos oubliées et les nombres absents de la source.",
+            "IA": "relit tout le texte et le compare à l'oral et aux diapos.",
+        },
+        "5-controler-et-assembler.py",
+    ),
+    (
+        "Trancher les doutes",
+        {
+            "IA": "présente les points, avec des sources externes si demandé, et reporte les décisions.",
+            "humain": "décide pour chaque doute et chaque écart entre l'oral et la diapo. Sans cela, pas de PDF.",
+        },
+        "6-trancher-doutes.py",
+    ),
+    (
+        "Mettre en page",
+        {"ordinateur": "réunit les textes, les images et la liste des corrections dans ce PDF."},
+        "7-creer-pdf.py",
+    ),
+]
+# Icône de assets/ ou signe, sens.
+REPERES = [
+    ("attention", "<b>Attention</b> : mise en garde."),
+    ("important", "<b>Important</b> : point qui compte, choisi à la rédaction."),
+    ("retenir", "<b>À retenir</b> : l'intervenant l'a dit lui-même."),
+    ("doute", "<b>Doute</b> : à vérifier avant de s'en servir."),
+    ("<b>G</b>", "Gras : mise en valeur faite à la rédaction."),
+]
+REPERE_ORAL = ("🗣", "Dit à l'oral seulement. Sans ce signe : aussi sur la diapo.")
+A_SAVOIR = [
+    "L'audio et la vidéo ne sont pas envoyés à l'IA. Le texte et les images des diapos sont lus par Claude, "
+    "donc envoyés à Anthropic.",
+    "Une erreur peut rester. En cas de doute, l'enregistrement et la diapo font foi, pas ce texte.",
+    "L'intervenant n'a pas relu ce document. Chaque correction est listée, avec sa minute, dans "
+    f"« {SECTIONS['corrections']} ».",
+]
 # Mot en gras qui ouvre un paragraphe, classe CSS et nom de l'icône.
 ENCADRES = {"Attention": "attention", "Important": "important", "À retenir": "retenir", "Doute": "doute"}
 
@@ -124,7 +190,6 @@ def fiche(infos, transcription, credits, corrections):
             "Partage": info("partage") or "usage personnel, ne pas diffuser",
         },
         "Transcription audio": {
-            "Mode": info("mode"),
             "Logiciel": releve("logiciel"),
             "Modèle": releve("modele"),
             "Langue": releve("langue"),
@@ -230,107 +295,52 @@ def mettre_en_valeur(html):
 def notice(cours, credits):
     """Dernière page : à gauche ce que l'outil fait toujours, à droite ce qui s'est passé pour ce document."""
     lignes = []
-    for n, (titre, roles, scripts, ici) in enumerate(etapes(cours, credits), 1):
-        qui_fait_quoi = "".join(f'<p class="{qui}"><b>{qui}</b> : {fait}</p>' for qui, fait in roles.items())
+    for n, ((titre, roles, scripts), ici) in enumerate(zip(ETAPES, bilans(cours, credits)), 1):
         lignes.append(
-            f'<div class="n">{n}</div><div class="fixe"><h4>{titre}</h4>{qui_fait_quoi}<code>{scripts}</code></div>'
+            f'<div class="n">{n}</div>'
+            f'<div class="fixe"><h4>{titre}</h4>{qui_fait_quoi(roles)}<code>{scripts}</code></div>'
             f'<div class="ici">{ici}</div>'
         )
-    reperes = [
-        (icone("attention"), "<b>Attention</b> : mise en garde."),
-        (icone("important"), "<b>Important</b> : point qui compte, choisi à la rédaction."),
-        (icone("retenir"), "<b>À retenir</b> : l'intervenant l'a dit lui-même."),
-        (icone("doute"), "<b>Doute</b> : à vérifier avant de s'en servir."),
-        ("<b>G</b>", "Gras : mise en valeur faite à la rédaction."),
-    ]
-    if any(d.get("image") for d in cours.diapos):
-        reperes.append(("🗣", "Dit à l'oral seulement. Sans ce signe : aussi sur la diapo."))
+    oral = [REPERE_ORAL] if any(d.get("image") for d in cours.diapos) else []
     return f"""<section class="notice" id="notice"><h2 class="section">Notice : comment ce document a été fait</h2>
 <p class="chapeau">Ce PDF vient d'un enregistrement, transcrit puis rédigé avec {texte(credits["outil"])}, un skill
 pour Claude Code. À gauche, ce que l'outil fait pour tous les documents. À droite, ce qui s'est passé pour celui-ci.</p>
 <div class="etapes"><div class="tete"></div><div class="tete">Les étapes, qui fait quoi, les scripts</div>
 <div class="tete ici">Pour ce document</div>{"".join(lignes)}</div>
 <h3>Lire les repères</h3>
-<div class="reperes">{"".join(f"<div><span>{signe}</span><p>{sens}</p></div>" for signe, sens in reperes)}</div>
+<div class="reperes">{reperes(REPERES + oral)}</div>
 <h3>Ce qu'il faut savoir</h3>
-<ul>
-<li>L'audio et la vidéo ne sont pas envoyés à l'IA. Le texte et les images des diapos sont lus par Claude,
-donc envoyés à Anthropic.</li>
-<li>Une erreur peut rester. En cas de doute, l'enregistrement et la diapo font foi, pas ce texte.</li>
-<li>L'intervenant n'a pas relu ce document. Chaque correction est listée, avec sa minute, dans
-« {SECTIONS["corrections"]} ».</li>
-</ul></section>"""
+<ul>{"".join(f"<li>{point}</li>" for point in A_SAVOIR)}</ul></section>"""
 
 
-def etapes(cours, credits):
-    """(titre, {qui: ce qu'il fait}, scripts, ce qui s'est passé pour ce document)"""
+def qui_fait_quoi(roles):
+    return "".join(f'<p class="{qui}"><b>{qui}</b> : {fait}</p>' for qui, fait in roles.items())
+
+
+def reperes(liste):
+    icones = set(ENCADRES.values())
+    return "".join(f"<div><span>{icone(s) if s in icones else s}</span><p>{sens}</p></div>" for s, sens in liste)
+
+
+def bilans(cours, credits):
+    """Ce qui s'est passé pour ce document, une phrase par étape d'ETAPES."""
     infos, corrections = cours.infos, cours.corrections()
     corriges = sum(c["type"] == "correction" for c in corrections)
     citees = len({s["titre"] for c in corrections for s in c.get("sources") or []})
     duree = f" de {hms(infos['duree'])}" if infos.get("duree") else ""
     acces = f", récupéré le {date_fr(infos['date_acces'][:10])}" if infos.get("date_acces") else ""
     modele, relecture = insecable(infos.get("redaction_modele")), insecable(infos.get("relecture_modele"))
+    sources_citees = f" {compter(citees, 'source')} citée{'s' if citees > 1 else ''}, voir la fiche technique."
     return [
-        (
-            "Récupérer",
-            {"ordinateur": "copie l'audio, la vidéo et les documents du cours."},
-            "1-recuperer-video.py, 1-lire-documents.py",
-            f"Enregistrement{duree}{acces}.",
-        ),
-        (
-            "Extraire les diapos",
-            {
-                "ordinateur": "extrait une image par diapo, ou prend la page du support s'il est fourni.",
-                "IA": "donne les titres, et choisit l'image quand la vidéo et le support diffèrent.",
-            },
-            "2-extraire-diapos.py, 2-analyser-support.py",
-            bilan_diapos(cours.diapos),
-        ),
-        (
-            "Transcrire",
-            {"ordinateur": "écrit tout ce qui est dit, par reconnaissance vocale, sans rien envoyer en ligne."},
-            "3-transcrire-audio.py",
-            (f"Mode {texte(infos['mode'])}. " if infos.get("mode") else "") + bilan_transcription(cours.transcription),
-        ),
-        (
-            "Rédiger",
-            {
-                "ordinateur": "coupe la transcription en lots.",
-                "IA": "corrige les mots mal reconnus, rédige et résume, avec la consigne de ne rien ajouter.",
-            },
-            "4-decouper-en-lots.py",
-            f"{compter(len(cours.lots), 'lot')}, {compter(corriges, 'correction')}."
-            + (f" Modèle : {modele}." if modele else ""),
-        ),
-        (
-            "Contrôler et relire",
-            {
-                "ordinateur": "cherche les diapos oubliées et les nombres absents de la source.",
-                "IA": "relit tout le texte et le compare à l'oral et aux diapos.",
-            },
-            "5-controler-et-assembler.py",
-            f"Relecture complète par {relecture}." if relecture else "Pas de relecture complète notée.",
-        ),
-        (
-            "Trancher les doutes",
-            {
-                "IA": "présente les points, avec des sources externes en mode complet, et reporte les décisions.",
-                "humain": "décide pour chaque doute et chaque écart entre l'oral et la diapo. Sans cela, pas de PDF.",
-            },
-            "6-trancher-doutes.py",
-            bilan_doutes(len(corrections) - corriges, len(maintenus(corrections)), texte(infos.get("realise_par")))
-            + (
-                f" {compter(citees, 'source')} citée{'s' if citees > 1 else ''}, voir la fiche technique."
-                if citees
-                else ""
-            ),
-        ),
-        (
-            "Mettre en page",
-            {"ordinateur": "réunit les textes, les images et la liste des corrections dans ce PDF."},
-            "7-creer-pdf.py",
-            f"PDF créé le {date_fr(datetime.now().date().isoformat())}, outil version {texte(credits['version'])}.",
-        ),
+        f"Enregistrement{duree}{acces}.",
+        bilan_diapos(cours.diapos),
+        bilan_transcription(cours.transcription),
+        f"{compter(len(cours.lots), 'lot')}, {compter(corriges, 'correction')}."
+        + (f" Modèle : {modele}." if modele else ""),
+        f"Relecture complète par {relecture}." if relecture else "Pas de relecture complète notée.",
+        bilan_doutes(len(corrections) - corriges, len(maintenus(corrections)), texte(infos.get("realise_par")))
+        + (sources_citees if citees else ""),
+        f"PDF créé le {date_fr(datetime.now().date().isoformat())}, outil version {texte(credits['version'])}.",
     ]
 
 

@@ -421,11 +421,41 @@ class Reprise(AvecDossier):
         self.assertEqual([p.text.strip() for p in r[:2]], ["Un deux trois quatre cinq six.", "Sept huit"])
         self.assertTrue(all(p.end - p.start <= 26 for p in r))
 
-    def test_le_mode_choisit_le_modele(self):
-        self.assertEqual(transcrire.modele_du_mode(self.creer()), "large-v3-turbo")
-        self.assertEqual(transcrire.modele_du_mode(self.creer(id="essai:2", mode="complet")), "large-v3")
+    def test_modele_choisi_pour_le_cours(self):
+        self.assertEqual(transcrire.modele_du_cours(self.creer()), "large-v3-turbo")
+        self.assertEqual(transcrire.modele_du_cours(self.creer(id="essai:2", modele="large-v3")), "large-v3")
         with self.assertRaises(SystemExit):
-            transcrire.modele_du_mode(self.creer(id="essai:3", mode="long"))
+            transcrire.modele_du_cours(self.creer(id="essai:3", modele="grand"))
+
+    def relire(self, d, modeles, moments, appareil="cpu", present=True):
+        with (
+            mock.patch.object(transcrire, "lire_audio", return_value=self.AUDIO),
+            mock.patch.object(transcrire, "modele_present", return_value=present),
+            mock.patch.object(transcrire, "charger_modele", side_effect=modeles),
+        ):
+            return muet(transcrire.relire, d, {"modele": "large-v3"}, appareil, {}, moments)[1]
+
+    def test_relecture_des_points_a_trancher(self):
+        d = self.creer()
+        commun.ecrire(d / "travail" / "segments.jsonl", json.dumps(seg(52, 58, "d'un partus")) + "\n")
+        self.assertIn("Aucun point", self.relire(d, [], []))
+        commun.ecrire(d / "travail" / "lots" / "01.md", "")
+        points = [{"t": 60, "type": "doute"}, {"t": 5, "type": "ecart", "decision": "ok"}]
+        commun.ecrire(d / "travail" / "lots" / "01.corrections.jsonl", "\n".join(map(json.dumps, points)))
+        sortie = self.relire(d, [RuntimeError("mémoire"), FauxModele()], [], "cuda")
+        self.assertIn("Suite sur processeur", sortie)
+        self.assertEqual(sortie.count("## "), 1)
+        # Fenêtre de 50 à 80 s : la première tranche entendue est la 5, à 00:50.
+        for present in ("## 01:00", "[00:52] d'un partus", "Relecture par large-v3 :\n[00:50] t5"):
+            self.assertIn(present, sortie)
+        self.assertEqual(len(commun.lire_jsonl(d / "travail" / "segments.jsonl")), 1)
+
+    def test_relecture_refusee_sans_modele_ou_hors_de_l_audio(self):
+        d = self.creer()
+        for moments, present in (([10], False), ([500], True)):
+            with self.assertRaises(SystemExit):
+                self.relire(d, [], moments, present=present)
+        self.assertEqual([transcrire.en_secondes(m) for m in ("32:34", " 1:02:12")], [1954, 3732])
 
     def test_essai_sur_processeur_si_la_carte_graphique_echoue(self):
         with (
@@ -628,7 +658,7 @@ class Documents(AvecDossier):
             self.assertNotIn(absent, page)
         self.assertIn("Cours d&#x27;essai", page)
         self.assertIn("usage personnel, ne pas diffuser", page)
-        self.assertIn("<dt>Mode</dt><dd>rapide</dd>", page)
+        self.assertNotIn("<dt>Mode</dt>", page)
         self.assertIn("<dt>Sources consultées</dt><dd>aucune</dd>", page)
 
     def test_pdf_avec_les_champs(self):
@@ -710,7 +740,14 @@ class Documents(AvecDossier):
         self.assertEqual({c[0] for c in cites}, set("1234567"))
         for documentation in [SKILL / "SKILL.md", RACINE / "README.md", *(SKILL / "references").glob("*.md")]:
             cites |= set(re.findall(r"[\w-]+\.py\b", documentation.read_text(encoding="utf-8")))
-        self.assertEqual([c for c in sorted(cites) if not (SKILL / "scripts" / c).exists()], [])
+        existants = {f.name for dossier in (SKILL / "scripts", RACINE / "docs") for f in dossier.glob("*.py")}
+        self.assertEqual(cites - existants, set())
+
+    def test_documentation_a_jour(self):
+        with mock.patch.object(sys, "path", [str(RACINE / "docs"), *sys.path]):
+            generer = import_module("generer")
+        # assertTrue : une page entière dans le message d'erreur serait illisible.
+        self.assertTrue(generer.page() == generer.PAGE.read_text(encoding="utf-8"), "relancer docs/generer.py")
 
     def test_sources_dans_la_fiche_et_les_corrections(self):
         has = {"titre": "HAS, Titre & suite, 2023", "lien": "https://example.org/has"}
