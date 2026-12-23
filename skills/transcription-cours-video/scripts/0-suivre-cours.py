@@ -89,6 +89,7 @@ def creer(racine, infos):
     registre = lire_json(REGISTRE, {})
     if statut(infos["id"], registre) != "🔴":
         return Path(registre[infos["id"]]["dossier"]), False
+    infos.setdefault("mode", "rapide")
     infos.setdefault("date_acces", datetime.now().astimezone().isoformat(timespec="minutes"))
     dossier = dossier_libre(Path(racine).expanduser().resolve() / (slug(infos["titre"], 80) or "cours"))
     (dossier / "images").mkdir(parents=True)

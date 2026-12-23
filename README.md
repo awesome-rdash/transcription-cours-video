@@ -13,6 +13,11 @@ Tu peux fixer une règle par type de contenu, par exemple « mes cours de la fac
 
 Le PDF est facultatif. Il n'est produit qu'une fois les passages douteux présentés à la personne qui le génère ; un doute qui subsiste y est signalé par une icône. Avant cela, Opus relit tout le texte contre la transcription et les diapos. Il peut être protégé par un mot de passe. L'essentiel y est en gras, et les mises en garde, points importants et points à retenir sont dans des encadrés avec une icône. La dernière page est une notice : les étapes, qui les fait (ordinateur, IA, humain), et ce qui s'est passé pour ce document. Il est livré sous un nom lisible, par exemple `S3 - UE 2.11 - CM 4 - Médicaments du tube digestif.pdf`.
 
+Deux modes, au choix :
+
+- **rapide**, par défaut : modèle `large-v3-turbo` ; les doutes sont vérifiés avec les diapos et les documents que tu fournis ;
+- **complet** : modèle `large-v3`, plus lent (3,1 Go) ; les doutes sont aussi cherchés dans des sources externes fiables (collèges d'enseignants de médecine, HAS…), listées en page 2 du PDF. C'est toujours toi qui tranches.
+
 Sources : fichier vidéo ou audio, YouTube, Panopto (aussi depuis Moodle), autres plateformes au flux lisible.
 
 ## Installer
@@ -32,7 +37,7 @@ Ensuite, dans Claude Code : « Transcris cette vidéo : <lien ou fichier> ».
 
 ## Ce qui sort de ta machine
 
-L'audio n'en sort pas. Le texte transcrit et les images des diapos sont lus par Claude pour corriger et rédiger, donc envoyés à Anthropic. Vérifie que l'accord de l'intervenant le permet.
+L'audio n'en sort pas. Le texte transcrit et les images des diapos sont lus par Claude pour corriger et rédiger, donc envoyés à Anthropic. Vérifie que l'accord de l'intervenant le permet. Le mode complet envoie aussi quelques termes à un moteur de recherche, sans nom ni extrait du cours.
 
 ## Développer
 

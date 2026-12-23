@@ -24,7 +24,7 @@ Le modèle écrit ce qui sonne pareil : « syndrome de l'aïeul » pour « syndr
 - **`ecart`** : on sait ce qui a été dit, mais la ressource ou la diapo **contredit un fait ou une conduite** : chiffre, dose, nom, négation, condition, chose à faire. Garder les mots de l'intervenant et signaler l'écart. L'aligner en silence cacherait une information utile.
 - **Simple différence de mots** (« à haut risque » pour « à risque ») : ce n'est pas un écart. Prendre la formulation de la diapo, sans parenthèse ni question, et noter une ligne `correction` de sujet `formulation`. Des parenthèses et des questions pour chaque nuance rendraient le texte illisible et lasseraient la personne, qui répondrait sans lire aux vraies questions.
 
-Doutes et écarts sont ensuite tranchés par la personne qui génère le document (champ `decision`, ajouté par `6-trancher-doutes.py noter`). Ne pas remplir ce champ soi-même. Donner dans `justification` ce qu'il faut pour décider vite : ce que montre la diapo, la page de la ressource.
+Doutes et écarts sont ensuite tranchés par la personne qui génère le document (champ `decision`, ajouté par `6-trancher-doutes.py noter`). Ne pas remplir ce champ soi-même. Donner dans `justification` ce qu'il faut pour décider vite : ce que montre la diapo, la page de la ressource. Si un document fourni autre que le support projeté (référentiel, polycopié) éclaire le point, le citer dans `sources`, comme dans `sources.md`. Ne rien chercher sur internet à cette étape.
 
 ## 3. Rédiger
 
@@ -64,7 +64,7 @@ La L-DOPA traverse la barrière hémato-encéphalique, contrairement à la dopam
   - `**Attention** :` danger, contre-indication, erreur à éviter ;
   - `**Important** :` ce sur quoi l'intervenant insiste ;
   - `**À retenir** :` seulement s'il dit de le retenir ou que ça tombe à l'examen ;
-  - `**Doute** :` un point resté incertain et important pour la pratique. Dire ce qui a été dit, ce que montre la diapo, et que le cours ne tranche pas. Un encadré par décision « doute maintenu » de `NN.corrections.jsonl`, ni plus ni moins : le contrôle les compte. Jamais au premier jet, où un doute se marque `[⚠ à vérifier, mm:ss]`.
+  - `**Doute** :` un point resté incertain et important pour la pratique. Dire ce qui a été dit, ce que montre la diapo, ce que dit la source si elle a été cherchée (`sources.md`), et que le cours ne tranche pas. Un encadré par décision « doute maintenu » de `NN.corrections.jsonl`, ni plus ni moins : le contrôle les compte. Jamais au premier jet, où un doute se marque `[⚠ à vérifier, mm:ss]`.
 - L'encadré reprend un passage du cours à sa place, sans le répéter ailleurs. C'est l'intervenant ou la diapo qui met en garde ou insiste, pas Claude d'après ce qu'il sait du sujet. Un à trois par grande partie en général, aucun si rien ne s'y prête.
 - `🗣` reste devant : `🗣 **Attention** : ...`
 

@@ -421,6 +421,22 @@ class Reprise(AvecDossier):
         self.assertEqual([p.text.strip() for p in r[:2]], ["Un deux trois quatre cinq six.", "Sept huit"])
         self.assertTrue(all(p.end - p.start <= 26 for p in r))
 
+    def test_le_mode_choisit_le_modele(self):
+        self.assertEqual(transcrire.modele_du_mode(self.creer()), "large-v3-turbo")
+        self.assertEqual(transcrire.modele_du_mode(self.creer(id="essai:2", mode="complet")), "large-v3")
+        with self.assertRaises(SystemExit):
+            transcrire.modele_du_mode(self.creer(id="essai:3", mode="long"))
+
+    def test_essai_sur_processeur_si_la_carte_graphique_echoue(self):
+        with (
+            mock.patch.object(transcrire, "lire_audio", return_value=self.AUDIO),
+            mock.patch.object(transcrire, "materiel", side_effect=str),
+            mock.patch.object(transcrire, "charger_modele", side_effect=[RuntimeError("mémoire"), FauxModele()]),
+        ):
+            _, sortie = muet(transcrire.tester, self.creer(), {"modele": "large-v3"}, "cuda", {}, None)
+        self.assertIn("Essai sur processeur", sortie)
+        self.assertIn("Modèle large-v3, cpu", sortie)
+
     def test_ligne_invalide_au_milieu_signalee(self):
         f = self.tmp / "x.jsonl"
         f.write_text('{"a": 1}\n{"b"\n{"c": 3}\n', encoding="utf-8")
@@ -612,6 +628,8 @@ class Documents(AvecDossier):
             self.assertNotIn(absent, page)
         self.assertIn("Cours d&#x27;essai", page)
         self.assertIn("usage personnel, ne pas diffuser", page)
+        self.assertIn("<dt>Mode</dt><dd>rapide</dd>", page)
+        self.assertIn("<dt>Sources consultées</dt><dd>aucune</dd>", page)
 
     def test_pdf_avec_les_champs(self):
         d = self.preparer(
@@ -693,6 +711,25 @@ class Documents(AvecDossier):
         for documentation in [SKILL / "SKILL.md", RACINE / "README.md", *(SKILL / "references").glob("*.md")]:
             cites |= set(re.findall(r"[\w-]+\.py\b", documentation.read_text(encoding="utf-8")))
         self.assertEqual([c for c in sorted(cites) if not (SKILL / "scripts" / c).exists()], [])
+
+    def test_sources_dans_la_fiche_et_les_corrections(self):
+        has = {"titre": "HAS, Titre & suite, 2023", "lien": "https://example.org/has"}
+        points = [
+            {"t": 5, "type": "ecart", "origine": "5 mg", "decision": "ok", "sources": [{**has, "page": "p. 12"}]},
+            {
+                "t": 6,
+                "type": "ecart",
+                "origine": "2 fois",
+                "decision": "ok",
+                "sources": [{"titre": has["titre"]}, {"titre": "Collège X"}],
+            },
+        ]
+        redige = "{{diapo 1}}\n\n5 mg, 2 fois.\n\n{{diapo 2}}"
+        page, _ = muet(pdf.page_html, self.preparer(redige, "".join(json.dumps(x) + "\n" for x in points)))
+        lien = '<a href="https://example.org/has">HAS, Titre &amp; suite, 2023</a>'
+        self.assertIn(f"<dt>Sources consultées</dt><dd>{lien}<br>Collège X</dd>", page)
+        self.assertIn(f"Source : {lien}, p. 12.", page)
+        self.assertIn("2 sources citées, voir la fiche technique.", page)
 
     def test_pdf_protege(self):
         from pypdf import PasswordType, PdfReader, PdfWriter

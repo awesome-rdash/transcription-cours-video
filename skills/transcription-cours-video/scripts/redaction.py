@@ -132,6 +132,17 @@ class Cours:
         return joindre(f.read_text(encoding="utf-8-sig") for f in self.morceaux(suffixe))
 
 
+def justifier(correction):
+    """Justification, suivie des sources consultées."""
+
+    def citer(s):
+        titre = f"[{s['titre']}]({s['lien']})" if s.get("lien") else s["titre"]
+        return titre + (f", {s['page']}" if s.get("page") else "")
+
+    sources = " ; ".join(map(citer, correction.get("sources") or []))
+    return " ".join(x for x in (correction.get("justification"), sources and f"Source : {sources}.") if x)
+
+
 def tableau_corrections(corrections):
     blocs = []
     for type_, titre in TYPES.items():
@@ -141,7 +152,7 @@ def tableau_corrections(corrections):
             blocs.append("Aucun.\n")
             continue
         blocs.append("| Moment | Sujet | Entendu | Retenu | Justification | Décision |\n|---|---|---|---|---|---|")
-        for x in lignes:
+        for x in ({**x, "justification": justifier(x)} for x in lignes):
             champs = [str(x.get(k) or "") for k in ("sujet", "origine", "correction", "justification", "decision")]
             cases = [hms(x["t"]), *(v.replace("|", "\\|").replace("\n", " ") for v in champs)]
             blocs.append("| " + " | ".join(cases) + " |")

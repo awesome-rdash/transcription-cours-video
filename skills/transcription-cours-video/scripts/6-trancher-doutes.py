@@ -9,14 +9,14 @@ import json
 import sys
 
 from commun import ecrire, erreur, hms, lire_jsonl
-from redaction import Cours, a_lever
+from redaction import Cours, a_lever, justifier
 
 
 def lister_points(points):
     for n, x in enumerate(points, 1):
         nature = "Doute" if x["type"] == "doute" else "Écart"
-        sujet, justification = x.get("sujet") or "autre", x.get("justification") or ""
-        print(f"{n}. [{hms(x['t'])}] {nature} ({sujet}) : entendu « {x['origine']} ». {justification}")
+        sujet = x.get("sujet") or "autre"
+        print(f"{n}. [{hms(x['t'])}] {nature} ({sujet}) : entendu « {x['origine']} ». {justifier(x)}")
     print(f"{len(points)} point(s) à trancher.")
 
 

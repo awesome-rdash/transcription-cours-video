@@ -1,6 +1,6 @@
 ---
 name: transcription-cours-video
-description: Transcrit en local tout contenu parlé enregistré (cours, conférence, webinaire, formation ou recommandations en vidéo, par exemple les premiers secours en équipe) depuis un fichier, YouTube, Panopto, Moodle ou une autre plateforme, une vidéo ou toute une liste, et en tire un texte rédigé fidèle avec les images des diapos, un résumé, la liste des corrections et, sur demande, un PDF. À utiliser dès que l'utilisateur donne une vidéo ou un audio de ce genre, ou le lien d'une page de cours ou d'une playlist, et veut une transcription, des notes, un résumé, un polycopié ou « ce que dit l'intervenant », même sans prononcer le mot transcription ; aussi pour savoir quelles vidéos sont déjà faites, reprendre une transcription coupée, trancher les passages douteux, faire ou refaire le PDF. Pas pour sous-titrer ou monter une vidéo.
+description: Transcrit en local tout contenu parlé enregistré (cours, conférence, webinaire, formation ou recommandations en vidéo, par exemple les premiers secours en équipe) depuis un fichier, YouTube, Panopto, Moodle ou une autre plateforme, une vidéo ou toute une liste, et en tire un texte rédigé fidèle avec les images des diapos, un résumé, la liste des corrections et, sur demande, un PDF. À utiliser dès que l'utilisateur donne une vidéo ou un audio de ce genre, ou le lien d'une page de cours ou d'une playlist, et veut une transcription, des notes, un résumé, un polycopié ou « ce que dit l'intervenant », même sans prononcer le mot transcription ; aussi pour savoir quelles vidéos sont déjà faites, reprendre une transcription coupée, trancher les passages douteux ou les vérifier dans des sources fiables, faire ou refaire le PDF. Pas pour sous-titrer ou monter une vidéo.
 ---
 
 # Transcription d'une vidéo parlée
@@ -20,7 +20,7 @@ python <skill>/scripts/0-installer-environnement.py verifier
 ```
 
 - `"pret": true` : `<py>` est la valeur de `python`. Tous les autres scripts se lancent avec `<py>`.
-- Sinon, dire ce qui sera installé (environnement Python dans `~/.transcription-cours-video/`, environ 500 Mo, puis un modèle d'environ 1,6 Go au premier usage), **attendre l'accord**, puis `0-installer-environnement.py installer`.
+- Sinon, dire ce qui sera installé (environnement Python dans `~/.transcription-cours-video/`, environ 500 Mo, puis au premier usage un modèle d'environ 1,6 Go, ou 3,1 Go pour le mode complet), **attendre l'accord**, puis `0-installer-environnement.py installer`.
 - Carte NVIDIA présente sans `bibliotheques_nvidia` : proposer `installer --nvidia` (plus de 1 Go). Facultatif, le processeur suffit ; à l'essai, une MX450 de 2 Go allait 3,5 fois plus vite. Une fois installé, comparer avec `3-transcrire-audio.py tester --appareil cpu` puis `cuda`, et garder le plus rapide dans les réglages.
 
 `~/.transcription-cours-video/reglages.json` garde ce qui est propre à l'utilisateur, pour ne pas le redemander. Tout est facultatif : `realise_par` (nom à mettre sur le PDF), `organisme`, `logo` (chemin d'une image), `diplome`, `annee_etude`, `annee_universitaire`, `semestre`, `dossier` (fichiers de travail, par défaut), `dossier_final` (fichiers finaux, par défaut), `appareil` (`cpu` ou `cuda`), `coeurs`, `lots`, `emplacements`. Y écrire seulement ce que l'utilisateur a donné et accepté de garder.
@@ -56,7 +56,7 @@ La personne répond une fois, puis laisse tourner : une question oubliée ici l'
 
 1. **Vidéos**, s'il y en a plusieurs : lesquelles faire, même si l'utilisateur a donné le lien de tout le cours. Annoncer :
    - la durée totale ;
-   - le temps de calcul : environ 27 min par heure de cours sur un processeur courant, avant le test ;
+   - le temps de calcul : environ 27 min par heure de cours sur un processeur courant en mode rapide, nettement plus en mode complet ; l'étape 3 le mesure ;
    - la place : environ 50 Mo par heure d'audio, 150 Mo à 1 Go par heure de vidéo.
 2. **Droits** : a-t-il l'accord de l'intervenant, de l'auteur ou de la plateforme (ou une licence qui le permet), et à quelles conditions ?
    - Noter la réponse telle quelle (`accord`, `partage`) et la respecter.
@@ -79,6 +79,9 @@ La personne répond une fois, puis laisse tourner : une question oubliée ici l'
 9. **Adresse du flux**, seulement pour une plateforme avec compte : elle peut s'ouvrir sans connexion.
    - Panopto : elle passe toujours par le presse-papiers, sans que Claude la voie. Prévenir que son contenu sera remplacé.
    - Autre plateforme : prévenir si elle doit passer par la conversation ; si l'utilisateur ne le veut pas, suivre « Presse-papiers » dans `references/plateformes.md`.
+10. **Mode**, « rapide » par défaut. Les deux gardent la relecture complète et les doutes à trancher :
+    - **rapide** : modèle `large-v3-turbo` ; les doutes sont vérifiés seulement avec la diapo, le support et les documents fournis ;
+    - **complet** : modèle `large-v3`, plus lourd et plus lent ; les doutes et les écarts sont aussi cherchés dans des sources externes fiables (collèges d'enseignants de médecine, HAS…). Dire que les termes cherchés partent sur internet, jamais le nom de l'intervenant ni le texte du cours.
 
 **Ne rien télécharger avant la réponse.** Ensuite, ne redemander que ce qu'on ne pouvait pas savoir avant : le feu vert après l'extrait de l'étape 3, et les passages douteux à la fin.
 
@@ -90,11 +93,11 @@ Un dossier par cours. Les informations connues vont sur l'entrée standard :
 <py> <skill>/scripts/0-suivre-cours.py creer <dossier de travail> <<'FIN'
 {"titre": "", "lien": "", "date_video": "AAAA-MM-JJ", "intervenant": "", "auteurs_support": [], "organisme": "",
  "diplome": "", "annee_etude": "", "annee_universitaire": "", "semestre": "", "ue_numero": "", "ue_nom": "",
- "type": "CM, conférence, formation...", "numero": "", "ressource": "nom et version", "accord": "", "partage": "", "realise_par": "", "pdf": false}
+ "type": "CM, conférence, formation...", "numero": "", "ressource": "nom et version", "accord": "", "partage": "", "realise_par": "", "mode": "rapide", "pdf": false}
 FIN
 ```
 
-`pdf` : `false`, `true` ou `"protégé"`. Omettre les champs vides. `fichier` remplace `lien` pour un fichier local. `0-suivre-cours.py completer <cours>` ajoute ou corrige ensuite.
+`mode` : `"rapide"` ou `"complet"`. `pdf` : `false`, `true` ou `"protégé"`. Omettre les champs vides. `fichier` remplace `lien` pour un fichier local. `0-suivre-cours.py completer <cours>` ajoute ou corrige ensuite.
 
 Si l'utilisateur a choisi de partir de sous-titres existants : `1-recuperer-video.py sous-titres <cours> <fichier|url>`. L'étape 3 est alors inutile.
 
@@ -143,7 +146,7 @@ Choisir dans la ressource et les titres des diapos 20 à 60 termes techniques et
 <py> <skill>/scripts/3-transcrire-audio.py tester <cours> --langue fr --mots "terme, nom propre, ..."
 ```
 
-Montrer l'extrait et la durée estimée, puis demander le feu vert. Lancer en tâche de fond, avec les mêmes options :
+Le mode du cours choisit le modèle. Une carte graphique de 2 Go peut manquer de mémoire pour `large-v3` : le script continue alors sur le processeur, plus lent. Montrer l'extrait, la durée estimée et l'appareil, puis demander le feu vert. Si `large-v3` est trop long, proposer de passer en rapide (`0-suivre-cours.py completer`) avant `lancer` : ensuite, le modèle ne change plus. Lancer en tâche de fond, avec les mêmes options :
 
 ```
 <py> <skill>/scripts/3-transcrire-audio.py lancer <cours> --langue fr --mots "..."
@@ -183,7 +186,7 @@ Il rend une liste (moment, texte, source, diapo, gravité) sans rien modifier. V
 ## 6. Faire trancher les doutes
 
 - **Sans PDF** : montrer la liste et proposer de trancher, sans l'exiger. Les points laissés ouverts gardent leur marque `⚠` dans le texte.
-- **Avec PDF** : c'est la version finale, elle ne se fait **qu'une fois chaque doute et chaque écart tranché par la personne qui la génère**, ou noté « doute maintenu » (point 3). Le script la refuse sinon.
+- **Avec PDF** : c'est la version finale, elle ne se fait **qu'une fois chaque doute et chaque écart tranché par la personne qui la génère**, ou noté « doute maintenu » (point 4). Le script la refuse sinon.
 
 1. **Lister** les points numérotés :
 
@@ -192,11 +195,12 @@ Il rend une liste (moment, texte, source, diapo, gravité) sans rien modifier. V
    ```
 
    Ne garder que ce qui change un fait ou une conduite : une nuance de mots suit la diapo sans question (`references/redaction.md`).
-2. **Demander**, tous les points en une fois, avec pour chacun la minute, le lien de la page, ce qui a été entendu, ce que dit la diapo ou la ressource, et les choix possibles. Proposer une lecture si elle est probable, en disant sur quoi elle repose, mais **ne jamais décider à la place de la personne**, même si la réponse paraît évidente.
-3. **Attendre** : la personne réécoute, cherche ou répond. « Impossible à savoir » est une réponse : le passage est alors retiré, ou gardé avec la mention *(inaudible)*, comme elle le souhaite.
+2. **Vérifier dans des sources externes**, seulement en mode complet, ou si la personne le demande ici. Suivre `references/sources.md`, puis relancer `lister`, qui affiche alors les sources.
+3. **Demander**, tous les points en une fois, avec pour chacun la minute, le lien de la page, ce qui a été entendu, ce que dit la diapo ou la ressource, la source trouvée s'il y en a une, et les choix possibles. Proposer une lecture si elle est probable, en disant sur quoi elle repose, mais **ne jamais décider à la place de la personne**, même si la réponse paraît évidente.
+4. **Attendre** : la personne réécoute, cherche ou répond. « Impossible à savoir » est une réponse : le passage est alors retiré, ou gardé avec la mention *(inaudible)*, comme elle le souhaite.
 
    Un doute qui subsiste et peut compter pour la pratique ne bloque pas le PDF, mais **s'y voit** : le noter `doute maintenu : <pourquoi>` et en faire un encadré `**Doute** :` (`references/redaction.md`). Claude peut le noter lui-même après avoir présenté le point : signaler un doute n'est pas le trancher.
-4. **Noter** ses réponses, toutes ensemble car les numéros changent après chaque appel :
+5. **Noter** ses réponses, toutes ensemble car les numéros changent après chaque appel :
 
 ```
 <py> <skill>/scripts/6-trancher-doutes.py noter <cours> <<'FIN'
@@ -204,8 +208,8 @@ Il rend une liste (moment, texte, source, diapo, gravité) sans rien modifier. V
 FIN
 ```
 
-5. **Mettre en accord** `NN.redige.md` et `NN.resume.md` avec chaque décision, et retirer les marques `[⚠ à vérifier, ...]` correspondantes.
-6. **Relancer** `controler` et `assembler`. Inutile si un PDF suit : il le fait.
+6. **Mettre en accord** `NN.redige.md` et `NN.resume.md` avec chaque décision, et retirer les marques `[⚠ à vérifier, ...]` correspondantes.
+7. **Relancer** `controler` et `assembler`. Inutile si un PDF suit : il le fait.
 
 ## 7. Faire le PDF, s'il est voulu
 
@@ -240,7 +244,7 @@ Copier les fichiers finaux, avec ou sans PDF, sauf si les deux emplacements sont
 
 Puis, si l'utilisateur a choisi de ne pas garder les médias : `8-livrer-fichiers.py nettoyer <cours>`.
 
-**Bilan** : les deux emplacements, les fichiers, le nombre de corrections, les décisions prises, les doutes maintenus, ce qui manque ou n'a pas pu être vérifié.
+**Bilan** : les deux emplacements, les fichiers, le nombre de corrections, les décisions prises, les doutes maintenus, les points vérifiés dans une source et ceux où rien n'a été trouvé, ce qui manque ou n'a pas pu être vérifié.
 
 ## Fichiers produits
 
