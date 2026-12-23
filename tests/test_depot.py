@@ -62,10 +62,10 @@ class Architecture(unittest.TestCase):
         relatif = f.relative_to(self.SCRIPTS)
         return relatif.parts[0] if len(relatif.parts) > 1 else "entree"
 
-    def importes(self, f):
-        """Premier nom de chaque module importé, où que ce soit dans le fichier."""
-        noms = set()
-        for n in ast.walk(ast.parse(f.read_text(encoding="utf-8"))):
+    def importes(self, f, en_tete=False):
+        """Premier nom de chaque module importé, où que ce soit dans le fichier, ou en tête seulement."""
+        noms, arbre = set(), ast.parse(f.read_text(encoding="utf-8"))
+        for n in arbre.body if en_tete else ast.walk(arbre):
             if isinstance(n, ast.Import):
                 noms |= {a.name.split(".")[0] for a in n.names}
             elif isinstance(n, ast.ImportFrom) and not n.level:
@@ -85,8 +85,15 @@ class Architecture(unittest.TestCase):
         self.assertEqual(trop, [])
 
     def test_aucun_nom_fourre_tout(self):
-        cache = lambda f: any(p.startswith(".") for p in f.relative_to(RACINE).parts)  # noqa: E731
-        self.assertEqual([f for f in Depot.FICHIERS if f.stem.lower() in self.INTERDITS and not cache(f)], [])
+        fautes = []
+        for f in Depot.FICHIERS:
+            parties = f.relative_to(RACINE).with_suffix("").parts
+            if any(p.startswith(".") for p in parties):  # dossiers cachés : pas des fichiers du dépôt
+                continue
+            # Le nom du fichier, celui de ses dossiers, et chaque mot d'un nom composé (outils_pdf).
+            if self.INTERDITS & {mot for p in parties for mot in re.split(r"[_-]", p.lower())}:
+                fautes.append(f.relative_to(RACINE).as_posix())
+        self.assertEqual(fautes, [])
 
     def test_scripts_a_la_racine_tous_numerotes(self):
         self.assertEqual([f.name for f in self.SCRIPTS.glob("*.py") if not re.match(r"\d-", f.name)], [])
@@ -101,8 +108,10 @@ class Architecture(unittest.TestCase):
         for f in self.modules():
             couche, importes = self.couche(f), self.importes(f)
             nom = f.relative_to(self.SCRIPTS).as_posix()
-            if couche == "socle":
-                fautes += [f"{nom} importe {m}" for m in importes - set(sys.stdlib_module_names) - {"socle"}]
+            # L'installation tourne avant que l'environnement existe : bibliothèque standard seulement.
+            if couche in {"socle", "environnement"}:
+                permis = set(sys.stdlib_module_names) | {"socle", couche}
+                fautes += [f"{nom} importe {m}" for m in importes - permis]
             elif couche == "cours":
                 fautes += [f"{nom} importe {m}" for m in importes & domaines]
             elif couche in domaines:
@@ -118,6 +127,21 @@ class Architecture(unittest.TestCase):
 
         fautes += [f"cycle entre domaines autour de {d}" for d in sorted(domaines) if d in atteints(d, set())]
         self.assertEqual(fautes, [])
+
+    def test_bibliotheques_installees_importees_dans_les_fonctions(self):
+        permis = set(sys.stdlib_module_names) | {d.name for d in self.SCRIPTS.iterdir() if d.is_dir()}
+        fautes = [
+            f"{f.relative_to(self.SCRIPTS).as_posix()} importe {m} en tête"
+            for f in self.modules()
+            for m in self.importes(f, en_tete=True) - permis
+        ]
+        self.assertEqual(fautes, [])
+
+    def test_chaque_point_d_entree_se_charge(self):
+        # Les autres tests appellent les domaines : sans celui-ci, un import cassé dans un script passerait.
+        for f in sorted(self.SCRIPTS.glob("[0-9]-*.py")):
+            with self.subTest(f.name):
+                self.assertTrue(callable(import_module(f.stem).main))
 
     def test_consignes_chemins_cites_et_fichiers_atteints(self):
         def cites(f):

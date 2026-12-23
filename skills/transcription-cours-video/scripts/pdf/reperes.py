@@ -2,7 +2,7 @@
 
 from pdf.sections import SECTIONS
 
-# Icône de assets/ ou signe, sens.
+# Icône de assets/icones/ ou signe, sens.
 REPERES = [
     ("attention", "<b>Attention</b> : mise en garde."),
     ("important", "<b>Important</b> : point qui compte, choisi à la rédaction."),

@@ -6,6 +6,7 @@ Copier les fichiers finaux, avec ou sans PDF, sauf si les deux emplacements sont
 <py> <skill>/scripts/8-livrer-fichiers.py livrer <cours> <dossier final>      # --pdf-seul : seulement le PDF
 ```
 
+- Il range les fichiers dans `<dossier final>/<cours>/` (`references/formats/dossier-du-cours.md`).
 - Le relancer après toute modification du texte ou du PDF.
 - Le PDF livré porte un nom lisible, tiré des informations du cours : `S3 - UE 2.11 - CM 4 - Médicaments du tube digestif.pdf`. Ce qui est inconnu disparaît (`Titre.pdf` pour une conférence). S'il change, l'ancienne copie livrée au même endroit est remplacée.
 - Emplacements identiques et PDF fait : `livrer <cours> <cours> --pdf-seul` pose la copie bien nommée à côté de `document.pdf`.

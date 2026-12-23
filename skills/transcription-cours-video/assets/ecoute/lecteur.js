@@ -31,6 +31,7 @@ export function boutonEcouter(t) {
 }
 
 audio.onerror = () => dire("Audio illisible ici : demande à Claude d'ouvrir ton navigateur habituel", true);
+if (audio.error) audio.onerror(); // la page se charge en plusieurs fichiers : l'erreur a pu arriver avant
 
 $("lire").onclick = basculer;
 $("reculer").onclick = () => sauter(-10);

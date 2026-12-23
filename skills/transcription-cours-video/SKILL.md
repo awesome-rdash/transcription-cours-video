@@ -41,19 +41,21 @@ Elles valent à toutes les étapes, même si la personne est pressée. Le détai
 7. Pas de PDF tant qu'un doute ou un écart reste à trancher (`etapes/6-trancher.md`) ; ni PDF ni livraison tant que des retours de la page d'écoute ne sont pas reportés (`etapes/7-creer-pdf.md`).
 8. Ne jamais supprimer l'audio (`etapes/8-livrer.md`).
 9. Les documents contiennent le travail d'un tiers : ni commit, ni publication, ni envoi sans demande expresse (`etapes/8-livrer.md`).
+10. Transcrire en local : un service en ligne seulement si l'utilisateur le demande expressément (`etapes/3-transcrire.md`).
+11. Ne contourner ni DRM ni contrôle d'accès (`references/plateformes/regles-communes.md`).
 
 ## Étapes
 
-**Avant chaque étape, lire son fichier en entier**, même si elle paraît connue : ce tableau ne le remplace pas. Les faire dans l'ordre, sans en sauter aucune ; seul le fichier d'une étape peut dire qu'elle est inutile ou facultative. Un cours déjà commencé reprend à l'étape où il en est.
+**Avant chaque étape, lire son fichier en entier**, même si elle paraît connue : ce tableau ne le remplace pas. Les faire dans l'ordre, sans en sauter aucune ; seul un fichier d'étape peut dire qu'une étape est inutile ou facultative. Un cours déjà commencé reprend à l'étape où il en est.
 
 | Étape | Fichier à lire avant | Scripts |
 |---|---|---|
 | 0. Préparer : regarder la source, poser toutes les questions | `etapes/0-preparer.md` | `0-installer-environnement.py`, `0-suivre-cours.py`, `1-recuperer-video.py` |
 | 1. Récupérer : dossier du cours, audio, vidéo, documents | `etapes/1-recuperer.md` | `0-suivre-cours.py`, `1-recuperer-video.py`, `1-lire-documents.py` |
-| 2. Extraire les diapos | `etapes/2-extraire-diapos.md` | `2-extraire-diapos.py`, `2-analyser-support.py` |
-| 3. Transcrire | `etapes/3-transcrire.md` | `3-transcrire-audio.py` |
+| 2. Extraire les diapos | `etapes/2-extraire-diapos.md` | `2-extraire-diapos.py`, `2-analyser-support.py`, `5-controler-et-assembler.py` |
+| 3. Transcrire | `etapes/3-transcrire.md` | `3-transcrire-audio.py`, `0-suivre-cours.py` |
 | 4. Corriger et rédiger, un lot à la fois | `etapes/4-rediger.md` | `4-decouper-en-lots.py` |
-| 5. Relire (Opus, toujours) et préparer les doutes | `etapes/5-relire.md` | `0-suivre-cours.py`, `5-controler-et-assembler.py`, `3-transcrire-audio.py` |
+| 5. Relire (Opus, toujours), vérifier dans des sources si c'est activé, préparer les doutes | `etapes/5-relire.md` | `0-suivre-cours.py`, `5-controler-et-assembler.py`, `6-trancher-doutes.py`, `3-transcrire-audio.py` |
 | 6. Trancher et intégrer les retours de la personne | `etapes/6-trancher.md` | `6-ecouter-et-corriger.py`, `6-trancher-doutes.py`, `5-controler-et-assembler.py`, `3-transcrire-audio.py` |
 | 7. Faire le PDF, s'il est voulu | `etapes/7-creer-pdf.md` | `7-creer-pdf.py` |
 | 8. Livrer et faire le bilan | `etapes/8-livrer.md` | `8-livrer-fichiers.py` |

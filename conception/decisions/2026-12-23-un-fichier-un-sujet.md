@@ -14,11 +14,13 @@ Le skill avait grossi par ajouts. `SKILL.md` (368 lignes), `commun.py`, `redacti
 
 ## Ce qui change pour l'agent de génération
 
-Le texte des consignes a été déplacé, pas reformulé. Trois choses sont nouvelles :
+Le texte des consignes a été déplacé, pas reformulé. Cinq choses sont nouvelles :
 
 - **« Règles jamais négociables »** dans `SKILL.md`. Avec un sommaire, un agent peut sauter une étape faute d'avoir lu son fichier ; c'était déjà arrivé pour la relecture par Opus. Chaque règle renvoie au fichier où elle est écrite en entier, et les refus des scripts restent (`scripts/cours/verrous.py`).
 - **La consigne de rédaction est un dossier**, `references/redaction/`, plus `references/formats/corrections-jsonl.md`. Le sous-agent qui rédige reçoit les six chemins, à lire dans l'ordre.
-- **La consigne du relecteur Opus est un fichier**, `references/relecture-complete.md`, qu'on lui donne tel quel.
+- **La consigne du relecteur Opus est un fichier**, `references/relecture-complete.md`, qu'on lui donne tel quel. L'étape 5 demande de lui dire si les sources externes sont activées, car une partie de sa consigne en dépend.
+- **« Les faire dans l'ordre, sans en sauter aucune »**, sous le tableau des étapes : seul un fichier d'étape peut dire qu'une étape est inutile ou facultative.
+- **Des renvois là où l'ancien fichier unique suffisait** : l'étape 6 cite les sources externes, le signe du doute dans le résumé et le format des corrections ; l'étape 8 cite le dossier créé par `livrer`. Une relecture indépendante a montré qu'un agent qui reprend à l'étape 6 dans une nouvelle session ne les atteignait plus.
 
 ## Ce qui a été écarté
 

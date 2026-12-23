@@ -16,4 +16,4 @@
 <py> <skill>/scripts/2-extraire-diapos.py horodatages <cours>
 ```
 
-`page` prend l'audio, la vidéo des diapos et leur texte, puis vide le presse-papiers. `horodatages` cale les images sur l'audio, même si l'enregistrement a été monté, et fond les animations d'une même diapo. Sans horodatage : `2-extraire-diapos.py detecter <cours>`.
+`page` prend l'audio, la vidéo des diapos et leur texte, puis vide le presse-papiers (ce qu'il faut signaler sur son historique : `references/plateformes/presse-papiers.md`). `horodatages` cale les images sur l'audio, même si l'enregistrement a été monté, et fond les animations d'une même diapo. Sans horodatage : `2-extraire-diapos.py detecter <cours>`.

@@ -17,7 +17,7 @@ from socle.console import erreur
 
 DOSSIER = SKILL / "assets" / "ecoute"
 # Seuls fichiers servis : la page, son style et ses modules, par leur nom exact.
-PAGE = {"/": "ecoute.html"} | {f"/{f.name}": f.name for f in DOSSIER.iterdir() if f.suffix in {".css", ".js"}}
+PAGE = {"/": "ecoute.html"} | {f"/{f.name}": f.name for f in DOSSIER.glob("*") if f.suffix in {".css", ".js"}}
 SONS = {".m4a": "audio/mp4", ".mka": "audio/x-matroska", ".opus": "audio/ogg"}  # inconnus de Windows
 SECURITE = "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'"
 

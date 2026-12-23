@@ -27,7 +27,7 @@ tests/            un fichier de tests par domaine
 | `references/relecture-complete.md` | consigne du sous-agent Opus qui relit | le sous-agent |
 | `references/redaction/` | consigne du sous-agent qui rédige un lot, à lire en entier, dans l'ordre | le sous-agent |
 | `references/plateformes/` | une plateforme par fichier | l'agent, selon la source |
-| `references/formats/` | contrats de données : `reglages.json`, `infos.json`, `corrections.jsonl`, dossier du cours | l'agent et le concepteur |
+| `references/formats/` | contrats de données : `reglages.json`, `infos.json`, `corrections.jsonl`, dossier du cours | l'agent, le concepteur, et les sous-agents pour `corrections-jsonl.md` |
 
 Règles :
 
@@ -69,10 +69,10 @@ Un fichier n'importe que plus bas que lui :
 
 1. `socle/` : bibliothèque standard seulement. `0-installer-environnement.py` tourne avant que l'environnement existe.
 2. `cours/` : `socle`.
-3. domaines : `socle`, `cours`, et un domaine d'une étape antérieure (`pdf` lit `redaction`, `ecoute` lit `pdf.contenu`). Jamais de cycle.
+3. domaines : `socle`, `cours`, et un autre domaine dont il reprend le travail (`pdf` lit `redaction`, `ecoute` lit `pdf.contenu` pour montrer le même rendu). Jamais de cycle.
 4. points d'entrée.
 
-Les bibliothèques lourdes (`av`, `fitz`, `markdown`, `faster_whisper`, `numpy`) s'importent dans la fonction qui s'en sert. Importer un module ne doit rien coûter : les tests et `verifier` tournent sans elles.
+Les bibliothèques installées par le skill (`av`, `numpy`, `PIL`, `pypdfium2`, `pypdf`, `markdown`, `faster_whisper`, `yt_dlp`) s'importent dans la fonction qui s'en sert, jamais en tête de module. Importer un module ne doit rien coûter : `--help` et `verifier` tournent sans elles. `environnement/`, comme `socle/`, n'importe que la bibliothèque standard, car l'installation tourne avant que l'environnement existe.
 
 ### Où ranger
 
@@ -98,6 +98,6 @@ assets/
 
 ## Tests
 
-`tests/test_<domaine>.py` pour chaque dossier de `scripts/`, `tests/banc.py` pour le banc d'essai que les tests partagent (chemin des scripts, dossier durable jetable, cours d'essai), `tests/test_depot.py` pour les règles de ce fichier : tailles, noms interdits, couches, chemins cités dans les consignes, scripts cités dans `SKILL.md` et dans `pdf/etapes.py`.
+`tests/test_<domaine>.py` par domaine testé (`environnement/` n'a pas le sien), `tests/banc.py` pour le banc d'essai que les tests partagent (chemin des scripts, dossier durable jetable, cours d'essai), `tests/test_depot.py` pour les règles de ce fichier : tailles, noms interdits, couches, chemins cités dans les consignes, scripts cités dans `SKILL.md` et dans `pdf/etapes.py`, chargement de chaque point d'entrée.
 
 Un test qui échoue dans `test_depot.py` signale une règle d'architecture rompue. Corriger le rangement, pas le test.

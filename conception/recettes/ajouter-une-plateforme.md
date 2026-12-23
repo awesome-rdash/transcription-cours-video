@@ -1,7 +1,7 @@
 # Ajouter une plateforme
 
 1. `<skill>/references/plateformes/<plateforme>.md` : comment lister les vidéos et trouver le flux, pas à pas.
-2. La citer là où l'agent choisit sa plateforme : `<skill>/etapes/0-preparer.md`.
+2. La citer là où l'agent choisit sa plateforme : la liste en tête de `<skill>/references/plateformes/regles-communes.md`.
 3. Du code seulement si la plateforme le demande : `<skill>/scripts/recuperation/<plateforme>.py`, et sa commande dans `1-recuperer-video.py`.
 4. Un script exécuté dans la page de la plateforme va à côté : `recuperation/<plateforme>.js`.
 

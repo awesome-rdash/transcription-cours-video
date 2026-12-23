@@ -2,6 +2,8 @@
 
 Point de départ : retour de Justin sur un cours transcrit. Ce fichier ne reprend aucun contenu du cours.
 
+État à cette date, avant la refonte du même jour (`2026-12-23-un-fichier-un-sujet.md`) : les chemins cités sont ceux d'alors.
+
 ## 1. Retour d'origine
 
 - Beaucoup de formulations orales.
