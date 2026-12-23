@@ -1,6 +1,6 @@
-# Vérifier les doutes dans des sources fiables
+# Vérifier les doutes et les termes dans des sources fiables
 
-Étape faite si la personne a activé les sources externes, sur les seuls points affichés par `6-trancher-doutes.py lister`. Elle aide la personne à trancher, elle ne tranche pas : une source dit ce qui est **exact**, pas ce qui a été **dit**. Si l'intervenant s'est trompé, ses mots restent dans le texte et l'écart est signalé.
+Étape faite si la personne a activé les sources externes, sur les points affichés par `6-trancher-doutes.py lister` et sur les termes techniques décrits plus bas. Elle aide la personne à trancher, elle ne tranche pas : une source dit ce qui est **exact**, pas ce qui a été **dit**. Si l'intervenant s'est trompé, ses mots restent dans le texte et l'écart est signalé.
 
 ## Où chercher
 
@@ -24,9 +24,17 @@ Ne comptent pas comme source : forum, blog, site commercial, fiche d'étudiant, 
 - Deux sources fiables qui se contredisent : citer les deux.
 - Une source qui confirme la diapo contre l'oral, ou l'inverse, rend une lecture probable ; elle ne prouve pas ce qui a été dit.
 
+## Termes techniques
+
+La diapo ou un document vérifie déjà les termes qui y figurent. Chercher les autres : médicaments, molécules, maladies, examens et sigles du texte rédigé qui ne sont **ni sur une diapo, ni dans `travail/ressource.md`**. Vérifier que chacun existe, s'écrit ainsi et a un sens à cet endroit.
+
+- Terme trouvé, qui convient : ne rien noter.
+- Terme introuvable, ou très proche d'un autre qui conviendrait mieux : ajouter une ligne `doute` dans `NN.corrections.jsonl`, avec la source, et la marque `[⚠ à vérifier, <heure>]` dans le texte (`references/redaction.md`). Exemple de `justification` : « introuvable dans la base publique des médicaments, qui connaît « … » ». Ne rien corriger d'office.
+- Un terme réel peut quand même être le mauvais : seule l'écoute dit ce qui a été prononcé. Ne pas écrire qu'un terme est « confirmé » parce qu'il existe.
+
 ## Noter
 
-Dans `NN.corrections.jsonl`, compléter la ligne du point sans toucher aux autres champs :
+Pour un point déjà listé, compléter dans `NN.corrections.jsonl` sa ligne, sans toucher aux autres champs :
 
 - `justification` : ajouter à la fin ce que dit la source, en une phrase reformulée ;
 - `sources` : la liste des sources réellement ouvertes et utiles à ce point. `titre` : organisme, titre, année, écrit de la même façon chaque fois. `page` (ou section) et `lien` si on les a.

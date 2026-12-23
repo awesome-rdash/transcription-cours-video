@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Écoute</title>
+<link rel="stylesheet" href="ecoute.css">
+</head>
+<body>
+<audio id="audio" src="audio" preload="metadata"></audio>
+
+<header>
+  <div class="ligne">
+    <button type="button" id="menu" aria-expanded="false" aria-controls="diapos">Diapos</button>
+    <h1 id="titre"></h1>
+    <button type="button" id="passer" hidden></button>
+    <span id="etat" role="status">Chargement…</span>
+    <button type="button" id="finir" class="principal">J'ai fini</button>
+  </div>
+  <div class="ligne lecteur">
+    <button type="button" id="reculer" title="Reculer de 10 s (Alt + ↑)" aria-label="Reculer de 10 secondes">−10 s</button>
+    <button type="button" id="lire" class="rond" title="Lecture ou pause (Ctrl + Espace)" aria-label="Lecture"></button>
+    <button type="button" id="avancer" title="Avancer de 10 s (Alt + ↓)" aria-label="Avancer de 10 secondes">+10 s</button>
+    <span class="temps"><b id="heure">00:00</b> / <span id="duree">…</span></span>
+    <div class="piste">
+      <input type="range" id="position" min="0" max="1" step="1" value="0" aria-label="Position dans l'audio">
+      <div id="blancs"></div>
+    </div>
+    <select id="vitesse" aria-label="Vitesse de lecture">
+      <option value="0.75">× 0,75</option>
+      <option value="1" selected>× 1</option>
+      <option value="1.25">× 1,25</option>
+      <option value="1.5">× 1,5</option>
+      <option value="1.75">× 1,75</option>
+      <option value="2">× 2</option>
+    </select>
+    <div class="options">
+      <label><input type="checkbox" id="suivre" checked> Suivre l'audio</label>
+      <label title="Coche une diapo quand tu en as entendu presque tout et que l'audio passe à la suite">
+        <input type="checkbox" id="auto" checked> Marquer écoutée automatiquement</label>
+    </div>
+  </div>
+  <div class="avancement" aria-hidden="true"><i id="barre"></i></div>
+</header>
+
+<nav id="diapos" aria-label="Diapos"></nav>
+
+<main id="cours">
+  <details class="aide">
+    <summary>Comment faire</summary>
+    <ul>
+      <li>Écoute, et clique sur un texte pour le corriger. Tout s'enregistre seul.</li>
+      <li>Écris ce que <b>dit l'intervenant</b>, même s'il se trompe : l'écart sera signalé à part.</li>
+      <li><b>🗣</b> : ce qui suit n'est dit qu'à l'oral. <b>**gras**</b> : mise en valeur.</li>
+      <li>Les zones hachurées sous la barre de lecture sont des <b>blancs</b> : rien n'y a été transcrit.</li>
+      <li>Une diapo entendue presque en entier se coche seule. Tu peux aussi la cocher ou la décocher.</li>
+      <li>À gauche, <b>vert</b> : écoutée ; <b>orange</b> : pas encore ; <b>rouge</b> : pas encore, avec un point à trancher.</li>
+      <li>Tu peux fermer la page et reprendre plus tard.</li>
+      <li>Clavier : <kbd>Ctrl</kbd> + <kbd>Espace</kbd> lecture ou pause, <kbd>Alt</kbd> + <kbd>↑</kbd> reculer de 10 s,
+        <kbd>Alt</kbd> + <kbd>↓</kbd> avancer de 10 s, <kbd>Échap</kbd> fermer le texte.</li>
+    </ul>
+  </details>
+</main>
+
+<dialog id="bilan">
+  <h2>Terminer l'écoute ?</h2>
+  <p id="resume"></p>
+  <p>Claude reprendra tes corrections, puis te posera les questions qui restent.</p>
+  <div class="actions">
+    <button type="button" id="continuer">Continuer l'écoute</button>
+    <button type="button" id="confirmer" class="principal">Terminer</button>
+  </div>
+</dialog>
+
+<dialog id="loupe"><button type="button" aria-label="Fermer l'image"><img alt=""></button></dialog>
+
+<script src="ecoute.js"></script>
+</body>
+</html>

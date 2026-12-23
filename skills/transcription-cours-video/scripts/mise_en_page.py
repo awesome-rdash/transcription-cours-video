@@ -10,11 +10,10 @@ from datetime import datetime
 from html import escape
 from pathlib import Path
 
-from commun import SKILL, hms, lire_json
-from redaction import maintenus
+from commun import SKILL, date_fr, hms, lire_json
+from redaction import maintenus, relecture_humaine
 
 ASSETS = SKILL / "assets"
-MOIS = "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split()
 # Fichier assemblé par redaction.py, titre dans le PDF.
 SECTIONS = {"resume": "Résumé", "texte-redige": "Texte rédigé", "corrections": "Corrections et décisions"}
 # Notice : (étape, {qui: ce qu'il fait}, scripts). Le rang est le numéro de l'étape. Repris par docs/generer.py.
@@ -57,9 +56,10 @@ ETAPES = [
         "Trancher les doutes",
         {
             "IA": "présente les points, avec des sources externes si demandé, et reporte les décisions.",
-            "humain": "décide pour chaque doute et chaque écart entre l'oral et la diapo. Sans cela, pas de PDF.",
+            "humain": "décide pour chaque doute et chaque écart entre l'oral et la diapo. Sans cela, pas de PDF. "
+            "Peut aussi écouter tout le cours et corriger le texte : c'est facultatif.",
         },
-        "6-trancher-doutes.py",
+        "6-ecouter-et-corriger.py, 6-trancher-doutes.py",
     ),
     (
         "Mettre en page",
@@ -201,7 +201,7 @@ def fiche(infos, transcription, credits, corrections):
         "Rédaction et résumé": {
             "Modèle d'IA": info("redaction_modele"),
             "Niveau d'effort": info("redaction_effort"),
-            "Relecture complète": info("relecture_modele"),
+            "Relecture par l'IA": info("relecture_modele"),
         },
         "Vérification des doutes": {"Sources consultées": sources(corrections) or "aucune"},
         "Outil": {
@@ -229,6 +229,7 @@ def alerte(infos, corrections):
     if restants:
         issue = f"tranchés par {juge}, sauf {restants} doute(s) maintenu(s) et signalé(s) par {icone('doute')}"
     return f"""<div class="alerte">Texte produit par une IA à partir de l'enregistrement, non relu par l'intervenant.
+<b>{texte(relecture_humaine(infos))}.</b>
 {corrigees} correction(s) de la transcription.
 {tranchees} incertitude(s) ou écart(s), {issue} : voir la fin du document.</div>"""
 
@@ -339,7 +340,8 @@ def bilans(cours, credits):
         + (f" Modèle : {modele}." if modele else ""),
         f"Relecture complète par {relecture}." if relecture else "Pas de relecture complète notée.",
         bilan_doutes(len(corrections) - corriges, len(maintenus(corrections)), texte(infos.get("realise_par")))
-        + (sources_citees if citees else ""),
+        + (sources_citees if citees else "")
+        + f" {texte(relecture_humaine(infos))}.",
         f"PDF créé le {date_fr(datetime.now().date().isoformat())}, outil version {texte(credits['version'])}.",
     ]
 
@@ -410,13 +412,3 @@ def enumerer(valeurs, separateur):
 def lien(url, titre=None):
     adresse, visible = escape(url or ""), escape(titre or url or "")
     return f'<a href="{adresse}">{visible}</a>' if re.match(r"https?://", url or "") else visible
-
-
-def date_fr(valeur):
-    """2026-12-22 ou 2026-12-22T23:40+01:00 ; tout autre texte est rendu tel quel."""
-    try:
-        d = datetime.fromisoformat(valeur)
-    except (TypeError, ValueError):
-        return valeur
-    jour = f"{'1er' if d.day == 1 else d.day} {MOIS[d.month - 1]} {d.year}"
-    return jour if len(valeur) == 10 else f"{jour} à {d.hour} h {d.minute:02d}"

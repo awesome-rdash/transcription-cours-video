@@ -10,8 +10,10 @@ import re
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 from contextlib import redirect_stdout
+from http.client import HTTPConnection
 from importlib import import_module
 from pathlib import Path
 from types import SimpleNamespace
@@ -36,6 +38,7 @@ diapos = import_module("2-extraire-diapos")
 support = import_module("2-analyser-support")
 transcrire = import_module("3-transcrire-audio")
 decoupage = import_module("4-decouper-en-lots")
+ecoute = import_module("6-ecouter-et-corriger")
 doutes = import_module("6-trancher-doutes")
 pdf = import_module("7-creer-pdf")
 livraison = import_module("8-livrer-fichiers")
@@ -577,7 +580,7 @@ class Registre(AvecDossier):
         self.assertEqual(livraison.nom_pdf({"titre": "Une conférence", "type": "conférence"}), "Une conférence.pdf")
 
 
-class Documents(AvecDossier):
+class AvecTexte(AvecDossier):
     def preparer(self, redige, corrections="", **infos):
         d = self.creer(**infos)
         t = d / "travail"
@@ -602,6 +605,8 @@ class Documents(AvecDossier):
         commun.ecrire(t / "lots" / "01.corrections.jsonl", corrections)
         return d
 
+
+class Documents(AvecTexte):
     def test_controle_voit_une_dose_inventee_et_une_diapo_oubliee(self):
         ok, sortie = muet(redaction.controler, redaction.Cours(self.preparer("{{diapo 1}}\n\nOn donne 50 mg.")))
         self.assertFalse(ok)
@@ -673,6 +678,23 @@ class Documents(AvecDossier):
         page, _ = muet(pdf.page_html, d)
         for present in ("UE 2.11 · Pharmaco &amp; co", "Camille Exemple", "1er décembre 2026 à 9 h 05"):
             self.assertIn(present, page)
+
+    def test_relecture_humaine_ou_son_absence_ecrite_partout(self):
+        d = self.preparer("{{diapo 1}}\n\n5 mg, 2 fois.\n\n{{diapo 2}}", relecture_modele="Opus")
+        r = {"par": "Zoé & co", "date": "2026-12-01", "ecoutees": 1, "total": 2, "unite": "diapo"}
+        for relecture, voulu in (
+            (None, "Pas de relecture humaine"),
+            (r, "Relecture humaine partielle par Zoé & co, le 1er décembre 2026 : 1 diapo sur 2"),
+            ({**r, "ecoutees": 2}, "Relecture humaine par Zoé & co, le 1er décembre 2026"),
+        ):
+            cours.completer(d, {"relecture_humaine": relecture})
+            page, _ = muet(pdf.page_html, d)
+            # Fiche technique et notice.
+            self.assertEqual(page.count(voulu.replace("&", "&amp;") + "."), 2)
+            for nom in ("texte-redige.md", "resume.md", "corrections.md"):
+                self.assertIn(f"- **Relecture** : {voulu}\n", (d / nom).read_text(encoding="utf-8"))
+        self.assertNotIn("Pas de relecture humaine", page)
+        self.assertNotIn("Relecture", (d / "transcription-brute.md").read_text(encoding="utf-8"))
 
     def test_encadres_et_icones(self):
         d = self.preparer(
@@ -782,6 +804,138 @@ class Documents(AvecDossier):
         self.assertNotEqual(r.decrypt("été-42"), PasswordType.NOT_DECRYPTED)
 
 
+class Ecoute(AvecTexte):
+    """Page d'écoute humaine : ce que la personne écrit arrive au bon endroit, et rien d'autre ne change."""
+
+    REDIGE = "## Traitement\n\n{{diapo 1}}\n\nOn donne 5 mg.\n\n## Suite\n\n{{diapo 2}}\n"
+    DOUTE = {"t": 30, "type": "doute", "sujet": "terme", "origine": "la suite", "sources": [{"titre": "HAS"}]}
+
+    def setUp(self):
+        super().setUp()
+        self.d = self.preparer(self.REDIGE, json.dumps(self.DOUTE) + "\n", realise_par="Camille Exemple")
+        (self.d / "travail" / "audio.m4a").write_bytes(bytes(range(100)))
+        self.lot = self.d / "travail" / "lots" / "01.redige.md"
+
+    def cours(self):
+        return redaction.Cours(self.d)
+
+    def lu(self):
+        return self.lot.read_text(encoding="utf-8")
+
+    def test_blocs_recolles_a_l_identique(self):
+        for texte in (self.REDIGE, "{{diapo 1}}{{diapo 2}}", "avant\n{{diapo 1}}\n\n- a\n- b\n\n\n{{diapo 2}}\nfin"):
+            commun.ecrire(self.lot, texte)
+            parties = ecoute.morceaux(self.cours().lots[0])
+            self.assertEqual("".join(parties), texte)
+            for morceau in parties[::2]:
+                self.assertEqual(ecoute.remplacer(morceau, morceau.strip()), morceau)
+
+    def test_la_page_montre_textes_points_et_sources(self):
+        une, deux = ecoute.donnees(self.cours())["diapos"]
+        self.assertEqual((une["parties"], [b["texte"] for b in une["blocs"]]), (["Traitement"], ["On donne 5 mg."]))
+        # Une diapo sans texte peut en recevoir.
+        self.assertEqual((deux["parties"], [b["texte"] for b in deux["blocs"]]), (["Suite"], [""]))
+        self.assertEqual([p["sources"] for p in deux["points"]], [[{"titre": "HAS"}]])
+        self.assertEqual(deux["segments"], [[30, 39, "Attention à la suite."]])
+
+    def test_reprise_reporte_textes_reponses_et_mention(self):
+        une, deux = ecoute.donnees(self.cours())["diapos"]
+        for action in (
+            {"bloc": une["blocs"][0]["id"], "texte": "On donne 50 mg.\r\n"},
+            {"bloc": deux["blocs"][0]["id"], "texte": "🗣 La suite."},
+            {"point": deux["points"][0]["id"], "reponse": "confirmé"},
+            {"diapo": 1, "ecoutee": True},
+            {"position": 12.5},
+        ):
+            ecoute.enregistrer(self.cours(), action)
+        self.assertEqual(self.lu(), self.REDIGE)  # rien ne change avant la reprise
+        self.assertEqual(ecoute.donnees(self.cours())["diapos"][0]["blocs"][0]["texte"], "On donne 50 mg.")
+        _, sortie = muet(ecoute.reprendre, self.cours(), None)
+        self.assertEqual(
+            self.lu(),
+            "## Traitement\n\n{{diapo 1}}\n\nOn donne 50 mg.\n\n## Suite\n\n{{diapo 2}}\n\n🗣 La suite.\n\n",
+        )
+        self.assertIn("On donne [-5-] {+50+} mg.", sortie)
+        self.assertEqual([x["decision"] for x in self.cours().corrections()], ["confirmé"])
+        mention = redaction.relecture_humaine(self.cours().infos)
+        self.assertRegex(mention, r"^Relecture humaine partielle par Camille Exemple, le .* : 1 partie sur 2$")
+        # Relancer ne refait rien.
+        _, sortie = muet(ecoute.reprendre, self.cours(), None)
+        self.assertIn("TEXTES MODIFIÉS : 0", sortie)
+        self.assertIn("PAS REPORTÉS : 0", sortie)
+
+    def test_un_texte_change_entre_temps_n_est_pas_ecrase(self):
+        bloc = ecoute.donnees(self.cours())["diapos"][0]["blocs"][0]["id"]
+        ecoute.enregistrer(self.cours(), {"bloc": bloc, "texte": "On donne 50 mg."})
+        commun.ecrire(self.lot, self.REDIGE.replace("5 mg", "7 mg"))
+        _, sortie = muet(ecoute.reprendre, self.cours(), None)
+        self.assertIn("7 mg", self.lu())
+        self.assertIn("PAS REPORTÉS : 1", sortie)
+        self.assertIn(bloc, ecoute.lire_etat(self.cours())["blocs"])
+        # Sans diapo cochée, corriger ne suffit pas pour annoncer une relecture.
+        self.assertIn("Mention dans les fichiers : Pas de relecture humaine", sortie)
+
+    def test_actions_refusees(self):
+        for action in (
+            {"bloc": "01:2", "texte": "{{diapo 9}}"},
+            {"bloc": "01:4", "texte": "## Titre"},
+            {"bloc": "01:3", "texte": "marque"},
+            {"bloc": "../01:2", "texte": "a"},
+            {"bloc": "09:2", "texte": "a"},
+            {"diapo": 9, "ecoutee": True},
+            {"autre": 1},
+        ):
+            with self.assertRaises(ValueError, msg=action):
+                ecoute.enregistrer(self.cours(), action)
+        self.assertFalse((self.d / "travail" / "ecoute.json").exists())
+
+    def test_serveur(self):
+        serveur = ecoute.creer_serveur(self.cours())
+        fil = threading.Thread(target=serveur.serve_forever)
+        fil.start()
+        self.addCleanup(serveur.server_close)
+        self.addCleanup(serveur.shutdown)
+
+        def demander(chemin, methode="GET", corps=None, **entetes):
+            lien = HTTPConnection("127.0.0.1", serveur.server_port, timeout=10)
+            lien.request(methode, chemin, corps, {k.replace("_", "-"): v for k, v in entetes.items()})
+            r = lien.getresponse()
+            lu = r.read()
+            lien.close()
+            return r.status, lu, r.headers
+
+        sons = bytes(range(100))
+        for plage, voulu in (("bytes=10-19", sons[10:20]), ("bytes=90-", sons[90:]), ("bytes=-5", sons[-5:])):
+            code, lu, entetes = demander("/audio", Range=plage)
+            self.assertEqual((code, lu), (206, voulu))
+        self.assertEqual(entetes["Content-Range"], "bytes 95-99/100")
+        self.assertEqual(demander("/audio")[:2], (200, sons))
+        self.assertEqual(demander("/audio", Range="bytes=100-")[0], 416)
+        for chemin in ("/", "/ecoute.css", "/ecoute.js", "/donnees"):
+            self.assertEqual(demander(chemin)[0], 200, chemin)
+        for chemin in ("/travail/infos.json", "/images/../travail/infos.json", "/%2e%2e/x"):
+            self.assertEqual(demander(chemin)[0], 404, chemin)
+        # Un autre site ne peut ni lire ni écrire.
+        self.assertEqual(demander("/donnees", Host="exemple.org")[0], 403)
+        json_ = {"Content_Type": "application/json"}
+        self.assertEqual(demander("/enregistrer", "POST", '{"position": 1}', Content_Type="text/plain")[0], 403)
+        self.assertEqual(
+            demander("/enregistrer", "POST", '{"position": 1}', Origin="http://exemple.org", **json_)[0], 403
+        )
+        self.assertEqual(demander("/enregistrer", "POST", "{", **json_)[0], 400)
+        self.assertFalse((self.d / "travail" / "ecoute.json").exists())
+        # « J'ai fini » arrête le serveur.
+        self.assertEqual(demander("/enregistrer", "POST", '{"fini": true}', **json_)[0], 200)
+        fil.join(10)
+        self.assertFalse(fil.is_alive())
+
+    def test_sans_audio(self):
+        (self.d / "travail" / "audio.m4a").unlink()
+        with self.assertRaises(SystemExit) as e:
+            muet(ecoute.ouvrir, self.cours(), False)
+        self.assertIn("1-recuperer-video.py audio", str(e.exception))
+
+
 class Adresses(AvecDossier):
     def test_l_adresse_du_flux_ne_sort_jamais(self):
         d = self.creer()
@@ -825,7 +979,7 @@ class Depot(unittest.TestCase):
         f
         for f in RACINE.rglob("*")
         if f.is_file()
-        and f.suffix in {".md", ".py", ".json", ".ps1", ".txt", ".toml", ".css", ".svg"}
+        and f.suffix in {".md", ".py", ".json", ".ps1", ".txt", ".toml", ".css", ".svg", ".html", ".js"}
         and not {".git", "essais"} & set(f.relative_to(RACINE).parts)
     ]
 

@@ -15,10 +15,11 @@ Tu peux fixer une règle par type de contenu, par exemple « mes cours de la fac
 
 Le PDF est facultatif. Il n'est produit qu'une fois les passages douteux présentés à la personne qui le génère ; un doute qui subsiste y est signalé par une icône. Avant cela, Opus relit tout le texte contre la transcription et les diapos. Il peut être protégé par un mot de passe. L'essentiel y est en gras, et les mises en garde, points importants et points à retenir sont dans des encadrés avec une icône. La dernière page est une notice : les étapes, qui les fait (ordinateur, IA, humain), et ce qui s'est passé pour ce document. Il est livré sous un nom lisible, par exemple `S3 - UE 2.11 - CM 4 - Médicaments du tube digestif.pdf`.
 
-Deux choix, indépendants :
+Trois choix, indépendants :
 
 - **modèle de transcription** : `large-v3-turbo`, par défaut, plus rapide mais avec un risque d'erreurs ; ou `large-v3` (3,1 Go), meilleur sur certains termes, mais qui saute parfois des passages ou en invente, bien plus lent et qui demande une carte graphique. Avec turbo, un passage douteux est relu une deuxième fois, puis une troisième avec `large-v3` s'il est installé et que ta machine le supporte ;
-- **sources externes**, désactivées par défaut : les doutes sont aussi cherchés dans des sources fiables (collèges d'enseignants de médecine, HAS…), et dans celles que tu as fait garder dans tes réglages. Elles sont listées en page 2 du PDF.
+- **sources externes**, désactivées par défaut : les doutes et les termes techniques absents des diapos sont aussi cherchés dans des sources fiables (collèges d'enseignants de médecine, HAS…), et dans celles que tu as fait garder dans tes réglages. Elles sont listées en page 2 du PDF ;
+- **écoute humaine**, facultative : une page s'ouvre avec l'audio, les diapos et le texte. Tu écoutes, tu corriges sur place, tu réponds aux doutes, et Claude reprend quand tu cliques sur « J'ai fini ». Tu peux t'arrêter et continuer plus tard. Sans elle, les fichiers et le PDF disent « Pas de relecture humaine » ; une écoute partielle est indiquée.
 
 C'est toujours toi qui tranches.
 
@@ -41,7 +42,7 @@ Ensuite, dans Claude Code : « Transcris cette vidéo : <lien ou fichier> ».
 
 ## Ce qui sort de ta machine
 
-L'audio n'en sort pas. Le texte transcrit et les images des diapos sont lus par Claude pour corriger et rédiger, donc envoyés à Anthropic. Vérifie que l'accord de l'intervenant le permet. Les sources externes, si tu les actives, envoient aussi quelques termes à un moteur de recherche, sans nom ni extrait du cours.
+L'audio n'en sort pas, et la page d'écoute non plus. Le texte transcrit et les images des diapos sont lus par Claude pour corriger et rédiger, donc envoyés à Anthropic. Vérifie que l'accord de l'intervenant le permet. Les sources externes, si tu les actives, envoient aussi quelques termes à un moteur de recherche, sans nom ni extrait du cours.
 
 ## Développer
 

@@ -76,8 +76,10 @@ DETAILS = [
         "La relecture est faite par Opus, dans un agent qui n'a pas rédigé.",
     ),
     (
-        "Tu tranches chaque point, ou tu réponds « impossible à savoir ». Obligatoire seulement pour un PDF.",
-        ["corrections.md, avec tes décisions"],
+        "Tu tranches chaque point, ou tu réponds « impossible à savoir ». Obligatoire seulement pour un PDF. "
+        "Tu peux aussi écouter tout le cours et corriger le texte dans une page.",
+        ["corrections.md, avec tes décisions", "travail/ecoute.json"],
+        "Sans écoute, les fichiers disent « Pas de relecture humaine ». "
         "Claude peut proposer une lecture. Il ne décide jamais à ta place.",
     ),
     (
@@ -140,6 +142,7 @@ LECTURES = [
     ("Deuxième lecture", "30 secondes autour du point : un autre découpage change souvent le résultat.", False),
     ("Troisième lecture", "Avec <code>large-v3</code>, s'il est installé et que ta machine le supporte.", True),
     ("Sources externes", "Collèges d'enseignants, HAS, tes propres références. Si tu les as activées.", True),
+    ("Écoute humaine", "Tu écoutes le cours dans une page et tu corriges le texte. Si tu l'as choisi.", True),
     ("Ta décision", "Tu réécoutes, tu cherches, tu réponds.", False),
 ]
 CHOIX = [
@@ -152,6 +155,11 @@ CHOIX = [
         "Sources externes",
         "Non : les doutes te sont présentés avec l'oral, la diapo et tes documents.",
         "Oui : ils sont aussi cherchés dans des sources fiables, listées en page 2 du PDF.",
+    ),
+    (
+        "Écoute humaine",
+        "Non : les fichiers disent « Pas de relecture humaine ».",
+        "Oui : tu écoutes le cours et tu corriges le texte dans une page. Prévois au moins la durée du cours.",
     ),
     (
         "Support projeté",
@@ -275,7 +283,7 @@ def doutes():
         "Le cours ne permet pas de trancher.</p>"
     )
     return f"""{tableau(["Ce qui se passe", "Exemple", "Ce que fait Claude", "Qui tranche"], cas)}
-<h3>Jusqu'à cinq passages avant la réponse</h3><ol class="lectures">{lectures}</ol>
+<h3>Jusqu'à six passages avant la réponse</h3><ol class="lectures">{lectures}</ol>
 <p>Le doute reste ? Tu peux le garder. Le PDF le montre alors dans un encadré :</p>
 <div class="papier">{encadre}</div>"""
 

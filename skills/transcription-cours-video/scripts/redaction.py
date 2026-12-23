@@ -3,7 +3,7 @@
 import re
 from pathlib import Path
 
-from commun import ecrire, erreur, hms, lire_json, lire_jsonl
+from commun import date_fr, ecrire, erreur, hms, lire_json, lire_jsonl
 
 FIN_ENTETE = "\n---\n\n"
 MARQUE = re.compile(r"\{\{diapo (\d+)\}\}")
@@ -53,6 +53,18 @@ def compter_mots(segments):
     return sum(len(s["texte"].split()) for s in segments)
 
 
+def relecture_humaine(infos):
+    """Ce qu'une personne a écouté et relu, d'après 6-ecouter-et-corriger.py reprendre."""
+    r = infos.get("relecture_humaine")
+    if not r:
+        return "Pas de relecture humaine"
+    partielle = r["ecoutees"] < r["total"]
+    par = f" par {r['par']}" if r.get("par") else ""
+    unite = r["unite"] + ("s" if r["ecoutees"] > 1 else "")
+    etendue = f" : {r['ecoutees']} {unite} sur {r['total']}" if partielle else ""
+    return f"Relecture humaine{' partielle' if partielle else ''}{par}, le {date_fr(r['date'])}{etendue}"
+
+
 def entete(infos, transcription, nature):
     def ensemble(*morceaux, separateur=" "):
         return separateur.join(m for m in morceaux if m)
@@ -67,6 +79,7 @@ def entete(infos, transcription, nature):
         "Page de la vidéo": infos.get("lien"),
         "Transcription": ensemble((transcription.get("date") or "")[:10], modele, separateur=" · "),
         "Rédaction": redaction if nature != "Transcription brute" else None,
+        "Relecture": relecture_humaine(infos) if nature != "Transcription brute" else None,
         "Partage": infos.get("partage"),
     }
     puces = "\n".join(f"- **{k}** : {v}" for k, v in lignes.items() if v)

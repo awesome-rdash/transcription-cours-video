@@ -88,11 +88,15 @@ La personne répond une fois, puis laisse tourner : une question oubliée ici l'
 10. **Modèle de transcription**, `large-v3-turbo` par défaut :
     - **`large-v3-turbo`** : plus rapide, avec un risque d'erreurs. Dire que chaque passage douteux aura une deuxième lecture, puis une troisième avec `large-v3` si le doute subsiste, à condition que ce modèle soit installé et que la machine le supporte. S'il n'est pas installé, demander ici l'accord pour le télécharger (3,1 Go) ;
     - **`large-v3`** : meilleur sur certains termes médicaux, mais à l'essai il a sauté des passages et en a inventé un ; environ 7 fois plus lent sur une carte de 2 Go. Il demande une carte graphique, de préférence avec plus de 2 Go de mémoire. Sans elle, le calcul se fait sur le processeur : le dire.
-11. **Sources externes**, non par défaut : chercher aussi les doutes et les écarts dans des sources fiables ? Citer celles qui serviraient : les `sources` des réglages dont `pour` correspond au contenu, puis les collèges d'enseignants, la HAS… (`references/sources.md`).
+11. **Sources externes**, non par défaut : chercher aussi les doutes, les écarts et les termes techniques absents des diapos dans des sources fiables ? Conseillé si la personne écoute le cours (question 12). Citer celles qui serviraient : les `sources` des réglages dont `pour` correspond au contenu, puis les collèges d'enseignants, la HAS… (`references/sources.md`).
     - Si la personne en ajoute une qu'elle veut toujours utiliser, proposer de la garder dans `sources`.
     - Dire que les termes cherchés partent sur internet, jamais le nom de l'intervenant ni le texte du cours.
+12. **Écoute humaine**, non par défaut : veut-elle écouter tout le cours à la fin, et corriger le texte au passage ? Expliquer :
+    - une page s'ouvre avec l'audio, les diapos, le texte à corriger sur place et les points à trancher. Elle peut s'arrêter et reprendre plus tard ;
+    - il faut au moins la durée du cours, mais c'est le seul moyen de trouver une erreur plausible, dite seulement à l'oral ;
+    - sans elle, les fichiers et le PDF disent « Pas de relecture humaine ». Une écoute partielle est indiquée comme telle.
 
-**Ne rien télécharger avant la réponse.** Ensuite, ne redemander que ce qu'on ne pouvait pas savoir avant : le feu vert après l'extrait de l'étape 3, et les passages douteux à la fin.
+**Ne rien télécharger avant la réponse.** Ensuite, ne redemander que ce qu'on ne pouvait pas savoir avant : le feu vert après l'extrait de l'étape 3, et les passages douteux à la fin, ou l'écoute si elle est voulue.
 
 ## 1. Récupérer
 
@@ -102,11 +106,11 @@ Un dossier par cours. Les informations connues vont sur l'entrée standard :
 <py> <skill>/scripts/0-suivre-cours.py creer <dossier de travail> <<'FIN'
 {"titre": "", "lien": "", "date_video": "AAAA-MM-JJ", "intervenant": "", "auteurs_support": [], "organisme": "",
  "diplome": "", "annee_etude": "", "annee_universitaire": "", "semestre": "", "ue_numero": "", "ue_nom": "",
- "type": "CM, conférence, formation...", "numero": "", "ressource": "nom et version", "accord": "", "partage": "", "realise_par": "", "modele": "large-v3-turbo", "sources_externes": false, "pdf": false}
+ "type": "CM, conférence, formation...", "numero": "", "ressource": "nom et version", "accord": "", "partage": "", "realise_par": "", "modele": "large-v3-turbo", "sources_externes": false, "ecoute_humaine": false, "pdf": false}
 FIN
 ```
 
-`modele` : `"large-v3-turbo"` ou `"large-v3"`. `sources_externes` : `true` ou `false`. `pdf` : `false`, `true` ou `"protégé"`. Omettre les champs vides. `fichier` remplace `lien` pour un fichier local. `0-suivre-cours.py completer <cours>` ajoute ou corrige ensuite.
+`modele` : `"large-v3-turbo"` ou `"large-v3"`. `sources_externes` et `ecoute_humaine` : `true` ou `false`. `pdf` : `false`, `true` ou `"protégé"`. Omettre les champs vides. `fichier` remplace `lien` pour un fichier local. `0-suivre-cours.py completer <cours>` ajoute ou corrige ensuite.
 
 Si l'utilisateur a choisi de partir de sous-titres existants : `1-recuperer-video.py sous-titres <cours> <fichier|url>`. L'étape 3 est alors inutile.
 
@@ -195,7 +199,7 @@ Il rend une liste (moment, texte, source, diapo, gravité) sans rien modifier. V
 ## 6. Faire trancher les doutes
 
 - **Sans PDF** : montrer la liste et proposer de trancher, sans l'exiger. Les points laissés ouverts gardent leur marque `⚠` dans le texte.
-- **Avec PDF** : c'est la version finale, elle ne se fait **qu'une fois chaque doute et chaque écart tranché par la personne qui la génère**, ou noté « doute maintenu » (point 5). Le script la refuse sinon.
+- **Avec PDF** : c'est la version finale, elle ne se fait **qu'une fois chaque doute et chaque écart tranché par la personne qui la génère**, ou noté « doute maintenu » (point 6). Le script la refuse sinon.
 
 1. **Lister** les points numérotés :
 
@@ -214,12 +218,13 @@ Il rend une liste (moment, texte, source, diapo, gravité) sans rien modifier. V
    - Deuxième lecture : la première commande, sur tous les points. Elle porte sur 30 s, 10 avant et 20 après : le découpage change, donc souvent le résultat aussi. Pour un trou sans parole, donner son début avec `--moments`, et un moment toutes les 20 s s'il est long. Si la relecture est vide ou bien plus courte que la première, relancer avec un moment décalé de 10 à 20 s.
    - Troisième lecture : la seconde commande, seulement sur ce qui reste douteux. Si `large-v3` est absent, le script refuse : ne pas le télécharger sans accord. S'il échoue ou si la mémoire manque, en rester à la deuxième lecture et le dire.
    - Ajouter à `justification` : « Relecture automatique (<modèle>) : « … » », même si elle dit la même chose. Ne jamais remplacer le texte d'office : une relecture peut perdre de la parole ou en inventer (« Sous-titrage Société Radio-Canada » est une invention connue), et deux lectures identiques ne prouvent rien : le point reste à trancher par la personne.
-3. **Vérifier dans des sources externes**, seulement si `sources_externes` est activé, ou si la personne le demande ici. Suivre `references/sources.md`, puis relancer `lister`, qui affiche alors les sources.
-4. **Demander**, tous les points en une fois, avec pour chacun la minute, le lien de la page, ce qui a été entendu, ce que dit la diapo ou la ressource, la source trouvée s'il y en a une, et les choix possibles. Proposer une lecture si elle est probable, en disant sur quoi elle repose, mais **ne jamais décider à la place de la personne**, même si la réponse paraît évidente.
-5. **Attendre** : la personne réécoute, cherche ou répond. « Impossible à savoir » est une réponse : le passage est alors retiré, ou gardé avec la mention *(inaudible)*, comme elle le souhaite.
+3. **Vérifier dans des sources externes**, seulement si `sources_externes` est activé, ou si la personne le demande ici. Suivre `references/sources.md`, aussi pour les termes techniques absents des diapos, puis relancer `lister`, qui affiche alors les sources.
+4. **Faire écouter le cours**, si `ecoute_humaine` est activé ou si la personne le demande ici : suivre « Écoute humaine » ci-dessous, puis revenir au point 5 pour les seuls points restés sans réponse.
+5. **Demander**, tous les points en une fois, avec pour chacun la minute, le lien de la page, ce qui a été entendu, ce que dit la diapo ou la ressource, la source trouvée s'il y en a une, et les choix possibles. Proposer une lecture si elle est probable, en disant sur quoi elle repose, mais **ne jamais décider à la place de la personne**, même si la réponse paraît évidente.
+6. **Attendre** : la personne réécoute, cherche ou répond. « Impossible à savoir » est une réponse : le passage est alors retiré, ou gardé avec la mention *(inaudible)*, comme elle le souhaite.
 
    Un doute qui subsiste et peut compter pour la pratique ne bloque pas le PDF, mais **s'y voit** : le noter `doute maintenu : <pourquoi>` et en faire un encadré `**Doute** :` (`references/redaction.md`). Claude peut le noter lui-même après avoir présenté le point : signaler un doute n'est pas le trancher.
-6. **Noter** ses réponses, toutes ensemble car les numéros changent après chaque appel :
+7. **Noter** ses réponses, toutes ensemble car les numéros changent après chaque appel :
 
 ```
 <py> <skill>/scripts/6-trancher-doutes.py noter <cours> <<'FIN'
@@ -227,8 +232,36 @@ Il rend une liste (moment, texte, source, diapo, gravité) sans rien modifier. V
 FIN
 ```
 
-7. **Mettre en accord** `NN.redige.md` et `NN.resume.md` avec chaque décision, et retirer les marques `[⚠ à vérifier, ...]` correspondantes.
-8. **Relancer** `controler` et `assembler`. Inutile si un PDF suit : il le fait.
+8. **Mettre en accord** `NN.redige.md` et `NN.resume.md` avec chaque décision, et retirer les marques `[⚠ à vérifier, ...]` correspondantes.
+9. **Relancer** `controler` et `assembler`. Inutile si un PDF suit : il le fait.
+
+### Écoute humaine
+
+Facultative, et possible aussi plus tard sur un cours déjà rédigé, tant que l'audio est là ou peut être récupéré. **Ne pas nettoyer l'audio** avant qu'elle soit finie.
+
+1. **Ouvrir** en tâche de fond, sans limite de durée :
+
+   ```
+   <py> <skill>/scripts/6-ecouter-et-corriger.py ouvrir <cours>
+   ```
+
+   La commande affiche l'adresse de la page. L'ouvrir dans le navigateur de Claude s'il y en a un ; sinon, ou si l'audio n'y marche pas, relancer avec `--navigateur`, qui l'ouvre dans celui de la personne. Lui dire en deux phrases : écouter et corriger, puis cliquer sur « J'ai fini ». Ne modifier aucun lot pendant ce temps.
+2. **Attendre** la fin de la commande : « J'ai fini » l'arrête. Si elle s'arrête autrement, ou si la personne veut continuer un autre jour, la relancer : tout est gardé dans `travail/ecoute.json`.
+3. **Reprendre** :
+
+   ```
+   <py> <skill>/scripts/6-ecouter-et-corriger.py reprendre <cours>      # --par "Nom" si realise_par manque ou si une autre personne a écouté
+   ```
+
+   Le script reporte les textes dans les `NN.redige.md`, note les réponses et affiche chaque changement.
+4. **Regarder chaque changement** :
+   - le texte de la personne fait foi : ne pas le reformuler. Corriger seulement une faute de frappe évidente ;
+   - s'il contredit la diapo ou une source, ou change de façon surprenante une dose, un médicament ou une négation : garder ses mots, noter l'écart et le lui demander ;
+   - `sources_externes` activé : chercher les termes techniques qu'elle a changés ou ajoutés.
+5. **Mettre à jour les fichiers de travail** : noter dans `NN.corrections.jsonl` chaque changement de terme, de nom, de chiffre ou de négation (`justification` : « corrigé à l'écoute »), mettre `NN.resume.md` en accord et retirer les marques `⚠` tranchées.
+6. Demander les points restés sans réponse (point 5 ci-dessus), puis finir l'étape 6.
+
+`relecture_humaine`, dans `infos.json`, est remplie par `reprendre` : ne jamais l'écrire à la main. Seule exception, un lot rédigé à nouveau après l'écoute : elle ne vaut plus. Supprimer alors `travail/ecoute.json`, remettre le champ à `null` avec `completer`, et le dire.
 
 ## 7. Faire le PDF, s'il est voulu
 
@@ -263,7 +296,7 @@ Copier les fichiers finaux, avec ou sans PDF, sauf si les deux emplacements sont
 
 Puis, si l'utilisateur a choisi de ne pas garder les médias : `8-livrer-fichiers.py nettoyer <cours>`.
 
-**Bilan** : les deux emplacements, les fichiers, le nombre de corrections, les décisions prises, les doutes maintenus, les points vérifiés dans une source et ceux où rien n'a été trouvé, ce qui manque ou n'a pas pu être vérifié.
+**Bilan** : les deux emplacements, les fichiers, la relecture humaine (absente, partielle ou complète), le nombre de corrections, les décisions prises, les doutes maintenus, les points vérifiés dans une source et ceux où rien n'a été trouvé, ce qui manque ou n'a pas pu être vérifié.
 
 ## Fichiers produits
 
