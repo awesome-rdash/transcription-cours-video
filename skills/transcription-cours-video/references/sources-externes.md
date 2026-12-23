@@ -29,7 +29,7 @@ Ne comptent pas comme source : forum, blog, site commercial, fiche d'étudiant, 
 La diapo ou un document vérifie déjà les termes qui y figurent. Chercher les autres, relevés par Opus à l'étape 5a : médicaments, molécules, maladies, examens et sigles du texte rédigé qui ne sont **ni sur une diapo, ni dans `travail/ressource.md`**. Vérifier que chacun existe, s'écrit ainsi et a un sens à cet endroit.
 
 - Terme trouvé, qui convient : ne rien noter.
-- Terme introuvable, ou très proche d'un autre qui conviendrait mieux : ajouter une ligne `doute` dans `NN.corrections.jsonl`, avec la source, et la marque `[⚠ à vérifier, <heure>]` dans le texte (`references/redaction.md`). Exemple de `justification` : « introuvable dans la base publique des médicaments, qui connaît « … » ». Ne rien corriger d'office.
+- Terme introuvable, ou très proche d'un autre qui conviendrait mieux : ajouter une ligne `doute` dans `NN.corrections.jsonl`, avec la source, et la marque `[⚠ à vérifier, <heure>]` dans le texte (`references/formats/corrections-jsonl.md`). Exemple de `justification` : « introuvable dans la base publique des médicaments, qui connaît « … » ». Ne rien corriger d'office.
 - Un terme réel peut quand même être le mauvais : seule l'écoute dit ce qui a été prononcé. Ne pas écrire qu'un terme est « confirmé » parce qu'il existe.
 
 ## Noter
@@ -38,13 +38,7 @@ Pour un point déjà listé, compléter dans `NN.corrections.jsonl` sa ligne, sa
 
 - `justification` : ajouter une ligne (`\n`) qui dit ce que dit la source, en une phrase reformulée ;
 - `recommandation` : la mettre à jour si la source change le conseil ;
-- `sources` : la liste des sources réellement ouvertes et utiles à ce point. `titre` : organisme, titre, année, écrit de la même façon chaque fois. `page` (ou section) et `lien` si on les a.
-
-```
-"justification": "Diapo 14 : « 50 mg ».\nHAS : 50 mg par jour chez l'adulte.",
-"recommandation": "Suivre la diapo : la HAS donne la même dose.",
-"sources": [{"titre": "HAS, Titre de la recommandation, 2023", "page": "p. 12", "lien": "https://..."}]
-```
+- `sources` : voir « Le champ `sources` » dans `references/formats/corrections-jsonl.md`.
 
 Les sources s'affichent avec le point, et leur liste sur la fiche technique, en page 2 du PDF.
 

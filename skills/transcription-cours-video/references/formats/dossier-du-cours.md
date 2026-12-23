@@ -1,0 +1,14 @@
+# Fichiers produits
+
+Dans le dossier de travail ; `livrer` copie `texte-redige.md`, `images/` et le PDF, sous son nom lisible, dans `<dossier final>/<cours>/`.
+
+```
+<cours>/
+  document.pdf             seulement si demandé : page de garde, fiche technique, sommaire, résumé, texte, corrections et décisions, notice
+  texte-redige.md          texte rédigé, avec les images
+  resume.md                liste à puces par partie
+  corrections.md           corrections, incertitudes, écarts avec la ressource, décisions
+  transcription-brute.md   sortie de la reconnaissance vocale, jamais modifiée
+  images/                  012_00-35-10_titre-court.png
+  travail/                 données des scripts : reprise, lots, informations de la page de garde
+```

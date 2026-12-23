@@ -1,0 +1,27 @@
+"""L'en-tête des fichiers produits : titre, intervenant, modèles, relecture."""
+
+from cours.relecture import relecture_humaine
+from socle.temps import hms
+
+FIN_ENTETE = "\n---\n\n"
+
+
+def entete(infos, transcription, nature):
+    def ensemble(*morceaux, separateur=" "):
+        return separateur.join(m for m in morceaux if m)
+
+    modele = ensemble(transcription.get("logiciel"), transcription.get("modele"))
+    redaction = ensemble(infos.get("redaction_modele"), infos.get("redaction_effort"))
+    lignes = {
+        "Titre": infos.get("titre"),
+        "Intervenant": infos.get("intervenant"),
+        "Date de la vidéo": infos.get("date_video"),
+        "Durée": hms(infos["duree"]) if infos.get("duree") else None,
+        "Page de la vidéo": infos.get("lien"),
+        "Transcription": ensemble((transcription.get("date") or "")[:10], modele, separateur=" · "),
+        "Rédaction": redaction if nature != "Transcription brute" else None,
+        "Relecture": relecture_humaine(infos) if nature != "Transcription brute" else None,
+        "Partage": infos.get("partage"),
+    }
+    puces = "\n".join(f"- **{k}** : {v}" for k, v in lignes.items() if v)
+    return f"# {nature} : {infos.get('titre')}\n\n{puces}\n{FIN_ENTETE}"

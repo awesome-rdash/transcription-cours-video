@@ -1,15 +1,12 @@
 """Tests du dossier d'un cours : découpage en parties, registre, création."""
 
 import unittest
-from importlib import import_module
 
 from banc import AvecDossier, seg
 from cours import creation, registre
 from cours.parties import decouper
+from redaction.lots import en_lots
 from socle.fichiers import ecrire_json, lire_json
-
-# Un nom qui commence par un chiffre ne s'importe pas avec « import ».
-decoupage = import_module("4-decouper-en-lots")
 
 
 class Decoupage(unittest.TestCase):
@@ -28,7 +25,7 @@ class Decoupage(unittest.TestCase):
         segments = [seg(i, i + 1.5, f"m{i}") for i in range(0, 90)]
         p = decouper(segments, self.D)
         self.assertEqual([s for _, ss in p for s in ss], segments)
-        lots = decoupage.en_lots(p, 20)
+        lots = en_lots(p, 20)
         self.assertEqual([x for lot in lots for x in lot], p)
 
     def test_sans_diapo_des_parties_de_dix_minutes(self):

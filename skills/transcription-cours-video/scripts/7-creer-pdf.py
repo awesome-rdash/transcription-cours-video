@@ -18,8 +18,11 @@ from pathlib import Path
 from urllib.parse import unquote
 
 from commun import ecrire, erreur, lire_json, refuser_ecoute_en_attente, refuser_sans_relecture
+from cours.corrections import a_lever
+from cours.dossier import Cours
 from mise_en_page import composer
-from redaction import Cours, a_lever, assembler, controler
+from redaction.assemblage import assembler
+from redaction.controles.ensemble import controler
 
 COMMANDES = [
     "chrome",

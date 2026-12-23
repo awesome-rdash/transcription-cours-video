@@ -10,7 +10,6 @@ import sys
 import tempfile
 import unittest
 from contextlib import redirect_stdout
-from importlib import import_module
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent
@@ -21,10 +20,8 @@ sys.path.insert(0, str(SKILL / "scripts"))
 
 from cours import creation, registre  # noqa: E402
 from cours.dossier import Cours  # noqa: E402
+from redaction.lots import ecrire_lots  # noqa: E402
 from socle.fichiers import ecrire, ecrire_json  # noqa: E402
-
-# Un nom qui commence par un chiffre ne s'importe pas avec « import ».
-decoupage = import_module("4-decouper-en-lots")
 
 
 def seg(debut, fin, texte="mot"):
@@ -68,7 +65,7 @@ class AvecTexte(AvecDossier):
                 {"n": 2, "debut": 25, "titre": "Suite", "image": None},
             ],
         )
-        muet(decoupage.ecrire_lots, Cours(d), 1800)
+        muet(ecrire_lots, Cours(d), 1800)
         ecrire(t / "lots" / "01.redige.md", redige)
         ecrire(t / "lots" / "01.resume.md", "## Traitement\n\n- 5 mg\n")
         ecrire(t / "lots" / "01.corrections.jsonl", corrections)

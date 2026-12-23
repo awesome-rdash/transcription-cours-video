@@ -8,11 +8,11 @@ from banc import RACINE, SKILL, AvecTexte, muet
 from cours import creation
 from cours.corrections import a_lever
 from cours.dossier import Cours
+from redaction.decisions import lever
 from socle.fichiers import ecrire, ecrire_json, lire_json
 
 # Un nom qui commence par un chiffre ne s'importe pas avec « import ».
 mise_en_page = import_module("mise_en_page")
-doutes = import_module("6-trancher-doutes")
 pdf = import_module("7-creer-pdf")
 livraison = import_module("8-livrer-fichiers")
 
@@ -32,10 +32,10 @@ class Documents(AvecTexte):
             muet(pdf.page_html, d)
         self.assertIn("2 doute(s) ou écart(s)", str(e.exception))
         with self.assertRaises(SystemExit):
-            doutes.lever(Cours(d), {"1": "ok", "9": "?"})
+            lever(Cours(d), {"1": "ok", "9": "?"})
         self.assertEqual([x["t"] for x in a_lever(Cours(d))], [5, 30])
-        self.assertEqual(doutes.lever(Cours(d), {"1": "garder l'oral"}), 1)
-        self.assertEqual(doutes.lever(Cours(d), {"1": "« la suite » confirmé à l'écoute"}), 0)
+        self.assertEqual(lever(Cours(d), {"1": "garder l'oral"}), 1)
+        self.assertEqual(lever(Cours(d), {"1": "« la suite » confirmé à l'écoute"}), 0)
         # La marque ⚠ doit avoir quitté le texte.
         with self.assertRaises(SystemExit):
             muet(pdf.page_html, d)
@@ -191,7 +191,7 @@ class Documents(AvecTexte):
         page, _ = muet(pdf.page_html, self.preparer("{{diapo 1}} {{diapo 2}}"))
         cites = set(re.findall(r"\d-[\w-]+\.py", page))
         self.assertEqual({c[0] for c in cites}, set("1234567"))
-        for documentation in [SKILL / "SKILL.md", RACINE / "README.md", *(SKILL / "references").glob("*.md")]:
+        for documentation in [RACINE / "README.md", *SKILL.rglob("*.md")]:
             cites |= set(re.findall(r"[\w-]+\.py\b", documentation.read_text(encoding="utf-8")))
         existants = {f.name for dossier in (SKILL / "scripts", RACINE / "docs") for f in dossier.glob("*.py")}
         self.assertEqual(cites - existants, set())

@@ -23,8 +23,11 @@ from importlib import import_module
 from urllib.parse import unquote, urlsplit
 
 from commun import SKILL, ecrire, ecrire_json, erreur, fiche_du_cours, hms, lire_json
+from cours.corrections import a_lever
+from cours.dossier import Cours
+from cours.relecture import relecture_humaine
 from mise_en_page import rendre
-from redaction import DOUTE, MARQUE, Cours, a_lever, relecture_humaine
+from redaction.marques import DOUTE, MARQUE
 
 FIXES = re.compile(r"(^## .+$|\{\{diapo \d+\}\})", re.M)  # ce que la page montre sans laisser le modifier
 PAGE = {"/": "ecoute.html", "/ecoute.css": "ecoute.css", "/ecoute.js": "ecoute.js"}

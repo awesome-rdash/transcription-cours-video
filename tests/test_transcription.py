@@ -1,7 +1,6 @@
 """Tests de la transcription : reprise, phrases, choix du modèle, relecture des passages."""
 
 import json
-from importlib import import_module
 from types import SimpleNamespace
 from unittest import mock
 
@@ -9,9 +8,10 @@ import numpy as np
 
 from banc import AvecDossier, muet, seg
 from socle.fichiers import ecrire, lire_json, lire_jsonl
-
-# Un nom qui commence par un chiffre ne s'importe pas avec « import ».
-transcrire = import_module("3-transcrire-audio")
+from transcription import essai, lancement, relecture
+from transcription.audio import HZ
+from transcription.modele import modele_du_cours
+from transcription.phrases import en_phrases
 
 
 class FauxModele:
@@ -22,28 +22,26 @@ class FauxModele:
 
     def transcribe(self, audio, **_):
         def passages():
-            for k in range(len(audio) // (10 * transcrire.HZ)):
+            for k in range(len(audio) // (10 * HZ)):
                 if k == self.panne_apres:
                     raise RuntimeError("coupure")
-                yield SimpleNamespace(
-                    start=k * 10, end=k * 10 + 10, text=f" t{int(audio[k * 10 * transcrire.HZ])} ", words=None
-                )
+                yield SimpleNamespace(start=k * 10, end=k * 10 + 10, text=f" t{int(audio[k * 10 * HZ])} ", words=None)
 
         return passages(), SimpleNamespace(language="fr")
 
 
 class Reprise(AvecDossier):
     # La valeur du son est le numéro de sa tranche : un décalage faux se verrait.
-    AUDIO = np.repeat(np.arange(12, dtype=np.float32), 10 * transcrire.HZ)
+    AUDIO = np.repeat(np.arange(12, dtype=np.float32), 10 * HZ)
 
     def lancer(self, d, modeles, appareil="cpu"):
         etat = lire_json(d / "travail" / "transcription.json", {"modele": "faux", "langue": None})
         with (
-            mock.patch.object(transcrire, "lire_audio", return_value=self.AUDIO),
-            mock.patch.object(transcrire, "materiel", return_value="test"),
-            mock.patch.object(transcrire, "charger_modele", side_effect=modeles),
+            mock.patch.object(lancement, "lire_audio", return_value=self.AUDIO),
+            mock.patch.object(lancement, "materiel", return_value="test"),
+            mock.patch.object(lancement, "charger_modele", side_effect=modeles),
         ):
-            return muet(transcrire.lancer, d, etat, appareil, {})
+            return muet(lancement.lancer, d, etat, appareil, {})
 
     def verifier(self, d):
         s = lire_jsonl(d / "travail" / "segments.jsonl")
@@ -76,28 +74,24 @@ class Reprise(AvecDossier):
         mots += [SimpleNamespace(word=" neuf", start=20, end=21)] + [
             SimpleNamespace(word=f" m{t}", start=t, end=t + 1) for t in range(21, 60)
         ]
-        r = list(
-            transcrire.en_phrases(
-                [SimpleNamespace(words=mots), SimpleNamespace(words=None, start=70, end=71, text="fin")]
-            )
-        )
+        r = list(en_phrases([SimpleNamespace(words=mots), SimpleNamespace(words=None, start=70, end=71, text="fin")]))
         self.assertEqual("".join(p.text for p in r), "".join(m.word for m in mots) + "fin")
         self.assertEqual([p.text.strip() for p in r[:2]], ["Un deux trois quatre cinq six.", "Sept huit"])
         self.assertTrue(all(p.end - p.start <= 26 for p in r))
 
     def test_modele_choisi_pour_le_cours(self):
-        self.assertEqual(transcrire.modele_du_cours(self.creer()), "large-v3-turbo")
-        self.assertEqual(transcrire.modele_du_cours(self.creer(id="essai:2", modele="large-v3")), "large-v3")
+        self.assertEqual(modele_du_cours(self.creer()), "large-v3-turbo")
+        self.assertEqual(modele_du_cours(self.creer(id="essai:2", modele="large-v3")), "large-v3")
         with self.assertRaises(SystemExit):
-            transcrire.modele_du_cours(self.creer(id="essai:3", modele="grand"))
+            modele_du_cours(self.creer(id="essai:3", modele="grand"))
 
     def relire(self, d, modeles, moments, appareil="cpu", present=True):
         with (
-            mock.patch.object(transcrire, "lire_audio", return_value=self.AUDIO),
-            mock.patch.object(transcrire, "modele_present", return_value=present),
-            mock.patch.object(transcrire, "charger_modele", side_effect=modeles),
+            mock.patch.object(relecture, "lire_audio", return_value=self.AUDIO),
+            mock.patch.object(relecture, "modele_present", return_value=present),
+            mock.patch.object(relecture, "charger_modele", side_effect=modeles),
         ):
-            return muet(transcrire.relire, d, {"modele": "large-v3"}, appareil, {}, moments)[1]
+            return muet(relecture.relire, d, {"modele": "large-v3"}, appareil, {}, moments)[1]
 
     def test_relecture_des_points_a_trancher(self):
         d = self.creer()
@@ -119,14 +113,14 @@ class Reprise(AvecDossier):
         for moments, present in (([10], False), ([500], True)):
             with self.assertRaises(SystemExit):
                 self.relire(d, [], moments, present=present)
-        self.assertEqual([transcrire.en_secondes(m) for m in ("32:34", " 1:02:12")], [1954, 3732])
+        self.assertEqual([relecture.en_secondes(m) for m in ("32:34", " 1:02:12")], [1954, 3732])
 
     def test_essai_sur_processeur_si_la_carte_graphique_echoue(self):
         with (
-            mock.patch.object(transcrire, "lire_audio", return_value=self.AUDIO),
-            mock.patch.object(transcrire, "materiel", side_effect=str),
-            mock.patch.object(transcrire, "charger_modele", side_effect=[RuntimeError("mémoire"), FauxModele()]),
+            mock.patch.object(essai, "lire_audio", return_value=self.AUDIO),
+            mock.patch.object(essai, "materiel", side_effect=str),
+            mock.patch.object(essai, "charger_modele", side_effect=[RuntimeError("mémoire"), FauxModele()]),
         ):
-            _, sortie = muet(transcrire.tester, self.creer(), {"modele": "large-v3"}, "cuda", {}, None)
+            _, sortie = muet(essai.tester, self.creer(), {"modele": "large-v3"}, "cuda", {}, None)
         self.assertIn("Essai sur processeur", sortie)
         self.assertIn("Modèle large-v3, cpu", sortie)

@@ -11,7 +11,8 @@ from html import escape
 from pathlib import Path
 
 from commun import SKILL, date_fr, hms, lire_json
-from redaction import maintenus, relecture_humaine
+from cours.corrections import maintenus
+from cours.relecture import relecture_humaine
 
 ASSETS = SKILL / "assets"
 # Fichier assemblé par redaction.py, titre dans le PDF.

@@ -8,11 +8,11 @@ from importlib import import_module
 from banc import AvecTexte, muet
 from cours.dossier import Cours
 from cours.relecture import relecture_humaine
+from redaction.decisions import lever
 from socle.fichiers import ecrire
 
 # Un nom qui commence par un chiffre ne s'importe pas avec « import ».
 ecoute = import_module("6-ecouter-et-corriger")
-doutes = import_module("6-trancher-doutes")
 pdf = import_module("7-creer-pdf")
 livraison = import_module("8-livrer-fichiers")
 
@@ -113,7 +113,7 @@ class Ecoute(AvecTexte):
     def test_page_des_doutes_seulement(self):
         self.assertFalse(ecoute.donnees(self.cours())["doutes"])
         self.assertTrue(ecoute.donnees(self.cours(), True)["doutes"])
-        doutes.lever(self.cours(), {"1": "confirmé"})
+        lever(self.cours(), {"1": "confirmé"})
         with self.assertRaises(SystemExit) as e:
             ecoute.ouvrir(self.cours(), False, True)
         self.assertIn("aucun point", str(e.exception))

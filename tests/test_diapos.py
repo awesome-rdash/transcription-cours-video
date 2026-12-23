@@ -4,26 +4,22 @@ import json
 import subprocess
 import sys
 import unittest
-from importlib import import_module
 
 import numpy as np
 
 from banc import SKILL, AvecDossier, muet, seg
 from cours.dossier import Cours
+from diapos import bandes, calage, detection, doublons, extraction, titres, video
+from diapos.support import choix, remplacement
+from recuperation.flux import copier
+from redaction.lots import ecrire_lots
 from socle.fichiers import ecrire, ecrire_json, lire_json
 from socle.temps import hms
-
-# Un nom qui commence par un chiffre ne s'importe pas avec « import ».
-images = import_module("images")
-recuperer = import_module("1-recuperer-video")
-diapos = import_module("2-extraire-diapos")
-support = import_module("2-analyser-support")
-decoupage = import_module("4-decouper-en-lots")
 
 
 def diapo(*blocs, fond=245):
     """Vignette avec un bandeau de modèle commun et des blocs de « texte »."""
-    v = np.full((diapos.H, diapos.L), fond, np.uint8)
+    v = np.full((video.H, video.L), fond, np.uint8)
     v[0:4, :] = 60
     for y, x, largeur in blocs:
         v[y : y + 4, x : x + largeur : 2] = 20
@@ -37,10 +33,10 @@ class Images(unittest.TestCase):
 
     def chaine(self, vignettes, pas=2):
         temps = [i * pas for i in range(len(vignettes))]
-        plages, fixe = diapos.detecter(vignettes, temps, 0.01)
-        return diapos.dedoublonner(
+        plages, fixe = detection.detecter(vignettes, temps, 0.01)
+        return doublons.dedoublonner(
             [{"debut": t, "i": i} for t, i in plages],
-            lambda x, y: diapos.meme_diapo(vignettes[x["i"]], vignettes[y["i"]], fixe),
+            lambda x, y: doublons.meme_diapo(vignettes[x["i"]], vignettes[y["i"]], fixe),
         )
 
     def test_animation_fondue_dans_sa_version_complete(self):
@@ -48,9 +44,9 @@ class Images(unittest.TestCase):
         self.assertEqual(r, [{"debut": 0, "i": 9}, {"debut": 20, "i": 14}])
 
     def test_deux_diapos_du_meme_modele_restent_distinctes(self):
-        self.assertFalse(diapos.meme_diapo(self.A2, self.B))
-        self.assertTrue(diapos.meme_diapo(self.A1, self.A2))
-        self.assertFalse(diapos.meme_diapo(self.A2, self.A1))
+        self.assertFalse(doublons.meme_diapo(self.A2, self.B))
+        self.assertTrue(doublons.meme_diapo(self.A1, self.A2))
+        self.assertFalse(doublons.meme_diapo(self.A2, self.A1))
 
     def test_bandes_noires_ne_fondent_pas_deux_diapos(self):
         def encadrer(v):
@@ -63,10 +59,10 @@ class Images(unittest.TestCase):
         un[30:34, 40:80] = deux[50:54, 40:80] = 0
         sombre[30:34, 40:80] = 250
         for a, b in ((un, deux), (sombre, un)):
-            self.assertFalse(diapos.meme_diapo(encadrer(a), encadrer(b)))
-        self.assertTrue(diapos.meme_diapo(encadrer(un), encadrer(np.minimum(un, deux))))
-        self.assertTrue(diapos.titres_differents({"titre": "Dose A"}, {"titre": "Dose B"}))
-        self.assertFalse(diapos.titres_differents({"titre": "Dose"}, {"titre": None}))
+            self.assertFalse(doublons.meme_diapo(encadrer(a), encadrer(b)))
+        self.assertTrue(doublons.meme_diapo(encadrer(un), encadrer(np.minimum(un, deux))))
+        self.assertTrue(doublons.titres_differents({"titre": "Dose A"}, {"titre": "Dose B"}))
+        self.assertFalse(doublons.titres_differents({"titre": "Dose"}, {"titre": None}))
 
     def test_transition_ignoree(self):
         fondu = ((self.A1.astype(int) + self.B) // 2).astype(np.uint8)
@@ -90,10 +86,10 @@ class Images(unittest.TestCase):
 
         im = Image.new("RGB", (160, 90), "black")
         im.paste("white", (20, 0, 140, 90))
-        self.assertEqual(images.sans_bandes(im).size, (120, 90))
+        self.assertEqual(bandes.sans_bandes(im).size, (120, 90))
         sombre = Image.new("RGB", (160, 90), "black")
         ImageDraw.Draw(sombre).text((40, 40), "Titre", fill="white")
-        self.assertEqual(images.sans_bandes(sombre).size, (160, 90))
+        self.assertEqual(bandes.sans_bandes(sombre).size, (160, 90))
 
     def test_dedoublonnage_par_le_texte(self):
         liste = [
@@ -102,7 +98,7 @@ class Images(unittest.TestCase):
             {"debut": 12, "titre": "", "texte": ""},
             {"debut": 20, "titre": "Plan", "texte": "autre"},
         ]
-        r = diapos.dedoublonner(liste, diapos.meme_texte)
+        r = doublons.dedoublonner(liste, doublons.meme_texte)
         self.assertEqual([(d["debut"], d["texte"]) for d in r], [(0, "un deux"), (20, "autre")])
 
 
@@ -157,27 +153,27 @@ class Support(AvecDossier):
                 return im.size[0]
 
         attendu = [(1, "page"), (3, "page"), (4, "capture"), (None, None), (2, "page")]
-        support.remplacer(d, [pdf_])
+        remplacement.remplacer(d, [pdf_])
         self.assertEqual(etat(), attendu)
         self.assertEqual([largeur(n) for n in range(1, 6)], [1600, 1600, 640, 640, 1600])
         # Relancer repart des captures d'origine.
-        support.remplacer(d, [pdf_])
+        remplacement.remplacer(d, [pdf_])
         self.assertEqual(etat(), attendu)
-        self.assertEqual(support.choisir(d, {3, 4}, "page"), [3])
-        self.assertEqual(support.choisir(d, {1}, "capture"), [1])
+        self.assertEqual(choix.choisir(d, {3, 4}, "page"), [3])
+        self.assertEqual(choix.choisir(d, {1}, "capture"), [1])
         self.assertEqual((largeur(1), largeur(3)), (640, 1600))
         # Un fichier illisible ne touche à rien.
         avant = etat()
         (self.tmp / "abime.pdf").write_bytes(b"rien")
         with self.assertRaises(SystemExit):
-            support.remplacer(d, [self.tmp / "abime.pdf"])
+            remplacement.remplacer(d, [self.tmp / "abime.pdf"])
         self.assertEqual((etat(), largeur(1)), (avant, 640))
         # Titres, numéros décalés et lots suivent.
-        diapos.titrer(d, {"1": "Titre", "2": "Dose B", "3": "Signes", "4": None, "5": "Dose A"})
-        self.assertEqual(support.choisir(d, {4}, "capture"), [4])
+        titres.titrer(d, {"1": "Titre", "2": "Dose B", "3": "Signes", "4": None, "5": "Dose A"})
+        self.assertEqual(choix.choisir(d, {4}, "capture"), [4])
         ecrire(d / "travail" / "segments.jsonl", json.dumps(seg(21, 25, "Sachet.")) + "\n")
         ecrire_json(d / "travail" / "transcription.json", {"etat": "fini", "modele": "faux"})
-        muet(decoupage.ecrire_lots, Cours(d), 1800)
+        muet(ecrire_lots, Cours(d), 1800)
         lot = (d / "travail" / "lots" / "01.md").read_text(encoding="utf-8")
         self.assertIn("support : support.pdf, page 3\n", lot)
         self.assertIn("page 2 (diffère", lot)
@@ -211,21 +207,21 @@ class Video(AvecDossier):
 
     def test_audio_puis_images(self):
         source, d = self.fabriquer(), self.creer()
-        audio, fin = recuperer.copier(str(source), d, "audio", debut=10, duree=5)
+        audio, fin = copier(str(source), d, "audio", debut=10, duree=5)
         self.assertEqual(audio.name, "audio.m4a")
         self.assertAlmostEqual(fin, 5, delta=0.2)
-        vignettes, temps = diapos.parcourir(source)
-        plages, fixe = diapos.detecter(vignettes, temps, 0.01)
-        gardees = diapos.dedoublonner(
+        vignettes, temps = video.parcourir(source)
+        plages, fixe = detection.detecter(vignettes, temps, 0.01)
+        gardees = doublons.dedoublonner(
             [{"debut": t, "titre": None, "i": i} for t, i in plages],
-            lambda x, y: diapos.meme_diapo(vignettes[x["i"]], vignettes[y["i"]], fixe),
+            lambda x, y: doublons.meme_diapo(vignettes[x["i"]], vignettes[y["i"]], fixe),
         )
         self.assertEqual(len(gardees), 2)
         self.assertAlmostEqual(gardees[1]["debut"], 20, delta=2.1)
-        diapos.enregistrer(
-            d, gardees, diapos.lire_images(diapos.lire_sources(d, source), [temps[g.pop("i")] for g in gardees])
+        extraction.enregistrer(
+            d, gardees, video.lire_images(calage.lire_sources(d, source), [temps[g.pop("i")] for g in gardees])
         )
-        diapos.titrer(d, {"1": "Première diapo", "2": "Été : l'eau"})
+        titres.titrer(d, {"1": "Première diapo", "2": "Été : l'eau"})
         self.assertEqual(
             sorted(f.name[4:] for f in (d / "images").iterdir()),
             sorted(["00-00-00_premiere-diapo.png", f"{hms(gardees[1]['debut'], '-')}_ete-l-eau.png"]),
@@ -268,16 +264,16 @@ class Video(AvecDossier):
         self.assertEqual(r.returncode, 0, r.stderr)
         x = lire_json(d / "travail" / "diapos.json")
         self.assertEqual([(i["debut"], bool(i["image"])) for i in x], [(0, True), (8, True), (20, False)])
-        for i, reference in zip(x, diapos.lire_images(diapos.lire_sources(d, source), [18.3, 27.9])):
-            montree = next(diapos.lire_images(diapos.lire_sources(d, d / i["image"]), [0]))
-            self.assertFalse(diapos.changes(diapos.vignette(reference), diapos.vignette(montree)).any())
+        for i, reference in zip(x, video.lire_images(calage.lire_sources(d, source), [18.3, 27.9])):
+            montree = next(video.lire_images(calage.lire_sources(d, d / i["image"]), [0]))
+            self.assertFalse(detection.changes(video.vignette(reference), video.vignette(montree)).any())
 
     def test_retirer_une_image_qui_n_est_pas_une_diapo(self):
         source, d = self.fabriquer(), self.creer()
-        diapos.enregistrer(
+        extraction.enregistrer(
             d,
             [{"debut": 0, "titre": None}, {"debut": 20, "titre": None}],
-            diapos.lire_images(diapos.lire_sources(d, source), [15, 25]),
+            video.lire_images(calage.lire_sources(d, source), [15, 25]),
         )
-        self.assertEqual([x["n"] for x in diapos.titrer(d, {"1": "A", "2": None})], [1])
+        self.assertEqual([x["n"] for x in titres.titrer(d, {"1": "A", "2": None})], [1])
         self.assertEqual(len(list((d / "images").iterdir())), 1)
