@@ -1,0 +1,14 @@
+# Style vérifié avant chaque commit : uvx ruff check ; uvx ruff format
+line-length = 120
+target-version = "py310"
+
+[lint]
+select = ["E", "F", "W", "I", "B", "C901"]
+# zip() sans strict : les listes comparées ont la même longueur par construction.
+ignore = ["B905"]
+
+[lint.mccabe]
+max-complexity = 12
+
+[lint.isort]
+known-first-party = ["commun", "cours", "diapos", "mise_en_page", "parties", "pdf", "recuperer", "support", "transcrire"]

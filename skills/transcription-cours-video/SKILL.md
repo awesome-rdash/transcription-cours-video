@@ -23,7 +23,18 @@ python <skill>/scripts/environnement.py verifier
 - Sinon, dire ce qui sera installé (environnement Python dans `~/.transcription-cours-video/`, environ 500 Mo, puis un modèle d'environ 1,6 Go au premier usage), **attendre l'accord**, puis `environnement.py installer`.
 - Carte NVIDIA présente sans `bibliotheques_nvidia` : proposer `installer --nvidia` (plus de 1 Go). Facultatif, le processeur suffit ; à l'essai, une MX450 de 2 Go allait 3,5 fois plus vite. Une fois installé, comparer avec `transcrire.py tester --appareil cpu` puis `cuda`, et garder le plus rapide dans les réglages.
 
-`~/.transcription-cours-video/reglages.json` garde ce qui est propre à l'utilisateur, pour ne pas le redemander. Tout est facultatif : `realise_par` (nom à mettre sur le PDF), `organisme`, `logo` (chemin d'une image), `diplome`, `annee_etude`, `annee_universitaire`, `semestre`, `dossier` (enregistrement par défaut), `appareil` (`cpu` ou `cuda`), `coeurs`, `lots`. Y écrire seulement ce que l'utilisateur a donné et accepté de garder.
+`~/.transcription-cours-video/reglages.json` garde ce qui est propre à l'utilisateur, pour ne pas le redemander. Tout est facultatif : `realise_par` (nom à mettre sur le PDF), `organisme`, `logo` (chemin d'une image), `diplome`, `annee_etude`, `annee_universitaire`, `semestre`, `dossier` (fichiers de travail, par défaut), `dossier_final` (fichiers finaux, par défaut), `appareil` (`cpu` ou `cuda`), `coeurs`, `lots`, `emplacements`. Y écrire seulement ce que l'utilisateur a donné et accepté de garder.
+
+`emplacements` : règles de rangement par type de contenu, prioritaires sur `dossier` et `dossier_final`. Exemple :
+
+```
+"emplacements": [{"pour": "cours de la faculté", "dossier": "D:/Transcriptions/s<semestre>/<UE>",
+                  "dossier_final": "G:/Mon Drive/Cours/Semestre <semestre>/<UE>", "pdf_seul": true}]
+```
+
+- Choisir la règle dont `pour` correspond au contenu ; aucune ou plusieurs : poser la question 5.
+- `<semestre>` et `<UE>` viennent de la source ou de la personne, jamais devinés. `<UE>` est le dossier **déjà présent** qui porte ce numéro d'UE (2.5 et 2.05 sont la même, 2.1 et 2.11 non) ; son nom peut différer d'un emplacement à l'autre. Plusieurs : demander lequel. Aucun : pour le travail, le créer sur le modèle de ses voisins (`UE 2.5 Processus infectieux`) et l'annoncer avec les chemins ; pour les fichiers finaux, demander.
+- `pdf_seul` : livrer avec `--pdf-seul`. Sans PDF demandé, ne rien livrer et le dire.
 
 ## 1. Regarder la source
 
@@ -41,15 +52,31 @@ Relever au passage ce que la page et la première page de la ressource disent de
 
 La personne répond une fois, puis laisse tourner : une question oubliée ici l'interrompra plus tard. Poser donc **toutes** les questions dans un même message numéroté, avant tout téléchargement, sans celles dont la réponse est déjà dite, lue dans la source ou dans les réglages. Proposer pour chacune une réponse par défaut, pour qu'on puisse répondre « ok » ou « 3 : non ». Droits et choix des vidéos n'ont pas de défaut.
 
-1. **Vidéos** : s'il y en a plusieurs, lesquelles faire, même si l'utilisateur a donné le lien de tout le cours. Annoncer la durée totale, le temps de calcul (environ 27 min par heure de cours sur un processeur courant, avant le test) et la place (environ 50 Mo par heure d'audio, 150 Mo à 1 Go par heure de vidéo).
-2. **Droits** : a-t-il l'accord de l'intervenant, de l'auteur ou de la plateforme (ou une licence qui le permet), et à quelles conditions ? Noter la réponse telle quelle (`accord`, `partage`) et la respecter. Si le support porte une mention (« ne peut être reproduit ni diffusé… »), la signaler et l'ajouter à `partage`. Dire que l'audio est transcrit sur sa machine, mais que **le texte et les images des diapos sont lus par Claude, donc envoyés à Anthropic** : un accord « rien ne sort de chez toi » ne couvre pas cela.
-3. **Support projeté** : a-t-il le fichier des diapos montrées dans la vidéo ? PDF de préférence, une diapo par page ; sinon PPTX, PPT ou ODP (il faut alors LibreOffice). Ses pages remplacent les captures de la vidéo : images nettes, et termes techniques mieux reconnus. S'il en existe un sur la page du cours, le dire. **Autres documents** utiles, facultatifs : notes, polycopié, glossaire.
+1. **Vidéos**, s'il y en a plusieurs : lesquelles faire, même si l'utilisateur a donné le lien de tout le cours. Annoncer :
+   - la durée totale ;
+   - le temps de calcul : environ 27 min par heure de cours sur un processeur courant, avant le test ;
+   - la place : environ 50 Mo par heure d'audio, 150 Mo à 1 Go par heure de vidéo.
+2. **Droits** : a-t-il l'accord de l'intervenant, de l'auteur ou de la plateforme (ou une licence qui le permet), et à quelles conditions ?
+   - Noter la réponse telle quelle (`accord`, `partage`) et la respecter.
+   - Si le support porte une mention (« ne peut être reproduit ni diffusé… »), la signaler et l'ajouter à `partage`.
+   - Dire que l'audio est transcrit sur sa machine, mais que **le texte et les images des diapos sont lus par Claude, donc envoyés à Anthropic** : un accord « rien ne sort de chez toi » ne couvre pas cela.
+3. **Support projeté** : a-t-il le fichier des diapos montrées dans la vidéo ? S'il en existe un sur la page du cours, le dire.
+   - PDF de préférence, une diapo par page ; sinon PPTX, PPT ou ODP (il faut alors LibreOffice).
+   - Ses pages remplacent les captures de la vidéo : images nettes, et termes techniques mieux reconnus.
+   - **Autres documents** utiles, facultatifs : notes, polycopié, glossaire.
 4. **Sous-titres existants**, s'il y en a : partir d'eux ou transcrire. Fournis par l'auteur, ils valent souvent mieux que Whisper ; automatiques, ils sont plutôt moins bons.
-5. **Dossier d'enregistrement.**
+5. **Deux emplacements**, qui peuvent être le même. Si une règle d'`emplacements` s'applique, ne pas demander : annoncer les deux chemins complets, que la personne peut corriger pour cette fois. Sinon, les expliquer, et si elle range toujours ce type de contenu ainsi, proposer d'en garder la règle.
+   - **Fichiers de travail** : le dossier complet du cours (`.md`, images, données de reprise, audio et vidéo). Conseiller un dossier local, hors Google Drive, OneDrive ou autre synchronisation : fichiers lourds et réécrits sans cesse. Il doit rester en place, sinon le cours n'est plus reconnu comme fait.
+   - **Fichiers finaux** : une copie du texte rédigé, avec ses images, et du PDF s'il est voulu. C'est ce qu'on lit, range ou donne à une autre IA ; un dossier synchronisé convient. Le PDF peut y aller seul, si le texte rédigé doit rester avec les fichiers de travail.
 6. **Audio et vidéo** : garder ou supprimer à la fin.
 7. **PDF** : en veut-il un, en plus des fichiers `.md` ? Si oui, protégé par un mot de passe ou non. Dire qu'il demandera de trancher les passages douteux.
-8. **Page de garde, seulement si PDF** : dans la même question, lister ce qui a été trouvé et ce qui manque : intervenant, auteurs du support, organisme, nom de la personne qui réalise le document ; pour un cours, aussi diplôme, année, semestre, UE, type et numéro de séance. Ne citer que ce qui a un sens pour ce contenu : pas de semestre pour une conférence. Une information inconnue reste vide, sa ligne disparaît ; ne jamais la deviner.
-9. **Adresse du flux**, seulement pour une plateforme avec compte autre que Panopto : elle peut s'ouvrir sans connexion. Prévenir si elle doit passer par la conversation ; si l'utilisateur ne le veut pas, suivre « Presse-papiers » dans `references/plateformes.md`. Pour Panopto elle passe toujours par le presse-papiers, sans que Claude la voie : prévenir que son contenu sera remplacé.
+8. **Page de garde, seulement si PDF** : dans la même question, lister ce qui a été trouvé et ce qui manque.
+   - Toujours : intervenant, auteurs du support, organisme, nom de la personne qui réalise le document.
+   - Pour un cours, aussi : diplôme, année, semestre, UE, type et numéro de séance. Ne citer que ce qui a un sens pour ce contenu : pas de semestre pour une conférence.
+   - Une information inconnue reste vide, sa ligne disparaît ; ne jamais la deviner.
+9. **Adresse du flux**, seulement pour une plateforme avec compte : elle peut s'ouvrir sans connexion.
+   - Panopto : elle passe toujours par le presse-papiers, sans que Claude la voie. Prévenir que son contenu sera remplacé.
+   - Autre plateforme : prévenir si elle doit passer par la conversation ; si l'utilisateur ne le veut pas, suivre « Presse-papiers » dans `references/plateformes.md`.
 
 **Ne rien télécharger avant la réponse.** Ensuite, ne redemander que ce qu'on ne pouvait pas savoir avant : le feu vert après l'extrait de l'étape 4, et les passages douteux à la fin.
 
@@ -58,7 +85,7 @@ La personne répond une fois, puis laisse tourner : une question oubliée ici l'
 Un dossier par cours. Les informations connues vont sur l'entrée standard :
 
 ```
-<py> <skill>/scripts/cours.py creer <dossier d'enregistrement> <<'FIN'
+<py> <skill>/scripts/cours.py creer <dossier de travail> <<'FIN'
 {"titre": "", "lien": "", "date_video": "AAAA-MM-JJ", "intervenant": "", "auteurs_support": [], "organisme": "",
  "diplome": "", "annee_etude": "", "annee_universitaire": "", "semestre": "", "ue_numero": "", "ue_nom": "",
  "type": "CM, conférence, formation...", "numero": "", "ressource": "nom et version", "accord": "", "partage": "", "realise_par": "", "pdf": false}
@@ -135,23 +162,37 @@ Pour garder le même plan partout, décider d'abord des grandes parties (`##`) �
 ```
 <py> <skill>/scripts/cours.py completer <cours>      # {"redaction_modele": "...", "redaction_effort": "...", "manques": ["12:00-13:30 inaudible"]}
 <py> <skill>/scripts/parties.py controler <cours>
-<py> <skill>/scripts/parties.py echantillon <cours>
 <py> <skill>/scripts/parties.py assembler <cours>
 ```
 
-- `redaction_modele` : le modèle qui a rédigé. `redaction_effort` : seulement si l'utilisateur ou la session l'indique.
+- `redaction_modele` : le modèle qui a rédigé. `redaction_effort` : seulement si l'utilisateur ou la session l'indique. `relecture_modele` : le modèle qui a fait la relecture complète, une fois faite.
 - `controler` : corriger tout ce qui est « À CORRIGER » ; examiner « À REGARDER », où un nombre absent de la source peut être une invention.
-- `echantillon` tire dix passages au hasard. Vérifier que chaque information se retrouve dans le lot rédigé, sans changement de sens, et que les paragraphes lus ne contiennent rien d'absent du lot source. De préférence par un sous-agent qui n'a pas rédigé. Une information perdue ou inventée : corriger, puis relire tout le lot concerné, car ce n'est probablement pas la seule.
 
-## 7. Faire trancher les doutes, et le PDF s'il est voulu
+**Relecture complète par Opus, toujours**, avant l'étape 7. Un sous-agent Opus (`model: "opus"`) qui n'a pas rédigé, un pour trois lots au plus. Lui donner les chemins de `NN.md`, `NN.redige.md`, `NN.resume.md`, `NN.corrections.jsonl`, des images et de `references/redaction.md`. Il compare tout le lot, dans les deux sens, et cherche surtout :
 
-**Sans PDF** : montrer la liste de `parties.py a-lever <cours>` et proposer de trancher, sans l'exiger. Les points laissés ouverts gardent leur marque `⚠` dans le texte. S'il en tranche, suivre 2 à 4 ci-dessous, puis relancer `controler` et `assembler`.
+- une phrase de l'oral, même fidèle, que la diapo **contredit ou précise** sur une conduite, sans que ce soit noté : sens d'un délai (avant ou après), effet inverse, condition ;
+- une négation, un « sauf », un chiffre ou un nom perdu, ajouté ou changé ;
+- dans le résumé, un mot qui restreint ou élargit ce qui a été dit, une complication ou une condition oubliée.
 
-**Avec PDF** : c'est la version finale, elle ne se fait **qu'une fois chaque doute et chaque écart tranché par la personne qui la génère**. Le script la refuse sinon. L'utilisateur peut aussi le demander plus tard : poser alors la question 8 de l'étape 2.
+Il rend une liste (moment, texte, source, diapo, gravité) sans rien modifier. Vérifier chaque point sur le lot et l'image, corriger ce qui est une faute de rédaction, noter les écarts et les doutes dans `NN.corrections.jsonl`, puis relancer `controler`. Sans Opus disponible : le dire dans le bilan, et vérifier au moins les dix passages au hasard de `parties.py echantillon <cours>`.
 
-1. `parties.py a-lever <cours>` liste les points numérotés. Ne garder que ce qui change un fait ou une conduite : une nuance de mots suit la diapo sans question (`references/redaction.md`). Les présenter tous en une fois, avec pour chacun la minute, le lien de la page, ce qui a été entendu, ce que dit la diapo ou la ressource, et les choix possibles. Proposer une lecture si elle est probable, en disant sur quoi elle repose, mais **ne jamais décider à la place de la personne**, même si la réponse paraît évidente.
-2. La personne réécoute, cherche ou répond. « Impossible à savoir » est une réponse : le passage est alors retiré, ou gardé avec la mention *(inaudible)*, comme elle le souhaite.
-3. Noter ses réponses, toutes ensemble car les numéros changent après chaque appel :
+## 7. Faire trancher les doutes
+
+- **Sans PDF** : montrer la liste et proposer de trancher, sans l'exiger. Les points laissés ouverts gardent leur marque `⚠` dans le texte.
+- **Avec PDF** : c'est la version finale, elle ne se fait **qu'une fois chaque doute et chaque écart tranché par la personne qui la génère**, ou noté « doute maintenu » (point 3). Le script la refuse sinon.
+
+1. **Lister** les points numérotés :
+
+   ```
+   <py> <skill>/scripts/parties.py a-lever <cours>
+   ```
+
+   Ne garder que ce qui change un fait ou une conduite : une nuance de mots suit la diapo sans question (`references/redaction.md`).
+2. **Demander**, tous les points en une fois, avec pour chacun la minute, le lien de la page, ce qui a été entendu, ce que dit la diapo ou la ressource, et les choix possibles. Proposer une lecture si elle est probable, en disant sur quoi elle repose, mais **ne jamais décider à la place de la personne**, même si la réponse paraît évidente.
+3. **Attendre** : la personne réécoute, cherche ou répond. « Impossible à savoir » est une réponse : le passage est alors retiré, ou gardé avec la mention *(inaudible)*, comme elle le souhaite.
+
+   Un doute qui subsiste et peut compter pour la pratique ne bloque pas le PDF, mais **s'y voit** : le noter `doute maintenu : <pourquoi>` et en faire un encadré `**Doute** :` (`references/redaction.md`). Claude peut le noter lui-même après avoir présenté le point : signaler un doute n'est pas le trancher.
+4. **Noter** ses réponses, toutes ensemble car les numéros changent après chaque appel :
 
 ```
 <py> <skill>/scripts/parties.py lever <cours> <<'FIN'
@@ -159,22 +200,47 @@ Pour garder le même plan partout, décider d'abord des grandes parties (`##`) �
 FIN
 ```
 
-4. Mettre `NN.redige.md` et `NN.resume.md` en accord avec chaque décision et retirer les marques `[⚠ à vérifier, ...]` correspondantes.
-5. Générer. Le script relance le contrôle et l'assemblage :
+5. **Mettre en accord** `NN.redige.md` et `NN.resume.md` avec chaque décision, et retirer les marques `[⚠ à vérifier, ...]` correspondantes.
+6. **Relancer** `controler` et `assembler`. Inutile si un PDF suit : il le fait.
+
+## 8. Faire le PDF, s'il est voulu
+
+L'utilisateur peut aussi le demander plus tard : poser alors la question 8 de l'étape 2, puis faire l'étape 7.
 
 ```
 <py> <skill>/scripts/pdf.py <cours>
 ```
 
-Avec `"pdf": "protégé"` (ou `--proteger`), le script ouvre une fenêtre où l'utilisateur tape lui-même le mot de passe : le prévenir avant de lancer. Ne jamais demander, lire ni transmettre ce mot de passe dans la conversation. Dire que les `.md` et les images restent lisibles sans mot de passe, et qu'un mot de passe perdu ne se retrouve pas, mais que le PDF peut être refait.
+Regarder les deux premières pages du PDF, et une page avec un encadré.
 
-Regarder les deux premières pages du PDF.
+**Mot de passe**, avec `"pdf": "protégé"` (ou `--proteger`) :
 
-**Dans les deux cas**, si l'utilisateur a choisi de ne pas garder les médias : `cours.py nettoyer <cours>`.
+- le script ouvre une fenêtre où l'utilisateur tape lui-même le mot de passe : le prévenir avant de lancer ;
+- ne jamais demander, lire ni transmettre ce mot de passe dans la conversation ;
+- dire que les `.md` et les images restent lisibles sans mot de passe, et qu'un mot de passe perdu ne se retrouve pas, mais que le PDF peut être refait.
 
-**Bilan** : les fichiers, le nombre de corrections, les décisions prises, ce qui manque ou n'a pas pu être vérifié.
+**Cours rédigé avant la mise en valeur** (ni gras ni encadrés) : si la personne refait son PDF, proposer de l'ajouter dans les `NN.redige.md` et `NN.resume.md` d'après « Mettre en valeur » de `references/redaction.md`, sans changer un mot, puis relancer `pdf.py`.
+
+## 9. Livrer et faire le bilan
+
+Copier les fichiers finaux, avec ou sans PDF, sauf si les deux emplacements sont le même :
+
+```
+<py> <skill>/scripts/cours.py livrer <cours> <dossier final>      # --pdf-seul : seulement le PDF
+```
+
+- Le relancer après toute modification du texte ou du PDF.
+- Le PDF livré porte un nom lisible, tiré des informations du cours : `S3 - UE 2.11 - CM 4 - Médicaments du tube digestif.pdf`. Ce qui est inconnu disparaît (`Titre.pdf` pour une conférence). S'il change, l'ancienne copie livrée au même endroit est remplacée.
+- Emplacements identiques et PDF fait : `livrer <cours> <cours> --pdf-seul` pose la copie bien nommée à côté de `document.pdf`.
+- PDF protégé : rappeler que le texte rédigé copié à côté se lit sans mot de passe, et proposer `--pdf-seul`.
+
+Puis, si l'utilisateur a choisi de ne pas garder les médias : `cours.py nettoyer <cours>`.
+
+**Bilan** : les deux emplacements, les fichiers, le nombre de corrections, les décisions prises, les doutes maintenus, ce qui manque ou n'a pas pu être vérifié.
 
 ## Fichiers produits
+
+Dans le dossier de travail ; `livrer` copie `texte-redige.md`, `images/` et le PDF, sous son nom lisible, dans `<dossier final>/<cours>/`.
 
 ```
 <cours>/

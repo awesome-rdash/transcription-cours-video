@@ -8,6 +8,7 @@ Sans <vidéo> : celles récupérées par « recuperer.py page », calées sur l'
     diapos.py titrer      <cours>  < titres.json             {"1": "Titre", "2": null}, null = pas une
                                                              diapo, fondue dans la précédente
 """
+
 import argparse
 import json
 import sys
@@ -15,21 +16,26 @@ from pathlib import Path
 
 from commun import ecrire_json, erreur, hms, lire_json, slug
 
-L, H = 160, 90          # vignettes comparées
-ECART = 25              # un pixel a changé au-delà de cet écart de gris (0-255)
-SEUIL = 0.04            # part de pixels changés pour parler d'une autre image
-PERTE = 0.12            # part du contenu qui peut disparaître sur une même diapo
-DUREE_MIN = 4           # secondes ; en dessous c'est une transition
+L, H = 160, 90  # vignettes comparées
+ECART = 25  # un pixel a changé au-delà de cet écart de gris (0-255)
+SEUIL = 0.04  # part de pixels changés pour parler d'une autre image
+PERTE = 0.12  # part du contenu qui peut disparaître sur une même diapo
+DUREE_MIN = 4  # secondes ; en dessous c'est une transition
 
 
 def changes(a, b):
     import numpy as np
+
     return np.abs(a.astype(np.int16) - b.astype(np.int16)) > ECART
 
 
 def hors_bandes(vignettes):
-    """Exclut lignes et colonnes toujours noires : comptées comme contenu, les bandes feraient paraître pareilles deux diapos différentes."""
+    """Exclut lignes et colonnes toujours noires.
+
+    Comptées comme contenu, les bandes feraient paraître pareilles deux diapos différentes.
+    """
     import numpy as np
+
     clair = np.max(vignettes, axis=0) > 24
     zone = np.outer(clair.any(1), clair.any(0))
     return zone if zone.any() else np.ones_like(zone)
@@ -38,6 +44,7 @@ def hors_bandes(vignettes):
 def zone_fixe(vignettes):
     """Exclut les bandes et ce qui bouge sans arrêt, comme la caméra de l'intervenant dans un coin."""
     import numpy as np
+
     utile = hors_bandes(vignettes)
     if len(vignettes) < 20:
         return utile
@@ -51,7 +58,11 @@ def zone_fixe(vignettes):
 def detecter(vignettes, temps, seuil=SEUIL):
     """Plages stables [(debut, indice de la dernière vignette)], transitions retirées."""
     fixe = zone_fixe(vignettes)
-    coupes = [0] + [i for i in range(1, len(vignettes)) if changes(vignettes[i - 1], vignettes[i])[fixe].mean() > seuil]
+
+    def change(i):
+        return changes(vignettes[i - 1], vignettes[i])[fixe].mean() > seuil
+
+    coupes = [0] + [i for i in range(1, len(vignettes)) if change(i)]
     plages = [(a, b - 1) for a, b in zip(coupes, coupes[1:] + [len(vignettes)])]
     diapos, attente = [], None
     for a, b in plages:
@@ -69,6 +80,7 @@ def detecter(vignettes, temps, seuil=SEUIL):
 def meme_diapo(a, b, fixe=None):
     """Vrai si b montre a, éventuellement complétée : une animation ajoute, elle n'efface pas."""
     import numpy as np
+
     fixe = hors_bandes([a, b]) if fixe is None else fixe
     fond, fond_b = (int(np.bincount(x[fixe].ravel(), minlength=256).argmax()) for x in (a, b))
     if abs(fond - fond_b) > ECART:
@@ -98,7 +110,8 @@ def dedoublonner(diapos, pareil):
     for d in diapos:
         if gardees and pareil(gardees[-1], d):
             ancienne = gardees[-1]
-            gardees[-1] = {**ancienne, **{k: v for k, v in d.items() if not (v is None or isinstance(v, str) and not v)}, "debut": ancienne["debut"]}
+            rempli = {k: v for k, v in d.items() if v is not None and not (isinstance(v, str) and not v)}
+            gardees[-1] = {**ancienne, **rempli, "debut": ancienne["debut"]}
         else:
             gardees.append(dict(d))
     return gardees
@@ -106,11 +119,13 @@ def dedoublonner(diapos, pareil):
 
 def vignette(image):
     import numpy as np
+
     return np.asarray(image.reformat(width=L, height=H, format="gray").to_ndarray(), np.uint8)[:H, :L].copy()
 
 
 def ouvrir(video):
     import av
+
     c = av.open(str(video))
     piste = next((p for p in c.streams.video if not p.disposition & av.stream.Disposition.attached_pic), None)
     if piste is None:
@@ -210,17 +225,20 @@ def sans_bandes(image):
     if not boite or boite == (0, 0, *image.size):
         return image
     net = clair.crop(boite)
-    l, h = net.size
-    bords = [net.crop(b) for b in ((0, 0, 1, h), (l - 1, 0, l, h), (0, 0, l, 1), (0, h - 1, l, h))]
-    return image.crop(boite) if all(b.histogram()[255] > 0.5 * b.width * b.height for b in bords) else image
+    droite, bas = net.size
+    contours = ((0, 0, 1, bas), (droite - 1, 0, droite, bas), (0, 0, droite, 1), (0, bas - 1, droite, bas))
+    bords = [net.crop(b) for b in contours]
+    nets = all(b.histogram()[255] > 0.5 * b.width * b.height for b in bords)
+    return image.crop(boite) if nets else image
 
 
 def enregistrer(dossier, diapos, images):
     from PIL import Image
+
     dossier = Path(dossier)
     for ancienne in (dossier / "images").glob("*.png"):
         ancienne.unlink()
-    for n, (image, d) in enumerate(zip(images, diapos), 1):    # images d'abord : va au bout et ferme la vidéo
+    for n, (image, d) in enumerate(zip(images, diapos), 1):  # images d'abord : va au bout et ferme la vidéo
         d["n"], d["debut"] = n, round(d["debut"], 1)
         d["image"] = None
         if image is not None:
@@ -235,6 +253,7 @@ def enregistrer(dossier, diapos, images):
 def planches(dossier, diapos):
     """Planches de 9 diapos numérotées : une seule image à lire pour donner les titres."""
     from PIL import Image, ImageDraw, ImageFont
+
     for ancienne in (dossier / "travail").glob("planche-*.png"):
         ancienne.unlink()
     a_voir = [d for d in diapos if d["image"]]
@@ -242,7 +261,7 @@ def planches(dossier, diapos):
     for i in range(0, len(a_voir), 9):
         planche = Image.new("RGB", (1560, 980), "white")
         dessin = ImageDraw.Draw(planche)
-        for k, d in enumerate(a_voir[i:i + 9]):
+        for k, d in enumerate(a_voir[i : i + 9]):
             x, y = k % 3 * 520, k // 3 * 326
             with Image.open(dossier / d["image"]) as im:
                 im = im.convert("RGB")
@@ -255,10 +274,56 @@ def planches(dossier, diapos):
     return faites
 
 
+def depuis_images(sources, seuil):
+    """Cherche les changements d'image. Rend (nombre de changements, diapos, leurs images)."""
+    if not sources:
+        erreur("indiquer la vidéo.")
+    vues = []
+    for v in sources:
+        for vue, instant in zip(*parcourir(v["fichier"])):
+            t = vers_cours(instant, v["segments"])
+            if t is not None:
+                vues.append((t, vue))
+    if not vues:
+        erreur("aucune image lisible dans cette vidéo.")
+    temps, vignettes = map(list, zip(*sorted(vues, key=lambda x: x[0])))
+    plages, fixe = detecter(vignettes, temps, seuil)
+
+    def pareil(x, y):
+        return meme_diapo(vignettes[x["i"]], vignettes[y["i"]], fixe)
+
+    brutes = [{"debut": t, "titre": None, "texte": None, "i": i} for t, i in plages]
+    diapos = dedoublonner(brutes, pareil)
+    return len(brutes), diapos, lire_images(sources, [temps[d.pop("i")] for d in diapos])
+
+
+def depuis_horodatages(sources, changements, duree):
+    """Part des horodatages de la plateforme. Rend (nombre de changements, diapos, leurs images)."""
+    if not changements:
+        erreur("la plateforme ne donne pas d'horodatages : utiliser « detecter ».")
+    brutes = [{"debut": float(x["t"]), "titre": x.get("titre"), "texte": x.get("texte")} for x in changements]
+    brutes.sort(key=lambda d: d["debut"])
+    # Juste avant le changement suivant : toutes les animations sont passées.
+    fins = [max(d["debut"], suivante["debut"] - 0.7) for d, suivante in zip(brutes, brutes[1:])]
+    fins.append(max(brutes[-1]["debut"] + 2, duree - 1))
+    fins = [dernier_visible(d["debut"], t, sources) for d, t in zip(brutes, fins)]
+    for image, d, t in zip(lire_images(sources, fins), brutes, fins):
+        d["t_image"], d["vignette"] = t, None if image is None else vignette(image)
+
+    def pareil(x, y):
+        if x["vignette"] is None or y["vignette"] is None:
+            return meme_texte(x, y)
+        return not titres_differents(x, y) and meme_diapo(x["vignette"], y["vignette"])
+
+    diapos = dedoublonner(brutes, pareil)
+    for d in diapos:
+        del d["vignette"]
+    return len(brutes), diapos, lire_images(sources, [d.pop("t_image") for d in diapos])
+
+
 def titrer(dossier, titres):
+    """Donne les titres, retire les diapos dont le titre est null, et renumérote."""
     dossier = Path(dossier)
-    if any((dossier / "travail" / "lots").glob("*.redige.md")):
-        erreur("la rédaction a commencé : changer les diapos décalerait les numéros.")
     diapos = lire_json(dossier / "travail" / "diapos.json")
     gardees = []
     for d in diapos:
@@ -281,52 +346,36 @@ def titrer(dossier, titres):
     return gardees
 
 
-if __name__ == "__main__":
-    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument("action", choices=["detecter", "horodatages", "titrer"])
-    a.add_argument("dossier")
-    a.add_argument("video", nargs="?")
-    a.add_argument("--seuil", type=float, default=SEUIL)
-    a = a.parse_args()
-    if not (Path(a.dossier) / "travail" / "infos.json").exists():
+def main():
+    analyseur = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    analyseur.add_argument("action", choices=["detecter", "horodatages", "titrer"])
+    analyseur.add_argument("dossier")
+    analyseur.add_argument("video", nargs="?")
+    analyseur.add_argument("--seuil", type=float, default=SEUIL)
+    args = analyseur.parse_args()
+
+    travail = Path(args.dossier) / "travail"
+    if not (travail / "infos.json").exists():
         erreur("indiquer un dossier créé par cours.py.")
-    if a.action != "titrer" and any((Path(a.dossier) / "travail" / "lots").glob("*.redige.md")):
-        erreur("la rédaction a commencé : refaire les diapos décalerait les numéros.")
-    if a.action == "titrer":
-        gardees = titrer(a.dossier, json.load(sys.stdin))
-        print(f"{len(gardees)} diapos titrées.")
-        sys.exit()
-    sources = lire_sources(a.dossier, a.video)
-    if a.action == "detecter":
-        if not sources:
-            erreur("indiquer la vidéo.")
-        vues = []
-        for v in sources:
-            vues += [(t, x) for x, t in ((x, vers_cours(t, v["segments"])) for x, t in zip(*parcourir(v["fichier"]))) if t is not None]
-        if not vues:
-            erreur("aucune image lisible dans cette vidéo.")
-        temps, vignettes = map(list, zip(*sorted(vues, key=lambda x: x[0])))
-        plages, fixe = detecter(vignettes, temps, a.seuil)
-        brutes = [{"debut": t, "titre": None, "texte": None, "i": i} for t, i in plages]
-        diapos = dedoublonner(brutes, lambda x, y: meme_diapo(vignettes[x["i"]], vignettes[y["i"]], fixe))
-        images = lire_images(sources, [temps[d.pop("i")] for d in diapos])
+    if any((travail / "lots").glob("*.redige.md")):
+        erreur("la rédaction a commencé : changer les diapos décalerait les numéros.")
+    if args.action == "titrer":
+        print(f"{len(titrer(args.dossier, json.load(sys.stdin)))} diapos titrées.")
+        return
+
+    sources = lire_sources(args.dossier, args.video)
+    if args.action == "detecter":
+        changements, diapos, images = depuis_images(sources, args.seuil)
     else:
-        recu = lire_json(Path(a.dossier) / "travail" / "horodatages.json") or {"diapos": json.load(sys.stdin)}
-        brutes = sorted(({"debut": float(x["t"]), "titre": x.get("titre"), "texte": x.get("texte")} for x in recu["diapos"]), key=lambda d: d["debut"])
-        if not brutes:
-            erreur("la plateforme ne donne pas d'horodatages : utiliser « detecter ».")
-        # Juste avant le changement suivant : toutes les animations sont passées.
-        duree = lire_json(Path(a.dossier) / "travail" / "infos.json").get("duree") or 0
-        fins = [max(d["debut"], s["debut"] - 0.7) for d, s in zip(brutes, brutes[1:])] + [max(brutes[-1]["debut"] + 2, duree - 1)]
-        fins = [dernier_visible(d["debut"], t, sources) for d, t in zip(brutes, fins)]
-        for image, d, t in zip(lire_images(sources, fins), brutes, fins):
-            d["t_image"], d["v"] = t, None if image is None else vignette(image)
-        diapos = dedoublonner(brutes, lambda x, y: meme_texte(x, y) if x["v"] is None or y["v"] is None else not titres_differents(x, y) and meme_diapo(x["v"], y["v"]))
-        images = lire_images(sources, [d.pop("t_image") for d in diapos])
-        for d in diapos:
-            del d["v"]
-    faites = enregistrer(a.dossier, diapos, images)
-    print(f"{len(brutes)} changements, {len(diapos)} diapos gardées.")
+        recu = lire_json(travail / "horodatages.json") or {"diapos": json.load(sys.stdin)}
+        duree = lire_json(travail / "infos.json").get("duree") or 0
+        changements, diapos, images = depuis_horodatages(sources, recu["diapos"], duree)
+    faites = enregistrer(args.dossier, diapos, images)
+    print(f"{changements} changements, {len(diapos)} diapos gardées.")
     if sans := [d["n"] for d in diapos if not d["image"]]:
         print(f"Sans image : diapos {sans}")
     print("Planches à lire dans travail/ :", ", ".join(faites) or "aucune (pas d'image)")
+
+
+if __name__ == "__main__":
+    main()

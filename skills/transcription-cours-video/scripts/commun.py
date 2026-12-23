@@ -1,4 +1,5 @@
 """Ce que les scripts partagent : dossiers, JSON, horodatages."""
+
 import json
 import os
 import re
@@ -33,7 +34,7 @@ def ecrire(chemin, texte):
         try:
             provisoire.replace(chemin)
             return
-        except PermissionError:    # antivirus ou aperçu qui tient le fichier un instant (Windows)
+        except PermissionError:  # antivirus ou aperçu qui tient le fichier un instant (Windows)
             if essai == 4:
                 raise
             time.sleep(0.3)
@@ -48,7 +49,7 @@ def lire_jsonl(chemin):
     chemin = Path(chemin)
     if not chemin.exists():
         return []
-    lignes = [l for l in chemin.read_text(encoding="utf-8-sig").split("\n") if l.strip()]
+    lignes = [x for x in chemin.read_text(encoding="utf-8-sig").split("\n") if x.strip()]
     donnees = []
     for i, ligne in enumerate(lignes):
         try:

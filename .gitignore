@@ -3,3 +3,4 @@ __pycache__/
 desktop.ini
 # Essais réels : contenus de cours, jamais versionnés
 /essais/
+/.ruff_cache/

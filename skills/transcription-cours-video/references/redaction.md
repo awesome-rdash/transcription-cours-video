@@ -57,9 +57,20 @@ La L-DOPA traverse la barrière hémato-encéphalique, contrairement à la dopam
 - Une liste garde le sens de sa phrase d'introduction : « une attention particulière à… » ne devient pas « l'arrêté impose… ».
 - Puces ou tableau quand l'intervenant énumère ou compare ; sinon, des phrases.
 
+**Mettre en valeur**, pour qu'on retrouve l'essentiel en parcourant la page, sans changer un mot :
+
+- **Gras** : le terme défini, le chiffre qui compte (dose, durée, seuil), la négation ou l'exception qui change la conduite. Un à trois groupes de quelques mots par paragraphe, jamais une phrase entière, rien si le paragraphe est secondaire : si tout est en gras, rien ne ressort.
+- **Encadré** : un paragraphe qui commence par l'un de ces mots, écrit exactement ainsi, devient dans le PDF un encadré avec son icône. Il tient en un paragraphe, sans puces.
+  - `**Attention** :` danger, contre-indication, erreur à éviter ;
+  - `**Important** :` ce sur quoi l'intervenant insiste ;
+  - `**À retenir** :` seulement s'il dit de le retenir ou que ça tombe à l'examen ;
+  - `**Doute** :` un point resté incertain et important pour la pratique. Dire ce qui a été dit, ce que montre la diapo, et que le cours ne tranche pas. Un encadré par décision « doute maintenu » de `NN.corrections.jsonl`, ni plus ni moins : le contrôle les compte. Jamais au premier jet, où un doute se marque `[⚠ à vérifier, mm:ss]`.
+- L'encadré reprend un passage du cours à sa place, sans le répéter ailleurs. C'est l'intervenant ou la diapo qui met en garde ou insiste, pas Claude d'après ce qu'il sait du sujet. Un à trois par grande partie en général, aucun si rien ne s'y prête.
+- `🗣` reste devant : `🗣 **Attention** : ...`
+
 ## 4. Résumer
 
-`NN.resume.md`, tiré du texte rédigé : mêmes titres `##`, puis 3 à 8 puces d'une phrase par partie. Points clés d'abord. Marquer **❗** ce sur quoi l'intervenant insiste, et dire ce qui n'est pas à apprendre. Ne pas y mettre un passage douteux sans son `⚠`.
+`NN.resume.md`, tiré du texte rédigé : mêmes titres `##`, puis 3 à 8 puces d'une phrase par partie. Points clés d'abord. Même usage du gras. Marquer **❗** au début de la puce ce sur quoi l'intervenant insiste (une icône dans le PDF), et dire ce qui n'est pas à apprendre. Ne pas y mettre un passage douteux sans son `⚠` ; pour un doute maintenu, **❓** au début de la puce.
 
 ## 5. Se relire
 
