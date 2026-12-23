@@ -33,8 +33,8 @@ ETAPES = [
         {
             "ordinateur": "cherche les diapos oubliées et les nombres absents de la source, puis réécoute les "
             "passages douteux.",
-            "IA": "un modèle qui n'a pas rédigé relit tout le texte contre l'oral et les diapos et en corrige les fautes, "
-            "avec des sources externes si demandé. Le résumé est écrit ensuite, puis relu.",
+            "IA": "un modèle qui n'a pas rédigé relit tout le texte contre l'oral et les diapos et en corrige les "
+            "fautes, avec des sources externes si demandé. Le résumé est écrit ensuite, puis relu.",
         },
         "5-controler-et-assembler.py, 3-transcrire-audio.py",
     ),
