@@ -2,19 +2,18 @@
 
 import json
 import re
-from importlib import import_module
 
 from banc import RACINE, SKILL, AvecTexte, muet
 from cours import creation
 from cours.corrections import a_lever
 from cours.dossier import Cours
+from livraison.copie import livrer
+from pdf.document import page_html
+from pdf.impression import paginer
+from pdf.pied import pied
+from pdf.protection import chiffrer
 from redaction.decisions import lever
 from socle.fichiers import ecrire, ecrire_json, lire_json
-
-# Un nom qui commence par un chiffre ne s'importe pas avec « import ».
-mise_en_page = import_module("mise_en_page")
-pdf = import_module("7-creer-pdf")
-livraison = import_module("8-livrer-fichiers")
 
 
 class Documents(AvecTexte):
@@ -29,7 +28,7 @@ class Documents(AvecTexte):
         )
         d = self.preparer("{{diapo 1}}\n\n5 mg, 2 fois.\n\n{{diapo 2}}\n\nSuite [⚠ à vérifier, 00:30].", corr)
         with self.assertRaises(SystemExit) as e:
-            muet(pdf.page_html, d)
+            muet(page_html, d)
         self.assertIn("2 doute(s) ou écart(s)", str(e.exception))
         with self.assertRaises(SystemExit):
             lever(Cours(d), {"1": "ok", "9": "?"})
@@ -38,16 +37,16 @@ class Documents(AvecTexte):
         self.assertEqual(lever(Cours(d), {"1": "« la suite » confirmé à l'écoute"}), 0)
         # La marque ⚠ doit avoir quitté le texte.
         with self.assertRaises(SystemExit):
-            muet(pdf.page_html, d)
+            muet(page_html, d)
         f = d / "travail" / "lots" / "01.redige.md"
         ecrire(f, f.read_text(encoding="utf-8").replace(" [⚠ à vérifier, 00:30]", ""))
-        page, _ = muet(pdf.page_html, d)
+        page, _ = muet(page_html, d)
         self.assertIn("2 incertitude(s)", page)
         self.assertIn("la suite » confirmé", page)
 
     def test_pdf_sans_les_champs_facultatifs(self):
         d = self.preparer("## Traitement\n\n{{diapo 1}}\n\n5 mg <b>\n\n{{diapo 2}}")
-        page, _ = muet(pdf.page_html, d)
+        page, _ = muet(page_html, d)
         for absent in ("None", "Semestre", "UE ", "Faites un don", "Ressource associée"):
             self.assertNotIn(absent, page)
         self.assertIn("Cours d&#x27;essai", page)
@@ -64,7 +63,7 @@ class Documents(AvecTexte):
             realise_par="Camille Exemple",
             date_acces="2026-12-01T09:05+01:00",
         )
-        page, _ = muet(pdf.page_html, d)
+        page, _ = muet(page_html, d)
         for present in ("UE 2.11 · Pharmaco &amp; co", "Camille Exemple", "1er décembre 2026 à 9 h 05"):
             self.assertIn(present, page)
 
@@ -77,7 +76,7 @@ class Documents(AvecTexte):
             ({**r, "ecoutees": 2}, "Relecture humaine du texte rédigé, par Zoé & co, le 1er décembre 2026"),
         ):
             creation.completer(d, {"relecture_humaine": relecture})
-            page, _ = muet(pdf.page_html, d)
+            page, _ = muet(page_html, d)
             # Fiche technique et notice.
             self.assertEqual(page.count(voulu.replace("&", "&amp;") + "."), 2)
             for nom in ("texte-redige.md", "resume.md", "corrections.md"):
@@ -92,7 +91,7 @@ class Documents(AvecTexte):
             "🗣 **Question** : pourquoi ?\n**Réponse** : voilà.\n\n{{diapo 2}}"
         )
         ecrire(d / "travail" / "lots" / "01.resume.md", "- ❗ 5 mg\n")
-        page, _ = muet(pdf.page_html, d)
+        page, _ = muet(page_html, d)
         self.assertRegex(page, r'<p class="encadre attention"><svg.*?</svg>🗣 <strong>Attention</strong> : 5 mg')
         self.assertRegex(page, r'<p class="encadre savoir"><svg.*?</svg><strong>À retenir</strong>, la dose')
         self.assertRegex(page, r'<p class="encadre savoir"><svg.*?</svg><strong>À savoir</strong> : la dose')
@@ -109,7 +108,7 @@ class Documents(AvecTexte):
 
     def test_bas_de_page(self):
         def lire(**infos):
-            contenu = re.search(r'content: "(.*?)"', mise_en_page.pied(infos))[1]
+            contenu = re.search(r'content: "(.*?)"', pied(infos))[1]
             return re.sub(r"\\([0-9a-f]+) ", lambda m: chr(int(m[1], 16)), contenu)
 
         cours_complet = {"organisme": "Fac", "ue_numero": "2.11", "semestre": "3", "type": "CM", "numero": "7"}
@@ -120,18 +119,18 @@ class Documents(AvecTexte):
         self.assertEqual(lire(titre="IEC", type="CM", semestre="3"), "S3 - IEC")
         self.assertEqual(lire(titre="IEC", intervenant="A", auteurs_support=["B", "C"]), "Support par : B, C\nIEC")
         self.assertEqual(lire(titre="Vidéo"), "Vidéo")
-        self.assertNotIn("</style>", mise_en_page.pied({"titre": 'x"</style>'}))
+        self.assertNotIn("</style>", pied({"titre": 'x"</style>'}))
         self.assertEqual(lire(titre='x"</style>'), 'x"</style>')
 
     def test_numeros_de_page_du_sommaire(self):
         d = self.preparer("{{diapo 1}}\n\n5 mg, 2 fois.\n\n{{diapo 2}}")
-        page, _ = muet(pdf.page_html, d)
-        numerotee = pdf.paginer(page, {"resume": 4, "notice": 9})
+        page, _ = muet(page_html, d)
+        numerotee = paginer(page, {"resume": 4, "notice": 9})
         self.assertIn('<a href="#resume"><b>Résumé</b><span class="page">4</span></a>', numerotee)
         self.assertIn('<a href="#notice"><b>Notice</b><span class="page">9</span></a>', numerotee)
         self.assertEqual(numerotee.count('class="page"'), 2)  # ancre sans page connue : lien laissé tel quel
         accent = '<section class="sommaire"><a href="#a-%C3%A9">x</a></section>'
-        self.assertIn('x<span class="page">2</span>', pdf.paginer(accent, {"a-é": 2}))
+        self.assertIn('x<span class="page">2</span>', paginer(accent, {"a-é": 2}))
 
     def test_doute_maintenu_signale_dans_le_pdf(self):
         ecart = {"t": 5, "type": "ecart", "origine": "5 mg", "decision": "doute maintenu : la diapo dit autre chose"}
@@ -139,11 +138,11 @@ class Documents(AvecTexte):
         d = self.preparer(redige, json.dumps(ecart) + "\n")
         # Une décision « doute maintenu » sans encadré passerait inaperçue du lecteur.
         with self.assertRaises(SystemExit):
-            muet(pdf.page_html, d)
+            muet(page_html, d)
         lots = d / "travail" / "lots"
         ecrire(lots / "01.redige.md", redige.replace("5 mg", "🗣 **Doute** : 5 mg"))
         ecrire(lots / "01.resume.md", "- ❓ 5 mg\n")
-        page, _ = muet(pdf.page_html, d)
+        page, _ = muet(page_html, d)
         self.assertRegex(page, r'<p class="encadre doute"><svg.*?</svg>🗣 <strong>Doute</strong> : 5 mg')
         self.assertRegex(page, r"<li><svg.*?</svg> 5 mg")
         self.assertIn("sauf 1 doute(s) maintenu(s)", page)
@@ -151,7 +150,7 @@ class Documents(AvecTexte):
 
     def test_ni_pdf_ni_livraison_sans_relecture_complete(self):
         d = self.preparer("{{diapo 1}}\n\n5 mg, 2 fois.\n\n{{diapo 2}}", relecture_modele=None)
-        for refus in (lambda: pdf.page_html(d), lambda: livraison.livrer(d, self.tmp / "final")):
+        for refus in (lambda: page_html(d), lambda: livrer(d, self.tmp / "final")):
             with self.assertRaises(SystemExit) as e:
                 muet(refus)
             self.assertIn("relecture_modele", str(e.exception))
@@ -159,7 +158,7 @@ class Documents(AvecTexte):
 
     def test_notice_selon_le_cours(self):
         d = self.preparer("{{diapo 1}}\n\n5 mg, 2 fois.\n\n{{diapo 2}}", relecture_modele="aucune")
-        page, _ = muet(pdf.page_html, d)
+        page, _ = muet(page_html, d)
         for present in ("Pas d'image de diapo", "Pas de relecture complète.", "Aucun point", "Origine : <span"):
             self.assertIn(present, page)
         self.assertNotIn("Dit à l'oral seulement", page)
@@ -177,7 +176,7 @@ class Documents(AvecTexte):
         points = [{"t": t, "type": "ecart", "origine": "5 mg", "decision": "garder l'oral"} for t in (5, 6)]
         ecrire(travail / "lots" / "01.corrections.jsonl", "".join(json.dumps(p) + "\n" for p in points))
         creation.completer(d, {"relecture_modele": "Opus", "realise_par": "Camille Exemple"})
-        page = re.sub(r"</?span[^>]*>", "", muet(pdf.page_html, d)[0])
+        page = re.sub(r"</?span[^>]*>", "", muet(page_html, d)[0])
         for present in (
             "2 diapos : 1 page du support et 1 capture de la vidéo.",
             "9 mots. 2 min de calcul. Logiciel : whisper 1, modèle turbo.",
@@ -188,7 +187,7 @@ class Documents(AvecTexte):
             self.assertIn(present, page)
 
     def test_notice_cite_des_scripts_qui_existent(self):
-        page, _ = muet(pdf.page_html, self.preparer("{{diapo 1}} {{diapo 2}}"))
+        page, _ = muet(page_html, self.preparer("{{diapo 1}} {{diapo 2}}"))
         cites = set(re.findall(r"\d-[\w-]+\.py", page))
         self.assertEqual({c[0] for c in cites}, set("1234567"))
         for documentation in [RACINE / "README.md", *SKILL.rglob("*.md")]:
@@ -209,7 +208,7 @@ class Documents(AvecTexte):
             },
         ]
         redige = "{{diapo 1}}\n\n5 mg, 2 fois.\n\n{{diapo 2}}"
-        page, _ = muet(pdf.page_html, self.preparer(redige, "".join(json.dumps(x) + "\n" for x in points)))
+        page, _ = muet(page_html, self.preparer(redige, "".join(json.dumps(x) + "\n" for x in points)))
         lien = '<a href="https://example.org/has">HAS, Titre &amp; suite, 2023</a>'
         self.assertIn(f"<dt>Sources consultées</dt><dd>{lien}<br>Collège X</dd>", page)
         self.assertIn(f"Source : {lien}, p. 12.", page)
@@ -222,7 +221,7 @@ class Documents(AvecTexte):
         w = PdfWriter()
         w.add_blank_page(100, 100)
         w.write(str(clair))
-        pdf.chiffrer(clair, protege, "été-42")
+        chiffrer(clair, protege, "été-42")
         r = PdfReader(str(protege))
         self.assertTrue(r.is_encrypted)
         self.assertEqual(r.decrypt("faux"), PasswordType.NOT_DECRYPTED)

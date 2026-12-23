@@ -3,18 +3,19 @@
 import json
 import threading
 from http.client import HTTPConnection
-from importlib import import_module
 
 from banc import AvecTexte, muet
 from cours.dossier import Cours
 from cours.relecture import relecture_humaine
+from ecoute.blocs import morceaux, remplacer
+from ecoute.donnees import donnees
+from ecoute.etat import enregistrer, lire_etat
+from ecoute.report import reprendre
+from ecoute.serveur import creer_serveur, ouvrir
+from livraison.copie import livrer
+from pdf.document import page_html
 from redaction.decisions import lever
 from socle.fichiers import ecrire
-
-# Un nom qui commence par un chiffre ne s'importe pas avec « import ».
-ecoute = import_module("6-ecouter-et-corriger")
-pdf = import_module("7-creer-pdf")
-livraison = import_module("8-livrer-fichiers")
 
 
 class Ecoute(AvecTexte):
@@ -45,13 +46,13 @@ class Ecoute(AvecTexte):
     def test_blocs_recolles_a_l_identique(self):
         for texte in (self.REDIGE, "{{diapo 1}}{{diapo 2}}", "avant\n{{diapo 1}}\n\n- a\n- b\n\n\n{{diapo 2}}\nfin"):
             ecrire(self.lot, texte)
-            parties = ecoute.morceaux(self.cours().lots[0])
+            parties = morceaux(self.cours().lots[0])
             self.assertEqual("".join(parties), texte)
             for morceau in parties[::2]:
-                self.assertEqual(ecoute.remplacer(morceau, morceau.strip()), morceau)
+                self.assertEqual(remplacer(morceau, morceau.strip()), morceau)
 
     def test_la_page_montre_textes_points_et_sources(self):
-        une, deux = ecoute.donnees(self.cours())["diapos"]
+        une, deux = donnees(self.cours())["diapos"]
         self.assertEqual((une["parties"], [b["texte"] for b in une["blocs"]]), (["Traitement"], ["On donne 5 mg."]))
         # Une diapo sans texte peut en recevoir.
         self.assertEqual((deux["parties"], [b["texte"] for b in deux["blocs"]]), (["Suite"], [""]))
@@ -60,7 +61,7 @@ class Ecoute(AvecTexte):
         self.assertEqual(deux["segments"], [[30, 39, "Attention à la suite."]])
 
     def test_reprise_reporte_textes_reponses_et_mention(self):
-        une, deux = ecoute.donnees(self.cours())["diapos"]
+        une, deux = donnees(self.cours())["diapos"]
         for action in (
             {"bloc": une["blocs"][0]["id"], "texte": "On donne 50 mg.\r\n"},
             {"bloc": deux["blocs"][0]["id"], "texte": "🗣 La suite."},
@@ -68,10 +69,10 @@ class Ecoute(AvecTexte):
             {"diapo": 1, "ecoutee": True},
             {"position": 12.5},
         ):
-            ecoute.enregistrer(self.cours(), action)
+            enregistrer(self.cours(), action)
         self.assertEqual(self.lu(), self.REDIGE)  # rien ne change avant la reprise
-        self.assertEqual(ecoute.donnees(self.cours())["diapos"][0]["blocs"][0]["texte"], "On donne 50 mg.")
-        _, sortie = muet(ecoute.reprendre, self.cours(), None)
+        self.assertEqual(donnees(self.cours())["diapos"][0]["blocs"][0]["texte"], "On donne 50 mg.")
+        _, sortie = muet(reprendre, self.cours(), None)
         self.assertEqual(
             self.lu(),
             "## Traitement\n\n{{diapo 1}}\n\nOn donne 50 mg.\n\n## Suite\n\n{{diapo 2}}\n\n🗣 La suite.\n\n",
@@ -82,40 +83,40 @@ class Ecoute(AvecTexte):
         self.assertRegex(mention, "^Relecture humaine partielle du texte rédigé, par Camille Exemple, le ")
         self.assertRegex(mention, " : 1 partie sur 2$")
         # Relancer ne refait rien.
-        _, sortie = muet(ecoute.reprendre, self.cours(), None)
+        _, sortie = muet(reprendre, self.cours(), None)
         self.assertIn("TEXTES MODIFIÉS : 0", sortie)
         self.assertIn("PAS REPORTÉS : 0", sortie)
 
     def test_un_texte_change_entre_temps_n_est_pas_ecrase(self):
-        bloc = ecoute.donnees(self.cours())["diapos"][0]["blocs"][0]["id"]
-        ecoute.enregistrer(self.cours(), {"bloc": bloc, "texte": "On donne 50 mg."})
+        bloc = donnees(self.cours())["diapos"][0]["blocs"][0]["id"]
+        enregistrer(self.cours(), {"bloc": bloc, "texte": "On donne 50 mg."})
         ecrire(self.lot, self.REDIGE.replace("5 mg", "7 mg"))
-        _, sortie = muet(ecoute.reprendre, self.cours(), None)
+        _, sortie = muet(reprendre, self.cours(), None)
         self.assertIn("7 mg", self.lu())
         self.assertIn("PAS REPORTÉS : 1", sortie)
-        self.assertIn(bloc, ecoute.lire_etat(self.cours())["blocs"])
+        self.assertIn(bloc, lire_etat(self.cours())["blocs"])
         # Sans diapo cochée, corriger ne suffit pas pour annoncer une relecture.
         self.assertIn("Mention dans les fichiers : Pas de relecture humaine", sortie)
 
     def test_ni_pdf_ni_livraison_tant_que_l_ecoute_n_est_pas_reportee(self):
-        une, deux = ecoute.donnees(self.cours())["diapos"]
-        ecoute.enregistrer(self.cours(), {"point": deux["points"][0]["id"], "reponse": "confirmé"})
-        for refus in (lambda: pdf.page_html(self.d), lambda: livraison.livrer(self.d, self.tmp / "final")):
+        une, deux = donnees(self.cours())["diapos"]
+        enregistrer(self.cours(), {"point": deux["points"][0]["id"], "reponse": "confirmé"})
+        for refus in (lambda: page_html(self.d), lambda: livrer(self.d, self.tmp / "final")):
             with self.assertRaises(SystemExit) as e:
                 muet(refus)
             self.assertIn("reprendre", str(e.exception))
-        muet(ecoute.reprendre, self.cours(), None)
-        page, _ = muet(pdf.page_html, self.d)
+        muet(reprendre, self.cours(), None)
+        page, _ = muet(page_html, self.d)
         # Répondre aux doutes n'est pas écouter le cours.
         self.assertIn("Pas de relecture humaine", page)
-        livraison.livrer(self.d, self.tmp / "final")
+        livrer(self.d, self.tmp / "final")
 
     def test_page_des_doutes_seulement(self):
-        self.assertFalse(ecoute.donnees(self.cours())["doutes"])
-        self.assertTrue(ecoute.donnees(self.cours(), True)["doutes"])
+        self.assertFalse(donnees(self.cours())["doutes"])
+        self.assertTrue(donnees(self.cours(), True)["doutes"])
         lever(self.cours(), {"1": "confirmé"})
         with self.assertRaises(SystemExit) as e:
-            ecoute.ouvrir(self.cours(), False, True)
+            ouvrir(self.cours(), False, True)
         self.assertIn("aucun point", str(e.exception))
 
     def test_actions_refusees(self):
@@ -129,11 +130,11 @@ class Ecoute(AvecTexte):
             {"autre": 1},
         ):
             with self.assertRaises(ValueError, msg=action):
-                ecoute.enregistrer(self.cours(), action)
+                enregistrer(self.cours(), action)
         self.assertFalse((self.d / "travail" / "ecoute.json").exists())
 
     def test_serveur(self):
-        serveur = ecoute.creer_serveur(self.cours())
+        serveur = creer_serveur(self.cours())
         fil = threading.Thread(target=serveur.serve_forever)
         fil.start()
         self.addCleanup(serveur.server_close)
@@ -175,5 +176,5 @@ class Ecoute(AvecTexte):
     def test_sans_audio(self):
         (self.d / "travail" / "audio.m4a").unlink()
         with self.assertRaises(SystemExit) as e:
-            muet(ecoute.ouvrir, self.cours(), False)
+            muet(ouvrir, self.cours(), False)
         self.assertIn("1-recuperer-video.py audio", str(e.exception))

@@ -1,0 +1,93 @@
+"""La fiche technique : d'où vient le texte, comment il a été fait, à quelles conditions il se partage."""
+
+from pathlib import Path
+
+from cours.corrections import maintenus
+from cours.relecture import relecture_humaine
+from pdf.balises import enumerer, lien, texte
+from pdf.contenu import icone
+from socle.temps import date_fr
+
+
+def fiche(infos, transcription, credits, corrections):
+    """D'où vient le texte, comment il a été fait, à quelles conditions il se partage."""
+
+    def info(cle):
+        return texte(infos.get(cle))
+
+    def releve(cle):
+        return texte(transcription.get(cle))
+
+    source = lien(infos.get("lien")) or texte(infos.get("fichier") and Path(infos["fichier"]).name)
+    calcul = f"{transcription['calcul_s'] / 60:.0f} min" if transcription.get("calcul_s") else ""
+    volume = f"{transcription['mots']} mots" if transcription.get("mots") else ""
+    blocs = {
+        "Source": {
+            "Vidéo récupérée depuis": source,
+            "Par": info("realise_par"),
+            "Accès le": texte(date_fr(infos.get("date_acces"))),
+            "Ressource associée": info("ressource"),
+            "Parties manquantes": enumerer(infos.get("manques"), " ; "),
+        },
+        "Droits": {
+            "Intervenant": info("intervenant"),
+            "Auteurs du support": enumerer(infos.get("auteurs_support"), ", "),
+            "Organisme": info("organisme"),
+            "Partage": info("partage") or "usage personnel, ne pas diffuser",
+        },
+        "Transcription audio": {
+            "Logiciel": releve("logiciel"),
+            "Modèle": releve("modele"),
+            "Langue": releve("langue"),
+            "Machine": releve("materiel"),
+            "Temps de calcul": calcul,
+            "Faite le": texte(date_fr(transcription.get("date"))),
+            "Volume": volume,
+        },
+        "Rédaction et résumé": {
+            "Modèle d'IA": info("redaction_modele"),
+            "Niveau d'effort": info("redaction_effort"),
+            "Relecture par l'IA": info("relecture_modele"),
+        },
+        "Vérification des doutes": {"Sources consultées": sources(corrections) or "aucune"},
+        "Outil": {
+            "Nom": texte(credits["outil"]),
+            "Conçu par": texte(credits["auteur"]),
+            "Version": texte(credits["version"]),
+            "Licence": texte(credits["licence"]) + " (outil seulement, pas le contenu du cours)",
+            "Code source": lien(credits["depot"]),
+            "Ça vous aide ? Faites un don": lien(credits.get("don")),
+        },
+    }
+    return f"""<section class="fiche"><h2 class="section">Fiche technique</h2>
+{alerte(infos, corrections)}
+<div class="blocs">{"".join(definitions(titre, lignes) for titre, lignes in blocs.items())}</div>
+<p class="avertissement">{texte(credits["avertissement"])}</p></section>"""
+
+
+def alerte(infos, corrections):
+    types = [c.get("type") for c in corrections]
+    corrigees = types.count("correction")
+    tranchees = types.count("doute") + types.count("ecart")
+    juge = texte(infos.get("realise_par")) or "la personne qui a réalisé ce document"
+    restants = len(maintenus(corrections))
+    issue = f"tous tranchés par {juge}"
+    if restants:
+        issue = f"tranchés par {juge}, sauf {restants} doute(s) maintenu(s) et signalé(s) par {icone('doute')}"
+    return f"""<div class="alerte">Texte produit par une IA à partir de l'enregistrement, non relu par l'intervenant.
+<b>{texte(relecture_humaine(infos))}.</b>
+{corrigees} correction(s) de la transcription.
+{tranchees} incertitude(s) ou écart(s), {issue} : voir la fin du document.</div>"""
+
+
+def sources(corrections):
+    """Chaque source une seule fois, même citée pour plusieurs points ou plusieurs pages."""
+    uniques = {}
+    for s in (s for c in corrections for s in c.get("sources") or []):
+        uniques[s["titre"]] = uniques.get(s["titre"]) or s.get("lien")
+    return "<br>".join(lien(url, titre) for titre, url in uniques.items())
+
+
+def definitions(titre, lignes):
+    pleines = "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in lignes.items() if v)
+    return f'<div class="bloc"><h3>{titre}</h3><dl>{pleines}</dl></div>' if pleines else ""

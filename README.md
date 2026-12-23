@@ -46,24 +46,10 @@ L'audio n'en sort pas, et la page d'écoute non plus. Il est toujours gardé dan
 
 ## Développer
 
-`installer.ps1` lie ce dépôt à `~/.claude/skills`. Tests, sans réseau ni modèle :
+`installer.ps1` lie ce dépôt à `~/.claude/skills`.
 
-```
-~/.transcription-cours-video/venv/Scripts/python -m unittest discover -s tests      (Windows)
-~/.transcription-cours-video/venv/bin/python -m unittest discover -s tests          (macOS, Linux)
-```
+Avant de modifier le skill, lire `CLAUDE.md`, puis dans `conception/` : `architecture.md` (où se range chaque chose), la recette du cas dans `recettes/`, et `verifier.md` (tests, style, documentation, version).
 
-Les scripts portent le numéro de leur étape dans `SKILL.md` ; ceux sans numéro sont partagés.
-
-`docs/index.html` est écrite par `docs/generer.py`, à relancer avec le même Python après une modification de la notice du PDF, d'une icône, des crédits ou de l'aide d'un script. Un test signale une page périmée.
-
-Style, réglé dans `ruff.toml` (avec [uv](https://docs.astral.sh/uv/)) :
-
-```
-uvx ruff check
-uvx ruff format
-```
-
-La version est dans `.claude-plugin/plugin.json` et `skills/transcription-cours-video/credits.json`. Les crédits affichés dans le PDF (auteur, dépôt, lien de don) sont dans ce second fichier.
+Les crédits affichés dans le PDF (auteur, dépôt, lien de don) sont dans `skills/transcription-cours-video/credits.json`.
 
 Licence MIT, pour l'outil seulement : les cours restent à leurs auteurs.
