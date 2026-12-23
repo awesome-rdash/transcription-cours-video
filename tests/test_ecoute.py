@@ -4,7 +4,7 @@ import json
 import threading
 from http.client import HTTPConnection
 
-from banc import AvecTexte, muet
+from banc import SKILL, AvecTexte, muet
 from cours.dossier import Cours
 from cours.relecture import relecture_humaine
 from ecoute.blocs import morceaux, remplacer
@@ -157,7 +157,17 @@ class Ecoute(AvecTexte):
         self.assertEqual(demander("/audio", Range="bytes=100-")[0], 416)
         for chemin in ("/", "/ecoute.css", "/ecoute.js", "/donnees"):
             self.assertEqual(demander(chemin)[0], 200, chemin)
-        for chemin in ("/travail/infos.json", "/images/../travail/infos.json", "/%2e%2e/x"):
+        for module in (SKILL / "assets" / "ecoute").glob("*.js"):
+            code, lu, entetes = demander(f"/{module.name}")
+            self.assertEqual((code, lu), (200, module.read_bytes()), module.name)
+            self.assertEqual(entetes["Content-Type"], "text/javascript; charset=utf-8", module.name)
+        for chemin in (
+            "/travail/infos.json",
+            "/images/../travail/infos.json",
+            "/%2e%2e/x",
+            "/serveur.py",
+            "/../pdf/document.css",
+        ):
             self.assertEqual(demander(chemin)[0], 404, chemin)
         # Un autre site ne peut ni lire ni écrire.
         self.assertEqual(demander("/donnees", Host="exemple.org")[0], 403)

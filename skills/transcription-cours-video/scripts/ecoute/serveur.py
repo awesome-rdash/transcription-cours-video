@@ -15,7 +15,9 @@ from ecoute.etat import enregistrer, lire_etat
 from socle.chemins import SKILL
 from socle.console import erreur
 
-PAGE = {"/": "ecoute.html", "/ecoute.css": "ecoute.css", "/ecoute.js": "ecoute.js"}
+DOSSIER = SKILL / "assets" / "ecoute"
+# Seuls fichiers servis : la page, son style et ses modules, par leur nom exact.
+PAGE = {"/": "ecoute.html"} | {f"/{f.name}": f.name for f in DOSSIER.iterdir() if f.suffix in {".css", ".js"}}
 SONS = {".m4a": "audio/mp4", ".mka": "audio/x-matroska", ".opus": "audio/ogg"}  # inconnus de Windows
 SECURITE = "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'"
 
@@ -85,7 +87,7 @@ class Page(BaseHTTPRequestHandler):
         try:
             if nom := PAGE.get(chemin):
                 genre = {"html": "text/html", "css": "text/css", "js": "text/javascript"}[nom.rsplit(".")[-1]]
-                self.repondre(200, (SKILL / "assets" / "ecoute" / nom).read_bytes(), f"{genre}; charset=utf-8")
+                self.repondre(200, (DOSSIER / nom).read_bytes(), f"{genre}; charset=utf-8")
             elif chemin == "/donnees":
                 with self.server.verrou:
                     self.repondre(200, donnees(Cours(c.dossier), self.server.doutes))
