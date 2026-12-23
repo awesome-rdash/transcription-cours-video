@@ -4,9 +4,9 @@ Pour un nouveau style ou de nouvelles consignes, sans refaire la transcription. 
 
 1. **Reporter** d'abord ce qui attend dans la page d'écoute : `6-ecouter-et-corriger.py reprendre <cours>`.
 2. **Copier** tout le dossier du cours en `<cours>-v2`, à côté. Dans la copie seulement :
-   - supprimer `travail/ecoute.json` et `document.pdf` ;
-   - `0-suivre-cours.py completer <cours>-v2` avec `{"relecture_humaine": null, "relecture_modele": null, "livres": []}`.
-3. **Réécrire** `NN.redige.md` et `NN.resume.md` d'après le lot, la consigne de rédaction (les six fichiers listés dans `etapes/4-rediger.md`) **et l'ancien `NN.redige.md`** : là où la personne a corrigé, ses mots l'emportent sur la transcription. Garder `NN.corrections.jsonl` : y ajouter des lignes, n'en retirer ni n'en modifier aucune.
-4. **Relire les `decision`** de chaque `NN.corrections.jsonl`, une par une : chacune est-elle encore respectée dans le texte et le résumé ? « Garder l'oral » interdit de reformuler le passage.
-5. Reprendre à l'étape 5 (`etapes/5-relire.md`), relecture complète par Opus comprise.
+   - supprimer `travail/ecoute.json`, `document.pdf` et les `NN.resume.md` : le résumé se refait à l'étape 5, d'après le nouveau texte ;
+   - `0-suivre-cours.py completer <cours>-v2` avec `{"relecture_humaine": null, "relecture_modele": null, "resume_modele": null, "livres": []}`.
+3. **Réécrire** `NN.redige.md`, comme à l'étape 4, d'après le lot, la consigne de rédaction (les cinq fichiers listés dans `etapes/4-rediger.md`) **et l'ancien `NN.redige.md`** : là où la personne a corrigé, ses mots l'emportent sur la transcription. Garder `NN.corrections.jsonl` : y ajouter des lignes, n'en retirer ni n'en modifier aucune.
+4. **Relire les `decision`** de chaque `NN.corrections.jsonl`, une par une : chacune est-elle encore respectée dans le texte ? « Garder l'oral » interdit de reformuler le passage.
+5. Reprendre à l'étape 5 (`etapes/5-relire.md`), relecture complète par Opus et résumé compris. Donner aussi au relecteur la liste des passages corrigés par la personne (`reportes`, dans `travail/ecoute.json` de l'ancien dossier) : sa consigne lui interdit d'y toucher.
 6. Dire à la personne que la version 2 n'a plus de relecture humaine, et que la liste des cours faits suit toujours l'ancien dossier. La livraison refuse d'écraser l'ancienne copie : demander un autre dossier final, ou si elle veut la retirer elle-même.

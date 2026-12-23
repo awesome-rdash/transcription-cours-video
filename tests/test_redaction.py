@@ -4,6 +4,7 @@ import json
 
 from banc import AvecTexte, muet
 from cours.dossier import Cours
+from redaction.assemblage import assembler
 from redaction.controles.ensemble import controler
 from redaction.controles.longueurs import controler_longueurs
 from redaction.controles.nombres import controler_nombres
@@ -28,6 +29,15 @@ class Controles(AvecTexte):
         ok, sortie = muet(controler, Cours(d))
         self.assertTrue(ok, sortie)
         self.assertIn("À REGARDER : 0", sortie)
+
+    def test_le_resume_s_ecrit_apres_la_relecture(self):
+        d = self.preparer("## Traitement\n\n{{diapo 1}}\n\nOn donne 5 mg, 2 fois.\n\n{{diapo 2}}")
+        (d / "travail" / "lots" / "01.resume.md").unlink()
+        # Le contrôle tourne avant que le résumé existe ; l'assemblage l'attend.
+        self.assertTrue(muet(controler, Cours(d))[0])
+        with self.assertRaises(SystemExit) as e:
+            muet(assembler, Cours(d))
+        self.assertIn("01.resume.md. Le résumé s'écrit après la relecture (étape 5c).", str(e.exception))
 
     def test_un_lot_redige_n_est_jamais_ecrase(self):
         d = self.preparer("{{diapo 1}} {{diapo 2}}")

@@ -10,4 +10,4 @@ Ce que `0-suivre-cours.py creer` reçoit sur l'entrée standard, à l'étape 1 :
 
 `modele` : `"large-v3-turbo"` ou `"large-v3"`. `sources_externes` et `ecoute_humaine` : `true` ou `false`. `pdf` : `false`, `true` ou `"protégé"`. Omettre les champs vides. `fichier` remplace `lien` pour un fichier local. `0-suivre-cours.py completer <cours>` ajoute ou corrige ensuite.
 
-Champs remplis plus tard : `redaction_modele`, `redaction_effort`, `relecture_modele` et `manques` (`etapes/5-relire.md`), `relecture_humaine` (`etapes/6-trancher.md`).
+Champs remplis plus tard : `redaction_modele`, `redaction_effort`, `relecture_modele`, `resume_modele` et `manques` (`etapes/5-relire.md`), `relecture_humaine` (`etapes/6-trancher.md`).

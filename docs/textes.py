@@ -55,13 +55,15 @@ DETAILS = [
     (
         "",
         ["texte-redige.md", "resume.md", "corrections.md"],
-        "La relecture est faite par Opus, dans un agent qui n'a pas rédigé. Aucun doute n'est tranché ici.",
+        "La relecture est faite par Opus, dans un agent qui n'a pas rédigé. Le résumé est écrit après elle, "
+        "puis relu par un autre agent. Aucun doute n'est tranché ici.",
     ),
     (
         "Dans une page, tu écoutes chaque passage douteux et tu cliques ta réponse, ou « impossible à savoir ». "
         "Obligatoire seulement pour un PDF. Tu peux aussi y écouter tout le cours et corriger le texte.",
         ["corrections.md, avec tes décisions", "travail/ecoute.json"],
         "Claude peut conseiller une réponse, mais ne décide jamais à ta place. "
+        "Tes mots sont repris tels quels, la même erreur est corrigée là où elle revient, et rien d'autre ne change. "
         "Pas de PDF tant que tes corrections ne sont pas reportées. "
         "Sans écoute du cours, les fichiers disent « Pas de relecture humaine ».",
     ),

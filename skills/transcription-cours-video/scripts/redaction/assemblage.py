@@ -36,7 +36,8 @@ def assembler(c):
     """Réunit les lots rédigés en texte-redige.md, resume.md et corrections.md."""
     manquants = [f.name for s in ("redige.md", "resume.md") for f in c.morceaux(s) if not f.exists()]
     if manquants or not c.lots:
-        erreur("il manque : " + (", ".join(manquants) or "les lots"))
+        resume = " Le résumé s'écrit après la relecture (étape 5c)." if any("resume" in m for m in manquants) else ""
+        erreur("il manque : " + (", ".join(manquants) or "les lots") + "." + resume)
     corrections = c.corrections()
     for x in corrections:
         if x.get("type") not in TYPES:

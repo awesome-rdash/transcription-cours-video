@@ -62,9 +62,11 @@ class Documents(AvecTexte):
             semestre="3",
             realise_par="Camille Exemple",
             date_acces="2026-12-01T09:05+01:00",
+            resume_modele="Opus",
         )
         page, _ = muet(page_html, d)
-        for present in ("UE 2.11 · Pharmaco &amp; co", "Camille Exemple", "1er décembre 2026 à 9 h 05"):
+        champs = ("UE 2.11 · Pharmaco &amp; co", "Camille Exemple", "1er décembre 2026 à 9 h 05")
+        for present in (*champs, "<dt>Résumé écrit par</dt><dd>Opus</dd>"):
             self.assertIn(present, page)
 
     def test_relecture_humaine_ou_son_absence_ecrite_partout(self):

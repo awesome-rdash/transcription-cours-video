@@ -48,6 +48,7 @@ def fiche(infos, transcription, credits, corrections):
             "Modèle d'IA": info("redaction_modele"),
             "Niveau d'effort": info("redaction_effort"),
             "Relecture par l'IA": info("relecture_modele"),
+            "Résumé écrit par": info("resume_modele"),
         },
         "Vérification des doutes": {"Sources consultées": sources(corrections) or "aucune"},
         "Outil": {

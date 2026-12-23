@@ -1,8 +1,8 @@
-# 6. Trancher et intégrer
+# 6. Trancher, intégrer, contrôler
 
 - **Sans PDF** : dire combien de points restent et proposer la page de réécoute (6a) pour les trancher, sans l'exiger. Les points laissés ouverts gardent leur marque `⚠` dans le texte.
-- **Avec PDF** : c'est la version finale, elle ne se fait **qu'une fois chaque doute et chaque écart tranché par la personne qui la génère**, ou noté « doute maintenu » (6b). Le script la refuse sinon.
-- Aucun point à trancher et pas d'écoute voulue : passer à l'étape 7.
+- **Avec PDF** : c'est la version finale, elle ne se fait **qu'une fois chaque doute et chaque écart tranché par la personne qui la génère**, ou noté « doute maintenu » (`references/integrer-les-retours.md`). Le script la refuse sinon.
+- Aucun point à trancher, pas d'écoute voulue, aucune correction dite dans la conversation : passer à l'étape 7.
 
 ## 6a. La personne relit
 
@@ -14,7 +14,7 @@ Dans une page, qui réunit l'audio, les diapos, le texte à corriger sur place e
 ```
 
 1. La commande affiche l'adresse de la page. L'ouvrir dans le navigateur de Claude s'il y en a un ; sinon, ou si l'audio n'y marche pas, relancer avec `--navigateur`, qui l'ouvre dans celui de la personne.
-2. Lui dire en deux phrases quoi faire, puis de cliquer sur « J'ai fini ». Ne modifier aucun lot pendant ce temps.
+2. Lui dire en deux phrases quoi faire, puis de cliquer sur « J'ai fini ». Le résumé n'est pas dans la page : il a été relu par une IA, et elle peut lire `resume.md` à part si elle le veut. Ne modifier aucun lot pendant ce temps.
 3. Attendre la fin de la commande : « J'ai fini » l'arrête. Si elle s'arrête autrement, ou si la personne veut continuer un autre jour, la relancer : tout est gardé dans `travail/ecoute.json`.
 
 L'écoute complète est possible aussi plus tard, sur un cours déjà rédigé.
@@ -25,7 +25,7 @@ Claude peut proposer une lecture probable en disant sur quoi elle repose, mais *
 
 ## 6b. Intégrer ses retours
 
-Une seule passe, dans cet ordre :
+La personne a tranché. Ses retours se reportent dans le texte et le résumé, la même erreur se corrige là où elle revient, et rien d'autre ne change.
 
 1. **Reporter** :
 
@@ -33,7 +33,7 @@ Une seule passe, dans cet ordre :
    <py> <skill>/scripts/6-ecouter-et-corriger.py reprendre <cours>      # --par "Nom" si realise_par manque ou si une autre personne a écouté
    ```
 
-   Le script reporte les textes dans les `NN.redige.md`, note les réponses et affiche chaque changement. Réponses données dans la conversation : les noter toutes ensemble, car les numéros changent après chaque appel.
+   Le script reporte les textes dans les `NN.redige.md`, note les réponses et affiche chaque changement. Page jamais ouverte : sauter `reprendre`. « CONFLITS, PAS REPORTÉS » : les régler avec la personne, comme le dit le script, avant la suite. Réponses données dans la conversation : les noter toutes ensemble, car les numéros changent après chaque appel.
 
    ```
    <py> <skill>/scripts/6-trancher-doutes.py noter <cours> <<'FIN'
@@ -41,17 +41,25 @@ Une seule passe, dans cet ordre :
    FIN
    ```
 
-2. **Examiner chaque changement et chaque réponse** :
-   - le texte de la personne fait foi : ne pas le reformuler. Corriger seulement une faute de frappe évidente ;
-   - il contredit la diapo ou une source, ou change de façon surprenante une dose, un médicament ou une négation : garder ses mots, noter l'écart, et le lui demander au point 7 ;
-   - sa formule est ambiguë, surtout dans un **À savoir** : garder ses mots, et lui proposer une variante au point 7 ;
-   - `sources_externes` activé : chercher les termes techniques qu'elle a changés ou ajoutés, selon `references/sources-externes.md` ;
-   - « impossible à savoir » : si le point peut compter pour la pratique, remplacer sa `decision` par `doute maintenu : <pourquoi>` et en faire un encadré `**Doute** :` (`references/redaction/3-mettre-en-valeur.md` ; son signe dans le résumé : `references/redaction/4-resumer.md`) ; sinon, garder le passage avec la mention *(inaudible)*, ou le retirer si elle le souhaite. Claude peut noter lui-même un doute maintenu après avoir présenté le point : signaler un doute n'est pas le trancher.
-3. **Chercher la même erreur ailleurs** : pour chaque terme ou nom corrigé, chercher l'ancien mot dans tous les `NN.redige.md` et `NN.resume.md`. Même mot dans le même sens : le corriger et le noter. Sens incertain, ou passage que la personne a écouté sans le changer : le lui demander au point 7. Un chiffre ou une négation ne se corrige jamais ailleurs par ressemblance.
-4. **Mettre tout en accord** : texte et résumé avec chaque décision, marques `⚠` tranchées retirées, et dans `NN.corrections.jsonl` une ligne par terme, nom, chiffre ou négation changé (`justification` : « corrigé à l'écoute » ; format de la ligne : `references/formats/corrections-jsonl.md`).
-5. **Faire relire par Opus les lots modifiés**, eux seuls, avec la consigne de l'étape 5a (`etapes/5-relire.md` dit quels fichiers lui donner) et la liste des changements : le résumé suit-il le texte, chaque décision est-elle bien reportée ? Les mots de la personne ne sont pas à corriger. Un écart découvert ici est une nouvelle ligne `ecart`, donc une nouvelle question au point 7, jamais une simple note dans le texte ; les `decision` déjà prises ne changent pas.
-6. **Relancer** `controler` et `assembler`.
-7. **Revenir vers la personne** seulement s'il reste un point sans réponse ou une contradiction : tout en une fois, avec `ouvrir --doutes`, puis reprendre au point 1.
+2. **Faire intégrer par Opus** : un seul sous-agent Opus (`model: "opus"`) pour tout le cours, car il cherche la même erreur dans tous les lots. Lui donner :
+   - toute la sortie de `reprendre`, et les réponses ou corrections données dans la conversation, résumé compris ;
+   - les diapos écoutées (`ecoutees`, dans `travail/ecoute.json`) ;
+   - le dossier `travail/lots/`, les images, `travail/ressource.md`, et si `sources_externes` est activé ;
+   - les chemins de `references/integrer-les-retours.md`, qui est sa consigne, de `references/formats/corrections-jsonl.md`, de `references/redaction/3-mettre-en-valeur.md` et de `references/ecrire-le-resume.md`.
+
+   Il met le texte et le résumé en accord avec chaque retour, sans rien modifier d'autre, et rend la liste de ses modifications et des questions nouvelles. Sans Opus disponible : le faire soi-même, en suivant sa consigne.
+
+## 6c. Contrôler
+
+1. **Faire relire les résumés modifiés**, eux seuls, par un sous-agent Opus (`model: "opus"`) qui n'est pas celui de 6b. Mêmes fichiers et même consigne qu'en 5c (`etapes/5-relire.md`), plus la liste des retours de la personne : ses mots ne sont pas à corriger. Sans Opus ou sans sous-agent : comme en 5c.
+2. **Contrôler soi-même chaque point modifié** : chaque changement affiché par `reprendre`, chaque modification rendue par les sous-agents. Lire le passage dans `NN.redige.md` et `NN.resume.md` :
+   - les mots de la personne sont intacts ;
+   - chaque décision est reportée dans le texte et dans le résumé, et sa marque `⚠` retirée ;
+   - chaque modification découle d'un retour, ou remet le résumé en accord avec le texte. Sinon, remettre le texte d'avant ;
+   - `sources_externes` activé : chercher les termes techniques qu'elle a changés ou ajoutés, selon `references/sources-externes.md`.
+3. **Un écart de fond découvert ici**, par un sous-agent ou par ce contrôle, est une nouvelle ligne `ecart` (`references/formats/corrections-jsonl.md`), donc une nouvelle question : jamais une correction directe, ni une simple note dans le texte. Les `decision` déjà prises ne changent pas. Une faute de rédaction signalée hors des retours ne se corrige pas d'office non plus : la soumettre à la personne.
+4. **Relancer** `controler` et `assembler`.
+5. **Revenir vers la personne** seulement s'il reste un point sans réponse, une question des sous-agents ou une contradiction : tout en une fois, avec `ouvrir --doutes` pour les doutes et les écarts, et dans la conversation pour le reste (variante proposée, mot au sens incertain, faute signalée), puis reprendre en 6b. Sans PDF, un point qu'elle a laissé ouvert ne se redemande pas.
 
 **Troisième lecture**, seulement si la personne la demande pour un passage qu'elle n'arrive pas à comprendre :
 

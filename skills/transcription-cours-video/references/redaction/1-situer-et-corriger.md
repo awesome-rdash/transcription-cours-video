@@ -1,8 +1,8 @@
 # Corriger et rédiger un lot
 
-Entrée : `travail/lots/NN.md`. Sorties, dans le même dossier : `NN.redige.md`, `NN.resume.md`, `NN.corrections.jsonl` (vide si rien à signaler). Ne pas écrire d'en-tête : le script l'ajoute.
+Entrée : `travail/lots/NN.md`. Sorties, dans le même dossier : `NN.redige.md` et `NN.corrections.jsonl` (vide si rien à signaler). Ne pas écrire d'en-tête : le script l'ajoute. Ne pas écrire de résumé : il se fait plus tard, d'après le texte relu.
 
-Cette consigne tient en six fichiers, à lire en entier et dans l'ordre avant de commencer : les cinq du dossier `references/redaction/`, puis `references/formats/corrections-jsonl.md`. Les chemins `references/…` partent du dossier du skill.
+Cette consigne tient en cinq fichiers, à lire en entier et dans l'ordre avant de commencer : les quatre du dossier `references/redaction/`, puis `references/formats/corrections-jsonl.md`. Les chemins `references/…` partent du dossier du skill.
 
 ## Situer
 

@@ -24,14 +24,17 @@ tests/            un fichier de tests par domaine
 | `SKILL.md` | but, « ne jamais modifier le skill », démarrer, règles jamais négociables, tableau étape, fichier, scripts | l'agent, toujours |
 | `etapes/N-nom.md` | le déroulé d'une étape : commandes, ordre, ce qu'on dit à la personne | l'agent, à l'étape N |
 | `references/questions.md`, `installation.md`, `reecrire-un-cours.md`, `sources-externes.md` | un sujet annexe | l'agent, sur renvoi |
-| `references/relecture-complete.md` | consigne du sous-agent Opus qui relit | le sous-agent |
-| `references/redaction/` | consigne du sous-agent qui rédige un lot, à lire en entier, dans l'ordre | le sous-agent |
+| `references/redaction/` | consigne du sous-agent Sonnet qui rédige un lot, à lire en entier, dans l'ordre | le sous-agent |
+| `references/relecture-complete.md` | consigne du sous-agent Opus qui relit le texte et corrige les fautes de rédaction | le sous-agent |
+| `references/ecrire-le-resume.md` | consigne du sous-agent Opus qui écrit le résumé | le sous-agent |
+| `references/relire-le-resume.md` | consigne du sous-agent Opus qui relit le résumé | le sous-agent |
+| `references/integrer-les-retours.md` | consigne du sous-agent Opus qui reporte les retours de la personne | le sous-agent |
 | `references/plateformes/` | une plateforme par fichier | l'agent, selon la source |
 | `references/formats/` | contrats de données : `reglages.json`, `infos.json`, `corrections.jsonl`, dossier du cours | l'agent, le concepteur, et les sous-agents pour `corrections-jsonl.md` |
 
 Règles :
 
-- Un fichier donné à un sous-agent se suffit : le sous-agent ne voit pas `SKILL.md`.
+- Un fichier donné à un sous-agent se suffit : le sous-agent ne voit pas `SKILL.md`. Un rôle, un fichier : jamais une consigne à plusieurs usages.
 - Un format de fichier se décrit dans `references/formats/`, nulle part ailleurs. Le script qui lit ce fichier suit ce texte.
 - Une règle dont l'oubli abîme le document (relecture complète, décisions de la personne) a aussi un refus dans un script : `scripts/cours/verrous.py`. Une consigne seule peut être sautée.
 - Le texte des consignes a été réglé par l'expérience. Pour le changer, voir `recettes/modifier-une-consigne.md`.

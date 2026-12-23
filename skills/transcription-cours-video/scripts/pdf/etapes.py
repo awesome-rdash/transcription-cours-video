@@ -24,25 +24,27 @@ ETAPES = [
         "Rédiger",
         {
             "ordinateur": "coupe la transcription en lots.",
-            "IA": "corrige les mots mal reconnus, rédige et résume, avec la consigne de ne rien ajouter.",
+            "IA": "corrige les mots mal reconnus et rédige, avec la consigne de ne rien ajouter.",
         },
         "4-decouper-en-lots.py",
     ),
     (
-        "Relire et préparer les doutes",
+        "Relire, préparer les doutes, résumer",
         {
             "ordinateur": "cherche les diapos oubliées et les nombres absents de la source, puis réécoute les "
             "passages douteux.",
-            "IA": "relit tout le texte et le compare à l'oral et aux diapos, avec des sources externes si demandé.",
+            "IA": "un modèle qui n'a pas rédigé relit tout le texte contre l'oral et les diapos et en corrige les fautes, "
+            "avec des sources externes si demandé. Le résumé est écrit ensuite, puis relu.",
         },
         "5-controler-et-assembler.py, 3-transcrire-audio.py",
     ),
     (
-        "Trancher et intégrer",
+        "Trancher, intégrer, contrôler",
         {
             "humain": "décide pour chaque doute et chaque écart entre l'oral et la diapo. Sans cela, pas de PDF. "
             "Peut aussi écouter tout le cours et corriger le texte : c'est facultatif.",
-            "IA": "reporte ses décisions et ses corrections partout, puis relit les parties modifiées.",
+            "IA": "reporte ses décisions et ses corrections partout où elles s'appliquent, sans rien changer d'autre, "
+            "puis contrôle chaque point modifié.",
         },
         "6-ecouter-et-corriger.py, 6-trancher-doutes.py",
     ),

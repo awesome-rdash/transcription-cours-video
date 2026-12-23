@@ -54,9 +54,9 @@ Elles valent à toutes les étapes, même si la personne est pressée. Le détai
 | 1. Récupérer : dossier du cours, audio, vidéo, documents | `etapes/1-recuperer.md` | `0-suivre-cours.py`, `1-recuperer-video.py`, `1-lire-documents.py` |
 | 2. Extraire les diapos | `etapes/2-extraire-diapos.md` | `2-extraire-diapos.py`, `2-analyser-support.py`, `5-controler-et-assembler.py` |
 | 3. Transcrire | `etapes/3-transcrire.md` | `3-transcrire-audio.py`, `0-suivre-cours.py` |
-| 4. Corriger et rédiger, un lot à la fois | `etapes/4-rediger.md` | `4-decouper-en-lots.py` |
-| 5. Relire (Opus, toujours), vérifier dans des sources si c'est activé, préparer les doutes | `etapes/5-relire.md` | `0-suivre-cours.py`, `5-controler-et-assembler.py`, `6-trancher-doutes.py`, `3-transcrire-audio.py` |
-| 6. Trancher et intégrer les retours de la personne | `etapes/6-trancher.md` | `6-ecouter-et-corriger.py`, `6-trancher-doutes.py`, `5-controler-et-assembler.py`, `3-transcrire-audio.py` |
+| 4. Corriger et rédiger, un lot à la fois (Sonnet) | `etapes/4-rediger.md` | `4-decouper-en-lots.py` |
+| 5. Relire et corriger (Opus, toujours), vérifier dans des sources si c'est activé, préparer les doutes, résumer | `etapes/5-relire.md` | `0-suivre-cours.py`, `5-controler-et-assembler.py`, `6-trancher-doutes.py`, `3-transcrire-audio.py` |
+| 6. Trancher (la personne), intégrer ses retours, contrôler | `etapes/6-trancher.md` | `6-ecouter-et-corriger.py`, `6-trancher-doutes.py`, `5-controler-et-assembler.py`, `3-transcrire-audio.py` |
 | 7. Faire le PDF, s'il est voulu | `etapes/7-creer-pdf.md` | `7-creer-pdf.py` |
 | 8. Livrer et faire le bilan | `etapes/8-livrer.md` | `8-livrer-fichiers.py` |
 | Réécrire un cours déjà relu, pour un nouveau style ou de nouvelles consignes | `references/reecrire-un-cours.md` | `6-ecouter-et-corriger.py`, `0-suivre-cours.py`, puis ceux des étapes 5 à 8 |

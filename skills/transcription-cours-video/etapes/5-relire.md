@@ -1,8 +1,8 @@
-# 5. Relire et préparer les doutes
+# 5. Relire, préparer les doutes, résumer
 
 Tout ce que la machine peut faire seule se fait ici, pour que la personne ne soit sollicitée qu'une fois, à l'étape 6.
 
-## 5a. Repérer
+## 5a. Relire et corriger
 
 ```
 <py> <skill>/scripts/0-suivre-cours.py completer <cours>      # {"redaction_modele": "...", "redaction_effort": "...", "manques": ["12:00-13:30 inaudible"]}
@@ -10,13 +10,15 @@ Tout ce que la machine peut faire seule se fait ici, pour que la personne ne soi
 ```
 
 - `redaction_modele` : le modèle qui a rédigé. `redaction_effort` : seulement si l'utilisateur ou la session l'indique. `relecture_modele` : le modèle qui a fait la relecture complète, à remplir **une fois faite**, jamais avant. Tant qu'il est vide, les scripts refusent le PDF et la livraison.
-- `controler` : corriger tout ce qui est « À CORRIGER » ; examiner « À REGARDER », où un nombre absent de la source peut être une invention.
+- `controler` : corriger tout ce qui est « À CORRIGER » ; examiner « À REGARDER », où un nombre absent de la source peut être une invention. Il ne lit pas le résumé, qui n'existe pas encore.
 
-**Relecture complète par Opus, toujours.** Un sous-agent Opus (`model: "opus"`) qui n'a pas rédigé, un pour trois lots au plus. Lui donner les chemins de `NN.md`, `NN.redige.md`, `NN.resume.md`, `NN.corrections.jsonl`, des images, de `travail/ressource.md`, des cinq fichiers de `references/redaction/`, de `references/formats/corrections-jsonl.md` et de `references/relecture-complete.md`, qui est sa consigne.
+**Relecture complète par Opus, toujours.** Un sous-agent Opus (`model: "opus"`) qui n'a pas rédigé, un pour trois lots au plus. Lui donner les chemins de `NN.md`, `NN.redige.md`, `NN.corrections.jsonl`, des images, de `travail/ressource.md`, des quatre fichiers de `references/redaction/`, de `references/formats/corrections-jsonl.md` et de `references/relecture-complete.md`, qui est sa consigne.
 
-Lui dire aussi si `sources_externes` est activé : une partie de sa consigne en dépend. Il rend une liste de points.
+Lui dire aussi si `sources_externes` est activé : une partie de sa consigne en dépend.
 
-Vérifier chaque point sur le lot et l'image, corriger ce qui est une faute de rédaction, noter les écarts et les doutes dans `NN.corrections.jsonl`. Sans Opus disponible : écrire `"relecture_modele": "aucune"`, le dire dans le bilan, et vérifier au moins les dix passages au hasard de `5-controler-et-assembler.py echantillon <cours>`.
+Il corrige lui-même les fautes de rédaction, ajoute les doutes et les écarts dans `NN.corrections.jsonl`, et rend la liste de ce qu'il a fait. Il ne tranche rien : un doute de fond attend la personne (`etapes/6-trancher.md`). Après son passage, relancer `controler` ; si deux relecteurs ont noté le même écart, n'en garder qu'une ligne (`references/formats/corrections-jsonl.md`).
+
+Sans Opus disponible, ou sans sous-agent qui n'a pas rédigé : écrire `"relecture_modele": "aucune"`, le dire dans le bilan, et vérifier au moins les dix passages au hasard de `5-controler-et-assembler.py echantillon <cours>`.
 
 Ne garder comme doute ou écart que ce qui change un fait ou une conduite : une nuance de mots suit la diapo sans question (`references/formats/corrections-jsonl.md`).
 
@@ -36,7 +38,20 @@ Dans cet ordre, car une source peut ajouter des doutes, qu'il faut alors rééco
    - Ajouter à `justification`, sur une nouvelle ligne (`\n`) : « Relecture automatique (<modèle>) : « … » », même si elle dit la même chose. Ne jamais remplacer le texte d'office : une relecture peut perdre de la parole ou en inventer (« Sous-titrage Société Radio-Canada » est une invention connue), et deux lectures identiques ne prouvent rien : le point reste à trancher par la personne.
    - Elle fait entendre un autre terme : le chercher à son tour dans les sources, si elles sont activées. Lui seul, et une seule fois.
 
-Pas de troisième lecture d'office : elle est lente et ne tranche rien (voir 6b, `etapes/6-trancher.md`).
+Pas de troisième lecture d'office : elle est lente et ne tranche rien (voir la fin de `etapes/6-trancher.md`).
+
+## 5c. Résumer
+
+Le résumé s'écrit maintenant, d'après le texte relu : plus tôt, il reprendrait les fautes que la relecture vient de corriger. Deux sous-agents Opus distincts (`model: "opus"`), un pour trois lots au plus chacun :
+
+1. **Écrire.** Lui donner les chemins de `NN.redige.md`, de `NN.corrections.jsonl` et de `references/ecrire-le-resume.md`, qui est sa consigne. Rien d'autre : ni le lot, ni les diapos. Il écrit `NN.resume.md`.
+2. **Relire**, par un sous-agent qui n'a pas écrit le résumé. Lui donner les chemins de `NN.redige.md`, `NN.resume.md`, `NN.corrections.jsonl`, de `references/ecrire-le-resume.md` et de `references/relire-le-resume.md`, qui est sa consigne. Il corrige le résumé là où il s'écarte du texte, et rend la liste de ses corrections.
+3. **Un passage du texte qu'il signale** : le vérifier sur le lot et la diapo. Faute de rédaction : la corriger dans le texte et le résumé. Doute ou écart de fond : l'ajouter à `NN.corrections.jsonl`, avec sa marque dans le texte et le résumé (`references/formats/corrections-jsonl.md`), puis refaire 5b pour ce seul point.
+4. Noter `resume_modele`, le modèle qui a écrit le résumé, avec `0-suivre-cours.py completer`.
+
+La personne n'a pas à relire le résumé. Si elle le veut, elle lit `resume.md` et dit ses corrections dans la conversation : elles s'intègrent avec ses autres retours (6b, `etapes/6-trancher.md`).
+
+Sans Opus disponible : un sous-agent Sonnet écrit le résumé, un autre sous-agent, qui ne l'a pas écrit, le relit, avec les mêmes consignes. Sans sous-agent du tout : l'écrire, puis comparer soi-même chaque puce au texte, et dire dans le bilan que le résumé n'a pas eu de relecteur distinct.
 
 Relancer `controler`, puis assembler :
 
