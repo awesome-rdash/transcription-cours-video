@@ -1,6 +1,7 @@
 # Style vérifié avant chaque commit : uvx ruff check ; uvx ruff format
 line-length = 120
 target-version = "py310"
+src = ["skills/transcription-cours-video/scripts", "tests"]
 
 [lint]
 select = ["E", "F", "W", "I", "B", "C901"]
@@ -9,6 +10,3 @@ ignore = ["B905"]
 
 [lint.mccabe]
 max-complexity = 12
-
-[lint.isort]
-known-first-party = ["commun", "images", "mise_en_page", "redaction"]

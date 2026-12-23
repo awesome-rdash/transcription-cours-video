@@ -6,69 +6,10 @@ python 0-installer-environnement.py installer [--nvidia]
 
 import argparse
 import json
-import os
-import shutil
-import subprocess
 import sys
 
-from commun import MAISON, SKILL, carte_nvidia, erreur
-
-VENV = MAISON / "venv"
-PYTHON = VENV / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
-NVIDIA = ["nvidia-cublas-cu12", "nvidia-cudnn-cu12==9.*"]
-SONDE = """
-import importlib.metadata as m, json
-def v(n):
-    try: return m.version(n)
-    except m.PackageNotFoundError: return None
-print(json.dumps({n: v(n) for n in %r}))
-"""
-PAQUETS = [
-    "faster-whisper",
-    "av",
-    "numpy",
-    "pillow",
-    "markdown",
-    "pypdf",
-    "pypdfium2",
-    "cryptography",
-    "yt-dlp",
-    "nvidia-cublas-cu12",
-    "nvidia-cudnn-cu12",
-]
-
-
-def etat():
-    """Ce qui est installé, ce qui manque, et ce que la machine permet."""
-    versions = {}
-    if PYTHON.exists():
-        sonde = subprocess.run([str(PYTHON), "-c", SONDE % PAQUETS], capture_output=True, text=True)
-        versions = json.loads(sonde.stdout) if sonde.returncode == 0 else {}
-    manquants = [p for p in PAQUETS if not p.startswith("nvidia") and not versions.get(p)]
-    if (versions.get("av") or "0").split(".")[0] > "15":
-        manquants.append("av<16")
-    existant = next(p for p in [MAISON, *MAISON.parents] if p.exists())
-    return {
-        "pret": not manquants,
-        "python": str(PYTHON),
-        "manquants": manquants,
-        "versions": {k: v for k, v in versions.items() if v},
-        "carte_nvidia": carte_nvidia(),
-        "bibliotheques_nvidia": bool(versions.get("nvidia-cublas-cu12") and versions.get("nvidia-cudnn-cu12")),
-        "disque_libre_go": round(shutil.disk_usage(existant).free / 1e9, 1),
-        "reglages": str(MAISON / "reglages.json"),
-    }
-
-
-def installer(nvidia):
-    if sys.version_info < (3, 10):
-        erreur("Python 3.10 ou plus récent est nécessaire.")
-    if not PYTHON.exists():
-        subprocess.run([sys.executable, "-m", "venv", str(VENV)], check=True)
-    pip = [str(PYTHON), "-m", "pip", "install", "--disable-pip-version-check", "-q"]
-    subprocess.run([*pip, "-r", str(SKILL / "scripts" / "requirements.txt")], check=True)
-    if nvidia:
-        subprocess.run([*pip, *NVIDIA], check=True)
+from environnement.etat import etat
+from environnement.installation import installer
 
 
 def main():

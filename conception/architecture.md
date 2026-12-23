@@ -98,6 +98,6 @@ assets/
 
 ## Tests
 
-`tests/test_<domaine>.py` pour chaque dossier de `scripts/`, `tests/outils.py` pour ce que les tests partagent, `tests/test_depot.py` pour les règles de ce fichier : tailles, noms interdits, couches, chemins cités dans les consignes, scripts cités dans `SKILL.md` et dans `pdf/etapes.py`.
+`tests/test_<domaine>.py` pour chaque dossier de `scripts/`, `tests/banc.py` pour le banc d'essai que les tests partagent (chemin des scripts, dossier durable jetable, cours d'essai), `tests/test_depot.py` pour les règles de ce fichier : tailles, noms interdits, couches, chemins cités dans les consignes, scripts cités dans `SKILL.md` et dans `pdf/etapes.py`.
 
 Un test qui échoue dans `test_depot.py` signale une règle d'architecture rompue. Corriger le rangement, pas le test.

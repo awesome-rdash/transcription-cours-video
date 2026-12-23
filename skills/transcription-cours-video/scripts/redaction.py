@@ -1,14 +1,21 @@
 """Un cours et ses lots rédigés : lecture, contrôle, assemblage. Utilisé par les étapes 4 à 7."""
 
 import re
-from pathlib import Path
 
-from commun import date_fr, ecrire, erreur, hms, lire_json, lire_jsonl, slug
+# Renvois provisoires, le temps de la refonte : ces noms habitent maintenant dans cours/.
+from cours.corrections import TYPES, a_lever, justifier, maintenus
+from cours.dossier import Cours  # noqa: F401
+from cours.lots import joindre  # noqa: F401
+from cours.parties import SANS_DIAPO, compter_mots, decouper, titre_diapo  # noqa: F401
+from cours.relecture import relecture_humaine
+from socle.console import erreur
+from socle.fichiers import ecrire, lire_jsonl
+from socle.noms import slug
+from socle.temps import hms
 
 FIN_ENTETE = "\n---\n\n"
 MARQUE = re.compile(r"\{\{diapo (\d+)\}\}")
 DOUTE = re.compile(r"\[⚠ à vérifier, ([\d:]+)\]")
-TYPES = {"correction": "Corrections", "doute": "Incertitudes", "ecart": "Écarts avec la ressource"}
 DE_ZERO_A_SEIZE = "zéro un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize"
 NOMBRES = {mot: str(n) for n, mot in enumerate(DE_ZERO_A_SEIZE.split())}
 NOMBRES |= {
@@ -21,7 +28,6 @@ NOMBRES |= {
     "cent": "100",
     "mille": "1000",
 }
-SANS_DIAPO = 600  # secondes par partie quand la vidéo n'a pas de diapo
 LEGENDE_ORAL = (
     "🗣 : la suite du paragraphe ou de la puce n'est dite qu'à l'oral. Sans marque : figure aussi sur la diapo."
 )
@@ -33,41 +39,6 @@ LEGENDE_DOUTE = "Encadré Doute, ou ❓ dans le résumé : point resté incertai
 # Ici 🗣 porte sur ce que l'intervenant demande ou répond, pas sur les mots, qui peuvent être sur la diapo.
 DIT_PAR_NATURE = re.compile(r"\s*\*\*(?:À savoir|Pas à savoir|Question)\*\*")
 ENCADRE_DOUTE = re.compile(r"^(?:🗣\ufe0f?\s*)?\*\*Doute\*\*", re.M)
-
-
-def decouper(segments, diapos):
-    """Range chaque passage sous la diapo affichée au milieu du passage."""
-    if not diapos:
-        fin = segments[-1]["fin"] if segments else 0
-        diapos = [
-            {"n": i + 1, "debut": i * SANS_DIAPO, "titre": f"Partie {i + 1}", "image": None}
-            for i in range(int(fin // SANS_DIAPO) + 1)
-        ]
-    parties, k = [(d, []) for d in diapos], 0
-    for s in segments:
-        milieu = (s["debut"] + s["fin"]) / 2
-        while k + 1 < len(diapos) and diapos[k + 1]["debut"] <= milieu:
-            k += 1
-        parties[k][1].append(s)
-    return parties
-
-
-def compter_mots(segments):
-    return sum(len(s["texte"].split()) for s in segments)
-
-
-def relecture_humaine(infos):
-    """Ce qu'une personne a écouté et relu, d'après 6-ecouter-et-corriger.py reprendre."""
-    r = infos.get("relecture_humaine")
-    if not r:
-        return "Pas de relecture humaine"
-    partielle = r["ecoutees"] < r["total"]
-    par = f", par {r['par']}" if r.get("par") else ""
-    unite = r["unite"] + ("s" if r["ecoutees"] > 1 else "")
-    etendue = f" : {r['ecoutees']} {unite} sur {r['total']}" if partielle else ""
-    return (
-        f"Relecture humaine{' partielle' if partielle else ''} du texte rédigé{par}, le {date_fr(r['date'])}{etendue}"
-    )
 
 
 def entete(infos, transcription, nature):
@@ -91,10 +62,6 @@ def entete(infos, transcription, nature):
     return f"# {nature} : {infos.get('titre')}\n\n{puces}\n{FIN_ENTETE}"
 
 
-def titre_diapo(d):
-    return f"{d['n']}. {d.get('titre') or 'Diapo sans titre'} ({hms(d['debut'])})"
-
-
 def remplacer_marques(texte, diapos):
     """{{diapo N}} devient le titre de la diapo et son image."""
     par_n = {d["n"]: d for d in diapos}
@@ -107,58 +74,6 @@ def remplacer_marques(texte, diapos):
         return f"### {titre_diapo(d)}" + (f"\n\n![{alt}]({d['image']})" if d.get("image") else "")
 
     return MARQUE.sub(bloc, texte)
-
-
-def joindre(textes):
-    """Met les lots bout à bout ; une partie qui continue ne répète pas son titre."""
-    sortie, dernier = [], None
-    for t in textes:
-        t = t.strip()
-        m = re.match(r"## .+", t)
-        if m and m[0].strip() == dernier:
-            t = t[m.end() :].strip()
-        titres = re.findall(r"^## .+", t, re.M)
-        dernier = titres[-1].strip() if titres else dernier
-        sortie.append(t)
-    return "\n\n".join(sortie) + "\n"
-
-
-class Cours:
-    """Un dossier de cours et tout ce que les scripts y ont écrit."""
-
-    def __init__(self, dossier):
-        self.dossier = Path(dossier)
-        self.travail = self.dossier / "travail"
-        self.infos = lire_json(self.travail / "infos.json")
-        if self.infos is None:
-            erreur("indiquer un dossier créé par 0-suivre-cours.py.")
-        self.transcription = lire_json(self.travail / "transcription.json", {})
-        self.segments = lire_jsonl(self.travail / "segments.jsonl")
-        self.parties = decouper(self.segments, lire_json(self.travail / "diapos.json", []))
-        self.diapos = [d for d, _ in self.parties]
-        self.lots = sorted(f for f in (self.travail / "lots").glob("*.md") if re.fullmatch(r"\d+", f.stem))
-
-    def morceaux(self, suffixe):
-        """NN.redige.md, NN.resume.md ou NN.corrections.jsonl de chaque lot, qu'ils existent ou non."""
-        return [f.with_name(f"{f.stem}.{suffixe}") for f in self.lots]
-
-    def corrections(self):
-        toutes = [c for f in self.morceaux("corrections.jsonl") for c in lire_jsonl(f)]
-        return sorted(toutes, key=lambda c: c["t"])
-
-    def assemble(self, suffixe):
-        return joindre(f.read_text(encoding="utf-8-sig") for f in self.morceaux(suffixe))
-
-
-def justifier(correction):
-    """Justification, suivie des sources consultées."""
-
-    def citer(s):
-        titre = f"[{s['titre']}]({s['lien']})" if s.get("lien") else s["titre"]
-        return titre + (f", {s['page']}" if s.get("page") else "")
-
-    sources = " ; ".join(map(citer, correction.get("sources") or []))
-    return " ".join(x for x in (correction.get("justification"), sources and f"Source : {sources}.") if x)
 
 
 def tableau_corrections(corrections):
@@ -214,16 +129,6 @@ def assembler(c):
     for nom, (nature, contenu) in documents.items():
         ecrire(c.dossier / nom, entete(c.infos, c.transcription, nature) + contenu)
     print("Écrits :", ", ".join(documents))
-
-
-def a_lever(c):
-    """Doutes et écarts sans décision, dans l'ordre du cours : leur numéro sert à y répondre."""
-    return [x for x in c.corrections() if x["type"] in ("doute", "ecart") and not x.get("decision")]
-
-
-def maintenus(corrections):
-    """Points présentés à la personne mais restés incertains : le PDF les signale par une icône."""
-    return [x for x in corrections if str(x.get("decision") or "").lower().startswith("doute maintenu")]
 
 
 def nombres(texte):

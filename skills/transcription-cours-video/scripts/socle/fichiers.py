@@ -1,0 +1,48 @@
+"""Lire et écrire les fichiers de travail : JSON, JSON par lignes, texte écrit en entier ou pas du tout."""
+
+import json
+import time
+from pathlib import Path
+
+
+def lire_json(chemin, defaut=None):
+    chemin = Path(chemin)
+    if not chemin.exists():
+        return defaut
+    return json.loads(chemin.read_text(encoding="utf-8-sig"))
+
+
+def ecrire(chemin, texte):
+    """Écrit en entier ou pas du tout : une coupure ne laisse pas de fichier tronqué."""
+    chemin = Path(chemin)
+    chemin.parent.mkdir(parents=True, exist_ok=True)
+    provisoire = chemin.with_name(chemin.name + ".tmp")
+    provisoire.write_text(texte, encoding="utf-8", newline="\n")
+    for essai in range(5):
+        try:
+            provisoire.replace(chemin)
+            return
+        except PermissionError:  # antivirus ou aperçu qui tient le fichier un instant (Windows)
+            if essai == 4:
+                raise
+            time.sleep(0.3)
+
+
+def ecrire_json(chemin, donnees):
+    ecrire(chemin, json.dumps(donnees, ensure_ascii=False, indent=2) + "\n")
+
+
+def lire_jsonl(chemin):
+    """Lignes valides ; une dernière ligne coupée par un arrêt brutal est ignorée."""
+    chemin = Path(chemin)
+    if not chemin.exists():
+        return []
+    lignes = [x for x in chemin.read_text(encoding="utf-8-sig").split("\n") if x.strip()]
+    donnees = []
+    for i, ligne in enumerate(lignes):
+        try:
+            donnees.append(json.loads(ligne))
+        except json.JSONDecodeError:
+            if i < len(lignes) - 1:
+                raise ValueError(f"{chemin}, ligne {i + 1} : JSON invalide") from None
+    return donnees
