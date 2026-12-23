@@ -3,7 +3,7 @@
 import re
 from pathlib import Path
 
-from commun import date_fr, ecrire, erreur, hms, lire_json, lire_jsonl
+from commun import date_fr, ecrire, erreur, hms, lire_json, lire_jsonl, slug
 
 FIN_ENTETE = "\n---\n\n"
 MARQUE = re.compile(r"\{\{diapo (\d+)\}\}")
@@ -26,9 +26,12 @@ LEGENDE_ORAL = (
     "🗣 : la suite du paragraphe ou de la puce n'est dite qu'à l'oral. Sans marque : figure aussi sur la diapo."
 )
 LEGENDE_VALEUR = (
-    "Gras et encadrés Attention ou Important : mise en valeur faite à la rédaction. À retenir : dit par l'intervenant."
+    "Gras et encadrés Attention ou Important : mise en valeur faite à la rédaction. "
+    "À savoir, Pas à savoir : dit par l'intervenant."
 )
 LEGENDE_DOUTE = "Encadré Doute, ou ❓ dans le résumé : point resté incertain, à vérifier avant de s'en servir."
+# Ici 🗣 porte sur ce que l'intervenant demande ou répond, pas sur les mots, qui peuvent être sur la diapo.
+DIT_PAR_NATURE = re.compile(r"\s*\*\*(?:À savoir|Pas à savoir|Question)\*\*")
 ENCADRE_DOUTE = re.compile(r"^(?:🗣\ufe0f?\s*)?\*\*Doute\*\*", re.M)
 
 
@@ -59,10 +62,12 @@ def relecture_humaine(infos):
     if not r:
         return "Pas de relecture humaine"
     partielle = r["ecoutees"] < r["total"]
-    par = f" par {r['par']}" if r.get("par") else ""
+    par = f", par {r['par']}" if r.get("par") else ""
     unite = r["unite"] + ("s" if r["ecoutees"] > 1 else "")
     etendue = f" : {r['ecoutees']} {unite} sur {r['total']}" if partielle else ""
-    return f"Relecture humaine{' partielle' if partielle else ''}{par}, le {date_fr(r['date'])}{etendue}"
+    return (
+        f"Relecture humaine{' partielle' if partielle else ''} du texte rédigé{par}, le {date_fr(r['date'])}{etendue}"
+    )
 
 
 def entete(infos, transcription, nature):
@@ -245,7 +250,7 @@ def controler_doutes(texte, corrections):
 def controler_nombres(texte, source, corrections, diapos):
     """Un nombre absent de la source a pu être inventé ; un nombre non repris, perdu."""
     problemes = []
-    source = re.sub(r"^(## .*|image : .*|# Lot .*)$|^\[[\d:]+\]", "", source, flags=re.M)
+    source = re.sub(r"^(## .*|image : .*|support : .*|# Lot .*)$|^\[[\d:]+\]", "", source, flags=re.M)
     justifies = nombres(
         " ".join(str(x.get(k) or "") for x in corrections for k in ("origine", "correction", "decision"))
     )
@@ -256,6 +261,40 @@ def controler_nombres(texte, source, corrections, diapos):
     en_chiffres = nombres(re.sub(r"[a-zé]+", " ", source.lower()))
     if perdus := en_chiffres - nombres(texte) - justifies:
         problemes.append(f"nombres de la source non repris : {sorted(perdus)}")
+    return problemes
+
+
+def en_blocs(texte):
+    """Paragraphes et puces."""
+    return re.split(r"\n\s*\n|\n(?=\s*(?:[-*]|\d+\.) )", texte)
+
+
+def controler_longueurs(texte, limite=60):
+    """Paragraphes et puces trop longs pour être lus d'un coup d'œil."""
+    longs = [b.split() for b in en_blocs(texte) if not b.lstrip().startswith("|") and len(b.split()) > limite]
+    if not longs:
+        return []
+    debuts = " / ".join(" ".join(mots[:6]) + "…" for mots in longs)
+    return [f"{len(longs)} paragraphe(s) ou puce(s) de plus de {limite} mots, à aérer : {debuts}"]
+
+
+def mots_pleins(texte):
+    """Mots qui portent le sens, sans accent ni pluriel : ceux de 4 lettres ou plus, les nombres, « pas » et « non »."""
+    mots = slug(texte, None).split("-")
+    return {m.rstrip("sx") for m in mots if len(m) > 3 or m.isdigit() or m in ("pas", "non")}
+
+
+def controler_oral(texte, diapos, seuil=0.6):
+    """Passages 🗣 dont la plupart des mots sont sur la diapo : la marque est sans doute de trop."""
+    textes = {d["n"]: mots_pleins(d.get("texte") or "") for d in diapos}
+    _, *suite = MARQUE.split(texte)
+    problemes = []
+    for n, partie in zip(map(int, suite[::2]), suite[1::2]):
+        for bloc in en_blocs(partie):
+            _, _, oral = bloc.partition("🗣")
+            mots = mots_pleins(oral)
+            if mots and not DIT_PAR_NATURE.match(oral) and len(mots & textes.get(n, set())) >= seuil * len(mots):
+                problemes.append(f"diapo {n}, 🗣 sur un texte qui semble affiché : {' '.join(oral.split()[:6])}…")
     return problemes
 
 
@@ -287,6 +326,8 @@ def controler(c):
         vues += [int(n) for n in MARQUE.findall(texte)]
         erreurs += [f"{redige.name} : {x}" for x in controler_doutes(texte, corrections)]
         source = lot.read_text(encoding="utf-8")
+        a_voir += [f"{redige.name} : {x}" for x in controler_longueurs(texte)]
+        a_voir += [f"{redige.name} : {x}" for x in controler_oral(texte, c.diapos)]
         a_voir += [f"{redige.name} : {x}" for x in controler_nombres(texte, source, corrections, c.diapos)]
     erreurs += controler_diapos(c, vues)
     mots = compter_mots(c.segments)

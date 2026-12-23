@@ -29,6 +29,7 @@ import numpy as np  # noqa: E402
 
 import commun  # noqa: E402
 import images  # noqa: E402
+import mise_en_page  # noqa: E402
 import redaction  # noqa: E402
 
 # Un nom qui commence par un chiffre ne s'importe pas avec « import ».
@@ -519,15 +520,16 @@ class Registre(AvecDossier):
             cours.identifiant({"lien": "https://www.youtube.com/watch?list=x&v=abcdefghijk"}), "youtube:abcdefghijk"
         )
 
-    def test_nettoyer_ne_touche_que_l_audio_et_la_video(self):
+    def test_nettoyer_supprime_la_video_et_garde_l_audio(self):
         d = self.creer()
         for n in ("audio.m4a", "video.mkv", "segments.jsonl"):
             (d / "travail" / n).write_text("x", encoding="utf-8")
-        self.assertEqual(sorted(livraison.nettoyer(d)), ["audio.m4a", "video.mkv"])
-        self.assertTrue((d / "travail" / "segments.jsonl").exists())
+        self.assertEqual(livraison.nettoyer(d), ["video.mkv"])
+        for n in ("audio.m4a", "segments.jsonl"):
+            self.assertTrue((d / "travail" / n).exists(), n)
 
     def test_livrer_copie_les_fichiers_finaux_sans_ecraser_ceux_d_un_autre(self):
-        d, final = self.creer(), self.tmp / "final"
+        d, final = self.creer(relecture_modele="Opus"), self.tmp / "final"
         with self.assertRaises(SystemExit):
             livraison.livrer(d, final)
         self.assertFalse(final.exists())
@@ -582,7 +584,7 @@ class Registre(AvecDossier):
 
 class AvecTexte(AvecDossier):
     def preparer(self, redige, corrections="", **infos):
-        d = self.creer(**infos)
+        d = self.creer(**{"relecture_modele": "Opus", **infos})
         t = d / "travail"
         commun.ecrire(
             t / "segments.jsonl",
@@ -684,8 +686,8 @@ class Documents(AvecTexte):
         r = {"par": "Zoé & co", "date": "2026-12-01", "ecoutees": 1, "total": 2, "unite": "diapo"}
         for relecture, voulu in (
             (None, "Pas de relecture humaine"),
-            (r, "Relecture humaine partielle par Zoé & co, le 1er décembre 2026 : 1 diapo sur 2"),
-            ({**r, "ecoutees": 2}, "Relecture humaine par Zoé & co, le 1er décembre 2026"),
+            (r, "Relecture humaine partielle du texte rédigé, par Zoé & co, le 1er décembre 2026 : 1 diapo sur 2"),
+            ({**r, "ecoutees": 2}, "Relecture humaine du texte rédigé, par Zoé & co, le 1er décembre 2026"),
         ):
             cours.completer(d, {"relecture_humaine": relecture})
             page, _ = muet(pdf.page_html, d)
@@ -696,19 +698,73 @@ class Documents(AvecTexte):
         self.assertNotIn("Pas de relecture humaine", page)
         self.assertNotIn("Relecture", (d / "transcription-brute.md").read_text(encoding="utf-8"))
 
+    def test_paragraphes_trop_longs_signales(self):
+        long = "mot " * 61
+        self.assertEqual(redaction.controler_longueurs("court\n\n- " + "a " * 40 + "\n    - " + "b " * 40), [])
+        self.assertIn("1 paragraphe(s)", redaction.controler_longueurs(f"court\n\n{long}")[0])
+
+    def test_nom_et_page_du_support_ne_sont_pas_des_nombres_du_cours(self):
+        source = "## diapo 1 · 00:00 · Dose\nsupport : cours-2024.pdf, page 37\n[00:00] On donne 5 mg."
+        self.assertEqual(redaction.controler_nombres("5 mg.", source, [], []), [])
+
+    def test_marque_orale_sur_un_texte_affiche(self):
+        fiche = [{"n": 1, "texte": "Effets indésirables :\nhypotension\nToux sèche"}, {"n": 2, "texte": None}]
+        texte = (
+            "{{diapo 1}}\n\nEffets :\n\n- 🗣 Hypotension\n- 🗣 Toux sèche, surtout nocturne et tenace\n\n"
+            "🗣 **À savoir** : effets indésirables.\n\n{{diapo 2}}\n\n🗣 Hypotension."
+        )
+        problemes = redaction.controler_oral(texte, fiche)
+        self.assertEqual(len(problemes), 1)
+        self.assertIn("diapo 1", problemes[0])
+        self.assertIn("Hypotension", problemes[0])
+
     def test_encadres_et_icones(self):
         d = self.preparer(
             "{{diapo 1}}\n\n🗣 **Attention** : 5 mg, 2 fois.\n\n**❗ À retenir**, la dose.\n\n"
-            "Une **attention** simple.\n\n{{diapo 2}}"
+            "Une **attention** simple.\n\n**À savoir** : la dose.\n\n🗣 **Pas à savoir** : la marque.\n\n"
+            "🗣 **Question** : pourquoi ?\n**Réponse** : voilà.\n\n{{diapo 2}}"
         )
         commun.ecrire(d / "travail" / "lots" / "01.resume.md", "- ❗ 5 mg\n")
         page, _ = muet(pdf.page_html, d)
         self.assertRegex(page, r'<p class="encadre attention"><svg.*?</svg>🗣 <strong>Attention</strong> : 5 mg')
-        self.assertRegex(page, r'<p class="encadre retenir"><svg.*?</svg><strong>À retenir</strong>, la dose')
-        self.assertEqual(page.count('class="encadre '), 2)
+        self.assertRegex(page, r'<p class="encadre savoir"><svg.*?</svg><strong>À retenir</strong>, la dose')
+        self.assertRegex(page, r'<p class="encadre savoir"><svg.*?</svg><strong>À savoir</strong> : la dose')
+        self.assertRegex(page, r'<p class="encadre pas-savoir"><svg.*?</svg>🗣 <strong>Pas à savoir</strong>')
+        self.assertRegex(
+            page,
+            r'<p class="encadre question"><svg.*?</svg>🗣 <strong>Question</strong> : pourquoi \?'
+            r"<br><strong>Réponse</strong>",
+        )
+        self.assertEqual(page.count('class="encadre '), 5)
         self.assertRegex(page, r"<li><svg.*?</svg> 5 mg")
         self.assertNotIn("❗", page)
         self.assertIn("tous tranchés", page)
+
+    def test_bas_de_page(self):
+        def lire(**infos):
+            contenu = re.search(r'content: "(.*?)"', mise_en_page.pied(infos))[1]
+            return re.sub(r"\\([0-9a-f]+) ", lambda m: chr(int(m[1], 16)), contenu)
+
+        cours_complet = {"organisme": "Fac", "ue_numero": "2.11", "semestre": "3", "type": "CM", "numero": "7"}
+        self.assertEqual(
+            lire(titre="IEC", intervenant="Dr A", date_video="2024-11-18", **cours_complet),
+            "Support par : Fac / Dr A / 2024\nS3 - UE 2.11 - CM 7 IEC",
+        )
+        self.assertEqual(lire(titre="IEC", type="CM", semestre="3"), "S3 - IEC")
+        self.assertEqual(lire(titre="IEC", intervenant="A", auteurs_support=["B", "C"]), "Support par : B, C\nIEC")
+        self.assertEqual(lire(titre="Vidéo"), "Vidéo")
+        self.assertNotIn("</style>", mise_en_page.pied({"titre": 'x"</style>'}))
+        self.assertEqual(lire(titre='x"</style>'), 'x"</style>')
+
+    def test_numeros_de_page_du_sommaire(self):
+        d = self.preparer("{{diapo 1}}\n\n5 mg, 2 fois.\n\n{{diapo 2}}")
+        page, _ = muet(pdf.page_html, d)
+        numerotee = pdf.paginer(page, {"resume": 4, "notice": 9})
+        self.assertIn('<a href="#resume"><b>Résumé</b><span class="page">4</span></a>', numerotee)
+        self.assertIn('<a href="#notice"><b>Notice</b><span class="page">9</span></a>', numerotee)
+        self.assertEqual(numerotee.count('class="page"'), 2)  # ancre sans page connue : lien laissé tel quel
+        accent = '<section class="sommaire"><a href="#a-%C3%A9">x</a></section>'
+        self.assertIn('x<span class="page">2</span>', pdf.paginer(accent, {"a-é": 2}))
 
     def test_doute_maintenu_signale_dans_le_pdf(self):
         ecart = {"t": 5, "type": "ecart", "origine": "5 mg", "decision": "doute maintenu : la diapo dit autre chose"}
@@ -726,10 +782,18 @@ class Documents(AvecTexte):
         self.assertIn("sauf 1 doute(s) maintenu(s)", page)
         self.assertIn("Encadré Doute", page)
 
+    def test_ni_pdf_ni_livraison_sans_relecture_complete(self):
+        d = self.preparer("{{diapo 1}}\n\n5 mg, 2 fois.\n\n{{diapo 2}}", relecture_modele=None)
+        for refus in (lambda: pdf.page_html(d), lambda: livraison.livrer(d, self.tmp / "final")):
+            with self.assertRaises(SystemExit) as e:
+                muet(refus)
+            self.assertIn("relecture_modele", str(e.exception))
+        self.assertFalse((self.tmp / "final").exists())
+
     def test_notice_selon_le_cours(self):
-        d = self.preparer("{{diapo 1}}\n\n5 mg, 2 fois.\n\n{{diapo 2}}")
+        d = self.preparer("{{diapo 1}}\n\n5 mg, 2 fois.\n\n{{diapo 2}}", relecture_modele="aucune")
         page, _ = muet(pdf.page_html, d)
-        for present in ("Pas d'image de diapo", "Pas de relecture complète", "Aucun point", "Origine : <span"):
+        for present in ("Pas d'image de diapo", "Pas de relecture complète.", "Aucun point", "Origine : <span"):
             self.assertIn(present, page)
         self.assertNotIn("Dit à l'oral seulement", page)
 
@@ -808,7 +872,14 @@ class Ecoute(AvecTexte):
     """Page d'écoute humaine : ce que la personne écrit arrive au bon endroit, et rien d'autre ne change."""
 
     REDIGE = "## Traitement\n\n{{diapo 1}}\n\nOn donne 5 mg.\n\n## Suite\n\n{{diapo 2}}\n"
-    DOUTE = {"t": 30, "type": "doute", "sujet": "terme", "origine": "la suite", "sources": [{"titre": "HAS"}]}
+    DOUTE = {
+        "t": 30,
+        "type": "doute",
+        "sujet": "terme",
+        "origine": "la suite",
+        "recommandation": "Garder.",
+        "sources": [{"titre": "HAS"}],
+    }
 
     def setUp(self):
         super().setUp()
@@ -836,6 +907,7 @@ class Ecoute(AvecTexte):
         # Une diapo sans texte peut en recevoir.
         self.assertEqual((deux["parties"], [b["texte"] for b in deux["blocs"]]), (["Suite"], [""]))
         self.assertEqual([p["sources"] for p in deux["points"]], [[{"titre": "HAS"}]])
+        self.assertEqual([p["recommandation"] for p in deux["points"]], ["Garder."])
         self.assertEqual(deux["segments"], [[30, 39, "Attention à la suite."]])
 
     def test_reprise_reporte_textes_reponses_et_mention(self):
@@ -858,7 +930,8 @@ class Ecoute(AvecTexte):
         self.assertIn("On donne [-5-] {+50+} mg.", sortie)
         self.assertEqual([x["decision"] for x in self.cours().corrections()], ["confirmé"])
         mention = redaction.relecture_humaine(self.cours().infos)
-        self.assertRegex(mention, r"^Relecture humaine partielle par Camille Exemple, le .* : 1 partie sur 2$")
+        self.assertRegex(mention, "^Relecture humaine partielle du texte rédigé, par Camille Exemple, le ")
+        self.assertRegex(mention, " : 1 partie sur 2$")
         # Relancer ne refait rien.
         _, sortie = muet(ecoute.reprendre, self.cours(), None)
         self.assertIn("TEXTES MODIFIÉS : 0", sortie)
@@ -874,6 +947,27 @@ class Ecoute(AvecTexte):
         self.assertIn(bloc, ecoute.lire_etat(self.cours())["blocs"])
         # Sans diapo cochée, corriger ne suffit pas pour annoncer une relecture.
         self.assertIn("Mention dans les fichiers : Pas de relecture humaine", sortie)
+
+    def test_ni_pdf_ni_livraison_tant_que_l_ecoute_n_est_pas_reportee(self):
+        une, deux = ecoute.donnees(self.cours())["diapos"]
+        ecoute.enregistrer(self.cours(), {"point": deux["points"][0]["id"], "reponse": "confirmé"})
+        for refus in (lambda: pdf.page_html(self.d), lambda: livraison.livrer(self.d, self.tmp / "final")):
+            with self.assertRaises(SystemExit) as e:
+                muet(refus)
+            self.assertIn("reprendre", str(e.exception))
+        muet(ecoute.reprendre, self.cours(), None)
+        page, _ = muet(pdf.page_html, self.d)
+        # Répondre aux doutes n'est pas écouter le cours.
+        self.assertIn("Pas de relecture humaine", page)
+        livraison.livrer(self.d, self.tmp / "final")
+
+    def test_page_des_doutes_seulement(self):
+        self.assertFalse(ecoute.donnees(self.cours())["doutes"])
+        self.assertTrue(ecoute.donnees(self.cours(), True)["doutes"])
+        doutes.lever(self.cours(), {"1": "confirmé"})
+        with self.assertRaises(SystemExit) as e:
+            ecoute.ouvrir(self.cours(), False, True)
+        self.assertIn("aucun point", str(e.exception))
 
     def test_actions_refusees(self):
         for action in (

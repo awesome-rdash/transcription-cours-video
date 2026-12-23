@@ -5,26 +5,28 @@
     --ordinateur: #a5b3c0; --IA: #6cc0df; --humain: #f0ae4e; --toi: #3a2f19; }
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body { margin: 0; background: var(--fond); color: var(--texte); font: 16px/1.55 "Segoe UI", system-ui, sans-serif; }
-header, main, footer { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
-header { padding-top: 48px; }
-h1 { margin: 0; font-size: clamp(1.8rem, 5vw, 2.8rem); line-height: 1.15; text-wrap: balance; }
+header, main, footer { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+header { padding-top: 24px; }
+h1 { margin: 0; font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.15; text-wrap: balance; }
 h2 { margin: 0 0 6px; font-size: 1.6rem; color: var(--marque); }
 h3 { margin: 0 0 4px; font-size: 1.08rem; }
 p { margin: 0 0 8px; }
 a { color: var(--marque); }
-code, pre { font-family: Consolas, ui-monospace, monospace; font-size: .86em; overflow-wrap: anywhere; }
-pre { margin: 8px 0 0; padding: 12px; overflow-x: auto; background: var(--fond); border-radius: 6px; }
+code { font-family: Consolas, ui-monospace, monospace; font-size: .86em; overflow-wrap: anywhere; }
 section > h3 { margin-top: 24px; }
-section { padding: 40px 0 8px; scroll-margin-top: 36px; }
-.intro { max-width: 68ch; color: var(--doux); }
-header .intro { margin: 12px 0 24px; font-size: 1.12rem; }
-nav { position: sticky; top: 0; z-index: 1; background: var(--fond); border-bottom: 1px solid var(--trait); }
-nav div { display: flex; gap: 4px 20px; max-width: 1080px; margin: 0 auto; padding: 10px 20px; overflow-x: auto;
+section { padding: 24px 0 8px; }
+[hidden] { display: none !important; }
+.intro { max-width: 95ch; color: var(--doux); }
+header .intro { margin: 6px 0 16px; }
+nav { position: sticky; top: 0; z-index: 1; background: var(--fond); border-bottom: 2px solid var(--marque); }
+nav div { display: flex; gap: 4px; max-width: 1240px; margin: 0 auto; padding: 8px 20px 0; overflow-x: auto;
   scrollbar-width: none; }
-nav a { white-space: nowrap; text-decoration: none; }
+nav a { padding: 8px 16px; color: var(--doux); border: 1px solid var(--trait); border-bottom: 0;
+  border-radius: 8px 8px 0 0; white-space: nowrap; text-decoration: none; }
+nav a:hover { color: var(--marque); background: var(--carte); }
+nav a[aria-current] { color: var(--fond); background: var(--marque); border-color: var(--marque); font-weight: 600; }
+a:focus-visible { outline: 3px solid var(--humain); outline-offset: -3px; }
 .carte { padding: 16px 18px; background: var(--carte); border: 1px solid var(--trait); border-radius: 8px; }
 .grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 14px;
   margin: 16px 0; }
@@ -39,46 +41,36 @@ nav a { white-space: nowrap; text-decoration: none; }
 .roles b, .legende b { color: var(--c); }
 .legende { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 12px 0; }
 
-/* Chemin */
-.chemin { display: grid; grid-template-columns: 1.15fr 5fr 1.15fr 2fr; gap: 12px; margin: 20px 0; }
-.groupe { padding: 12px; border: 2px dashed var(--trait); border-radius: 10px; }
-.groupe > small { display: block; min-height: 3em; margin-bottom: 8px; line-height: 1.4; color: var(--doux); }
-.cases { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
-.case { display: flex; flex-direction: column; min-height: 118px; padding: 10px; color: inherit; background: var(--carte);
-  border: 1px solid var(--trait); border-radius: 8px; font-family: inherit; font-size: .9rem; line-height: 1.3; text-align: left; cursor: pointer; }
-.case:hover { border-color: var(--marque); }
-.case:focus { outline: 3px solid var(--marque); outline-offset: 1px; }
-.case b { font-size: 1.3rem; color: var(--marque); }
-.case .points { display: flex; gap: 5px; margin-top: auto; padding-top: 8px; }
-.case i { width: 11px; height: 11px; border-radius: 50%; background: var(--c); }
-@media (max-width: 960px) {
-  .chemin { grid-template-columns: 1fr; }
-  .groupe > small { min-height: 0; }
-  .cases { grid-auto-flow: row; }
-  .case { flex-direction: row; align-items: center; gap: 12px; min-height: 0; }
-  .case .points { margin: 0 0 0 auto; padding: 0; }
-}
-
-/* Détail des étapes */
-.etape { display: grid; grid-template-columns: 44px 1fr; margin: 0; }
-.etape > .n { position: relative; font-size: 1.5rem; font-weight: 700; color: var(--marque); }
-.etape:not(:last-child) > .n::after { content: ""; position: absolute; left: 7px; top: 42px; bottom: 4px;
-  border-left: 2px solid var(--trait); }
-.etape > .carte { position: relative; margin-bottom: 10px; padding-right: 110px; }
-.detail, .fermer { padding: 4px 12px; color: var(--marque); background: none; border: 1px solid; border-radius: 4px;
-  font: inherit; cursor: pointer; }
-.detail { position: absolute; top: 14px; right: 14px; }
-.panneau { inset: 0 0 0 auto; width: min(100%, max(46vw, 420px)); height: 100dvh; max-height: none; margin: 0;
-  padding: 16px 24px 32px; overflow-y: auto; color: var(--texte); background: var(--carte); border: 0;
-  border-left: 3px solid var(--marque); box-shadow: -6px 0 18px #0004; }
-.panneau h2 { margin: 4px 0 12px; }
-.panneau h3 { margin-top: 20px; }
-.panneau pre { white-space: pre-wrap; }
-.fermer { position: sticky; top: 0; float: right; background: var(--carte); }
+/* Étapes, de haut en bas, et fiche de l'étape choisie */
+.chemin > h3 { margin: 12px 0 5px; }
+.chemin > h3:first-child { margin-top: 0; }
+.chemin small { font-weight: normal; color: var(--doux); }
+.etape { display: grid; grid-template-columns: 34px 1fr; align-items: baseline; margin-bottom: 5px; padding: 5px 14px;
+  color: inherit; background: var(--carte); border: 1px solid var(--trait); border-radius: 8px; text-decoration: none; }
+.etape { scroll-margin: 62px 0 20px; }
+.etape:hover { border-color: var(--marque); }
+.etape[aria-current] { border-color: var(--marque); box-shadow: inset 5px 0 var(--marque); font-weight: 600; }
+.etape b { font-size: 1.25rem; color: var(--marque); }
+.etape small { grid-column: 2; display: flex; flex-wrap: wrap; gap: 0 14px; }
+.etape small span { color: var(--c); }
+.etape small span::before { content: "● "; }
+.fiche { margin-bottom: 14px; padding: 18px 24px; }
+.fiche h3 { margin-top: 22px; }
 .toi { margin: 14px 0 0; padding: 8px 12px; background: var(--toi); border-left: 4px solid var(--humain);
   border-radius: 4px; }
-@media (max-width: 720px) { .etape { grid-template-columns: 30px 1fr; } .etape > .carte { padding-right: 18px; }
-  .detail { position: static; margin-top: 10px; } }
+.script { margin-top: 10px; padding: 12px 14px; background: var(--fond); border-radius: 6px; font-size: .94rem; }
+.script h4 { margin: 0 0 4px; }
+.script p { margin: 0 0 10px; }
+.script p code { display: block; padding: 4px 8px; background: var(--carte); border: 1px solid var(--trait);
+  border-radius: 4px; }
+@media (min-width: 800px) {
+  /* Le dernier rang prend la hauteur en trop d'une longue fiche : la liste reste serrée. */
+  .chemin { display: grid; grid-template-columns: minmax(270px, 2fr) 5fr; column-gap: 24px;
+    grid-template-rows: repeat(var(--rangs), auto) 1fr; }
+  .chemin > h3, .etape { grid-column: 1; }
+  .fiche { position: sticky; top: 62px; grid-column: 2; grid-row: 1 / -1; align-self: start;
+    max-height: calc(100vh - 76px); overflow-y: auto; }
+}
 
 /* Exemple : le papier reste clair, comme le PDF */
 .papier { padding: 16px 18px; color: #1d2733; background: #fff; border: 1px solid var(--trait); border-radius: 8px; }
@@ -87,7 +79,8 @@ nav a { white-space: nowrap; text-decoration: none; }
 .encadre { position: relative; margin: 10px 0; padding: 9px 12px 9px 42px; border-left: 5px solid; border-radius: 4px; }
 .encadre .icone { position: absolute; left: 12px; top: 11px; width: 20px; height: 20px; }
 .attention { border-color: #c0392b; background: #fdecea; }
-.retenir { border-color: #0f5c7a; background: #e8f3f7; }
+.savoir { border-color: #0f5c7a; background: #e8f3f7; }
+.pas-savoir { border-color: #6b7884; background: #eef0f2; }
 .doute { border-color: #6b3fa0; background: #f3ecfa; }
 .diapo { margin: 0 0 12px; padding: 14px; color: #fff; background: #0f5c7a; border-radius: 4px; }
 .diapo b { display: block; font-size: 1.15rem; }

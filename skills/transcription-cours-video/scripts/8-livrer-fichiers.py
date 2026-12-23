@@ -1,7 +1,7 @@
-"""Copie les fichiers finaux, puis supprime l'audio et la vidéo si on ne les garde pas.
+"""Copie les fichiers finaux, puis supprime la vidéo si on ne la garde pas. L'audio est toujours gardé.
 
 8-livrer-fichiers.py livrer   <cours> <dossier final> [--pdf-seul]   texte rédigé, ses images et le PDF
-8-livrer-fichiers.py nettoyer <cours>                                supprime l'audio et la vidéo
+8-livrer-fichiers.py nettoyer <cours>                                supprime la vidéo
 """
 
 import argparse
@@ -9,7 +9,14 @@ import re
 import shutil
 from pathlib import Path
 
-from commun import ecrire_json, erreur, fiche_du_cours, lire_json
+from commun import (
+    ecrire_json,
+    erreur,
+    fiche_du_cours,
+    lire_json,
+    refuser_ecoute_en_attente,
+    refuser_sans_relecture,
+)
 
 
 def nom_pdf(infos):
@@ -52,8 +59,10 @@ def retirer_anciens_pdf(livres, nouveau):
 def livrer(dossier, final, pdf_seul=False):
     """Copie les fichiers finaux ; n'écrase que ce qui a été livré pour ce même cours."""
     dossier, final = Path(dossier).resolve(), Path(final).expanduser().resolve()
+    refuser_ecoute_en_attente(dossier / "travail")
     fiche = fiche_du_cours(dossier)
     infos = lire_json(fiche)
+    refuser_sans_relecture(infos)
     cible = final / (nom_pdf(infos) if pdf_seul else dossier.name)
     copies = copies_a_faire(dossier, infos, cible, pdf_seul)
     if manquants := [f.name for f in copies if not f.exists()]:
@@ -82,9 +91,9 @@ def livrer(dossier, final, pdf_seul=False):
 
 
 def nettoyer(dossier):
-    """Ne touche qu'aux médias que le skill a lui-même mis dans travail/."""
+    """Ne touche qu'aux vidéos que le skill a lui-même mises dans travail/."""
     travail = Path(dossier) / "travail"
-    retires = [f for motif in ("audio.*", "video.*", "video-*.*") for f in travail.glob(motif)]
+    retires = [f for motif in ("video.*", "video-*.*") for f in travail.glob(motif)]
     for f in retires:
         f.unlink()
     return [f.name for f in retires]

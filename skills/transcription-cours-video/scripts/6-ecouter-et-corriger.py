@@ -1,7 +1,9 @@
-"""Écoute humaine, facultative : la personne écoute le cours et corrige le texte rédigé dans une page.
+"""Relecture humaine, dans une page : la personne tranche les doutes, ou écoute tout le cours et corrige le texte.
 
-    6-ecouter-et-corriger.py ouvrir    <cours> [--navigateur]   sert la page, s'arrête quand elle clique « J'ai fini »
-    6-ecouter-et-corriger.py reprendre <cours> [--par "Nom"]    reporte ses corrections et ses réponses
+    6-ecouter-et-corriger.py ouvrir    <cours> [--doutes] [--navigateur]   sert la page jusqu'à « J'ai fini »
+    6-ecouter-et-corriger.py reprendre <cours> [--par "Nom"]               reporte ses corrections et ses réponses
+
+--doutes : montre seulement les diapos qui ont un point à trancher.
 
 La page ne sort pas de la machine. Tout est enregistré au fur et à mesure dans travail/ecoute.json :
 relancer « ouvrir » reprend où la personne s'était arrêtée.
@@ -136,7 +138,7 @@ def blocs_par_diapo(c, etat):
     return rangement
 
 
-def donnees(c):
+def donnees(c, doutes=False):
     etat, points = lire_etat(c), a_lever(c)
     rangement, diapos = blocs_par_diapo(c, etat), []
     for i, (d, segments) in enumerate(c.parties):
@@ -154,7 +156,10 @@ def donnees(c):
                 "ecoutee": d["n"] in etat["ecoutees"],
                 "points": [
                     {
-                        **{k: x.get(k) or "" for k in ("t", "type", "sujet", "origine", "justification")},
+                        **{
+                            k: x.get(k) or ""
+                            for k in ("t", "type", "sujet", "origine", "justification", "recommandation")
+                        },
                         "sources": x.get("sources") or [],
                         "id": numero(x),
                         "reponse": etat["reponses"].get(numero(x), ""),
@@ -165,7 +170,7 @@ def donnees(c):
                 "segments": [[s["debut"], s["fin"], s["texte"]] for s in segments],
             }
         )
-    return {"titre": c.infos.get("titre"), "position": etat["position"], "diapos": diapos}
+    return {"titre": c.infos.get("titre"), "doutes": doutes, "position": etat["position"], "diapos": diapos}
 
 
 # Serveur local
@@ -239,7 +244,7 @@ class Page(BaseHTTPRequestHandler):
                 self.repondre(200, (SKILL / "assets" / nom).read_bytes(), f"{genre}; charset=utf-8")
             elif chemin == "/donnees":
                 with self.server.verrou:
-                    self.repondre(200, donnees(Cours(c.dossier)))
+                    self.repondre(200, donnees(Cours(c.dossier), self.server.doutes))
             elif chemin == "/audio":
                 self.envoyer_audio()
             elif chemin[1:] in {d.get("image") for d in c.diapos} and (c.dossier / chemin[1:]).is_file():
@@ -276,21 +281,23 @@ def audio_du_cours(c):
     erreur("pas d'audio dans travail/ : le récupérer avec 1-recuperer-video.py audio, puis relancer.")
 
 
-def creer_serveur(c):
+def creer_serveur(c, doutes=False):
     """Sur cette machine seulement, sur un port libre."""
     audio = audio_du_cours(c)
     serveur = ThreadingHTTPServer(("127.0.0.1", 0), Page)
     serveur.daemon_threads = True
-    serveur.cours, serveur.audio, serveur.verrou = c, audio, threading.Lock()
+    serveur.cours, serveur.audio, serveur.doutes, serveur.verrou = c, audio, doutes, threading.Lock()
     return serveur
 
 
-def ouvrir(c, navigateur):
+def ouvrir(c, navigateur, doutes=False):
     manquants = [f.name for f in c.morceaux("redige.md") if not f.exists()]
     if manquants or not c.lots:
         erreur(f"texte pas encore rédigé : {', '.join(manquants) or 'aucun lot'}.")
+    if doutes and not a_lever(c):
+        erreur("aucun point à trancher : rien à ouvrir.")
     donnees(c)  # une erreur doit sortir ici, pas dans la page
-    serveur = creer_serveur(c)
+    serveur = creer_serveur(c, doutes)
     enregistrer(c, {"fini": False})
     adresse = f"http://127.0.0.1:{serveur.server_port}/"
     print(f"Page d'écoute : {adresse}", flush=True)
@@ -300,7 +307,7 @@ def ouvrir(c, navigateur):
     serveur.server_close()
     etat = lire_etat(c)
     print(
-        f"Écoute terminée : {len(etat['ecoutees'])} diapo(s) écoutée(s) sur {len(c.diapos)}, "
+        f"Page fermée : {len(etat['ecoutees'])} diapo(s) écoutée(s) sur {len(c.diapos)}, "
         f"{len(etat['blocs'])} texte(s) modifié(s), {len(etat['reponses'])} réponse(s). Lancer « reprendre »."
     )
 
@@ -380,7 +387,7 @@ def reprendre(c, par):
     for titre, liste in (("TEXTES MODIFIÉS", reportes), ("CONFLITS, PAS REPORTÉS", conflits)):
         print(f"{titre} : {len(liste)}")
         for x in liste:
-            print(f"\n[{hms(x['t'])}] diapo {x['diapo']}, lot {x['bloc'].split(':')[0]}")
+            print(f"\n[{hms(x['t'])}] diapo {x['diapo']}, bloc {x['bloc']}")
             print(montrer(x["avant"], x["texte"]))
         print()
     print(f"RÉPONSES NOTÉES : {len(notes)}")
@@ -391,20 +398,22 @@ def reprendre(c, par):
     if etat["ecoutees"] and not par:
         print("Nom inconnu : le demander, puis relancer avec --par.")
     if conflits:
-        print("Conflit : le texte a changé pendant l'écoute. Reporter à la main, avec son accord.")
+        print("Conflit : le texte a changé pendant l'écoute. Reporter à la main, avec son accord,")
+        print("puis retirer ce bloc de « blocs » dans travail/ecoute.json : il bloque le PDF et la livraison.")
 
 
 def main():
     analyseur = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     analyseur.add_argument("action", choices=["ouvrir", "reprendre"])
     analyseur.add_argument("dossier")
+    analyseur.add_argument("--doutes", action="store_true", help="seulement les points à trancher")
     analyseur.add_argument("--navigateur", action="store_true", help="ouvrir dans le navigateur habituel")
     analyseur.add_argument("--par", help="nom de la personne qui a écouté")
     args = analyseur.parse_args()
 
     c = Cours(args.dossier)
     if args.action == "ouvrir":
-        ouvrir(c, args.navigateur)
+        ouvrir(c, args.navigateur, args.doutes)
     else:
         reprendre(c, args.par)
 

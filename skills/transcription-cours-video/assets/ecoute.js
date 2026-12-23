@@ -8,6 +8,7 @@ let active = null; // diapo qu'on entend
 let passage = null; // passage de la transcription qu'on entend
 let blancs = []; // moments où rien n'est transcrit
 const BLANC = 10; // secondes
+let seulsDoutes = false; // ouvrir --doutes : seulement les diapos qui ont un point à trancher
 let partie = ""; // dernier grand titre affiché : deux lots de suite peuvent porter le même
 
 // Petits outils
@@ -124,9 +125,35 @@ function quitter(d) {
   if (d.entendu.size && entendues >= 0.8 * parole.length) cocher(d, true);
 }
 
+// Points à trancher : un repère sur la barre, annoncé 5 s d'avance (secondes réelles, quelle que soit la vitesse).
+let reperes = []; // points, dans l'ordre de l'audio
+
+function montrerReperes() {
+  reperes = diapos.flatMap((d) => d.points).sort((a, b) => a.t - b.t);
+  for (const p of reperes) {
+    const nom = `${p.type === "doute" ? "Doute" : "Écart"} à ${hms(p.t)}`;
+    p.repere = el("button", { type: "button", title: nom, className: p.reponse ? "repondu" : "" });
+    p.repere.setAttribute("aria-label", nom);
+    p.repere.style.left = (100 * p.t) / audio.duration + "%";
+    p.repere.onclick = () => ecouter(Math.max(p.t - 6, 0));
+    $("doutes").append(p.repere);
+  }
+}
+
+function compter() {
+  const t = audio.currentTime;
+  const vitesse = audio.playbackRate;
+  const p = reperes.find((x) => !x.reponse && x.t - t <= 5 * vitesse && t - x.t < 3);
+  $("rebours").hidden = !p;
+  if (!p) return;
+  $("rebours").textContent = t < p.t ? Math.ceil((p.t - t) / vitesse) : p.type === "doute" ? "Doute" : "Écart";
+  $("rebours").style.left = `calc(8px + (100% - 16px) * ${p.t / audio.duration})`;
+}
+
 function suivre() {
   const t = audio.currentTime;
   noterEntendu(t);
+  compter();
   $("heure").textContent = hms(t);
   $("position").value = t;
   const blanc = blancs.find((x) => x.debut <= t && t < x.fin);
@@ -142,7 +169,7 @@ function suivre() {
     d.lien.classList.add("actif");
     if (!audio.paused && $("suivre").checked && !enEdition()) d.carte?.scrollIntoView({ block: "start" });
     // scrollIntoView déplacerait aussi la page : la liste défile seule.
-    $("diapos").scrollTop = d.lien.offsetTop - $("diapos").clientHeight / 3;
+    if (!d.lien.hidden) $("diapos").scrollTop = d.lien.offsetTop - $("diapos").clientHeight / 3;
   }
   const p = d?.passages?.findLast((x) => x.debut <= t && t < x.fin + 1) || null;
   if (p !== passage) {
@@ -162,7 +189,8 @@ audio.onplay = audio.onpause = () => {
 };
 audio.onerror = () => dire("Audio illisible ici : demande à Claude d'ouvrir ton navigateur habituel", true);
 
-const noterPosition = () => envoyer("position", { position: audio.currentTime });
+// Aller d'un doute à l'autre ne doit pas déplacer le repère d'une écoute complète.
+const noterPosition = () => seulsDoutes || envoyer("position", { position: audio.currentTime });
 setInterval(() => audio.paused || noterPosition(), 15000);
 
 $("lire").onclick = basculer;
@@ -205,7 +233,7 @@ function montrerBlancs() {
     zone.onclick = () => ecouter(b.debut);
     $("blancs").append(zone);
     const avant = b.debut === 0;
-    if (!avant && b.fin < audio.duration) continue;
+    if (seulsDoutes || (!avant && b.fin < audio.duration)) continue;
     b.lien = el("a", { href: "#", className: "blanc", title: "Rien de transcrit. Cliquer pour écouter." });
     b.lien.append(`${avant ? "Avant" : "Après"} le cours : ${texte.toLowerCase()}`);
     b.lien.onclick = (e) => {
@@ -328,6 +356,27 @@ const COURT = {
   ecart: ["Garder l'oral", "Suivre la diapo", "Impossible à savoir"],
 };
 
+// Les adresses écrites dans un texte deviennent des liens.
+const lier = (url, nom) => el("a", { href: url, target: "_blank", rel: "noreferrer" }, nom);
+const avecLiens = (texte) =>
+  texte.split(/(https?:\/\/[^\s<>«»"]*[^\s<>«»".,;:)\]])/).map((x, i) => (i % 2 ? lier(x, x) : x));
+
+const ICONES = [[/^relecture/i, "🎧"], [/^(ressource|document)/i, "📄"], [/^coll[eè]ge|^référentiel/i, "📘"],
+  [/^diapo/i, "🖼️"], [/coll[eè]ge|référentiel/i, "📘"], [/diapo/i, "🖼️"]];
+
+// Une ligne par élément. Une justification d'un seul bloc est coupée aux phrases, sauf la relecture citée.
+function raisons(justification) {
+  let lignes = justification.split("\n");
+  if (lignes.length === 1) {
+    const [avant, ...relecture] = justification.split(/(?=Relecture automatique)/);
+    lignes = [...avant.split(/(?<=\.)\s+(?=[A-ZÀ-Ü])/), ...relecture];
+  }
+  return lignes.filter((x) => x.trim()).map((ligne) => {
+    const icone = ICONES.find(([motif]) => motif.test(ligne.trim()))?.[1] || "•";
+    return el("li", {}, el("span", { ariaHidden: "true" }, icone), el("span", {}, ...avecLiens(ligne.trim())));
+  });
+}
+
 function creerPoint(point, diapo) {
   const champ = el("input", { type: "text", value: point.reponse, placeholder: "Ou écris ce que tu entends" });
   champ.setAttribute("aria-label", "Ta réponse");
@@ -357,15 +406,19 @@ function creerPoint(point, diapo) {
   const nature = point.type === "doute" ? "Doute" : "Écart avec la diapo ou un document";
   const sources = point.sources.map((s) => {
     const page = s.page ? `, ${s.page}` : "";
-    const lien = /^https?:\/\//.test(s.lien || "");
-    const nom = lien ? el("a", { href: s.lien, target: "_blank", rel: "noreferrer" }, s.titre) : s.titre;
-    return el("span", {}, nom, page + ". ");
+    const nom = /^https?:\/\//.test(s.lien || "") ? [lier(s.lien, s.titre)] : avecLiens(s.titre);
+    return el("li", {}, el("span", { ariaHidden: "true" }, "📚"), el("span", {}, ...nom, page));
   });
   carte.append(
     el("p", { className: "nature" }, nature, ecoute),
-    el("p", {}, "Entendu : « ", el("b", {}, point.origine), " »"),
-    ...(point.justification ? [el("p", {}, point.justification)] : []),
-    ...(sources.length ? [el("p", { className: "sources" }, "Sources : ", ...sources)] : []),
+    el("p", {}, "👂 Je crois avoir entendu : « ", el("b", {}, point.origine), " »"),
+    ...(point.justification
+      ? [el("p", { className: "titre" }, "Pourquoi ça coince"), el("ul", {}, ...raisons(point.justification))]
+      : []),
+    ...(point.recommandation
+      ? [el("p", { className: "recommandation" }, "💡 ", el("b", {}, "Recommandation : "), ...avecLiens(point.recommandation))]
+      : []),
+    ...(sources.length ? [el("p", { className: "titre" }, "Sources"), el("ul", { className: "sources" }, ...sources)] : []),
     el("div", { className: "choix" }, ...boutons),
     champ,
   );
@@ -375,19 +428,24 @@ function creerPoint(point, diapo) {
 
 // Une diapo
 
+const faite = (d) => (seulsDoutes ? d.points.every((p) => p.reponse) : d.ecoutee);
+
 function marquer(d) {
   const ouverts = d.points.filter((p) => !p.reponse).length;
   const signes = d.lien.querySelector(".signes");
   signes.replaceChildren(
     ouverts ? el("span", { className: "ouvert", title: `${ouverts} point(s) à trancher` }, "⚠\ufe0e ") : "",
-    d.ecoutee ? el("span", { className: "fait", title: "Écoutée" }, "✓") : "",
+    faite(d) ? el("span", { className: "fait", title: seulsDoutes ? "Tout est répondu" : "Écoutée" }, "✓") : "",
   );
   d.coche.checked = d.ecoutee;
+  for (const p of d.points) p.repere?.classList.toggle("repondu", Boolean(p.reponse));
+  compter();
   for (const e of [d.lien, d.carte]) {
     e.classList.remove("vert", "orange", "rouge");
-    e.classList.add(d.ecoutee ? "vert" : ouverts ? "rouge" : "orange");
+    e.classList.add(faite(d) ? "vert" : ouverts ? "rouge" : "orange");
   }
-  $("barre").style.width = (100 * diapos.filter((x) => x.ecoutee).length) / diapos.length + "%";
+  const aFaire = diapos.filter((x) => !x.lien.hidden);
+  $("barre").style.width = (100 * aFaire.filter(faite).length) / aFaire.length + "%";
 }
 
 function cocher(d, ecoutee) {
@@ -439,7 +497,7 @@ function creerDiapo(d, i) {
       el("div", {}, ...d.blocs.map(creerBloc), ...d.points.map((p) => creerPoint(p, d))),
     ),
     d.passages.length ? brut : null,
-    el("div", { className: "bas" }, el("label", {}, d.coche, " Écoutée"), i + 1 < diapos.length ? suivante : null),
+    el("div", { className: "bas", hidden: seulsDoutes }, el("label", {}, d.coche, " Écoutée"), i + 1 < diapos.length ? suivante : null),
   );
   d.lien = el(
     "a",
@@ -448,7 +506,8 @@ function creerDiapo(d, i) {
     el("span", {}, d.titre),
     el("span", { className: "signes" }),
   );
-  const nouvelles = d.parties.filter((t) => t !== partie && (partie = t));
+  d.carte.hidden = d.lien.hidden = seulsDoutes && !d.points.length;
+  const nouvelles = seulsDoutes ? [] : d.parties.filter((t) => t !== partie && (partie = t));
   const titres = nouvelles.map((t, j) => el("h2", { className: "partie", id: `p${d.n}-${j}` }, t));
   d.liens = [...titres.map((h) => el("a", { href: "#" + h.id, className: "titre" }, h.textContent)), d.lien];
   for (const lien of d.liens) lien.onclick = fermerListe;
@@ -467,12 +526,14 @@ $("loupe").onclick = () => $("loupe").close();
 
 $("finir").onclick = () => {
   const ecoutees = diapos.filter((d) => d.ecoutee).length;
-  const ouverts = diapos.flatMap((d) => d.points).filter((p) => !p.reponse).length;
+  const points = diapos.flatMap((d) => d.points);
+  const ouverts = points.filter((p) => !p.reponse).length;
   const reste = ouverts ? ` Il reste ${ouverts} point${ouverts > 1 ? "s" : ""} sans réponse.` : "";
   const partielle = ecoutees < diapos.length ? " La relecture sera indiquée comme partielle." : "";
   const aucune = " Sans diapo cochée, les fichiers indiqueront « Pas de relecture humaine ».";
   $("resume").textContent = `${ecoutees} diapo${ecoutees > 1 ? "s" : ""} écoutée${ecoutees > 1 ? "s" : ""} sur ${diapos.length}.`;
   $("resume").textContent += (ecoutees ? partielle : aucune) + reste;
+  if (seulsDoutes) $("resume").textContent = `Points avec une réponse : ${points.length - ouverts} sur ${points.length}.`;
   $("bilan").showModal();
 };
 $("continuer").onclick = () => $("bilan").close();
@@ -493,7 +554,10 @@ async function demarrer() {
   const reponse = await fetch("donnees");
   const recu = await reponse.json();
   diapos = recu.diapos;
-  document.title = "Écoute : " + recu.titre;
+  seulsDoutes = recu.doutes;
+  document.body.classList.toggle("doutes", seulsDoutes);
+  if (seulsDoutes) $("suivre").checked = $("auto").checked = false;
+  document.title = (seulsDoutes ? "Doutes : " : "Écoute : ") + recu.titre;
   $("titre").textContent = recu.titre;
   $("cours").append(...diapos.flatMap(creerDiapo));
   $("diapos").append(...diapos.flatMap((d) => d.liens));
@@ -502,9 +566,12 @@ async function demarrer() {
     $("duree").textContent = hms(audio.duration);
     $("position").max = Math.floor(audio.duration);
     montrerBlancs();
-    audio.currentTime = recu.position || diapos[0].ecoute;
+    montrerReperes();
+    const points = diapos.flatMap((d) => d.points);
+    const premier = seulsDoutes && (points.find((p) => !p.reponse) || points[0]);
+    audio.currentTime = premier ? Math.max(premier.t - 3, 0) : recu.position || diapos[0].ecoute;
     suivre();
-    if (recu.position) active.carte?.scrollIntoView({ block: "start" });
+    if (recu.position && !seulsDoutes) active.carte?.scrollIntoView({ block: "start" });
   };
   if (audio.readyState) caler();
   else audio.onloadedmetadata = caler;

@@ -7,6 +7,7 @@ de leur docstring. Le reste s'écrit ici. Un test vérifie que index.html est à
 """
 
 import ast
+import re
 import sys
 from pathlib import Path
 
@@ -33,15 +34,17 @@ PREPARER = (
     {
         "ordinateur": "liste les vidéos : ✅ faite, 🟠 commencée, 🔴 pas encore faite.",
         "IA": "regarde la source et pose toutes ses questions en un seul message.",
-        "humain": "répond une fois : vidéos, droits, support, dossiers, PDF, modèle, sources externes.",
+        "humain": "répond une fois : vidéos, droits, support, dossiers, PDF, modèle, sources externes, écoute.",
     },
+    "0-installer-environnement.py, 0-suivre-cours.py",
 )
 LIVRER = (
     "Livrer",
     {
-        "ordinateur": "copie les fichiers finaux sous un nom lisible, et supprime l'audio et la vidéo si demandé.",
+        "ordinateur": "copie les fichiers finaux sous un nom lisible, et supprime la vidéo si demandé.",
         "IA": "fait le bilan : corrections, décisions, doutes maintenus, ce qui manque.",
     },
+    "8-livrer-fichiers.py",
 )
 # Par étape, de 0 à 8 : (ton intervention, ce qui est produit, ce qui protège le contenu).
 DETAILS = [
@@ -73,14 +76,15 @@ DETAILS = [
     (
         "",
         ["texte-redige.md", "resume.md", "corrections.md"],
-        "La relecture est faite par Opus, dans un agent qui n'a pas rédigé.",
+        "La relecture est faite par Opus, dans un agent qui n'a pas rédigé. Aucun doute n'est tranché ici.",
     ),
     (
-        "Tu tranches chaque point, ou tu réponds « impossible à savoir ». Obligatoire seulement pour un PDF. "
-        "Tu peux aussi écouter tout le cours et corriger le texte dans une page.",
+        "Dans une page, tu écoutes chaque passage douteux et tu cliques ta réponse, ou « impossible à savoir ». "
+        "Obligatoire seulement pour un PDF. Tu peux aussi y écouter tout le cours et corriger le texte.",
         ["corrections.md, avec tes décisions", "travail/ecoute.json"],
-        "Sans écoute, les fichiers disent « Pas de relecture humaine ». "
-        "Claude peut proposer une lecture. Il ne décide jamais à ta place.",
+        "Claude peut conseiller une réponse, mais ne décide jamais à ta place. "
+        "Pas de PDF tant que tes corrections ne sont pas reportées. "
+        "Sans écoute du cours, les fichiers disent « Pas de relecture humaine ».",
     ),
     (
         "Tu tapes le mot de passe dans une fenêtre, si tu veux un PDF protégé.",
@@ -97,7 +101,7 @@ DETAILS = [
 GROUPES = [
     ("Avant", "tu réponds une fois", [0]),
     ("Le travail", "tourne presque seul", [1, 2, 3, 4, 5]),
-    ("Doutes", "c'est toi qui décides", [6]),
+    ("Ta relecture", "c'est toi qui décides", [6]),
     ("À la fin", "tu reçois les fichiers", [7, 8]),
 ]
 # Exemple inventé, dans la forme demandée par references/redaction.md.
@@ -106,7 +110,7 @@ REDIGE = [
     "le plus souvent due à un médicament.",
     "🗣 <strong>Attention</strong> : on arrête <strong>tout de suite</strong> le médicament suspect, "
     "sans attendre l'avis du dermatologue.",
-    "🗣 <strong>À retenir</strong> : une fièvre avec des bulles sous traitement, c'est une urgence.",
+    "🗣 <strong>À savoir</strong> : une fièvre avec des bulles sous traitement est une urgence.",
 ]
 RESUME = "❗ Arrêter <strong>tout de suite</strong> le médicament suspect."
 # (ce qui se passe, exemple, ce que fait Claude, qui tranche)
@@ -139,27 +143,27 @@ CAS = [
 # (titre, texte, facultatif)
 LECTURES = [
     ("Première lecture", "Toute la vidéo, avec le modèle choisi.", False),
+    ("Sources externes", "Si tu les as activées : collèges d'enseignants, HAS, tes propres références.", True),
     ("Deuxième lecture", "30 secondes autour du point : un autre découpage change souvent le résultat.", False),
-    ("Troisième lecture", "Avec <code>large-v3</code>, s'il est installé et que ta machine le supporte.", True),
-    ("Sources externes", "Collèges d'enseignants, HAS, tes propres références. Si tu les as activées.", True),
-    ("Écoute humaine", "Tu écoutes le cours dans une page et tu corriges le texte. Si tu l'as choisi.", True),
-    ("Ta décision", "Tu réécoutes, tu cherches, tu réponds.", False),
+    ("Ta décision", "Dans une page, tu réécoutes le passage et tu cliques ta réponse.", False),
 ]
 CHOIX = [
     (
         "Modèle de transcription",
         "<code>large-v3-turbo</code> : plus rapide, avec un risque d'erreurs.",
-        "<code>large-v3</code> : en principe le plus fiable, bien plus lent, demande une carte graphique.",
+        "<code>large-v3</code> : meilleur sur certains termes, mais saute parfois des passages ou en invente ; "
+        "bien plus lent, demande une carte graphique.",
     ),
     (
         "Sources externes",
         "Non : les doutes te sont présentés avec l'oral, la diapo et tes documents.",
-        "Oui : ils sont aussi cherchés dans des sources fiables, listées en page 2 du PDF.",
+        "Oui : les doutes et les termes techniques absents des diapos sont aussi cherchés dans des sources fiables, "
+        "listées en page 2 du PDF.",
     ),
     (
         "Écoute humaine",
-        "Non : les fichiers disent « Pas de relecture humaine ».",
-        "Oui : tu écoutes le cours et tu corriges le texte dans une page. Prévois au moins la durée du cours.",
+        "Non : tu réponds aux doutes seulement, et les fichiers disent « Pas de relecture humaine ».",
+        "Oui : dans la même page, tu écoutes tout et tu corriges le texte. Prévois au moins la durée du cours.",
     ),
     (
         "Support projeté",
@@ -183,7 +187,11 @@ PARTIES_PDF = [
     ("Notice", "comment le document a été fait"),
 ]
 CIRCULATION = [
-    ("Reste sur ta machine", "local", "L'audio, la vidéo, la reconnaissance vocale, le mot de passe du PDF."),
+    (
+        "Reste sur ta machine",
+        "local",
+        "L'audio, la vidéo, la reconnaissance vocale, la page d'écoute, le mot de passe du PDF.",
+    ),
     ("Envoyé à Anthropic", "claude", "Le texte transcrit, les images des diapos et tes documents, que Claude lit."),
     (
         "Envoyé à un moteur de recherche",
@@ -198,55 +206,57 @@ ARBRE = [
     ("corrections.md", "corrections, doutes, écarts, décisions", False),
     ("transcription-brute.md", "sortie de la reconnaissance vocale, jamais modifiée", False),
     ("images/", "une image par diapo", True),
-    ("travail/", "données de reprise, audio et vidéo", False),
+    ("travail/", "données de reprise, audio (toujours gardé) et vidéo", False),
 ]
 
 
+def usage(nom):
+    """Docstring d'un script. Une ligne de commande : l'appel, puis son explication en dessous."""
+    script = SKILL / "scripts" / nom
+    blocs = []  # [appel ou None, texte]
+    for ligne in ast.get_docstring(ast.parse(script.read_text(encoding="utf-8"))).splitlines():
+        nue = ligne.strip()
+        if re.match(r"(python )?\d-[\w-]+\.py ", nue):
+            # L'explication suit le dernier grand espace, sauf s'il aligne des arguments : <cours>, [--option].
+            m = re.match(r"(.*\S) {2,}([^\s<\[].*)", nue)
+            blocs.append([re.sub(" +", " ", m[1] if m else nue), m[2] if m else ""])
+        elif not nue or nue.startswith("--") or (blocs and blocs[-1][0] and not ligne.startswith(" " * 20)):
+            blocs.append([None, nue])
+        elif blocs:
+            blocs[-1][1] += f" {nue}"
+        else:
+            blocs.append([None, nue])
+    lignes = "".join(
+        f"<p>{f'<code>{escape(appel)}</code>' if appel else ''}{escape(texte.strip())}</p>"
+        for appel, texte in blocs
+        if appel or texte
+    )
+    return f'<div class="script"><h4>{nom}</h4>{lignes}</div>'
+
+
 def etapes():
-    """Étapes 0 à 8 : [(titre, rôles)]. Celles de la notice portent déjà le bon numéro."""
-    return [PREPARER, *((titre, roles) for titre, roles, _ in ETAPES), LIVRER]
-
-
-def usage(script):
-    return ast.get_docstring(ast.parse(script.read_text(encoding="utf-8")))
-
-
-def chemin():
-    toutes, groupes = etapes(), []
+    """Le chemin de haut en bas. Chaque fiche suit son étape : à côté sur grand écran, dessous sur un petit."""
+    toutes, blocs = [PREPARER, *ETAPES, LIVRER], []
     for titre, sous_titre, numeros in GROUPES:
-        cases = []
-        for n in numeros:
-            nom, roles = toutes[n]
-            # La notice ne dit pas au lecteur du PDF qu'il a fallu un feu vert ou un mot de passe.
-            acteurs = [*roles, *(["humain"] if DETAILS[n][0] and "humain" not in roles else [])]
-            points = "".join(f'<i class="{qui}" title="{qui}"></i>' for qui in acteurs)
-            cases.append(
-                f'<button class="case" popovertarget="etape-{n}"><b>{n}</b><span>{nom}</span>'
-                f'<span class="points">{points}</span></button>'
-            )
-        groupes.append(
-            f'<div class="groupe"><h3>{titre}</h3><small>{sous_titre}</small>'
-            f'<div class="cases">{"".join(cases)}</div></div>'
-        )
-    return f'<div class="chemin">{"".join(groupes)}</div>'
+        blocs.append(f"<h3>{titre} <small>{sous_titre}</small></h3>")
+        blocs += [etape(n, *toutes[n]) for n in numeros]
+    rangs = len(GROUPES) + len(toutes)
+    return f'<div class="chemin" style="--rangs: {rangs}">{"".join(blocs)}</div>'
 
 
-def etape(n, titre, roles):
-    """Une ligne toujours visible, comme dans la notice, et sa fiche dans un panneau latéral."""
+def etape(n, titre, roles, scripts):
     toi, produit, garde = DETAILS[n]
-    scripts = sorted((SKILL / "scripts").glob(f"{n}-*.py"))
+    # La notice ne dit pas au lecteur du PDF qu'il a fallu un feu vert ou un mot de passe.
+    acteurs = [*roles, *(["humain"] if toi and "humain" not in roles else [])]
+    qui = "".join(f'<span class="{a}">{"toi" if a == "humain" else a}</span>' for a in acteurs)
     fichiers = "<br>".join(f"<code>{escape(p)}</code>" for p in produit)
-    aides = "".join(f"<pre><b>{s.name}</b>\n{escape(usage(s))}</pre>" for s in scripts)
-    qui = f'<div class="roles">{qui_fait_quoi(roles)}</div>'
-    return f"""<div class="etape"><div class="n">{n}</div><div class="carte"><h3>{titre}</h3>{qui}
-<button class="detail" popovertarget="etape-{n}" aria-label="Détail : {titre}">Détail</button></div>
-<aside class="panneau" id="etape-{n}" popover aria-label="{titre}">
-<button class="fermer" popovertarget="etape-{n}" popovertargetaction="hide">Fermer ✕</button>
-<h2>{n}. {titre}</h2>{qui}
+    return f"""<a class="etape" href="#etape-{n}"><b>{n}</b><span>{titre}</span><small>{qui}</small></a>
+<div class="fiche carte" id="voir-etape-{n}"{" hidden" if n else ""}><h2>{n}. {titre}</h2>
+<div class="roles">{qui_fait_quoi(roles)}</div>
 {f'<p class="toi"><b>Toi :</b> {toi}</p>' if toi else ""}
 <h3>Ce qui est produit</h3><p>{fichiers}</p>
 <h3>Ce qui protège le contenu</h3><p>{garde}</p>
-<h3>Scripts de l'étape</h3>{aides}</aside></div>"""
+<h3>Scripts de l'étape</h3>{"".join(usage(nom) for nom in scripts.split(", "))}</div>"""
 
 
 def exemple():
@@ -283,32 +293,32 @@ def doutes():
         "Le cours ne permet pas de trancher.</p>"
     )
     return f"""{tableau(["Ce qui se passe", "Exemple", "Ce que fait Claude", "Qui tranche"], cas)}
-<h3>Jusqu'à six passages avant la réponse</h3><ol class="lectures">{lectures}</ol>
+<h3>Ce qui précède ta réponse</h3><ol class="lectures">{lectures}</ol>
+<p>Un passage reste incompréhensible ? Demande une lecture de plus, avec <code>large-v3</code>.</p>
 <p>Le doute reste ? Tu peux le garder. Le PDF le montre alors dans un encadré :</p>
 <div class="papier">{encadre}</div>"""
 
 
 def page():
     credits = lire_json(SKILL / "credits.json")
-    style = PAGE.with_name("style.css").read_text(encoding="utf-8")
+    style, script = (PAGE.with_name(nom).read_text(encoding="utf-8") for nom in ("style.css", "page.js"))
     sections = [
         (
             "etapes",
-            "Les étapes",
-            "Le chemin d'une vidéo, du lien au document. Clique sur une étape : son détail s'ouvre sur le côté.",
+            "Étapes",
+            "Le chemin d'une vidéo, du lien au document. Clique sur une étape pour lire son détail.",
             '<div class="legende"><span class="ordinateur"><b>ordinateur</b> : un script, sur ta machine</span>'
             '<span class="IA"><b>IA</b> : Claude lit, corrige, rédige</span>'
-            '<span class="humain"><b>humain</b> : toi</span></div>'
-            + chemin()
-            + "".join(etape(n, *e) for n, e in enumerate(etapes())),
+            '<span class="humain"><b>humain</b> : toi</span></div>' + etapes(),
         ),
         (
             "exemple",
-            "Un passage, du son au document",
+            "Exemple",
+            "Un passage, du son au document. "
             "Deux règles priment : ne rien perdre de ce que dit l'intervenant, ne rien ajouter. Exemple inventé.",
             exemple(),
         ),
-        ("doutes", "Quand quelque chose cloche", "Une dose devinée est pire qu'une dose marquée douteuse.", doutes()),
+        ("doutes", "Doutes", "Une dose devinée est pire qu'une dose marquée douteuse.", doutes()),
         (
             "choix",
             "Tes choix",
@@ -326,15 +336,15 @@ def page():
         ),
         (
             "donnees",
-            "Ce qui sort de ta machine",
-            "À vérifier avec l'accord de l'intervenant avant de commencer.",
+            "Confidentialité",
+            "Ce qui sort de ta machine, à vérifier avec l'accord de l'intervenant avant de commencer.",
             '<div class="grille">'
             + "".join(f'<div class="carte {c}"><h3>{t}</h3><p>{d}</p></div>' for t, c, d in CIRCULATION)
             + "</div>",
         ),
         (
             "fichiers",
-            "Les fichiers",
+            "Fichiers",
             "Le dossier de travail d'un cours. En gras et en couleur, ce qui est aussi copié dans le dossier final.",
             '<dl class="arbre carte">'
             + "".join(
@@ -346,8 +356,9 @@ def page():
     ]
     liens = "".join(f'<a href="#{ancre}">{titre}</a>' for ancre, titre, _, _ in sections)
     corps = "".join(
-        f'<section id="{ancre}"><h2>{titre}</h2><p class="intro">{intro}</p>{contenu}</section>'
-        for ancre, titre, intro, contenu in sections
+        f'<section id="voir-{ancre}"{" hidden" if rang else ""}><h2>{titre}</h2>'
+        f'<p class="intro">{intro}</p>{contenu}</section>'
+        for rang, (ancre, titre, intro, contenu) in enumerate(sections)
     )
     html = f"""<!DOCTYPE html>
 <html lang="fr">
@@ -365,6 +376,7 @@ des diapos, et te demande de trancher ce qui reste douteux.</p></header>
 <main>{corps}</main>
 <footer>Version {credits["version"]} · licence {credits["licence"]} · <a href="{credits["depot"]}">code source et
 installation</a><br>Page écrite par <code>docs/generer.py</code> : ne pas la modifier à la main.</footer>
+<script>{script}</script>
 </body>
 </html>
 """

@@ -25,6 +25,8 @@
     <div class="piste">
       <input type="range" id="position" min="0" max="1" step="1" value="0" aria-label="Position dans l'audio">
       <div id="blancs"></div>
+      <div id="doutes"></div>
+      <div id="rebours" role="status" hidden></div>
     </div>
     <select id="vitesse" aria-label="Vitesse de lecture">
       <option value="0.75">× 0,75</option>
@@ -49,12 +51,15 @@
   <details class="aide">
     <summary>Comment faire</summary>
     <ul>
-      <li>Écoute, et clique sur un texte pour le corriger. Tout s'enregistre seul.</li>
+      <li class="pour-doutes">Pour chaque point : écoute le passage avec le bouton ▶, puis choisis une réponse ou écris ce que tu entends.</li>
+      <li class="pour-doutes">À gauche, <b>rouge</b> : un point attend ta réponse ; <b>vert</b> : tout est répondu.</li>
+      <li><span class="pour-cours">Écoute, et clique</span><span class="pour-doutes">Clique</span> sur un texte pour le corriger. Tout s'enregistre seul.</li>
       <li>Écris ce que <b>dit l'intervenant</b>, même s'il se trompe : l'écart sera signalé à part.</li>
       <li><b>🗣</b> : ce qui suit n'est dit qu'à l'oral. <b>**gras**</b> : mise en valeur.</li>
       <li>Les zones hachurées sous la barre de lecture sont des <b>blancs</b> : rien n'y a été transcrit.</li>
-      <li>Une diapo entendue presque en entier se coche seule. Tu peux aussi la cocher ou la décocher.</li>
-      <li>À gauche, <b>vert</b> : écoutée ; <b>orange</b> : pas encore ; <b>rouge</b> : pas encore, avec un point à trancher.</li>
+      <li class="pour-cours">Une diapo entendue presque en entier se coche seule. Tu peux aussi la cocher ou la décocher.</li>
+      <li class="pour-cours">À gauche, <b>vert</b> : écoutée ; <b>orange</b> : pas encore ; <b>rouge</b> : pas encore, avec un point à trancher.</li>
+      <li>Sur la barre de lecture, un <b>trait rouge</b> marque un point à trancher (<b>vert</b> une fois répondu). Un compte à rebours de 5 s l'annonce.</li>
       <li>Tu peux fermer la page et reprendre plus tard.</li>
       <li>Clavier : <kbd>Ctrl</kbd> + <kbd>Espace</kbd> lecture ou pause, <kbd>Alt</kbd> + <kbd>↑</kbd> reculer de 10 s,
         <kbd>Alt</kbd> + <kbd>↓</kbd> avancer de 10 s, <kbd>Échap</kbd> fermer le texte.</li>
@@ -63,11 +68,11 @@
 </main>
 
 <dialog id="bilan">
-  <h2>Terminer l'écoute ?</h2>
+  <h2>Terminer ?</h2>
   <p id="resume"></p>
   <p>Claude reprendra tes corrections, puis te posera les questions qui restent.</p>
   <div class="actions">
-    <button type="button" id="continuer">Continuer l'écoute</button>
+    <button type="button" id="continuer">Continuer</button>
     <button type="button" id="confirmer" class="principal">Terminer</button>
   </div>
 </dialog>

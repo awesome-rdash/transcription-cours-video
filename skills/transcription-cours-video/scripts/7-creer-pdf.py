@@ -2,19 +2,22 @@
 
     7-creer-pdf.py <cours> [--proteger]
 
-Refuse tant qu'un doute ou un écart n'a pas été tranché (6-trancher-doutes.py lister).
+Refuse tant qu'un doute ou un écart n'a pas été tranché (6-trancher-doutes.py lister), ou que ce que la personne a
+écrit dans la page n'est pas reporté (6-ecouter-et-corriger.py reprendre), ou que la relecture complète n'est pas notée.
 Imprime avec Chrome, Edge ou Chromium, sans fenêtre. Sans navigateur, laisse document.html à imprimer.
 --proteger : l'utilisateur tape un mot de passe dans une fenêtre. Il n'est ni affiché ni enregistré.
 """
 
 import argparse
 import os
+import re
 import shutil
 import subprocess
 import tempfile
 from pathlib import Path
+from urllib.parse import unquote
 
-from commun import ecrire, erreur, lire_json
+from commun import ecrire, erreur, lire_json, refuser_ecoute_en_attente, refuser_sans_relecture
 from mise_en_page import composer
 from redaction import Cours, a_lever, assembler, controler
 
@@ -38,8 +41,10 @@ PROGRAMMES_MAC = [
 def page_html(dossier):
     """Contrôle, assemble, puis met en page."""
     cours = Cours(dossier)
+    refuser_ecoute_en_attente(cours.travail)
     if points := a_lever(cours):
         erreur(f"{len(points)} doute(s) ou écart(s) à trancher avant le PDF : voir « 6-trancher-doutes.py lister ».")
+    refuser_sans_relecture(cours.infos)
     if not controler(cours):
         erreur("le contrôle signale des points à corriger : aucun PDF créé.")
     assembler(cours)
@@ -71,6 +76,30 @@ def imprimer(html, sortie, programme):
         ]
         subprocess.run(commande, capture_output=True, timeout=300)
     return sortie.is_file() and sortie.stat().st_size > 0
+
+
+def pages_des_ancres(fichier):
+    """{ancre: numéro de page} : le navigateur garde dans le PDF les ancres visées par un lien."""
+    from pypdf import PdfReader
+
+    pdf = PdfReader(str(fichier))
+    return {
+        unquote(nom.lstrip("/")): pdf.get_destination_page_number(cible) + 1
+        for nom, cible in pdf.named_destinations.items()
+    }
+
+
+def paginer(contenu, pages):
+    """Écrit le numéro de page dans chaque lien du sommaire."""
+
+    def lien(m):
+        page = pages.get(unquote(m[1]))
+        return f'<a href="#{m[1]}">{m[2]}<span class="page">{page}</span></a>' if page else m[0]
+
+    def sommaire(m):
+        return re.sub(r'<a href="#([^"]+)">(.*?)</a>', lien, m[0])
+
+    return re.sub(r'<section class="sommaire">.*?</section>', sommaire, contenu, count=1, flags=re.S)
 
 
 def demander_mot_de_passe():
@@ -110,6 +139,11 @@ def produire(contenu, sortie, mot_de_passe):
         ecrire(html, contenu)
         programme = navigateur()
         if not programme or not imprimer(html, brut, programme):
+            return False
+        # Le navigateur ne sait pas écrire un numéro de page dans le sommaire : on le lit, puis on réimprime.
+        ecrire(html, paginer(contenu, pages_des_ancres(brut)))
+        brut.unlink()
+        if not imprimer(html, brut, programme):
             return False
         try:
             if mot_de_passe:

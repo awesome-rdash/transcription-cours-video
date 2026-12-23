@@ -45,19 +45,20 @@ ETAPES = [
         "4-decouper-en-lots.py",
     ),
     (
-        "Contrôler et relire",
+        "Relire et préparer les doutes",
         {
-            "ordinateur": "cherche les diapos oubliées et les nombres absents de la source.",
-            "IA": "relit tout le texte et le compare à l'oral et aux diapos.",
+            "ordinateur": "cherche les diapos oubliées et les nombres absents de la source, puis réécoute les "
+            "passages douteux.",
+            "IA": "relit tout le texte et le compare à l'oral et aux diapos, avec des sources externes si demandé.",
         },
-        "5-controler-et-assembler.py",
+        "5-controler-et-assembler.py, 3-transcrire-audio.py",
     ),
     (
-        "Trancher les doutes",
+        "Trancher et intégrer",
         {
-            "IA": "présente les points, avec des sources externes si demandé, et reporte les décisions.",
             "humain": "décide pour chaque doute et chaque écart entre l'oral et la diapo. Sans cela, pas de PDF. "
             "Peut aussi écouter tout le cours et corriger le texte : c'est facultatif.",
+            "IA": "reporte ses décisions et ses corrections partout, puis relit les parties modifiées.",
         },
         "6-ecouter-et-corriger.py, 6-trancher-doutes.py",
     ),
@@ -71,8 +72,10 @@ ETAPES = [
 REPERES = [
     ("attention", "<b>Attention</b> : mise en garde."),
     ("important", "<b>Important</b> : point qui compte, choisi à la rédaction."),
-    ("retenir", "<b>À retenir</b> : l'intervenant l'a dit lui-même."),
+    ("savoir", "<b>À savoir</b> : l'intervenant l'a demandé lui-même."),
+    ("pas-savoir", "<b>Pas à savoir</b> : l'intervenant l'a dit lui-même."),
     ("doute", "<b>Doute</b> : à vérifier avant de s'en servir."),
+    ("question", "<b>Question</b> d'un participant et réponse."),
     ("<b>G</b>", "Gras : mise en valeur faite à la rédaction."),
 ]
 REPERE_ORAL = ("🗣", "Dit à l'oral seulement. Sans ce signe : aussi sur la diapo.")
@@ -84,7 +87,15 @@ A_SAVOIR = [
     f"« {SECTIONS['corrections']} ».",
 ]
 # Mot en gras qui ouvre un paragraphe, classe CSS et nom de l'icône.
-ENCADRES = {"Attention": "attention", "Important": "important", "À retenir": "retenir", "Doute": "doute"}
+ENCADRES = {
+    "Attention": "attention",
+    "Important": "important",
+    "À savoir": "savoir",
+    "À retenir": "savoir",  # cours rédigés avant « À savoir »
+    "Pas à savoir": "pas-savoir",
+    "Doute": "doute",
+    "Question": "question",
+}
 
 
 def composer(cours):
@@ -105,7 +116,7 @@ def composer(cours):
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'">
 <title>{escape(infos["titre"])}</title>
-<style>{style}</style>
+<style>{style}{pied(infos)}</style>
 </head>
 <body>
 {garde(infos)}
@@ -139,24 +150,52 @@ def garde(infos):
         "Date de la vidéo": escape(date_fr(infos.get("date_video")) or ""),
         "Durée": hms(infos["duree"]) if infos.get("duree") else "",
     }
+    diplome = reunir(" · ", champ("diplome"), champ("annee_etude"))
+    ecole = reunir(
+        "",
+        f'<div class="organisme">{champ("organisme")}</div>' if infos.get("organisme") else "",
+        f'<div class="diplome">{diplome}</div>' if diplome else "",
+    )
+    etablissement = reunir("", logo(infos), f"<div>{ecole}</div>" if ecole else "")
     return f"""<div class="garde">
-<div>
-{logo(infos)}
-<div class="organisme">{champ("organisme")}</div>
-<div class="diplome">{reunir(" · ", champ("diplome"), champ("annee_etude"))}</div>
-</div>
 <div class="centre">
 {f'<div class="ue">{ue}</div>' if ue else ""}
 <h1>{champ("titre")}</h1>
 {f'<div class="seance">{seance}</div>' if seance else ""}
 </div>
 <div class="bas">{"".join(f"<div><span>{k}</span><b>{v}</b></div>" for k, v in faits.items() if v)}</div>
+{f'<div class="etablissement">{etablissement}</div>' if etablissement else ""}
 </div>"""
 
 
 def logo(infos):
     chemin = Path(infos["logo"]).expanduser() if infos.get("logo") else None
     return f'<img src="{integrer(chemin)}" alt="">' if chemin and chemin.is_file() else ""
+
+
+# Bas de page
+
+
+def pied(infos):
+    """Règle CSS : « Support par : organisme / auteur / année », puis « S3 - UE 2.11 - CM 7 titre »."""
+
+    def champ(cle):
+        return str(infos.get(cle) or "").strip()
+
+    auteurs = infos.get("auteurs_support") or champ("intervenant")
+    auteurs = ", ".join(auteurs) if isinstance(auteurs, list) else auteurs
+    annee = re.search(r"\d{4}", champ("date_video"))
+    support = " / ".join(m for m in (champ("organisme"), auteurs, annee[0] if annee else "") if m)
+    semestre = champ("semestre")
+    cours = [
+        f"S{semestre}" if semestre.isdigit() else semestre,
+        f"UE {champ('ue_numero')}" if champ("ue_numero") else "",
+        f"{champ('type')} {champ('numero')} {champ('titre')}".strip() if champ("numero") else champ("titre"),
+    ]
+    lignes = [f"Support par : {support}" if support else "", " - ".join(m for m in cours if m)]
+    # Tout ce qui n'est pas lettre ou chiffre est codé : un guillemet ou « </style> » casserait la page.
+    texte_css = re.sub(r"[^\w ]", lambda m: f"\\{ord(m[0]):x} ", "\n".join(m for m in lignes if m))
+    return f'@page {{ @bottom-left {{ content: "{texte_css}"; }} }}'
 
 
 # Fiche technique
@@ -186,7 +225,6 @@ def fiche(infos, transcription, credits, corrections):
             "Intervenant": info("intervenant"),
             "Auteurs du support": enumerer(infos.get("auteurs_support"), ", "),
             "Organisme": info("organisme"),
-            "Accord": info("accord"),
             "Partage": info("partage") or "usage personnel, ne pas diffuser",
         },
         "Transcription audio": {
@@ -215,7 +253,7 @@ def fiche(infos, transcription, credits, corrections):
     }
     return f"""<section class="fiche"><h2 class="section">Fiche technique</h2>
 {alerte(infos, corrections)}
-{"".join(definitions(titre, lignes) for titre, lignes in blocs.items())}
+<div class="blocs">{"".join(definitions(titre, lignes) for titre, lignes in blocs.items())}</div>
 <p class="avertissement">{texte(credits["avertissement"])}</p></section>"""
 
 
@@ -244,7 +282,7 @@ def sources(corrections):
 
 def definitions(titre, lignes):
     pleines = "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in lignes.items() if v)
-    return f"<h3>{titre}</h3><dl>{pleines}</dl>" if pleines else ""
+    return f'<div class="bloc"><h3>{titre}</h3><dl>{pleines}</dl></div>' if pleines else ""
 
 
 # Contenu
@@ -286,6 +324,7 @@ def mettre_en_valeur(html):
 
     mots = "|".join(ENCADRES)
     html = re.sub(rf"<p>((?:🗣\ufe0f?\s*)?)<strong>(?:❗\ufe0f?\s*)?({mots})</strong>", encadre, html)
+    html = re.sub(r"\n(<strong>Réponse</strong>)", r"<br>\1", html)
     html = re.sub("❓\ufe0f?", icone("doute"), html)
     return re.sub("❗\ufe0f?", icone("important"), html)
 
@@ -330,7 +369,7 @@ def bilans(cours, credits):
     citees = len({s["titre"] for c in corrections for s in c.get("sources") or []})
     duree = f" de {hms(infos['duree'])}" if infos.get("duree") else ""
     acces = f", récupéré le {date_fr(infos['date_acces'][:10])}" if infos.get("date_acces") else ""
-    modele, relecture = insecable(infos.get("redaction_modele")), insecable(infos.get("relecture_modele"))
+    modele, relecture = insecable(infos.get("redaction_modele")), infos.get("relecture_modele")
     sources_citees = f" {compter(citees, 'source')} citée{'s' if citees > 1 else ''}, voir la fiche technique."
     return [
         f"Enregistrement{duree}{acces}.",
@@ -338,9 +377,9 @@ def bilans(cours, credits):
         bilan_transcription(cours.transcription),
         f"{compter(len(cours.lots), 'lot')}, {compter(corriges, 'correction')}."
         + (f" Modèle : {modele}." if modele else ""),
-        f"Relecture complète par {relecture}." if relecture else "Pas de relecture complète notée.",
+        (f"Relecture complète par {insecable(relecture)}." if relecture != "aucune" else "Pas de relecture complète.")
+        + (sources_citees if citees else ""),
         bilan_doutes(len(corrections) - corriges, len(maintenus(corrections)), texte(infos.get("realise_par")))
-        + (sources_citees if citees else "")
         + f" {texte(relecture_humaine(infos))}.",
         f"PDF créé le {date_fr(datetime.now().date().isoformat())}, outil version {texte(credits['version'])}.",
     ]

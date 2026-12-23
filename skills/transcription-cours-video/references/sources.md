@@ -1,6 +1,6 @@
 # Vérifier les doutes et les termes dans des sources fiables
 
-Étape faite si la personne a activé les sources externes, sur les points affichés par `6-trancher-doutes.py lister` et sur les termes techniques décrits plus bas. Elle aide la personne à trancher, elle ne tranche pas : une source dit ce qui est **exact**, pas ce qui a été **dit**. Si l'intervenant s'est trompé, ses mots restent dans le texte et l'écart est signalé.
+Étape 5b, faite si la personne a activé les sources externes, **avant** la deuxième lecture : un doute ajouté ici sera réécouté avec les autres. Elle porte sur les points affichés par `6-trancher-doutes.py lister` et sur les termes techniques décrits plus bas. Elle aide la personne à trancher, elle ne tranche pas : une source dit ce qui est **exact**, pas ce qui a été **dit**. Si l'intervenant s'est trompé, ses mots restent dans le texte et l'écart est signalé.
 
 ## Où chercher
 
@@ -26,7 +26,7 @@ Ne comptent pas comme source : forum, blog, site commercial, fiche d'étudiant, 
 
 ## Termes techniques
 
-La diapo ou un document vérifie déjà les termes qui y figurent. Chercher les autres : médicaments, molécules, maladies, examens et sigles du texte rédigé qui ne sont **ni sur une diapo, ni dans `travail/ressource.md`**. Vérifier que chacun existe, s'écrit ainsi et a un sens à cet endroit.
+La diapo ou un document vérifie déjà les termes qui y figurent. Chercher les autres, relevés par Opus à l'étape 5a : médicaments, molécules, maladies, examens et sigles du texte rédigé qui ne sont **ni sur une diapo, ni dans `travail/ressource.md`**. Vérifier que chacun existe, s'écrit ainsi et a un sens à cet endroit.
 
 - Terme trouvé, qui convient : ne rien noter.
 - Terme introuvable, ou très proche d'un autre qui conviendrait mieux : ajouter une ligne `doute` dans `NN.corrections.jsonl`, avec la source, et la marque `[⚠ à vérifier, <heure>]` dans le texte (`references/redaction.md`). Exemple de `justification` : « introuvable dans la base publique des médicaments, qui connaît « … » ». Ne rien corriger d'office.
@@ -36,11 +36,13 @@ La diapo ou un document vérifie déjà les termes qui y figurent. Chercher les 
 
 Pour un point déjà listé, compléter dans `NN.corrections.jsonl` sa ligne, sans toucher aux autres champs :
 
-- `justification` : ajouter à la fin ce que dit la source, en une phrase reformulée ;
+- `justification` : ajouter une ligne (`\n`) qui dit ce que dit la source, en une phrase reformulée ;
+- `recommandation` : la mettre à jour si la source change le conseil ;
 - `sources` : la liste des sources réellement ouvertes et utiles à ce point. `titre` : organisme, titre, année, écrit de la même façon chaque fois. `page` (ou section) et `lien` si on les a.
 
 ```
-"justification": "la diapo 14 dit « 50 mg » ; la HAS retient 50 mg par jour chez l'adulte",
+"justification": "Diapo 14 : « 50 mg ».\nHAS : 50 mg par jour chez l'adulte.",
+"recommandation": "Suivre la diapo : la HAS donne la même dose.",
 "sources": [{"titre": "HAS, Titre de la recommandation, 2023", "page": "p. 12", "lien": "https://..."}]
 ```
 
