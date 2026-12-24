@@ -12,7 +12,12 @@ Tout ce que la machine peut faire seule se fait ici, pour que la personne ne soi
 - `redaction_modele` : le modèle qui a rédigé. `redaction_effort` : seulement si l'utilisateur ou la session l'indique. `relecture_modele` : le modèle qui a fait la relecture complète, à remplir **une fois faite**, jamais avant. Tant qu'il est vide, les scripts refusent le PDF et la livraison.
 - `controler` : corriger tout ce qui est « À CORRIGER » ; examiner « À REGARDER », où un nombre absent de la source peut être une invention. Il ne lit pas le résumé, qui n'existe pas encore.
 
-**Relecture complète par Opus, toujours.** Un sous-agent Opus (`model: "opus"`) qui n'a pas rédigé, un pour trois lots au plus. Lui donner les chemins de `NN.md`, `NN.redige.md`, `NN.corrections.jsonl`, des images, de `travail/ressource.md`, des quatre fichiers de `references/redaction/`, de `references/formats/corrections-jsonl.md` et de `references/relecture-complete.md`, qui est sa consigne.
+**Relecture complète par Opus, toujours.**
+
+- **Avec le workflow de l'étape 4** : elle est déjà faite pour tous les lots absents d'`a_relire`. Lire ce que chaque relecteur a rendu (`relectures`). Le `controler` ci-dessus passe après elle : une fois suffit.
+- **Sinon** : la faire faire maintenant, comme suit.
+
+Un sous-agent Opus (`model: "opus"`) qui n'a pas rédigé, un pour trois lots au plus. Lui donner les chemins de `NN.md`, `NN.redige.md`, `NN.corrections.jsonl`, des images, de `travail/ressource.md`, des quatre fichiers de `references/redaction/`, de `references/formats/corrections-jsonl.md` et de `references/relecture-complete.md`, qui est sa consigne.
 
 Lui dire aussi si `sources_externes` est activé : une partie de sa consigne en dépend.
 
@@ -42,7 +47,17 @@ Pas de troisième lecture d'office : elle est lente et ne tranche rien (voir la 
 
 ## 5c. Résumer
 
-Le résumé s'écrit maintenant, d'après le texte relu : plus tôt, il reprendrait les fautes que la relecture vient de corriger. Deux sous-agents Opus distincts (`model: "opus"`), un pour trois lots au plus chacun :
+Le résumé s'écrit maintenant, d'après le texte relu : plus tôt, il reprendrait les fautes que la relecture vient de corriger. Deux agents Opus distincts, un pour trois lots au plus chacun.
+
+**Avec l'outil Workflow**, s'il est disponible, pour les points 1 et 2 :
+
+```
+Workflow({scriptPath: "<skill>/workflows/resume.js", args: {"skill": "<skill>", "cours": "<cours>", "lots": ["01", "02"]}})
+```
+
+Mêmes règles pour `args` et l'attente qu'à l'étape 4 (`etapes/4-rediger.md`). `a_ecrire` et `a_relire` : relancer une fois avec ces seuls lots, puis finir avec des sous-agents s'il en reste. `relectures` : la liste rendue par chaque relecteur, à traiter au point 3. `resume_modeles` : pour le point 4.
+
+**Sans lui**, deux sous-agents (`model: "opus"`) :
 
 1. **Écrire.** Lui donner les chemins de `NN.redige.md`, de `NN.corrections.jsonl` et de `references/ecrire-le-resume.md`, qui est sa consigne. Rien d'autre : ni le lot, ni les diapos. Il écrit `NN.resume.md`.
 2. **Relire**, par un sous-agent qui n'a pas écrit le résumé. Lui donner les chemins de `NN.redige.md`, `NN.resume.md`, `NN.corrections.jsonl`, de `references/ecrire-le-resume.md` et de `references/relire-le-resume.md`, qui est sa consigne. Il corrige le résumé là où il s'écarte du texte, et rend la liste de ses corrections.

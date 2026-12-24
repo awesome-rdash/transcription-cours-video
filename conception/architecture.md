@@ -10,6 +10,7 @@ Pour l'agent de conception. `<skill>` est `skills/transcription-cours-video/`.
   etapes/         une étape = un fichier, lu au moment de la faire
   references/     lu seulement quand une étape y renvoie
   scripts/        ce qui est mécanique
+  workflows/      enchaînements d'agents, lancés par l'outil Workflow
   assets/         style, icônes, page d'écoute
   credits.json    version et crédits affichés dans le PDF
 conception/       ces consignes, hors du skill : l'agent de génération ne les lit pas
@@ -90,6 +91,15 @@ Les bibliothèques installées par le skill (`av`, `numpy`, `PIL`, `pypdfium2`, 
 
 Un module fait 200 lignes au plus. Au-delà, il porte deux sujets : le couper.
 
+## Workflows
+
+Un fichier `.js` par résultat produit : `texte.js` (rédaction, puis relecture complète), `resume.js` (écriture, puis relecture). L'agent les lance par `scriptPath`, depuis l'étape qui les cite : un dossier `workflows/` de plugin ne serait pas trouvé quand le skill est installé par un lien.
+
+- Le script dit qui fait quoi, avec quel modèle et dans quel ordre. Ce que fait chaque agent reste dans `references/` : le script donne le chemin, il ne recopie rien.
+- Il commence par `export const meta`, sans rien avant. Il n'a ni fichiers, ni shell, ni `import` : l'agent principal lui passe tout dans `args`, et le résultat dit les lots à refaire.
+- Il ne peut rien demander à la personne : une étape où elle décide n'est jamais dans un workflow.
+- L'outil peut manquer ou être désactivé : l'étape garde toujours une voie avec des sous-agents.
+
 ## Assets
 
 ```
@@ -101,6 +111,6 @@ assets/
 
 ## Tests
 
-`tests/test_<domaine>.py` par domaine testé (`environnement/` n'a pas le sien), `tests/banc.py` pour le banc d'essai que les tests partagent (chemin des scripts, dossier durable jetable, cours d'essai), `tests/test_depot.py` pour les règles de ce fichier : tailles, noms interdits, couches, chemins cités dans les consignes, scripts cités dans `SKILL.md` et dans `pdf/etapes.py`, chargement de chaque point d'entrée.
+`tests/test_<domaine>.py` par domaine testé (`environnement/` n'a pas le sien), `tests/banc.py` pour le banc d'essai que les tests partagent (chemin des scripts, dossier durable jetable, cours d'essai), `tests/test_depot.py` pour les règles de ce fichier : tailles, noms interdits, couches, chemins cités dans les consignes, scripts cités dans `SKILL.md` et dans `pdf/etapes.py`, workflows cités par une étape, chargement de chaque point d'entrée.
 
 Un test qui échoue dans `test_depot.py` signale une règle d'architecture rompue. Corriger le rangement, pas le test.

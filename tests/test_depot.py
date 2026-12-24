@@ -146,10 +146,14 @@ class Architecture(unittest.TestCase):
     def test_consignes_chemins_cites_et_fichiers_atteints(self):
         def cites(f):
             texte = f.read_text(encoding="utf-8")
-            return set(re.findall(r"\b((?:etapes|references|assets|scripts)/[\w./-]*\w)", texte))
+            return set(re.findall(r"\b((?:etapes|references|assets|scripts|workflows)/[\w./-]*\w)", texte))
 
         consignes = {f.relative_to(SKILL).as_posix(): f for f in SKILL.rglob("*.md")}
         manquants = [f"{nom} cite {c}" for nom, f in consignes.items() for c in cites(f) if not (SKILL / c).exists()]
+        for f in (SKILL / "workflows").glob("*.js"):
+            manquants += [f"{f.name} cite {c}" for c in cites(f) if not (SKILL / c).exists()]
+            if not any(f"workflows/{f.name}" in cites(e) for e in (SKILL / "etapes").glob("*.md")):
+                manquants.append(f"aucune étape ne cite {f.name}")
         self.assertEqual(manquants, [])
         atteints, a_lire = {"SKILL.md"}, ["SKILL.md"]
         while a_lire:

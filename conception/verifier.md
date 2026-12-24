@@ -21,6 +21,7 @@ Les tests tournent sans réseau ni modèle. `tests/test_depot.py` vérifie les r
 | mise en page du PDF | `<py> <skill>/scripts/7-creer-pdf.py <cours d'essai>`, regarder les deux premières pages, une page avec un encadré, la notice. |
 | page d'écoute | `<py> <skill>/scripts/6-ecouter-et-corriger.py ouvrir <cours d'essai>` : lecture, correction d'un bloc, réponse à un doute, « J'ai fini », puis `reprendre`. |
 | consigne (`SKILL.md`, `etapes/`, `references/`) | relire le fichier seul, comme l'agent qui ne connaît rien d'autre. Si elle va à un sous-agent, vérifier qu'elle se suffit. |
+| workflow (`workflows/`) | `tests/test_workflows.py` le joue avec de faux agents (il demande Node). Puis le lancer pour de vrai sur une copie d'un cours d'essai, découpée en petits lots (`4-decouper-en-lots.py --mots 400`). |
 | comportement visible par l'utilisateur | `README.md`. |
 
 Les cours d'essai sont dans `essais/`, jamais versionné : ce sont des contenus de tiers. Travailler sur une copie.
