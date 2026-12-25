@@ -1,7 +1,13 @@
 # Plan : ranger le skill en trois phases, et séparer le moteur des règles (25 décembre 2026)
 
-État : **proposition**. Aucun fichier du skill, des tests ou des autres dépôts n'a été modifié.
-Relevé sur la branche `refactor-trois-phases` (`5e3b005`, version 0.11.0). Les numéros de ligne sont à relever de nouveau avant chaque lot.
+État : **lots 0 à J faits** sur la branche `refactor-trois-phases`, version 0.12.0. Pas encore fusionnée dans `main`.
+Reste, avec l'accord de la personne :
+- « un cours seul par workflow » (section 3.5, point 1, et lot G), qui attend sa mesure ;
+- la migration des vrais cours et ce qui la suit (section 8, étapes 2 à 8 ; section 9, « Hors du dépôt »).
+
+Ce plan est maintenant une archive : ce qui vaut est dans `conception/architecture.md`, `conception/recettes/`, `conception/decisions/` et les formats du skill. En cas de désaccord, ce sont eux qui l'emportent. Restent utiles ici : la correspondance des anciens noms (3.3), la migration (8), les prompts des autres sessions (10). Les sections 11 et 12 disent l'état d'avant les lots.
+
+Relevé au départ sur la branche `refactor-trois-phases` (`5e3b005`, version 0.11.0). Les numéros de ligne sont à relever de nouveau avant chaque lot.
 Les chemins sans préfixe partent de `skills/transcription-cours-video/`.
 
 ## 1. Contexte, but, décisions prises
@@ -1436,6 +1442,12 @@ Preuve : témoin identique, aux noms de scripts de la notice près ; `git grep` 
 ### Lot J — Clôture
 Version 0.12.0 (`.claude-plugin/plugin.json`, `credits.json`). `conception/architecture.md` récrit avec la table 3.4. Recettes de la section 7. Décisions datées : trois phases et pivot, profils, noms du dossier d'export, migration des cours. `docs/generer.py` relancé. Ce plan marqué intégré.
 
+**Fait.** Ce que la suite doit savoir :
+- Deux décisions datées s'ajoutent, `trois-phases-et-pivot` et `profils-de-regles`. Le dossier d'export et la migration avaient déjà la leur.
+- La recette `ajouter-un-export.md` dit plus que la section 7 : un export refait le dossier entier et retire ce qu'il ne repose pas, donc un second fichier long à produire doit être repris comme le PDF.
+- Les deux prompts de la section 10 ont été comparés aux formats réels, et corrigés.
+- **À la fusion** : la liste est au lot I (raccourci du Bureau, `ifsi/s3/ecoute.py`, site).
+
 ### Hors du dépôt
 
 | Où | Quoi | Qui | Quand |
@@ -1456,23 +1468,23 @@ Les étapes sont celles de la section 8. Fusion dans `main` seulement après l'a
 
 > Le skill `transcription-cours-video` écrit maintenant, pour chaque cours, un dossier d'export qui contient tout ce que le site publie. Adapte le site pour qu'il ne lise plus que ces dossiers. Il ne doit plus exécuter ni importer aucun fichier Python du skill, et il ne refait plus jamais un PDF.
 >
-> **À lire d'abord** : dans le dépôt du skill, `skills/transcription-cours-video/references/formats/dossier-d-export.md` (noms des fichiers, types, qui lit quoi), `pivot-json.md` (format des données, version, règle d'évolution) et `conception/plans/2026-12-25-refactor-trois-phases.md`, sections 4.4 à 4.6 et 8.
+> **À lire d'abord** : dans le dépôt du skill, `skills/transcription-cours-video/references/formats/dossier-d-export.md` (noms des fichiers, types, qui lit quoi), `pivot-json.md` (format des données, version, règle d'évolution) et la section 8 de `conception/plans/2026-12-25-refactor-trois-phases.md`. Les deux fichiers de format font foi : l'exemple de la section 4 du plan date d'avant le code.
 >
 > **Où sont les cours.** Sous une racine des exports, un dossier par cours. `sources`, dans `chemins.local.json`, désigne cette racine. Un cours se reconnaît au seul fichier de son dossier qui finit par ` - Données du cours.json`. Ne devine jamais un autre nom : ce fichier donne, dans `fichiers`, le nom de chaque fichier du dossier sous une clé stable (`pdf`, `audio`, `images`…). Les noms sont longs et lisibles, avec des accents et des espaces ; ils changent si le titre est corrigé.
 >
-> **Ce que le site prend** : Données du cours (informations, état, texte par diapo en Markdown, points avec leurs sources, paroles horodatées, corrections), `images/`, l'audio (`fichiers.audio.nom`) et le PDF (`fichiers.pdf.nom`). Le reste du dossier ne le concerne pas : les quatre Markdown, support, documents, vidéo. Le dossier ne contient rien de privé : ni l'état de l'autorisation, ni chemin de la machine. Il contient des œuvres d'autrui : ne publie que ce que le site publie déjà.
+> **Ce que le site prend** : Données du cours (informations, état, texte par diapo en Markdown, points avec leurs sources, paroles horodatées, corrections), `images/`, l'audio (`fichiers.audio.nom`) et le PDF (`fichiers.pdf.nom`). Le reste du dossier ne le concerne pas : les Markdown, support, documents, sous-titres, vidéo. Le dossier ne contient rien de privé : ni l'état de l'autorisation, ni chemin de la machine. Il contient des œuvres d'autrui : ne publie que ce que le site publie déjà.
 >
 > **À faire dans `tools/exporter.py`** :
 > 1. Supprimer `skill()` (lignes 68-85) et la clé `skill` de `chemins.local.json`. `lister` cherche les fichiers ` - Données du cours.json`.
 > 2. `lire_infos` lit `cours.*`, `transcription.*`, `redaction.*`, `outil.version`. Les intervenants et les auteurs du support y sont des listes : reprendre dans le site la mise en forme des noms.
-> 3. `construire_contenu` : pour chaque diapo, `n`, `titre`, `debut`, `image`, `parties`, `points` viennent des données. Le texte est du Markdown : le site le met lui-même en HTML, avec la bibliothèque `markdown` déjà déclarée, puis `filtrer`. Un paragraphe qui s'ouvre par un mot en gras de `reperes[].mot` est un encadré de classe `reperes[].genre` ; le site a ses propres icônes par `genre`. L'encadré « Écart » sert aux doutes comme aux écarts : sa dernière ligne dit l'état (ce qui est retenu, « Doute maintenu : … », ou « Pas de décision humaine prise. »). Pour un point `ouvert`, il n'est pas dans le texte : fabrique-le depuis `points`, à la diapo, avec cette dernière ligne. Garde la même couleur avant et après la décision. Reprendre trois détails du rendu actuel : une ligne vide avant une liste, « Réponse » à la ligne dans un encadré Question, chaque ligne de l'encadré Écart sur sa ligne. La marque `[⚠ à vérifier, h:mm:ss]` devient le repère cliquable d'aujourd'hui. **Montre ce que disent les sources à la diapo concernée** : chaque point de `diapos[].points` a ses `sources`, avec `apport` (ce que la source dit, en une phrase), `titre`, `page` et `lien`. Affiche-les avec le point, à sa diapo, pas dans une page à part. Quand `apport` manque (anciens cours), affiche `justification`.
+> 3. `construire_contenu` : pour chaque diapo, `n`, `titre`, `debut`, `image`, `parties`, `points` viennent des données. Le texte est du Markdown : le site le met lui-même en HTML, avec la bibliothèque `markdown` déjà déclarée, puis `filtrer`. Un paragraphe qui s'ouvre par un mot en gras de `reperes[].mot`, avec ou sans 🗣 devant, est un encadré de classe `reperes[].genre` ; le site a ses propres icônes par `genre`. L'encadré « Écart » sert aux doutes comme aux écarts : sa dernière ligne dit l'état (ce qui est retenu, « Doute maintenu : … », ou « Pas de décision humaine prise. »). Pour un point `ouvert`, il n'est pas dans le texte : fabrique-le depuis `points`, à la diapo, avec cette dernière ligne. Garde la même couleur avant et après la décision. Reprendre trois détails du rendu actuel : une ligne vide avant une liste, « Réponse » à la ligne dans un encadré Question, chaque ligne de l'encadré Écart sur sa ligne. La marque `[⚠ à vérifier, mm:ss]`, ou `h:mm:ss` après une heure, devient le repère cliquable d'aujourd'hui. **Montre ce que disent les sources à la diapo concernée** : chaque point de `diapos[].points` a ses `sources`, avec `apport` (ce que la source dit, en une phrase), `titre`, `page` et `lien`. Affiche-les avec le point, à sa diapo, pas dans une page à part. Quand `apport` manque (anciens cours), affiche `justification`.
 > 4. `points_douteux` : `points[].etat` vaut `ouvert`, `maintenu` ou `tranché`. Garder les deux premiers.
-> 5. Audio : le fichier `fichiers.audio.nom` et les temps de `diapos[].paroles` remplacent `travail/audio.*` et `segments.jsonl`.
+> 5. Audio : le fichier `fichiers.audio.nom` et les temps de `diapos[].paroles` remplacent `travail/audio.*` et `segments.jsonl`. `fichiers.audio` peut être `{"absent": "raison"}`, sans `nom` : le dire dans le bilan.
 > 6. **PDF** : supprimer `infos_pdf`, `transcription_pdf`, `construire_pdf` et tout appel à un navigateur. Publier le fichier `fichiers.pdf.nom` tel quel, **même provisoire**. S'il est absent, le cours n'a pas de PDF. Si `fichiers.pdf.protege` est vrai, ne pas le publier et le dire dans le bilan. Le fichier téléchargé garde son nom lisible, donc le mot « (provisoire) » quand il y est. Quand le nom change (provisoire devenu définitif, titre corrigé), retirer du site l'ancien PDF de ce cours : un cours n'a jamais deux PDF en ligne.
 > 7. La mention de partage imprimée dans le PDF vient de `cours.partage`, et le site ne peut plus la remplacer. Elle s'imprime telle quelle pour tous les cours ; 4 cours y ont une phrase de confidentialité, et ils se publient comme les autres. Dis si la constante `MENTION` doit rester affichée sur la page du cours.
 > 8. `etat.version` : `provisoire` ou `definitif`. **45 des 48 cours déjà en ligne seront « provisoires » au premier export**, parce qu'ils ont encore des points à vérifier ou n'ont pas été écoutés, et 45 PDF provisoires nouveaux arriveront. Ne dépublie rien. Affiche une mention courte avec `etat.raisons`, sur la page du cours et dans le bilan. L'avertissement « corrections de la page d'écoute pas encore reprises » vient de `etat.raisons`.
 > 9. Adresses : garde tes adresses, faites de `id` et de la clé du type. Ne mets pas les noms longs dans une adresse.
-> 10. Une vidéo répartie n'a pas de dossier d'export : la règle « garder figée » de la spec 008 s'applique à un cours en ligne qui n'a plus d'export.
+> 10. Une vidéo répartie n'a en principe pas de dossier d'export. Si `cours.repartie_dans` n'est pas vide, ne la publie pas : ce sont les cours recomposés qui comptent. La règle « garder figée » de la spec 008 s'applique à un cours en ligne qui n'a plus d'export.
 > 11. Refuser un `format` plus grand que celui que le site connaît, avec un message clair.
 > 12. `page_video` et `controler_adresses` restent des règles du site : il choisit quel lien il affiche. `cours.lien` est l'adresse de la page donnée par l'étudiant, jamais une adresse de flux.
 >
@@ -1489,7 +1501,7 @@ Les étapes sont celles de la section 8. Fusion dans `main` seulement après l'a
 > **Trouver les fichiers.** Dans le dossier d'export du cours, un seul fichier finit par ` - Données du cours.json`. Il donne, dans `fichiers`, le nom de chaque fichier sous une clé stable. Ne devine jamais un nom : ils sont longs, et changent si le titre est corrigé.
 >
 > **Quel fichier pour quoi.**
-> - `fichiers.support` : le support de cours d'origine. C'est le PDF du cours. Il peut y en avoir plusieurs, ou aucun.
+> - `fichiers.support` : le support de cours d'origine. Une liste : il peut y en avoir plusieurs, ou aucun. Souvent un PDF, parfois un PowerPoint, avec son extension d'origine.
 > - `fichiers.texte` : « Cours complet rédigé », en Markdown, un titre par diapo avec sa minute. C'est le texte de la source.
 > - `fichiers.resume`, `fichiers.documents`, `images/` : au choix.
 > - Données du cours : titre, UE, intervenants, `etat.version`.
@@ -1499,7 +1511,7 @@ Les étapes sont celles de la section 8. Fusion dans `main` seulement après l'a
 >
 > **Le cours complet** ne contient que la version finale. Dans une version provisoire, un encadré « Écart » qui finit par « Pas de décision humaine prise. » suit chaque point pas encore tranché : ne fais pas de carte sur ce point, ou signale-le. Une « Précision de … » est un ajout de l'étudiant, pas de l'intervenant.
 >
-> **Ce que disent les sources externes** (collèges, HAS…) est dans « Cours complet rédigé », à la diapo concernée, dans les encadrés « Écart ». Un encadré qui finit par « Doute maintenu : … » dit un point resté incertain : pas de carte dessus, ou signale-le. Chacun donne ce que dit la source, son titre, sa page et son lien. Il n'y a pas de fichier à part. Ces encadrés ne remplacent pas ta recherche : tu cherches déjà dans les collèges (`perimetres/ifsi/7-extraire-passages-colleges.py`, `refs/extraits.md`). Sers-t'en comme de pistes : la source, le chapitre et la page disent où chercher. Relis la source à cet endroit et prends ton propre extrait ; ne fais pas une carte depuis la seule phrase de l'encadré. Une carte tirée de ce que dit une source cite la source, jamais l'intervenant. Dis comment éviter de chercher deux fois le même passage.
+> **Ce que disent les sources externes** (collèges, HAS…) est dans Données du cours, à la diapo concernée : `diapos[].points[].sources`, avec `apport` (ce qu'elle dit), `titre`, `page` et `lien`. C'est complet. Dans « Cours complet rédigé », un encadré « Écart » n'en montre qu'une partie : une source qui confirme l'oral n'en a pas. Un encadré qui finit par « Doute maintenu : … » dit un point resté incertain : pas de carte dessus, ou signale-le. Il n'y a pas de fichier à part. Ces points ne remplacent pas ta recherche : tu cherches déjà dans les collèges (`perimetres/ifsi/7-extraire-passages-colleges.py`, `refs/extraits.md`). Sers-t'en comme de pistes : la source, le chapitre et la page disent où chercher. Relis la source à cet endroit et prends ton propre extrait ; ne fais pas une carte depuis cette seule phrase. Une carte tirée de ce que dit une source cite la source, jamais l'intervenant. Dis comment éviter de chercher deux fois le même passage.
 >
 
 > Dis ce qu'il faut pour qu'un cours du générateur prenne ce dossier comme source : comment `1-copier-sources.py` l'inscrit, si le cours complet peut entrer tel quel dans `texte/` (titre par repère de temps, `commun/fichiers.md`), et quoi faire quand `etat.version` vaut `provisoire` (le signaler à l'étudiant avant de générer). N'importe aucun fichier du skill de transcription. Si une donnée manque, dis laquelle.

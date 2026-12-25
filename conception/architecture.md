@@ -2,6 +2,28 @@
 
 Pour l'agent de conception. `<skill>` est `skills/transcription-cours-video/`.
 
+## Trois phases, deux contrats
+
+```
+0. préparer → 1. récupérer → [sources/] → 2a, 2b, 2c → [pivot.json] → 3. exporter → dossier d'export
+                            contrat 1→2                contrat 2→3
+```
+
+| Phase | Fait | Rend |
+|---|---|---|
+| 0. Préparer | installer, poser les questions, tenir le registre des cours | la fiche du cours |
+| 1. Récupérer | audio, vidéo, documents, support, diapos | `sources/` et `images/` (`references/formats/sources-du-cours.md`) |
+| 2a. Transcrire et rédiger | Whisper, répartition des vidéos en cours, rédaction | les lots rédigés |
+| 2b. Relire | contrôles, relecture par Opus, autres passes selon le niveau, résumé, assemblage | `pivot.json` (`references/formats/pivot-json.md`) |
+| 2c. Écouter | écoute humaine, points tranchés, retours intégrés | `pivot.json`, refait |
+| 3. Exporter | PDF, dossier d'export, livraison | ce que lisent la personne, le site et le générateur de cartes (`references/formats/dossier-d-export.md`) |
+
+- **Une source de plus ne touche que la phase 1, un export de plus que la phase 3.** Le contraire est un signe que le contrat est mal placé. Deux exceptions, pour la phase 0 : reconnaître une vidéo d'une nouvelle plateforme (`dossier_du_cours/registre_des_cours.py`), installer une bibliothèque.
+- **Les règles sont à part du moteur.** Ce qu'est un bon texte : `regles/<profil>/`. Comment le skill tourne : tout le reste. Changer l'un ne touche pas l'autre.
+- **Aucun autre programme n'exécute ni n'importe un fichier du skill.** Il lit le dossier d'export.
+
+Pourquoi : `decisions/2026-12-25-trois-phases-et-pivot.md` et `decisions/2026-12-25-profils-de-regles.md`.
+
 ## Vue d'ensemble
 
 ```
@@ -16,8 +38,25 @@ Pour l'agent de conception. `<skill>` est `skills/transcription-cours-video/`.
   credits.json    version et crédits affichés dans le PDF
 conception/       ces consignes, hors du skill : l'agent de génération ne les lit pas
 docs/             documentation visuelle, écrite par docs/generer.py
-tests/            un fichier de tests par paquet
+tests/            un fichier de tests par paquet, ou par dossier d'une phase
 ```
+
+## Nommer un fichier
+
+Un nom se comprend seul, hors de son dossier : ce que fait le fichier (verbe et objet), ou ce qu'il décrit. Au moins deux mots. Deux fichiers de code, ou deux fichiers d'`assets/`, n'ont jamais le même nom.
+
+| Fichier | Forme | Exemple |
+|---|---|---|
+| script, étape, workflow, consigne de règles, consigne d'agent | `<phase>-<verbe>-<objet>` | `2b-assembler-pivot.py` |
+| module d'une phase | `phase<N>/[<sujet>/]<verbe>_<objet>.py` | `phase2b/controles/controler_nombres.py` |
+| module partagé | `<paquet partagé>/<nom précis>.py`, sans numéro | `sources_du_cours/trouver_audio.py` |
+| ressource d'une phase | `assets/<phase>-<sujet>/<nom>.<ext>` | `assets/2c-ecoute/lecteur-audio.js` |
+| autre référence | `references/[<sujet>/]<nom précis>.md`, sans numéro | `references/formats/pivot-json.md` |
+
+- Le numéro est celui de la phase, pas un rang : plusieurs étapes portent le même. Leur ordre est celui du tableau de `SKILL.md`.
+- Un workflow qui couvre toute la phase 2 porte `2`.
+- Python n'importe pas un nom qui commence par un chiffre : le numéro d'un module est dans son dossier.
+- Exceptions : `profil.json`, `regles-de-chaque-agent.md`, et une icône, au nom du `genre` de son encadré.
 
 ## Consignes (`.md` du skill)
 
@@ -92,20 +131,35 @@ Un script numéroté contient son aide (la docstring), ses arguments et les appe
 - Sa docstring est lue par `docs/generer.py`. Forme d'une ligne de commande : `N-nom.py commande <cours> [--option]`, puis au moins deux espaces, puis l'explication.
 - Il n'importe jamais un autre point d'entrée.
 
-### Couches
+### Qui importe, lit et écrit quoi
 
-Un fichier n'importe que plus bas que lui :
+Les dépendances vont dans un seul sens. « Lit » et « écrit » : dans le dossier d'un cours.
 
-1. `socle/` : bibliothèque standard seulement. `0-installer-environnement.py` tourne avant que l'environnement existe.
-2. paquets partagés entre phases, sans jamais importer l'une d'elles : `dossier_du_cours/`, `mise_en_forme/` et `pivot_du_cours/` (`socle` seulement), puis `sources_du_cours/` et `texte_de_travail/` (`socle`, `dossier_du_cours`).
-3. phases, dans l'ordre 1, 2a, 2b, 2c. `phase0/` ne lit que `socle`, `phase1/` seulement `socle`, `dossier_du_cours` et `sources_du_cours`. Les phases 2 ne lisent jamais `phase1/`, mais `phase2b/` lit `phase2a/`, et `phase2c/` les deux. `phase3/` ne lit que `socle`, `pivot_du_cours` et `mise_en_forme` : un export ne connaît d'un cours que son pivot et les fichiers qu'il désigne. Une fonction dont deux phases ont besoin va dans un paquet partagé.
-4. points d'entrée : ce que leur phase peut importer, et `dossier_du_cours`.
+| Paquet | Importe, en plus de lui-même | Lit | Écrit |
+|---|---|---|---|
+| `socle/` | rien | rien | rien |
+| `dossier_du_cours/` | `socle` | `fiche.json`, `exports.json`, `ecoute.json` (des retours attendent-ils ?) ; la date des autres fichiers | `fiche.json`, `exports.json` |
+| `sources_du_cours/` | `socle`, `dossier_du_cours` | `sources/`, `images/` | `sources/` |
+| `texte_de_travail/` | `socle`, `dossier_du_cours` | la fiche, `sources/`, `travail/`, et `profil.json` dans le skill | rien |
+| `mise_en_forme/` | `socle` | les images qu'on lui désigne | rien |
+| `pivot_du_cours/` | `socle` | le pivot qu'on lui donne | rien |
+| `phase0/` | `socle` | rien | rien |
+| `phase1/` | `socle`, `dossier_du_cours`, `sources_du_cours` | la fiche, `sources/`, `images/` | `sources/`, `images/`, la durée dans la fiche |
+| `phase2a/` | les mêmes, `texte_de_travail`, `mise_en_forme` | la fiche, `sources/`, `images/`, `travail/` | `travail/`, `transcription-brute.md`, la fiche ; et le dossier entier d'un cours recomposé |
+| `phase2b/` | les mêmes, `pivot_du_cours`, `phase2a` | les mêmes | `pivot.json`, le logo dans `images/`. Les agents, eux, écrivent dans `travail/` |
+| `phase2c/` | les mêmes, `phase2b` | les mêmes, et la date de `pivot.json` | `travail/`, et dans la fiche la relecture humaine et le passage au niveau 2 |
+| `phase3/` | `socle`, `mise_en_forme`, `pivot_du_cours` | les fichiers que désigne le pivot reçu, et `credits.json` dans le skill | rien : elle écrit dans le dossier d'export |
+| script `N-…` | ce que sa phase peut importer, et `dossier_du_cours` | ce que lit sa phase ; `3-…` aussi `exports.json` | ce qu'écrit sa phase ; `3-…` aussi `exports.json`, et `document.html` s'il n'y a pas de navigateur |
 
-La liste exacte est `PERMIS`, dans `tests/test_frontieres.py`.
+- Les imports exacts sont `PERMIS`, dans `tests/test_frontieres.py`. Le même test refuse qu'une phase cite les fichiers d'une autre.
+- Une fonction dont deux phases ont besoin va dans un paquet partagé. Un paquet partagé de plus est une décision.
+- **`phase3/` ne connaît ni la fiche, ni `exports.json`, ni `travail/`** : les scripts d'entrée `3-…` lisent les choix de la personne et les lui donnent.
+- **Un cours recomposé** : la répartition écrit ses sources par `sources_du_cours/`, sans importer `phase1/`.
+- `socle/` et `phase0/` n'importent que la bibliothèque standard : `0-installer-environnement.py` tourne avant que l'environnement existe.
 
-La migration des anciens cours est dans `dossier_du_cours/` ; `0-migrer-cours.py` lui donne la comparaison des textes (`phase2b/pivot/comparer_texte_d_avant.py`).
+**Une seule exception, pour la migration des anciens cours** : elle est dans `dossier_du_cours/`, et `0-migrer-cours.py` lui donne la comparaison des textes (`phase2b/pivot/comparer_texte_d_avant.py`). Elle part avec l'outil.
 
-Les bibliothèques installées par le skill (`av`, `numpy`, `PIL`, `pypdfium2`, `pypdf`, `markdown`, `faster_whisper`, `yt_dlp`) s'importent dans la fonction qui s'en sert, jamais en tête de module. Importer un module ne doit rien coûter : `--help` et `verifier` tournent sans elles. `phase0/`, comme `socle/`, n'importe que la bibliothèque standard, car l'installation tourne avant que l'environnement existe.
+Les bibliothèques installées par le skill (`av`, `numpy`, `PIL`, `pypdfium2`, `pypdf`, `markdown`, `faster_whisper`, `yt_dlp`) s'importent dans la fonction qui s'en sert, jamais en tête de module. Importer un module ne doit rien coûter : `--help` et `verifier` tournent sans elles.
 
 ### Où ranger
 
@@ -126,16 +180,16 @@ Les bibliothèques installées par le skill (`av`, `numpy`, `PIL`, `pypdfium2`, 
 | un type de fichier exporté, son libellé, une limite de longueur | `phase3/dossier/nommer_fichiers_export.py`, seul à fabriquer un nom, et `references/formats/dossier-d-export.md` |
 | écrire, copier ou lier un fichier sans jamais ouvrir l'ancien | `socle/fichiers_de_donnees.py` : un fichier exporté peut être un lien vers l'audio |
 | ce qui sort de la machine, champ par champ | `phase2b/pivot/choisir_champs_publics.py`, jamais un chemin ni l'autorisation |
-| ce que fait chaque niveau de relecture, et l'ordre des passes | `etapes/2b-mener-la-relecture.md`, seul : ce sont des agents qui les mènent. `dossier_du_cours/niveau_de_relecture.py` est seul à connaître `niveau`, sa valeur d'office et ses valeurs permises. Un workflow le reçoit, ou le demande à son premier agent |
+| ce que fait chaque niveau de relecture, et l'ordre des passes | `etapes/2b-mener-la-relecture.md`, seul : ce sont des agents qui les mènent. `dossier_du_cours/niveau_de_relecture.py` est le seul module à connaître `niveau`, sa valeur d'office et ses valeurs permises ; les workflows, qui ne peuvent pas l'importer, répètent ces valeurs. Un workflow le reçoit, ou le demande à son premier agent |
 | une donnée dont un export a besoin | `phase2b/pivot/assembler_pivot.py` et `references/formats/pivot-json.md` |
 | un contrôle du texte rédigé | `phase2b/controles/`, un fichier par contrôle, inscrit dans `controler_lots_rediges.py` |
 | une partie du PDF | `phase3/pdf/`, un fichier par partie |
 | l'encadré d'un point ouvert, ses lignes et sa place | `phase3/markdown/encadrer_points_ouverts.py`, seul : le PDF met en page le même Markdown |
 | pourquoi un cours est provisoire | `phase2b/pivot/calculer_etat_provisoire.py` ; les exports affichent ses `raisons` sans les juger |
-| une écriture qui change le cours après l'assemblage | elle doit rendre un lot, `fiche.json`, `sources-consultees.json` ou `ecoute.json` plus récent que `pivot.json`, et seulement alors : `dossier_du_cours/refuser_pivot_perime.py` |
+| une écriture qui change le cours après l'assemblage | elle doit rendre un lot, `fiche.json`, `sources/diapos.json`, `sources-consultees.json` ou `ecoute.json` plus récent que `pivot.json`, et seulement alors : `dossier_du_cours/refuser_pivot_perime.py` |
 | la description des étapes, reprise par la notice du PDF et par `docs/` | `phase3/pdf/etapes_du_skill.py` |
 | les mots des encadrés, leur sens, les légendes, les seuils des contrôles | `regles/<profil>/profil.json`, lu par `texte_de_travail/profil_de_regles.py` ; Écart : `texte_de_travail/marques_du_texte.py` |
-| une plateforme | `phase1/recuperation/<plateforme>.py` et `references/plateformes/<plateforme>.md` |
+| une plateforme | `phase1/recuperation/lire_page_<plateforme>.py` ou `acces_<plateforme>.py`, et `references/plateformes/<plateforme>.md` |
 
 Un module fait 200 lignes au plus. Au-delà, il porte deux sujets : le couper.
 
@@ -160,8 +214,8 @@ assets/
 
 ## Tests
 
-`tests/test_<paquet>.py` par paquet, ou `tests/test_<phase>_<dossier>.py` par dossier d'une phase (`phase0/` et les décisions de `phase2c/` n'ont pas le leur), `tests/banc.py` pour le banc d'essai que les tests partagent (chemin des scripts, dossier durable jetable, cours d'essai), `tests/test_depot.py` pour les règles de ce fichier : tailles, noms interdits, chemins cités dans les consignes, scripts cités dans `SKILL.md` et dans `phase3/pdf/etapes_du_skill.py`, workflows cités par une étape et par leur voie de repli, profils complets, chargement de chaque point d'entrée. `tests/test_pivot_du_cours.py` compare le pivot à son format, et vérifie qu'il n'a rien de privé. Deux paquets ont plus d'un fichier. `phase3/dossier/` : `test_phase3_dossier.py`, et `test_phase3_dossier_noms.py` pour les noms. `dossier_du_cours/` : `test_dossier_du_cours.py`, et pour la migration, qui partira avec l'outil, `test_dossier_du_cours_migration.py` et `test_dossier_du_cours_migration_coupee.py`, qui l'arrête à chaque geste sur le disque ; `tests/ancien_cours.py` leur fabrique un cours à l'ancien rangement.
+`tests/test_<paquet>.py` par paquet, ou `tests/test_<phase>_<dossier>.py` par dossier d'une phase (`phase0/` et les décisions de `phase2c/` n'ont pas le leur), `tests/banc.py` pour le banc d'essai que les tests partagent (chemin des scripts, dossier durable jetable, cours d'essai), `tests/test_depot.py` pour les règles de ce fichier : tailles, noms interdits, chemins cités dans les consignes, scripts cités dans `SKILL.md` et dans `phase3/pdf/etapes_du_skill.py`, workflows cités par une étape et par leur voie de repli, profils complets, chargement de chaque point d'entrée. `tests/test_pivot_du_cours.py` compare le pivot à son format, et vérifie qu'il n'a rien de privé. `phase2b/pivot/` n'a pas d'autre fichier de tests. Trois paquets en ont plus d'un. `phase2c/ecoute/` : `test_phase2c_ecoute.py`, et `test_phase2c_ecoute_markdown.py` pour le texte corrigé remis en Markdown. `phase3/dossier/` : `test_phase3_dossier.py`, et `test_phase3_dossier_noms.py` pour les noms. `dossier_du_cours/` : `test_dossier_du_cours.py`, et pour la migration, qui partira avec l'outil, `test_dossier_du_cours_migration.py` et `test_dossier_du_cours_migration_coupee.py`, qui l'arrête à chaque geste sur le disque ; `tests/ancien_cours.py` leur fabrique un cours à l'ancien rangement.
 
-`tests/test_frontieres.py` vérifie qui importe quoi et comment un fichier se nomme (`conception/plans/2026-12-25-refactor-trois-phases.md`, sections 3.1 et 3.4). Une seule exception, pour la migration.
+`tests/test_frontieres.py` vérifie qui importe et cite quoi, et comment un fichier se nomme (« Qui importe, lit et écrit quoi » et « Nommer un fichier », plus haut).
 
 Un test qui échoue dans l'un de ces deux fichiers signale une règle d'architecture rompue. Corriger le rangement, pas le test.

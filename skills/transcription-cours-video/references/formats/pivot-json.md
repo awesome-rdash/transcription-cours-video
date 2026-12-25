@@ -66,7 +66,7 @@
 
 | Clé | Contenu |
 |---|---|
-| `mot`, `genre` | un paragraphe qui s'ouvre par `mot` en gras est un encadré ; `genre` nomme son style et son icône |
+| `mot`, `genre` | un paragraphe qui s'ouvre par `mot` en gras, avec ou sans 🗣 devant, est un encadré ; `genre` nomme son style et son icône |
 | `sens`, `ancien` | son explication, en HTML simple (`<b>`) ; ou `ancien` à `true` : un mot qui n'est plus écrit, à reconnaître sans l'expliquer |
 
 `explications` : les phrases d'une légende ou d'une notice.

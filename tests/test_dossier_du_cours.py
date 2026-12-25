@@ -150,7 +150,7 @@ class Registre(AvecDossier):
         ):
             with self.assertRaises(SystemExit) as e:
                 refus()
-            self.assertIn("Profils possibles : cours-ifsi", str(e.exception))
+            self.assertRegex(str(e.exception), "Profils possibles : .*cours-ifsi")
         self.assertEqual((infos.read_bytes(), [x.name for x in self.tmp.iterdir()]), (avant, [d.name]))
 
     def test_niveau_de_relecture_1_a_3_et_3_par_defaut(self):
