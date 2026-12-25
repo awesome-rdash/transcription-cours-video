@@ -261,6 +261,8 @@ class Ecoute(AvecCours):
         self.assertEqual(entetes["Content-Range"], "bytes 95-99/100")
         self.assertEqual(demander("/audio")[:2], (200, sons))
         self.assertEqual(demander("/audio", Range="bytes=100-")[0], 416)
+        with mock.patch("pathlib.Path.read_bytes", side_effect=OSError("skill mis à jour")):
+            self.assertEqual(demander("/champ.js")[0], 200)  # la page lancée garde sa version entière
         for chemin in ("/", "/ecoute.css", "/ecoute.js", "/donnees"):
             self.assertEqual(demander(chemin)[0], 200, chemin)
         for module in (SKILL / "assets" / "ecoute").glob("*.js"):

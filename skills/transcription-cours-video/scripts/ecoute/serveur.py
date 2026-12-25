@@ -18,9 +18,9 @@ from ecoute.etat import enregistrer, lire_etat
 from socle.chemins import SKILL
 from socle.console import erreur
 
-DOSSIER = SKILL / "assets" / "ecoute"
-# Seuls fichiers servis : la page, son style et ses modules, par leur nom exact.
-PAGE = {"/": "ecoute.html"} | {f"/{f.name}": f.name for f in DOSSIER.glob("*") if f.suffix in {".css", ".js"}}
+# Seuls fichiers servis, lus au démarrage : une mise à jour ne change pas la moitié d'une page déjà lancée.
+FICHIERS = {f.name: f.read_bytes() for f in (SKILL / "assets" / "ecoute").iterdir()}
+PAGE = {"/": "ecoute.html"} | {f"/{nom}": nom for nom in FICHIERS if nom.endswith((".css", ".js"))}
 SONS = {".m4a": "audio/mp4", ".mka": "audio/x-matroska", ".opus": "audio/ogg"}  # inconnus de Windows
 GENRES = {"html": "text/html", "css": "text/css", "js": "text/javascript"}
 SECURITE = "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'"
@@ -79,7 +79,7 @@ class Page(BaseHTTPRequestHandler):
         self.wfile.write(contenu)
 
     def envoyer_page(self, nom):
-        self.repondre(200, (DOSSIER / nom).read_bytes(), f"{GENRES[nom.rsplit('.')[-1]]}; charset=utf-8")
+        self.repondre(200, FICHIERS[nom], f"{GENRES[nom.rsplit('.')[-1]]}; charset=utf-8")
 
     def envoyer_audio(self, fichier):
         """Par morceaux, avec Range : sans lui, le navigateur ne peut pas sauter à une minute."""
