@@ -3,7 +3,7 @@
 1-recuperer-video.py lister <url|dossier> | 0-suivre-cours.py lister     tableau ✅ 🟠 🔴
 0-suivre-cours.py creer     <dossier de travail>  < infos.json           crée le dossier du cours
 0-suivre-cours.py completer <cours>               < infos.json           ajoute ou corrige des informations
-0-suivre-cours.py montrer   <cours>                                      ses règles et ses exports voulus
+0-suivre-cours.py montrer   <cours>                                      ses règles, son niveau, ses exports voulus
 """
 
 import argparse
@@ -14,6 +14,7 @@ from cours.creation import completer, creer
 from cours.dossier import dossier_des_regles, fiche_du_cours
 from cours.registre import REGISTRE, tableau
 from dossier_du_cours.exports_voulus import lire_exports
+from dossier_du_cours.niveau_de_relecture import niveau_du_cours
 from socle.console import erreur
 from socle.fichiers import lire_json
 
@@ -27,7 +28,9 @@ def lire_entree():
 
 def afficher_cours(dossier):
     """Ce que l'orchestrateur donne ensuite aux agents, ou lance."""
-    print(f"<regles> : {dossier_des_regles(lire_json(fiche_du_cours(dossier))).as_posix()}")
+    infos = lire_json(fiche_du_cours(dossier))
+    print(f"<regles> : {dossier_des_regles(infos).as_posix()}")
+    print(f"Niveau de relecture : {niveau_du_cours(infos)}")
     print(f"Exports voulus : {json.dumps(lire_exports(dossier), ensure_ascii=False)}")
 
 

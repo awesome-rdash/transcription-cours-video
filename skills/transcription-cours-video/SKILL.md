@@ -26,7 +26,7 @@ python <skill>/scripts/0-installer-environnement.py verifier
 - `"pret": true` : `<py>` est la valeur de `python`. Tous les autres scripts se lancent avec `<py>`.
 - Sinon, ou si une carte NVIDIA est présente sans `bibliotheques_nvidia` : suivre `references/installation.md`.
 
-`<regles>` est le dossier des règles d'écriture et de relecture du cours : `<skill>/regles/<profil>`, où `<profil>` est le champ `profil` de son `travail/infos.json`, `cours-ifsi` s'il est absent. `0-suivre-cours.py creer`, `completer` et `montrer` l'affichent, avec les exports voulus.
+`<regles>` est le dossier des règles d'écriture et de relecture du cours : `<skill>/regles/<profil>`, où `<profil>` est le champ `profil` de son `travail/infos.json`, `cours-ifsi` s'il est absent. `0-suivre-cours.py creer`, `completer` et `montrer` l'affichent, avec le niveau de relecture et les exports voulus.
 
 Lire ensuite `references/formats/reglages-json.md` : ce que l'utilisateur a déjà donné et fait garder dans `~/.transcription-cours-video/reglages.json`, à ne pas redemander.
 
@@ -57,7 +57,7 @@ Elles valent à toutes les étapes, même si la personne est pressée. Le détai
 | 2. Extraire les diapos | `etapes/2-extraire-diapos.md` | `2-extraire-diapos.py`, `2-analyser-support.py`, `5-controler-et-assembler.py` |
 | 3. Transcrire, puis vérifier que chaque vidéo contient le cours de son titre | `etapes/3-transcrire.md` | `3-transcrire-audio.py`, `0-suivre-cours.py`, `3-repartir-cours.py`, `workflows/repartition.js` |
 | 4. Corriger et rédiger, un lot à la fois (Sonnet) | `etapes/4-rediger.md` | `4-decouper-en-lots.py`, `workflows/texte.js`, `workflows/plusieurs-cours.js` |
-| 5. Relire et corriger (Opus, toujours), vérifier dans des sources si c'est activé, préparer les doutes, résumer | `etapes/5-relire.md` | `0-suivre-cours.py`, `5-controler-et-assembler.py`, `6-trancher-doutes.py`, `3-transcrire-audio.py`, `workflows/resume.js` |
+| 5. Relire et corriger (Opus, toujours), vérifier dans des sources au niveau 3, préparer les doutes, résumer | `etapes/5-relire.md` | `0-suivre-cours.py`, `5-controler-et-assembler.py`, `6-trancher-doutes.py`, `3-transcrire-audio.py`, `workflows/resume.js` |
 | 6. Trancher (la personne), intégrer ses retours, contrôler | `etapes/6-trancher.md` | `6-ecouter-et-corriger.py`, `6-trancher-doutes.py`, `5-controler-et-assembler.py`, `3-transcrire-audio.py`, `workflows/reprise.js` |
 | 7. Faire le PDF, s'il est voulu | `etapes/7-creer-pdf.md` | `7-creer-pdf.py` |
 | 8. Exporter, livrer et faire le bilan | `etapes/8-livrer.md` | `3-exporter-dossier.py`, `1-recuperer-video.py`, `workflows/3-exporter-cours.js` |

@@ -6,7 +6,7 @@
     6-ecouter-et-corriger.py avancement                                     cours finis à reprendre, cours en cours
     6-ecouter-et-corriger.py raccourci                                      raccourci sur le Bureau vers cette liste
 
---doutes : montre seulement les diapos qui ont un point à trancher.
+--doutes : montre seulement les diapos qui ont un point à trancher. Sans elle, un cours de niveau 1 passe au niveau 2.
 
 La page ne sort pas de la machine. Tout est enregistré au fur et à mesure dans travail/ecoute.json :
 relancer « ouvrir », ou cliquer sur le cours dans la liste, reprend où la personne s'était arrêtée.

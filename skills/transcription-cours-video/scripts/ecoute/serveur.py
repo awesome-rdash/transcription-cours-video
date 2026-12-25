@@ -12,6 +12,7 @@ from typing import NamedTuple
 from urllib.parse import unquote, urlsplit
 
 from cours.corrections import a_lever
+from cours.creation import prevoir_ecoute
 from cours.dossier import Cours
 from ecoute.donnees import donnees
 from ecoute.etat import enregistrer, lire_etat
@@ -180,6 +181,8 @@ def ouvrir(c, navigateur, doutes=False):
         erreur("aucun point à trancher : rien à ouvrir.")
     donnees(c)  # une erreur doit sortir ici, pas dans la page
     serveur = creer_serveur(c, doutes)
+    if not doutes and prevoir_ecoute(c.dossier):
+        print("Ce cours passe au niveau 2 : provisoire tant qu'il n'est pas écouté en entier.")
     enregistrer(c, {"fini": False})
     adresse = f"http://127.0.0.1:{serveur.server_port}/"
     print(f"Page d'écoute : {adresse}", flush=True)

@@ -9,10 +9,11 @@ export const meta = {
 }
 
 // Étapes 4 et 5 de chaque cours. Le contenu de `args` et la suite à donner au résultat : references/plusieurs-cours.md.
-const { skill, regles, py, cours, deuxieme_lecture = true } = args ?? {}
+const { skill, regles, py, cours, niveau, deuxieme_lecture = true } = args ?? {}
 if (!skill || !regles || !py || !Array.isArray(cours) || !cours.length || !cours.every(c => typeof c === 'string')) {
   throw new Error('args attendus : {skill, regles, py, cours: ["<dossier du cours>", ...]}, en objet JSON et non en texte')
 }
+if (niveau !== undefined && ![1, 2, 3].includes(niveau)) throw new Error('niveau attendu : 1, 2 ou 3 ; sans lui, chaque cours garde le sien')
 
 const textes = { type: 'array', items: { type: 'string' } }
 const objet = properties => ({ type: 'object', properties, required: Object.keys(properties) })
@@ -23,7 +24,7 @@ const PREPARE = objet({
   rediges: textes,
   relu: { type: 'boolean' },
   resumes: textes,
-  sources_externes: { type: 'boolean' },
+  niveau: { type: 'integer', enum: [1, 2, 3] },
   parties: { type: 'string' },
   termes: { type: 'string' },
   trous: textes,
@@ -53,8 +54,8 @@ const rediger = async (c, p) => {
   let lots = p.lots
   let deja_rediges = p.rediges
   for (let essai = 0; essai < 2 && lots.length; essai++) {
-    const { parties, termes, sources_externes } = p
-    const envoi = { skill, regles, cours: c, lots, parties, termes, sources_externes, deja_rediges }
+    const { parties, termes, niveau } = p
+    const envoi = { skill, regles, cours: c, lots, parties, termes, niveau, deja_rediges }
     const r = await workflow({ scriptPath: `${skill}/workflows/texte.js` }, envoi)
     for (const cle in bilan) bilan[cle].push(...r[cle])
     lots = [...r.a_rediger, ...r.a_relire].sort()
@@ -78,13 +79,14 @@ const resumer = async (c, p) => {
 
 // `rendu` se remplit en route : un cours en échec garde ce qui était à signaler.
 const traiter = async (c, rendu) => {
-  const p = await faire('Préparer', 'preparer.md', c, PREPARE)
+  const p = await faire('Préparer', 'preparer.md', c, PREPARE, `Niveau de relecture demandé : ${niveau ?? 'aucun, garder celui du cours'}.`)
+  p.niveau = niveau ?? p.niveau
   if (p.etat === 'déjà fini') return { ...rendu, etat: p.etat }
   if (p.etat === 'impossible' || !p.lots.length) throw new Error(p.raison || 'aucun lot')
   // Sans relecture complète par Opus, rien ne continue : rediger() lève une erreur.
   if (!p.relu) {
     const texte = await rediger(c, p)
-    const enquete = await faire('Enquêter', 'enqueter.md', c, ENQUETE, `sources_externes est ${p.sources_externes ? 'activé' : 'désactivé'}.
+    const enquete = await faire('Enquêter', 'enqueter.md', c, ENQUETE, `Sources externes : ${p.niveau === 3 ? 'activées' : 'désactivées'}.
 Deuxième lecture par Whisper : ${deuxieme_lecture ? 'à faire' : "interdite pour l'instant, ne lance pas 3-transcrire-audio.py"}.
 Trous relevés dans la transcription : ${p.trous.join(' ; ') || 'aucun'}
 Ce que le workflow a fait : ${JSON.stringify(texte)}`)

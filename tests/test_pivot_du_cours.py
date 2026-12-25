@@ -4,6 +4,7 @@ import json
 import re
 
 from banc import SKILL, AvecTexte, muet
+from cours.creation import completer
 from cours.dossier import Cours
 from phase2b.pivot.assembler_pivot import textes_par_diapo
 from pivot_du_cours.lire_pivot import FORMAT, lire_pivot
@@ -71,6 +72,8 @@ class AvecPivot(AvecTexte):
         t = d / "travail"
         for f in (t / "audio.m4a", t / "video-1.mkv", t / "ressource.md", d / "images" / "1.png"):
             f.write_bytes(b"x")
+        consultee = {"titre": "HAS, 2023", "origine": "liste du sujet", "points_cherches": 2, "points_trouves": 0}
+        ecrire_json(t / "sources-consultees.json", [{**consultee, "ou": "D:/chemin-prive/college.pdf"}])
         champs = "version_outil date logiciel modele langue materiel appareil duree_audio calcul_s mots"
         ecrire_json(t / "transcription.json", {**dict.fromkeys(champs.split(), "x"), "mots_donnes": "x"})
         une, deux = lire_json(t / "diapos.json")
@@ -112,7 +115,7 @@ class Format(AvecPivot):
 
 
 class Etat(AvecPivot):
-    """Le tableau « Provisoire ou définitif » du plan, pour ce qui existe aujourd'hui."""
+    """Provisoire ou définitif, à chaque niveau de relecture."""
 
     def etat(self, *points, **infos):
         # Un cours neuf à chaque fois : sinon le registre rend le dossier du précédent.
@@ -120,26 +123,35 @@ class Etat(AvecPivot):
         return lire_pivot(self.assembler(*points, id=f"essai:{self.n}", **infos) / "pivot.json")["etat"]
 
     def test_provisoire_ou_definitif(self):
-        ecoute, partielle = {"ecoute_humaine": True}, {**RELU, "ecoutees": 1}
+        partielle = {**RELU, "ecoutees": 1}
         cas = [
             ([], {}, []),
-            ([], {"sources_externes": True}, []),
             ([DOUTE], {}, ["1 point à trancher"]),
             ([DOUTE, ECART], {}, ["2 points à trancher"]),
             ([{**DOUTE, "type": "ecart", "decision": "garder"}], {}, []),
-            ([], ecoute, ["écoute humaine prévue, pas faite"]),
-            ([], {**ecoute, "relecture_humaine": partielle}, ["écoute humaine partielle, 1 diapo sur 2"]),
-            ([], {**ecoute, "relecture_humaine": RELU}, []),
             ([], {"relecture_humaine": partielle}, []),
-            ([DOUTE], ecoute, ["1 point à trancher", "écoute humaine prévue, pas faite"]),
             ([], {"relecture_modele": "aucune"}, []),
             ([], {"reecoute_a_faire": True}, ["passages douteux pas encore réécoutés"]),
         ]
+        for niveau in (2, 3):
+            cas += [
+                ([], {"niveau": niveau}, ["écoute humaine prévue, pas faite"]),
+                ([DOUTE], {"niveau": niveau}, ["1 point à trancher", "écoute humaine prévue, pas faite"]),
+                ([], {"niveau": niveau, "relecture_humaine": partielle}, ["écoute humaine partielle, 1 diapo sur 2"]),
+                ([], {"niveau": niveau, "relecture_humaine": RELU}, []),
+            ]
         for points, infos, raisons in cas:
             with self.subTest(points=points, infos=infos):
                 etat = self.etat(*points, **infos)
-                self.assertEqual(etat["raisons"], raisons)
+                self.assertEqual((etat["raisons"], etat["niveau"]), (raisons, infos.get("niveau", 1)))
                 self.assertEqual(etat["version"], "provisoire" if raisons else "definitif")
+
+    def test_une_seconde_ecoute_reportee_puis_faite(self):
+        d = self.assembler()
+        for a_faire, version in ((True, "provisoire"), (False, "definitif")):
+            completer(d, {"reecoute_a_faire": a_faire})
+            muet(assembler, Cours(d))
+            self.assertEqual(lire_pivot(d / "pivot.json")["etat"]["version"], version)
 
     def test_des_retours_pas_reportes_rendent_provisoire(self):
         d = self.assembler()

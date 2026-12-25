@@ -55,7 +55,7 @@ def fiche(infos, pivot, credits):
             "Résumé écrit par": info("resume_modele"),
             "Relecture humaine": relue.removeprefix("Relecture humaine ") if est_relu else "aucune",
         },
-        "Vérification des doutes": {"Sources consultées": sources(verification) or "aucune"},
+        "Vérification des doutes": sources(verification, pivot["etat"].get("niveau")),
         "Outil": {
             "Nom": texte(credits["outil"]),
             "Conçu par": texte(credits["auteur"]),
@@ -98,8 +98,17 @@ def alerte(infos, verification, ouverts):
 {points} incertitude(s) ou écart(s), {issue} : voir la fin du document.</div>"""
 
 
-def sources(verification):
-    return "<br>".join(lien(s.get("lien"), s["titre"]) for s in verification["sources"])
+def sources(verification, niveau):
+    """Consultées et citées. Une liste jamais notée se dit, si le cours devait en avoir une."""
+    citees = "<br>".join(lien(s.get("lien"), s["titre"]) for s in verification["sources"])
+    consultees = verification.get("sources_consultees")
+    if consultees is not None:
+        liste = "<br>".join(texte(s["titre"]) + ("" if s["points_trouves"] else ", rien trouvé") for s in consultees)
+    elif citees or niveau == 3:
+        liste = "non notées pour ce cours"
+    else:
+        return {}
+    return {"Sources consultées": liste or "aucune", "Sources citées": citees or "aucune"}
 
 
 def definitions(titre, lignes):

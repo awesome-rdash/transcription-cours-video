@@ -31,11 +31,19 @@
 10. **Modèle de transcription**, `large-v3-turbo` par défaut :
     - **`large-v3-turbo`** : plus rapide, avec un risque d'erreurs. Dire que chaque passage douteux aura une deuxième lecture automatique ;
     - **`large-v3`** : meilleur sur certains termes médicaux, mais à l'essai il a sauté des passages et en a inventé un ; environ 7 fois plus lent sur une carte de 2 Go. Il demande une carte graphique, de préférence avec plus de 2 Go de mémoire. Sans elle, le calcul se fait sur le processeur : le dire.
-11. **Sources externes**, non par défaut : chercher aussi les doutes, les écarts et les termes techniques absents des diapos dans des sources fiables ? Conseillé si la personne écoute le cours (question 12). Citer celles qui serviraient, dans l'ordre de `<regles>/2b-verifier-dans-des-sources.md`.
+11. **Niveau de relecture**, 3 par défaut. Dire ce que chacun ajoute (la table est au début de `etapes/5-relire.md`) :
+    - **1, rapide** : relu par l'IA seule. Rien n'est attendu de la personne, mais chaque point non tranché reste montré, et le document est « provisoire » tant qu'il en reste ;
+    - **2, courant** : elle écoute aussi tout le cours à la fin, et corrige le texte au passage ;
+    - **3, complet** : en plus, les doutes, les écarts et les termes techniques absents des diapos sont cherchés dans des sources externes.
+
+    Pour le niveau 3, **nommer les sources qui serviraient à ce cours**, dans l'ordre de `<regles>/2b-verifier-dans-des-sources.md` : ses documents, celles de ses réglages dont `pour` correspond, puis la liste du sujet.
     - Aucune ne couvre le sujet : proposer l'organisme qui fait autorité, le texte officiel ou le manuel de référence.
     - Une source que la personne ajoute ou approuve se garde dans les `sources` des réglages.
     - Dire que les termes cherchés partent sur internet, jamais le nom de l'intervenant ni le texte du cours.
-12. **Écoute humaine**, à poser même sans PDF : à la fin, veut-elle répondre aux doutes seulement (par défaut), ou écouter tout le cours et corriger le texte au passage ? Expliquer :
-    - la même page sert aux deux, et elle peut s'arrêter et reprendre plus tard ;
+
+    Sur l'écoute, à dire même sans PDF :
+    - la même page sert à répondre aux doutes et à tout écouter, et elle peut s'arrêter et reprendre plus tard. Répondre aux doutes seulement est possible à tout niveau ;
     - tout écouter prend au moins la durée du cours, mais c'est le seul moyen de trouver une erreur plausible, dite seulement à l'oral ;
     - sans écoute, les fichiers et le PDF disent « Pas de relecture humaine ». Une écoute partielle est indiquée comme telle.
+
+    Le niveau se change plus tard. Un cours de niveau 2 ou 3 reste provisoire tant qu'elle ne l'a pas écouté en entier : si elle sait déjà qu'elle ne l'écoutera pas, conseiller le niveau 1.

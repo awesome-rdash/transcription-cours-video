@@ -58,7 +58,7 @@ class Documents(AvecTexte):
         self.assertIn("Cours d&#x27;essai", page)
         self.assertIn("usage personnel, ne pas diffuser", page)
         self.assertNotIn("<dt>Mode</dt>", page)
-        self.assertIn("<dt>Sources consultées</dt><dd>aucune</dd>", page)
+        self.assertNotIn("<dt>Sources", page)  # niveau 1, aucune source : rien à dire
 
     def test_pdf_d_un_cours_recompose(self):
         extraits = [
@@ -242,9 +242,28 @@ class Documents(AvecTexte):
         redige = "{{diapo 1}}\n\n5 mg, 2 fois.\n\n{{diapo 2}}"
         page = self.page(self.preparer(redige, "".join(json.dumps(x) + "\n" for x in points)))
         lien = '<a href="https://example.org/has">HAS, Titre &amp; suite, 2023</a>'
-        self.assertIn(f"<dt>Sources consultées</dt><dd>{lien}<br>Collège X</dd>", page)
+        # Cours d'avant la liste des sources consultées : le dire, et garder les sources citées.
+        citees = f"<dt>Sources citées</dt><dd>{lien}<br>Collège X</dd>"
+        self.assertIn("<dt>Sources consultées</dt><dd>non notées pour ce cours</dd>" + citees, page)
         self.assertIn(f"Source : {lien}, p. 12.", page)
         self.assertIn("2 sources citées, voir la fiche technique.", page)
+
+    def test_sources_consultees_dans_la_fiche(self):
+        has = {"titre": "HAS & suite, 2023", "origine": "liste du sujet", "points_cherches": 2, "points_trouves": 1}
+        rien = {"titre": "Collège X", "origine": "réglages", "points_cherches": 3, "points_trouves": 0}
+        d = self.preparer("{{diapo 1}}\n\n5 mg, 2 fois.\n\n{{diapo 2}}", niveau=3)
+        for liste, dit in (
+            (None, "non notées pour ce cours"),
+            ([], "aucune"),
+            ([has, rien], "HAS &amp; suite, 2023<br>Collège X, rien trouvé"),
+        ):
+            if liste is not None:
+                ecrire_json(d / "travail" / "sources-consultees.json", liste)
+            page = self.page(d)
+            self.assertIn(f"<dt>Sources consultées</dt><dd>{dit}</dd><dt>Sources citées</dt><dd>aucune</dd>", page)
+        # Baisser le niveau n'efface pas ce qui a été fait.
+        creation.completer(d, {"niveau": 1})
+        self.assertIn("Collège X, rien trouvé", self.page(d))
 
     def test_pdf_protege(self):
         from pypdf import PasswordType, PdfReader, PdfWriter

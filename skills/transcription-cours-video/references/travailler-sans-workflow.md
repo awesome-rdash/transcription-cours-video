@@ -25,7 +25,7 @@ Sans sous-agent disponible : rédiger soi-même, un lot à la fois, avec la mêm
 
 Un sous-agent Opus (`model: "opus"`) qui n'a pas rédigé, un pour trois lots au plus. Lui donner les chemins de `NN.md`, `NN.redige.md`, `NN.corrections.jsonl`, des images, de `travail/ressource.md`, de `<regles>/2a-rediger-1-situer.md`, de `<regles>/2a-rediger-2-ecrire.md`, de `<regles>/2a-rediger-3-mettre-en-valeur.md`, de `<regles>/2a-rediger-4-se-relire.md`, de `references/formats/texte-de-travail.md`, de `references/formats/corrections-jsonl.md` et de `<regles>/2b-relire-le-texte.md`, qui est sa consigne.
 
-Lui dire aussi si `sources_externes` est activé : une partie de sa consigne en dépend.
+Lui dire aussi si les sources externes sont activées (niveau 3, `etapes/5-relire.md`) : une partie de sa consigne en dépend.
 
 Il corrige lui-même les fautes de rédaction, ajoute les doutes et les écarts dans `NN.corrections.jsonl`, et rend la liste de ce qu'il a fait. Il ne tranche rien : un doute de fond attend la personne (`etapes/6-trancher.md`). Après son passage, relancer `controler`.
 

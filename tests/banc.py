@@ -53,7 +53,7 @@ class AvecDossier(unittest.TestCase):
 
 class AvecTexte(AvecDossier):
     def preparer(self, redige, corrections="", **infos):
-        d = self.creer(**{"relecture_modele": "Opus", "contenu_verifie": True, **infos})
+        d = self.creer(**{"relecture_modele": "Opus", "contenu_verifie": True, "niveau": 1, **infos})
         t = d / "travail"
         ecrire(
             t / "segments.jsonl",

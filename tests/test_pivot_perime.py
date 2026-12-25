@@ -27,6 +27,7 @@ class Fraicheur(AvecExport):
             ("01.corrections.jsonl", lambda: ecrire(lots / "01.corrections.jsonl", "")),
             ("infos.json", lambda: completer(self.d, {"titre": "Autre titre"})),
             ("diapos.json", lambda: ecrire_json(diapos, lire_json(diapos))),
+            ("sources-consultees.json", lambda: ecrire_json(self.d / "travail" / "sources-consultees.json", [])),
             ("ecoute.json", lambda: ecrire_json(ecoute, {"notes": {"1": "x"}})),
             ("ecoute.json", lambda: ecrire_json(ecoute, {"blocs": {"01:0": {}}})),
             ("ecoute.json", lambda: ecrire_json(ecoute, {"reponses": {"a": "confirmé"}})),

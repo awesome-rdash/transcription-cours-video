@@ -3,7 +3,9 @@
 - Dire combien de points restent, et proposer la page de réécoute (6a) pour les trancher.
 - **La version définitive**, PDF ou non, ne se fait **qu'une fois chaque doute et chaque écart tranché par la personne qui la génère**, ou noté « doute maintenu » (`<regles>/2c-integrer-les-retours.md`), et ses retours reportés.
 - **Elle veut lire avant de trancher** : passer à l'étape 7. Tout ce qui est exporté est alors « provisoire », et le dit : dans les noms, dans les fichiers et sur chaque page du PDF. Chaque point ouvert y a un encadré **Écart** qui finit par « Pas de décision humaine prise. » : l'export l'écrit, jamais un agent dans un lot. Le proposer une fois, sans insister pour l'un ou l'autre.
-- Aucun point à trancher, pas d'écoute voulue, aucune correction dite dans la conversation : passer à l'étape 7.
+- **`reecoute_a_faire` à `true`** dans `travail/infos.json` : faire d'abord la seconde écoute (5b, `etapes/5-relire.md`).
+- **Niveau 1** : aucune écoute n'est attendue. Aucun point à trancher, aucune correction dite dans la conversation : passer à l'étape 7.
+- **Niveau 2 ou 3** : la version définitive attend aussi l'écoute de tout le cours. La personne ne veut finalement répondre qu'aux points : baisser le niveau à 1 (« Changer de niveau », `etapes/5-relire.md`), seulement si elle le dit.
 
 ## 6a. La personne relit
 
@@ -11,14 +13,14 @@ Dans une page, qui réunit l'audio, les diapos, le texte à corriger sur place e
 
 ```
 <py> <skill>/scripts/6-ecouter-et-corriger.py ouvrir <cours> --doutes      # seulement les points à trancher
-<py> <skill>/scripts/6-ecouter-et-corriger.py ouvrir <cours>               # tout le cours, si ecoute_humaine
+<py> <skill>/scripts/6-ecouter-et-corriger.py ouvrir <cours>               # tout le cours
 ```
 
 1. La commande affiche l'adresse de la page. L'ouvrir dans le navigateur de Claude s'il y en a un ; sinon, ou si l'audio n'y marche pas, relancer avec `--navigateur`, qui l'ouvre dans celui de la personne.
 2. Lui dire en deux phrases quoi faire, puis de cliquer sur « J'ai fini ». Le résumé n'est pas dans la page : il a été relu par une IA, et elle peut lire les `travail/lots/NN.resume.md` à part si elle le veut. Ne modifier aucun lot pendant ce temps.
 3. Attendre la fin de la commande : « J'ai fini » l'arrête. Si elle s'arrête autrement, ou si la personne veut continuer un autre jour, la relancer : tout est gardé dans `travail/ecoute.json`.
 
-L'écoute complète est possible aussi plus tard, sur un cours déjà rédigé.
+L'écoute complète est possible à tout niveau, et plus tard aussi. Ouvrir tout un cours de niveau 1 par cette commande le fait passer au niveau 2 : il est provisoire jusqu'à la fin de l'écoute. Le dire à la personne. Avec `--doutes`, ou depuis la page qui liste les cours, le niveau ne change pas.
 
 **Plus tard, plusieurs cours, ou Claude fermé** : une page qui liste tous les cours, ouverte par un raccourci (`references/ecouter-sans-claude.md`). Le proposer dès qu'il y a plus d'un cours à écouter. Quand la personne dit « reprends les cours écoutés », `workflows/reprise.js` fait 6b et 6c, jusqu'à l'assemblage. L'export est un autre lancement, `workflows/3-exporter-cours.js`, selon ce même fichier.
 
@@ -47,7 +49,7 @@ La personne a tranché. Ses retours se reportent dans le texte et le résumé, l
 2. **Faire intégrer par Opus** : un seul sous-agent Opus (`model: "opus"`) pour tout le cours, car il cherche la même erreur dans tous les lots. Lui donner :
    - toute la sortie de `reprendre`, et les réponses ou corrections données dans la conversation, résumé compris ;
    - les diapos écoutées (`ecoutees`, dans `travail/ecoute.json`) ;
-   - le dossier `travail/lots/`, les images, `travail/ressource.md`, `realise_par`, et si `sources_externes` est activé ;
+   - le dossier `travail/lots/`, les images, `travail/ressource.md`, `realise_par`, et si les sources externes sont activées (niveau 3) ;
    - les chemins de `<regles>/2c-integrer-les-retours.md`, qui est sa consigne, de `references/formats/corrections-jsonl.md`, de `references/formats/texte-de-travail.md`, de `<regles>/2a-rediger-1-situer.md`, de `<regles>/2a-rediger-3-mettre-en-valeur.md` et de `<regles>/2b-ecrire-le-resume.md`.
 
    Il met le texte et le résumé en accord avec chaque retour, sans rien modifier d'autre, et rend la liste de ses modifications et des questions nouvelles. Sans Opus disponible : le faire soi-même, en suivant sa consigne.
@@ -61,7 +63,7 @@ La personne a tranché. Ses retours se reportent dans le texte et le résumé, l
    - chaque décision est reportée dans le texte et dans le résumé, et sa marque `⚠` retirée ;
    - chaque point tranché qui a des `sources` a le bon `ecart_source`, chaque doute maintenu a son encadré, et un encadré `**Écart** :` ne dit rien que la ligne ne dise (`references/formats/corrections-jsonl.md`) ;
    - chaque modification découle d'un retour, ou remet le résumé en accord avec le texte. Sinon, remettre le texte d'avant ;
-   - `sources_externes` activé : chercher les termes techniques qu'elle a changés ou ajoutés, selon `<regles>/2b-verifier-dans-des-sources.md`.
+   - sources externes activées (niveau 3) : chercher les termes techniques qu'elle a changés ou ajoutés, selon `<regles>/2b-verifier-dans-des-sources.md`.
 3. **Un écart de fond découvert ici**, par un sous-agent ou par ce contrôle, est une nouvelle ligne `ecart` (`references/formats/corrections-jsonl.md`), donc une nouvelle question : jamais une correction directe, ni une simple note dans le texte. Les `decision` déjà prises ne changent pas. Une faute de rédaction signalée hors des retours ne se corrige pas d'office non plus : la soumettre à la personne.
 4. **Relancer** `controler` et `assembler`.
 5. **Revenir vers la personne** seulement s'il reste un point sans réponse, une question des sous-agents ou une contradiction : tout en une fois, avec `ouvrir --doutes` pour les doutes et les écarts, et dans la conversation pour le reste (variante proposée, mot au sens incertain, faute signalée), puis reprendre en 6b. Un point qu'elle a choisi de laisser ouvert ne se redemande pas : l'export reste provisoire.

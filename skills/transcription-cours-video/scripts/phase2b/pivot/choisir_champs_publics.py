@@ -17,6 +17,7 @@ TRANSCRIPTION = "version_outil date logiciel modele langue materiel appareil dur
 REDACTION = "redaction_modele redaction_effort relecture_modele resume_modele relecture_humaine".split()
 OUTIL = "outil version auteur licence depot".split()
 SOURCE = "titre page lien apport".split()
+SOURCE_CONSULTEE = "titre origine points_cherches points_trouves".split()
 
 
 def garder(donnees, champs):
@@ -30,6 +31,12 @@ def source_publique(source):
     if not s.get("lien", "").startswith(("http://", "https://")):
         s.pop("lien", None)
     return s
+
+
+def sources_consultees(c):
+    """Fichier absent : la clé aussi, pour ne pas confondre « pas noté » et « aucune source ouverte »."""
+    consultees = lire_json(c.travail / "sources-consultees.json")
+    return {} if consultees is None else {"sources_consultees": [garder(s, SOURCE_CONSULTEE) for s in consultees]}
 
 
 def champs_publics(c):
@@ -52,5 +59,6 @@ def champs_publics(c):
             "ecarts": types.count("ecart"),
             "doutes_maintenus": len(maintenus(corrections)),
             "sources": [source_publique({"titre": t, "lien": u}) for t, u in sources_citees(corrections).items()],
+            **sources_consultees(c),
         },
     }

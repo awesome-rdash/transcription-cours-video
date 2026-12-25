@@ -3,6 +3,7 @@
 from datetime import datetime
 
 from cours.corrections import a_lever
+from dossier_du_cours.niveau_de_relecture import niveau_du_cours
 from dossier_du_cours.retours_en_attente import ecoute_en_attente
 
 
@@ -15,7 +16,7 @@ def raisons_du_provisoire(c, ouverts):
     if c.infos.get("reecoute_a_faire"):
         raisons.append("passages douteux pas encore réécoutés")
     # Une écoute que personne n'a prévue ne manque pas : le document dit déjà « Pas de relecture humaine ».
-    if c.infos.get("ecoute_humaine"):
+    if niveau_du_cours(c.infos) >= 2:
         r = c.infos.get("relecture_humaine")
         if not r:
             raisons.append("écoute humaine prévue, pas faite")
@@ -35,4 +36,5 @@ def calculer_etat(c):
         "relecture_ia": c.infos["relecture_modele"],
         "relecture_humaine": c.infos.get("relecture_humaine"),
         "points_ouverts": ouverts,
+        "niveau": niveau_du_cours(c.infos),
     }

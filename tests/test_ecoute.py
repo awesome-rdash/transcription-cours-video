@@ -9,6 +9,7 @@ from http.client import HTTPConnection
 from unittest import mock
 
 from banc import SKILL, AvecTexte, muet
+from cours.creation import completer
 from cours.dossier import Cours
 from ecoute import accueil, avancement, raccourci
 from ecoute.deplacement import coller, detacher
@@ -291,11 +292,26 @@ class Ecoute(AvecCours):
         fil.join(10)
         self.assertFalse(fil.is_alive())
 
+    def test_ouvrir_tout_le_cours_en_prevoit_l_ecoute(self):
+        def niveau():
+            return self.cours().infos["niveau"]
+
+        with mock.patch("ecoute.serveur.Serveur.serve_forever"):
+            muet(ouvrir, self.cours(), False, True)  # les seuls points à trancher
+            self.assertEqual(niveau(), 1)
+            _, sortie = muet(ouvrir, self.cours(), False)
+            self.assertIn("passe au niveau 2", sortie)
+            self.assertEqual(niveau(), 2)
+            completer(self.d, {"niveau": 3})
+            self.assertNotIn("niveau", muet(ouvrir, self.cours(), False)[1])
+            self.assertEqual(niveau(), 3)
+
     def test_sans_audio(self):
         (self.d / "travail" / "audio.m4a").unlink()
         with self.assertRaises(SystemExit) as e:
             muet(ouvrir, self.cours(), False)
         self.assertIn("récupérer l'audio", str(e.exception))
+        self.assertEqual(self.cours().infos["niveau"], 1)  # rien ne s'est ouvert
 
 
 class Accueil(AvecCours):
@@ -338,6 +354,7 @@ class Accueil(AvecCours):
         donnees_ = json.loads(self.demander(serveur, page + "donnees")[1])
         self.assertFalse(donnees_["doutes"])
         self.assertTrue(json.loads(self.demander(serveur, f"/points/{self.ident}/donnees")[1])["doutes"])
+        self.assertEqual(self.cours().infos["niveau"], 1)  # la liste montre tous les cours, elle n'en prévoit aucun
         self.assertEqual(self.demander(serveur, page + "enregistrer", {"diapo": 1, "ecoutee": True})[0], 200)
         self.assertEqual(self.statut(), "en_cours")
         self.assertEqual(self.demander(serveur, page + "enregistrer", {"fini": True})[0], 200)

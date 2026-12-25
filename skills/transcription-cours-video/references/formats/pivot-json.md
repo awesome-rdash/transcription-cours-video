@@ -32,7 +32,7 @@
 | `version` | `provisoire` ou `definitif`. Calculé, jamais choisi |
 | `raisons` | pourquoi `provisoire` : des phrases courtes, à afficher telles quelles. Points à trancher, retours de la page d'écoute pas reportés, passages douteux pas encore réécoutés, écoute humaine prévue mais pas faite, ou partielle. Vide si `definitif` |
 | `assemble_le` | date et heure de l'assemblage |
-| `relecture_ia` | le modèle qui a relu tout le texte ; `aucune` si cette relecture n'a pas pu se faire |
+| `niveau`, `relecture_ia` | le niveau de relecture demandé : 1 (relu par l'IA), 2 (avec l'écoute de tout le cours par la personne) ou 3 (avec aussi des sources externes). Il ne dit pas ce qui est fait : voir `raisons`, `relecture_humaine` et `sources_consultees`. Puis le modèle qui a relu tout le texte ; `aucune` si cette relecture n'a pas pu se faire |
 | `relecture_humaine` | `par` (absent ou `null` si le nom est inconnu), `date`, `ecoutees` sur `total`, `unite` (`diapo` ou `partie`) ; `null` si personne n'a relu |
 | `points_ouverts` | nombre de doutes et d'écarts sans décision |
 
@@ -58,7 +58,7 @@
 | `outil`, `version`, `auteur`, `licence`, `depot` | dans `outil` : son nom, la version qui a assemblé ce pivot, et l'outil lui-même (la licence n'est pas celle du cours) |
 | `version_outil`, `date`, `logiciel`, `modele`, `langue`, `materiel`, `appareil`, `duree_audio`, `calcul_s`, `mots` | dans `transcription`. `logiciel` manque si le cours est parti de sous-titres, `version_outil` avant la 0.10.0 |
 | `redaction_modele`, `redaction_effort`, `relecture_modele`, `resume_modele`, `relecture_humaine`, `lots` | dans `redaction` : le modèle de chaque tâche, la même relecture humaine que dans `etat`, le nombre de lots rédigés |
-| `corrections`, `doutes`, `ecarts`, `doutes_maintenus`, `sources` | dans `verification` : quatre nombres, et la liste des sources citées (`titre`, `lien`), chacune une fois |
+| `corrections`, `doutes`, `ecarts`, `doutes_maintenus`, `sources`, `sources_consultees` | dans `verification` : quatre nombres ; la liste des sources citées (`titre`, `lien`), chacune une fois ; celle des sources ouvertes, même sans résultat (`titre`, `origine`, `points_cherches`, `points_trouves`). Cette dernière est vide si aucune n'a été ouverte, absente si rien n'a été noté |
 
 ## `reperes` et `explications`
 
@@ -116,5 +116,5 @@ Un cours sans diapo est coupé en parties de dix minutes, sans image.
 
 ## Version : `1`, premier format
 
-- Une clé qui s'ajoute ne change pas `format` : ignorer une clé inconnue. Sont prévus : le niveau de relecture, les sources consultées sans résultat, les fichiers d'origine (support, documents, sous-titres).
+- Une clé qui s'ajoute ne change pas `format` : ignorer une clé inconnue. Sont prévus : les fichiers d'origine (support, documents, sous-titres).
 - Une clé renommée, retirée, ou qui change de sens ajoute 1 à `format`. Refuser un numéro inconnu, et demander de relancer l'assemblage.

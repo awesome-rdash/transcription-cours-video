@@ -1,6 +1,6 @@
 # Vérifier les doutes et les termes dans des sources fiables
 
-Étape 5b, faite si la personne a activé les sources externes, **avant** la deuxième lecture : un doute ajouté ici sera réécouté avec les autres. Elle porte sur les points affichés par `6-trancher-doutes.py lister` et sur les termes techniques décrits plus bas. Elle aide la personne à trancher, elle ne tranche pas : une source dit ce qui est **exact**, pas ce qui a été **dit**. Si l'intervenant s'est trompé, ses mots restent dans le texte et l'écart est signalé.
+Étape 5b, faite au niveau de relecture 3, **avant** la deuxième lecture : un doute ajouté ici sera réécouté avec les autres. Elle porte sur les points affichés par `6-trancher-doutes.py lister` et sur les termes techniques décrits plus bas. Elle aide la personne à trancher, elle ne tranche pas : une source dit ce qui est **exact**, pas ce qui a été **dit**. Si l'intervenant s'est trompé, ses mots restent dans le texte et l'écart est signalé.
 
 ## Où chercher
 
@@ -54,3 +54,5 @@ Les sources s'affichent avec le point, et leur liste sur la fiche technique, en 
 Rien de fiable trouvé : ajouter à `justification` « Aucune source fiable trouvée. » C'est un résultat, à dire à la personne tel quel.
 
 Ne remplir ni `decision` ni `ecart_source`, et ne rien ajouter au texte rédigé ni au résumé. Une source n'entre dans le texte qu'après la décision de la personne, dans un encadré `**Écart** :` (`<regles>/2c-integrer-les-retours.md`). Dire donc dans `apport` la valeur ou la conduite exacte que donne la source, en gras, et dans `titre` son titre complet : l'encadré les reprend, et un export provisoire les montre tels quels.
+
+**La liste des sources consultées**, à la fin : écrire `travail/sources-consultees.json` (`references/formats/sources-consultees-json.md`), avec chaque source ouverte, même sans résultat. Le fichier existe déjà : ajouter aux nombres des sources qui y sont, ajouter les nouvelles, garder les autres, sans recompter un point déjà compté. Il dit que la recherche a été faite : ne pas l'écrire sans elle.

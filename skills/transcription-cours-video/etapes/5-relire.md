@@ -2,6 +2,24 @@
 
 Tout ce que la machine peut faire seule se fait ici, pour que la personne ne soit sollicitée qu'une fois, à l'étape 6.
 
+## Les niveaux de relecture
+
+La personne choisit le `niveau` à l'étape 0 ; `0-suivre-cours.py montrer <cours>` l'affiche. Chacun ajoute une passe au précédent :
+
+| Niveau | Passes |
+|---|---|
+| 1. Rapide | contrôles automatiques ; relecture complète par Opus ; seconde écoute, par Whisper, des passages douteux ; résumé écrit, puis relu. Aucune écoute humaine prévue |
+| 2. Courant | + écoute de tout le cours par la personne (étape 6) |
+| 3. Complet, par défaut | + vérification des doutes, des écarts et des termes absents dans des **sources externes**. « Activées » veut dire : niveau 3 |
+
+**L'ordre réel**, quel que soit le niveau : contrôles, relecture par Opus (5a), sources externes, seconde écoute (5b), résumé (5c), assemblage, écoute humaine et reprise (étape 6). À tout niveau, un point à trancher garde le cours provisoire, et la personne peut y répondre quand elle veut. Aux niveaux 2 et 3, il l'est aussi tant que l'écoute n'est pas finie.
+
+**Changer de niveau** : `0-suivre-cours.py completer <cours>` avec `{"niveau": 2}`, par exemple, puis ce que dit la liste, et `assembler` en dernier :
+
+- monter à 2 : rien à refaire, le cours attend l'écoute ;
+- monter à 3 un cours déjà relu : faire seulement le point 1 de 5b, puis le point 2 pour les doutes ajoutés. Le relecteur n'a pas listé les termes absents des diapos : les relever soi-même dans le texte ;
+- baisser : la personne n'attend plus cette passe. Ce qui a déjà été fait reste écrit dans les documents.
+
 ## 5a. Relire et corriger
 
 ```
@@ -27,7 +45,7 @@ Ne garder comme doute ou écart que ce qui change un fait ou une conduite : une 
 
 Dans cet ordre, car une source peut ajouter des doutes, qu'il faut alors réécouter aussi :
 
-1. **Sources externes**, seulement si `sources_externes` est activé : suivre `<regles>/2b-verifier-dans-des-sources.md` pour les doutes, les écarts et les termes absents relevés par Opus.
+1. **Sources externes**, au niveau 3 seulement : suivre `<regles>/2b-verifier-dans-des-sources.md` pour les doutes, les écarts et les termes absents relevés par Opus, jusqu'à la liste des sources consultées.
 2. **Deuxième lecture** de tous les points ouverts, si l'audio est là :
 
    ```
@@ -38,6 +56,7 @@ Dans cet ordre, car une source peut ajouter des doutes, qu'il faut alors rééco
    - Ne pas ajouter à `--mots` un terme trouvé dans une source : Whisper aurait tendance à l'entendre, et la lecture ne serait plus un indice indépendant.
    - Ajouter à `justification`, sur une nouvelle ligne (`\n`) : « Relecture automatique (<modèle>) : « … » », même si elle dit la même chose. Ne jamais remplacer le texte d'office : une relecture peut perdre de la parole ou en inventer (« Sous-titrage Société Radio-Canada » est une invention connue), et deux lectures identiques ne prouvent rien : le point reste à trancher par la personne.
    - Elle fait entendre un autre terme : le chercher à son tour dans les sources, si elles sont activées. Lui seul, et une seule fois.
+   - **Whisper ne doit pas tourner pour l'instant**, ou n'a pas pu finir, alors qu'il reste un point ouvert ou un trou à réécouter : `0-suivre-cours.py completer <cours>` avec `{"reecoute_a_faire": true}`. Le cours reste provisoire. Plus tard, avant que la personne n'écoute ce cours : faire ce point 2, puis `completer` avec `{"reecoute_a_faire": false}`, et seulement ensuite `controler` et `assembler`. Ne jamais mettre `false` sans avoir réécouté, sauf s'il ne reste ni point ouvert ni trou.
 
 Pas de troisième lecture d'office : elle est lente et ne tranche rien (voir la fin de `etapes/6-trancher.md`).
 

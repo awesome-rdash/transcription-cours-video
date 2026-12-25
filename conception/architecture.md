@@ -29,7 +29,7 @@ tests/            un fichier de tests par domaine
 | `references/plusieurs-cours/` | une consigne par rôle de `plusieurs-cours.js`, de `reprise.js` et de `3-exporter-cours.js`, et `regles.md`, lue par tous ces rôles. Elles renvoient aux fichiers d'étape sans les recopier | le sous-agent |
 | `references/travailler-sans-workflow.md` | ce que chaque workflow fait, avec des sous-agents lancés à la main | l'agent, si l'outil Workflow manque |
 | `references/plateformes/` | une plateforme par fichier | l'agent, selon la source |
-| `references/formats/` | contrats de données : `reglages.json`, `infos.json`, `corrections.jsonl`, texte de travail (marques et encadrés), dossier du cours, `exports.json`, et deux contrats écrits pour quelqu'un qui n'a pas le code : `pivot.json`, seul lu par les exports, et le dossier d'export | l'agent, le concepteur, et les sous-agents pour `corrections-jsonl.md` et `texte-de-travail.md` |
+| `references/formats/` | contrats de données : `reglages.json`, `infos.json`, `corrections.jsonl`, texte de travail (marques et encadrés), dossier du cours, `exports.json`, `sources-consultees.json`, et deux contrats écrits pour quelqu'un qui n'a pas le code : `pivot.json`, seul lu par les exports, et le dossier d'export | l'agent, le concepteur, et les sous-agents pour `corrections-jsonl.md` et `texte-de-travail.md` |
 
 ### Les règles d'écriture : `regles/<profil>/`
 
@@ -61,7 +61,7 @@ scripts/
   N-verbe-objet.py   point d'entrée de l'étape N ; `3-exporter-dossier.py` porte déjà le numéro de sa phase (étapes 7 et 8)
   socle/             sans connaissance du métier
   cours/             le dossier d'un cours, lu par les domaines des étapes 1 à 6
-  dossier_du_cours/  les exports voulus d'un cours, sa place dans son périmètre, ce qui a changé depuis son assemblage
+  dossier_du_cours/  les exports voulus d'un cours, son niveau de relecture, sa place dans son périmètre, ce qui a changé depuis son assemblage
   sources_du_cours/  audio, images, planches de contrôle, horodatages, pour plusieurs étapes
   texte_de_travail/  marques et blocs du texte rédigé
   mise_en_forme/     présenter un texte, une personne, une origine, en HTML ou en Markdown
@@ -116,12 +116,13 @@ Les bibliothèques installées par le skill (`av`, `numpy`, `PIL`, `pypdfium2`, 
 | un type de fichier exporté, son libellé, une limite de longueur | `phase3/dossier/nommer_fichiers_export.py`, seul à fabriquer un nom, et `references/formats/dossier-d-export.md` |
 | écrire, copier ou lier un fichier sans jamais ouvrir l'ancien | `socle/fichiers.py` : un fichier exporté peut être un lien vers l'audio |
 | ce qui sort de la machine, champ par champ | `phase2b/pivot/choisir_champs_publics.py`, jamais un chemin ni l'autorisation |
+| ce que fait chaque niveau de relecture, et l'ordre des passes | `etapes/5-relire.md`, seul : ce sont des agents qui les mènent. `dossier_du_cours/niveau_de_relecture.py` est seul à lire `niveau`, sa valeur d'office et ses valeurs permises. Un workflow le reçoit, ou le demande à son premier agent |
 | une donnée dont un export a besoin | `phase2b/pivot/assembler_pivot.py` et `references/formats/pivot-json.md` |
 | un contrôle du texte rédigé | `redaction/controles/`, un fichier par contrôle, inscrit dans `ensemble.py` |
 | une partie du PDF | `pdf/`, un fichier par partie |
 | l'encadré d'un point ouvert, ses lignes et sa place | `phase3/markdown/encadrer_points_ouverts.py`, seul : le PDF met en page le même Markdown |
 | pourquoi un cours est provisoire | `phase2b/pivot/calculer_etat_provisoire.py` ; les exports affichent ses `raisons` sans les juger |
-| une écriture qui change le cours après l'assemblage | elle doit rendre un lot, `infos.json` ou `ecoute.json` plus récent que `pivot.json`, et seulement alors : `dossier_du_cours/refuser_pivot_perime.py` |
+| une écriture qui change le cours après l'assemblage | elle doit rendre un lot, `infos.json`, `sources-consultees.json` ou `ecoute.json` plus récent que `pivot.json`, et seulement alors : `dossier_du_cours/refuser_pivot_perime.py` |
 | la description des étapes, reprise par la notice du PDF et par `docs/` | `pdf/etapes.py` |
 | les mots des encadrés, leur sens, les légendes, les seuils des contrôles | `regles/<profil>/profil.json`, lu par `texte_de_travail/profil_de_regles.py` ; Écart : `texte_de_travail/marques_du_texte.py` |
 | une plateforme | `recuperation/<plateforme>.py` et `references/plateformes/<plateforme>.md` |

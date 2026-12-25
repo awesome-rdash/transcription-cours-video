@@ -22,11 +22,12 @@ Workflow({scriptPath: "<skill>/workflows/texte.js", args: {
   "lots": ["01", "02"],
   "parties": "## Titre : diapos 1 à 6\n## Autre titre : diapos 7 à 15",
   "termes": "les termes du cours",
-  "sources_externes": false
+  "niveau": 3
 }})
 ```
 
 - `<skill>`, `<regles>` et `<cours>` : chemins complets, avec des `/`. `lots` : tous les numéros de `travail/lots/`. `args` est un objet JSON, pas un texte.
+- `niveau` : celui du cours, qu'affiche `0-suivre-cours.py montrer <cours>`. Il dit au relecteur si les sources externes sont activées.
 - Il tourne en tâche de fond et rend un seul résultat. Ne modifier aucun lot pendant ce temps.
 - `a_rediger` : lots sans texte. `a_relire` : lots rédigés, sans relecture par Opus. S'il en reste, relancer une fois avec ces seuls lots dans `lots`, et ceux d'`a_relire` aussi dans `deja_rediges`. S'il en reste encore : finir avec des sous-agents, selon `references/travailler-sans-workflow.md`.
 - Coupé dans la même session : relancer avec `resumeFromRunId`, qui garde les agents terminés. Dans une autre session : `deja_rediges` reçoit les lots qui ont `NN.redige.md` et `NN.corrections.jsonl`.

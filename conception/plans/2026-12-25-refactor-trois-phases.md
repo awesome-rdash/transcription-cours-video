@@ -1174,6 +1174,18 @@ Restent, parce que ce sont des contenus et non un rangement : l'encadré « À r
 | `transcription-brute.md` | reste à la racine |
 | tout autre fichier | laissé en place et listé dans le rapport : la migration ne devine pas |
 
+**Le niveau donné à chaque cours** (section 6), premier cas qui convient. `ecoute_humaine` ou `sources_externes` absent vaut `false`.
+
+| Cours | Niveau |
+|---|---|
+| a déjà un `niveau` (créé depuis le lot G) | le sien |
+| pas rédigé : aucun `NN.redige.md` | 3, le défaut |
+| rédigé, écoute prévue, avec sources externes | 3 |
+| rédigé, écoute prévue, sans sources externes (aucun des 141) | 2 |
+| rédigé, écoute pas prévue, avec ou sans sources | 1 |
+
+`travail/sources-consultees.json` n'existe pour aucun ancien cours : la migration ne l'invente pas, et le PDF écrit « non notées pour ce cours ».
+
 Des fichiers de `travail/` ne sont écrits sous ce nom par aucun script du skill (cherché par `grep`) : `mots.txt`, `relecture-opus-*.md`, `diapos-mecanique.json`, `sauvegarde-horodatages/`, `sauvegarde-relecture/`, `transcription.echec`. Ils restent dans `travail/`. Le lot dit ce qu'ils sont avant de les classer.
 
 **Les entrées d'origine des anciens cours** (section 4.6) : ce qui est perdu, ce qui se retrouve.
@@ -1371,6 +1383,12 @@ Un cours seul par workflow (section 3.5, point 1), si la mesure du lot 0 ne s'y 
 - Pour cela, les workflows eux-mêmes ne changent pas : ils acceptent déjà un seul cours.
 
 Preuve : `tests/test_workflows.py` aux trois niveaux, et avec `deuxieme_lecture: false` à chacun (l'agent rend « à faire ») ; au niveau 3, le comportement est celui d'aujourd'hui avec `sources_externes` ; chaque consigne citée par un workflow existe et, sauf celle de l'export, ne cite plus `etapes/` (test). **Mesure refaite** par la personne, dans une session de génération, sur une troisième copie du cours témoin, avec la branche : tokens, durée et points comparés à la copie B du lot 0. Un écart net en plus se cherche dans les consignes allongées avant de continuer.
+
+**Fait : les niveaux. Un cours seul par workflow attend la mesure de la personne.** Ce que la suite doit savoir :
+- `dossier_du_cours/niveau_de_relecture.py` est seul à lire `niveau` : valeur d'office, valeurs permises. Il ne va pas dans `fiche_du_cours.py`, comme la section 6 le disait : `cours/dossier.py` n'est coupé qu'au lot H, et c'est un autre sujet.
+- Dans `plusieurs-cours.js`, `niveau` n'est pas écrit pour un cours « déjà fini », ni pour un cours déjà relu qu'il ferait passer à 3 : aucune passe des sources ne suivrait. Ces cours montent à la main (« Changer de niveau », `etapes/5-relire.md`). `texte.js` exige `niveau`, sans valeur d'office.
+- `reecoute_a_faire` s'écrit `true`, puis `false` : `completer` ne retire pas une clé.
+- **Lot H** : la règle de conversion des anciens champs est en section 8. Retirer alors la valeur d'office d'un cours sans `niveau`, et `donner_niveau` dans `tests/temoin.py`. `travail/sources-consultees.json` reste dans `travail/`.
 
 ### Lot H — Contrat 1→2
 - `recuperation/sous_titres.py` n'écrit plus ni segments ni fiche : il écrit `sous-titres.jsonl`, et `2a-transcrire-audio.py` les prend.

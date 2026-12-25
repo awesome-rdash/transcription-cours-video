@@ -8,10 +8,11 @@ export const meta = {
 }
 
 // Étapes 4 et 5a. Le contenu de `args` et la suite à donner au résultat : etapes/4-rediger.md.
-const { skill, regles, cours, lots, parties, termes = '', sources_externes = false, deja_rediges = [] } = args ?? {}
+const { skill, regles, cours, lots, parties, niveau, termes = '', deja_rediges = [] } = args ?? {}
 if (!skill || !regles || !cours || !Array.isArray(lots) || !lots.length || !parties) {
-  throw new Error('args attendus : {skill, regles, cours, lots: ["01", ...], parties, ...}, en objet JSON et non en texte')
+  throw new Error('args attendus : {skill, regles, cours, lots: ["01", ...], parties, niveau, ...}, en objet JSON et non en texte')
 }
+if (![1, 2, 3].includes(niveau)) throw new Error('niveau attendu : 1, 2 ou 3, celui du cours')
 
 const RETOUR = {
   type: 'object',
@@ -41,7 +42,7 @@ const relire = groupe =>
   agent(
     `Relis les lots ${groupe.join(', ')} de ${DOSSIER}, que tu n'as pas rédigés. Ta consigne : ${regles}/2b-relire-le-texte.md, à lire en entier d'abord.
 ${CHEMINS}
-sources_externes est ${sources_externes ? 'activé' : 'désactivé'}.
+Sources externes : ${niveau === 3 ? 'activées' : 'désactivées'}.
 D'autres agents travaillent sur les autres lots : ne modifie que les fichiers des tiens.`,
     { label: `relire ${groupe.join(', ')}`, phase: 'Relire', model: 'opus', effort: 'medium', schema: RETOUR },
   )

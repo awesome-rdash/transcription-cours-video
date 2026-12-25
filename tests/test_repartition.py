@@ -83,7 +83,9 @@ class Repartition(AvecDossier):
         return str(e.exception)
 
     def test_un_cours_a_cheval_sur_deux_videos(self):
-        a = self.video("a", ue_numero="2.1", numero="7", intervenant="Autre", partage="promotion", modele="large-v3")
+        a = self.video(
+            "a", ue_numero="2.1", numero="7", intervenant="Autre", partage="promotion", modele="large-v3", niveau=1
+        )
         b = self.video("b", hz=48000, partage="usage personnel")
         avant = {f: f.read_bytes() for v in (a, b) for f in v.rglob("*") if f.is_file() and f.name != "infos.json"}
         d, extraits = self.composer((a, "00:10", None), (b, 0, 10), numero="8")
@@ -99,7 +101,8 @@ class Repartition(AvecDossier):
         self.assertAlmostEqual(duree_du_son(d / "travail" / "audio.m4a"), 20, delta=0.2)
         self.assertEqual(c.infos["duree"], 20)
         # Ce qui décrit la vidéo est repris, pas ce qui peut être celui d'un autre cours.
-        self.assertEqual((c.infos["ue_numero"], c.infos["numero"], c.infos["modele"]), ("2.1", "8", "large-v3"))
+        repris = [c.infos[k] for k in ("ue_numero", "numero", "modele", "niveau")]
+        self.assertEqual(repris, ["2.1", "8", "large-v3", 1])
         self.assertNotIn("intervenant", c.infos)
         self.assertEqual(c.infos["partage"], "promotion ; usage personnel")
         # Il dit d'où il vient.

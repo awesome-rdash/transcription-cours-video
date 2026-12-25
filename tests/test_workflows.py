@@ -1,6 +1,7 @@
 """Tests des workflows : joués dans Node avec de faux agents."""
 
 import json
+import re
 import shutil
 import subprocess
 import unittest
@@ -41,7 +42,7 @@ executer(source, args, enfant).then(resultat => console.log(JSON.stringify({ res
   process.exit(1)
 })
 """
-COURS = {"skill": "S", "regles": "R", "cours": "C", "parties": "## Une partie"}
+COURS = {"skill": "S", "regles": "R", "cours": "C", "parties": "## Une partie", "niveau": 3}
 
 
 @unittest.skipUnless(shutil.which("node"), "Node absent")
@@ -123,7 +124,7 @@ class Workflows(unittest.TestCase):
         "rediges": [],
         "relu": False,
         "resumes": [],
-        "sources_externes": False,
+        "niveau": 3,
         "parties": "## Une partie",
         "termes": "",
         "trous": ["12:00-12:40"],
@@ -136,8 +137,9 @@ class Workflows(unittest.TestCase):
             f"finir {nom}": {"assemble": True, "points": 3, "signaler": ["dépassé"]},
         }
 
-    def plusieurs(self, cours, reponses):
-        return self.jouer("plusieurs-cours.js", {"skill": "S", "regles": "R", "py": "P", "cours": cours}, reponses)
+    def plusieurs(self, cours, reponses, **args):
+        args = {"skill": "S", "regles": "R", "py": "P", "cours": cours, **args}
+        return self.jouer("plusieurs-cours.js", args, reponses)
 
     def test_plusieurs_cours_du_decoupage_a_l_assemblage(self):
         r, appels = self.plusieurs(["D/a"], self.agents("a"))
@@ -166,6 +168,42 @@ class Workflows(unittest.TestCase):
         # Chaque agent sait où sont les règles, ceux des workflows lancés par celui-ci compris.
         for a in appels:
             self.assertIn("<regles> est R.", a["consigne"], a["label"])
+
+    def test_a_chaque_niveau_seules_les_sources_changent(self):
+        consigne = re.compile(r"[SR]/[\w./-]+\.md")
+        suites = []
+        for niveau in (1, 2, 3):
+            for lecture, rendue in ((True, "faite"), (False, "à faire")):
+                with self.subTest(niveau=niveau, lecture=lecture):
+                    reponses = self.agents("a", niveau=niveau)
+                    reponses["enquêter a"]["deuxieme_lecture"] = rendue
+                    r, appels = self.plusieurs(["D/a"], reponses, deuxieme_lecture=lecture)
+                    self.assertEqual(r["prets"][0]["deuxieme_lecture"], rendue)
+                    suites.append([(a["label"], consigne.findall(a["consigne"])) for a in appels])
+                    dites = {a["label"]: a["consigne"] for a in appels if "Sources externes : " in a["consigne"]}
+                    self.assertEqual(list(dites), ["relire 01, 02", "enquêter a"])
+                    for texte in dites.values():
+                        self.assertIn(f"Sources externes : {'activées' if niveau == 3 else 'désactivées'}.", texte)
+                    self.assertEqual("ne lance pas 3-transcrire-audio.py" in dites["enquêter a"], not lecture)
+        # Relecture par Opus, enquête et résumé relu sont dus à tous les niveaux.
+        self.assertEqual(suites, suites[:1] * 6)
+
+    def test_le_niveau_donne_l_emporte_sur_celui_du_cours(self):
+        for donne, du_cours, dit in ((1, 3, "désactivées"), (3, 1, "activées")):
+            _, appels = self.plusieurs(["D/a"], self.agents("a", niveau=du_cours), niveau=donne)
+            self.assertIn(f"Niveau de relecture demandé : {donne}.", appels[0]["consigne"])
+            for a in appels:
+                if "Sources externes" in a["consigne"]:
+                    self.assertIn(f"Sources externes : {dit}.", a["consigne"])
+        _, appels = self.plusieurs(["D/a"], self.agents("a"))
+        self.assertIn("demandé : aucun, garder celui du cours.", appels[0]["consigne"])
+
+    def test_un_niveau_inconnu_est_refuse(self):
+        for niveau in (0, 4, "3", None):
+            with self.subTest(niveau), self.assertRaisesRegex(ValueError, "niveau attendu : 1, 2 ou 3"):
+                self.plusieurs(["D/a"], {}, niveau=niveau)
+            with self.subTest(niveau), self.assertRaisesRegex(ValueError, "niveau attendu : 1, 2 ou 3"):
+                self.jouer("texte.js", {**COURS, "lots": ["01"], "niveau": niveau})
 
     def test_plusieurs_cours_un_echec_n_arrete_pas_les_autres(self):
         reponses = {

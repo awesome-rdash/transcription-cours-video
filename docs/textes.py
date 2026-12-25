@@ -10,7 +10,7 @@ PREPARER = (
     {
         "ordinateur": "liste les vidéos : ✅ faite, 🟠 commencée, 🔴 pas encore faite.",
         "IA": "regarde la source et pose toutes ses questions en un seul message.",
-        "humain": "répond une fois : vidéos, droits, support, dossiers, PDF, modèle, sources externes, écoute.",
+        "humain": "répond une fois : vidéos, droits, support, dossiers, PDF, modèle, niveau de relecture.",
     },
     "0-installer-environnement.py, 0-suivre-cours.py",
 )
@@ -139,7 +139,7 @@ CAS = [
 # (titre, texte, facultatif)
 LECTURES = [
     ("Première lecture", "Toute la vidéo, avec le modèle choisi.", False),
-    ("Sources externes", "Si tu les as activées : collèges d'enseignants, HAS, tes propres références.", True),
+    ("Sources externes", "Au niveau 3 : collèges d'enseignants, HAS, tes propres références.", True),
     ("Deuxième lecture", "30 secondes autour du point : un autre découpage change souvent le résultat.", False),
     ("Ta décision", "Dans une page, tu réécoutes le passage et tu cliques ta réponse.", False),
 ]
@@ -153,15 +153,12 @@ CHOIX = [
         "bien plus lent, demande une carte graphique.",
     ),
     (
-        "Sources externes",
-        "Non : les doutes te sont présentés avec l'oral, la diapo et tes documents.",
-        "Oui : les doutes et les termes techniques absents des diapos sont aussi cherchés dans des sources fiables, "
+        "Niveau de relecture",
+        "1, rapide : l'IA relit tout, et rien n'est attendu de toi. Les points non tranchés restent montrés, et les "
+        "fichiers disent « Pas de relecture humaine ».",
+        "2 : tu écoutes aussi tout le cours et tu corriges le texte. Prévois au moins sa durée. 3, par défaut : en "
+        "plus, les doutes et les termes techniques absents des diapos sont cherchés dans des sources externes, "
         "listées en page 2 du PDF.",
-    ),
-    (
-        "Écoute humaine",
-        "Non : tu réponds aux doutes seulement, et les fichiers disent « Pas de relecture humaine ».",
-        "Oui : dans la même page, tu écoutes tout et tu corriges le texte. Prévois au moins la durée du cours.",
     ),
     (
         "Support projeté",
@@ -179,7 +176,7 @@ CHOIX = [
 
 PARTIES_PDF = [
     ("Page de garde", "titre, intervenant, UE, date"),
-    ("Fiche technique", "source, droits, modèles, sources consultées"),
+    ("Fiche technique", "source, droits, modèles, sources consultées et citées"),
     ("Sommaire", "liens vers chaque partie"),
     (SECTIONS["resume"], "les points clés, en puces"),
     (SECTIONS["texte-redige"], "tout le contenu, avec les diapos"),
@@ -198,7 +195,7 @@ CIRCULATION = [
     (
         "Envoyé à un moteur de recherche",
         "web",
-        "Quelques termes, seulement si tu actives les sources externes. Jamais le nom de l'intervenant ni un extrait.",
+        "Quelques termes, seulement au niveau de relecture 3. Jamais le nom de l'intervenant ni un extrait.",
     ),
 ]
 

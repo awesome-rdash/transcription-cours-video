@@ -2,13 +2,14 @@
 
 from cours.parties import compter_mots
 from redaction.controles.controler_sources import controler_sources
+from redaction.controles.controler_sources_consultees import controler_sources_consultees
 from redaction.controles.diapos import controler_diapos
 from redaction.controles.doutes import controler_doutes
 from redaction.controles.ecarts import controler_comparaisons, controler_ecarts, controler_titres_des_sources
 from redaction.controles.longueurs import controler_longueurs
 from redaction.controles.nombres import controler_nombres
 from redaction.controles.oral import controler_oral
-from socle.fichiers import lire_jsonl
+from socle.fichiers import lire_json, lire_jsonl
 from texte_de_travail.marques_du_texte import MARQUE
 from texte_de_travail.profil_de_regles import profil_du_cours
 
@@ -37,6 +38,8 @@ def relever(c):
         a_voir += [f"{redige.name} : {x}" for x in oraux]
         a_voir += [f"{redige.name} : {x}" for x in controler_nombres(texte, source, corrections, c.diapos)]
     erreurs += controler_diapos(c, vues)
+    consultees = lire_json(c.travail / "sources-consultees.json", [])
+    erreurs += [f"sources-consultees.json : {x}" for x in controler_sources_consultees(consultees)]
     mots = compter_mots(c.segments)
     if mots and mots_redige / mots < (part := seuils["part_minimale_de_l_oral"]):
         a_voir.append(

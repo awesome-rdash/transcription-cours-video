@@ -1,11 +1,13 @@
 """Tests du dossier d'un cours : découpage en parties, registre, création."""
 
 import unittest
+from functools import partial
 
 from banc import AvecDossier, seg
 from cours import creation, registre
 from cours.dossier import dossier_des_regles
 from cours.parties import decouper
+from dossier_du_cours.niveau_de_relecture import niveau_du_cours
 from mise_en_forme.personnes_du_cours import intervenants, noms, personnes
 from redaction.lots import en_lots
 from socle.fichiers import lire_json
@@ -85,6 +87,24 @@ class Registre(AvecDossier):
                 refus()
             self.assertIn("Profils possibles : cours-ifsi", str(e.exception))
         self.assertEqual((infos.read_bytes(), [x.name for x in self.tmp.iterdir()]), (avant, [d.name]))
+
+    def test_niveau_de_relecture_1_a_3_et_3_par_defaut(self):
+        d = self.creer()
+        self.assertEqual(lire_json(d / "travail" / "infos.json")["niveau"], 3)
+        self.assertEqual(niveau_du_cours({}), 3)  # cours d'avant les niveaux
+        for n in (1, 2, 3):
+            creation.completer(d, {"niveau": n})
+            self.assertEqual(lire_json(d / "travail" / "infos.json")["niveau"], n)
+        for faux in (0, 4, "3", 2.0, True, None):
+            for refuse in (
+                partial(self.creer, id="essai:2", titre="Autre", niveau=faux),
+                partial(creation.completer, d, {"niveau": faux}),
+            ):
+                with self.subTest(faux), self.assertRaises(SystemExit) as e:
+                    refuse()
+                self.assertIn("Niveaux possibles : 1, 2 ou 3", str(e.exception))
+        self.assertEqual([x.name for x in self.tmp.iterdir()], [d.name])
+        self.assertEqual(lire_json(d / "travail" / "infos.json")["niveau"], 3)
 
     def test_identifiants(self):
         g = "01234567-89ab-cdef-0123-456789abcdef"

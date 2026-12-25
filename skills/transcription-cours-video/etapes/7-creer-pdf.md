@@ -6,7 +6,7 @@ L'utilisateur peut aussi le demander plus tard : poser alors la question 8 de `r
 <py> <skill>/scripts/7-creer-pdf.py <cours> --definitif      # sans --definitif : provisoire s'il reste quelque chose à faire
 ```
 
-- **`--definitif`**, chaque fois que la personne veut la version finale. Le script refuse alors s'il reste un point à trancher, des retours pas reportés ou une écoute prévue et pas finie, et dit lesquels : revenir à `etapes/6-trancher.md`.
+- **`--definitif`**, chaque fois que la personne veut la version finale. Le script refuse alors s'il reste un point à trancher, des retours pas reportés, une écoute prévue et pas finie ou une seconde écoute à faire, et dit lesquels : revenir à `etapes/6-trancher.md`.
 - **Sans `--definitif`**, un cours qui n'est pas fini donne un PDF « (provisoire) ». Seulement si la personne le demande, en lui disant ce qui reste (`etat.raisons`, dans `pivot.json`). Le PDF définitif le remplacera.
 - **« le cours a changé depuis son assemblage »**, dans les deux cas : le script lit `pivot.json` seul, et un lot, une décision, une information ou un retour de la page d'écoute est plus récent. Des retours de la page : lancer `reprendre` (6b, `etapes/6-trancher.md`) et les intégrer. Puis relancer `assembler`. Écouter sans rien écrire n'arrête rien.
 

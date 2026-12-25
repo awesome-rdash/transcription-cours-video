@@ -1,4 +1,4 @@
-"""Tests de ce qu'une source dit d'un point : contrôlé, porté par le pivot, écrit dans les corrections."""
+"""Tests des sources : ce qu'elles disent d'un point, et la liste de celles qui ont été consultées."""
 
 import json
 
@@ -6,6 +6,7 @@ from banc import AvecTexte, muet
 from cours.dossier import Cours
 from phase3.markdown.ecrire_fichiers_markdown import fichiers_markdown
 from redaction.controles.ensemble import controler
+from socle.fichiers import ecrire_json
 
 REDIGE = "{{diapo 1}}\n\nOn donne 5 mg, 2 fois.\n\n{{diapo 2}}"
 
@@ -38,3 +39,33 @@ class Apport(AvecTexte):
         ecrit = fichiers_markdown(pivot)["corrections"]
         self.assertIn("La diapo dit 10 mg.", ecrit)
         self.assertIn("HAS, 2023, p. 12 : la dose est **10 mg**", ecrit)
+
+
+class Consultees(AvecTexte):
+    BONNE = {"titre": "HAS, 2023", "origine": "liste du sujet", "points_cherches": 2, "points_trouves": 0}
+
+    def test_une_liste_fausse_se_corrige_avant_l_assemblage(self):
+        d = self.preparer(REDIGE)
+        for liste, attendu in (
+            ([], None),
+            ([self.BONNE, {**self.BONNE, "origine": "réglages", "points_trouves": 2}], None),
+            ({"HAS": 2}, "une liste d'objets"),
+            ([{**self.BONNE, "titre": ""}], "source 1 : « titre »"),
+            ([self.BONNE, {**self.BONNE, "titre": "D:/Livres/cardio.pdf"}], "source 2 : « titre »"),
+            ([{**self.BONNE, "origine": "internet"}], "« origine » à choisir"),
+            ([{**self.BONNE, "points_trouves": 3}], "« points_trouves » entre 0"),
+            ([{**self.BONNE, "points_cherches": 0}], "« points_trouves » entre 0"),
+            ([{**self.BONNE, "points_cherches": "2"}], "« points_trouves » entre 0"),
+        ):
+            with self.subTest(liste=liste):
+                ecrire_json(d / "travail" / "sources-consultees.json", liste)
+                ok, sortie = muet(controler, Cours(d))
+                self.assertEqual(ok, attendu is None, sortie)
+                self.assertIn(attendu or "À CORRIGER : 0", sortie)
+
+    def test_le_pivot_distingue_pas_note_et_aucune(self):
+        d = self.preparer(REDIGE)
+        self.assertNotIn("sources_consultees", self.pivot(d)["verification"])
+        for liste in ([], [self.BONNE]):
+            ecrire_json(d / "travail" / "sources-consultees.json", liste)
+            self.assertEqual(self.pivot(d)["verification"]["sources_consultees"], liste)
