@@ -15,7 +15,7 @@ Les tests tournent sans réseau ni modèle. `tests/test_depot.py` et `tests/test
 
 ## Rangement sans changement de comportement
 
-`tests/temoin.py` écrit ce que le skill produit pour des cours déjà rédigés (Markdown, HTML du PDF, fiche technique, contrôle, données de la page d'écoute), et compare deux sorties :
+`tests/temoin.py` écrit ce que le skill produit pour des cours déjà rédigés (Markdown, HTML du PDF, fiche technique, pivot, contrôle, données de la page d'écoute), et compare deux sorties :
 
 ```
 <py> tests/temoin.py <cours>... <sortie>

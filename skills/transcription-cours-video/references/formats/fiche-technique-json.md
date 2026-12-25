@@ -5,12 +5,8 @@
 | Clé | Contenu |
 |---|---|
 | `date` | date et heure de la transcription, puis du dernier assemblage |
-| `outil` | `outil` (son nom), `version` (celle qui a fait cette transcription ou cet assemblage), `auteur`, `licence`, `depot` |
-| `cours` | `id` (stable, pour relier la fiche à autre chose), `titre`, `type`, `numero` (de la séance dans l'UE), `date_video`, `duree` en secondes, `intervenants` et `auteurs_support` (listes de `nom` et `statut`, celui-ci absent si inconnu), `organisme` (l'université), `diplome`, `annee_etude`, `annee_universitaire`, `semestre`, `ue_numero`, `ue_nom`, `ressource`, `lien`, `date_acces`, `realise_par`, `partage`, `manques` : champs de `references/formats/infos-json.md`. `fichier` : le nom seul, sans son chemin. `extraits`, dans un cours recomposé : les vidéos d'origine (`id`, `titre`, `lien`, `date_video`, `debut` et `fin` en secondes). `repartie_dans`, dans une vidéo répartie : les `id` des cours qui en sont tirés, à montrer à sa place |
-| `transcription` | `version_outil` (celle qui a transcrit), `date`, `logiciel`, `modele`, `langue`, `materiel`, `appareil`, `duree_audio` et `calcul_s` en secondes, `mots` |
-| `redaction` | absente sur une simple transcription. `redaction_modele`, `redaction_effort`, `relecture_modele`, `resume_modele`, `relecture_humaine` : `par` (nom du relecteur), `date`, `ecoutees` sur `total`, `unite` ; absente si personne n'a relu |
-| `verification` | absente tant que le texte n'est pas rédigé. nombre de `corrections`, `doutes`, `ecarts` et `doutes_maintenus` ; `sources` citées (`titre`, `lien`) |
+| `outil`, `cours`, `transcription`, `redaction`, `verification` | les mêmes que dans `pivot.json` (`references/formats/pivot-json.md`), sans `lots`. `redaction` est absente sur une simple transcription, `verification` tant que le texte n'est pas rédigé |
 
-Dates au format ISO 8601. Une information inconnue est absente, jamais vide. `version_outil` manque sur les transcriptions faites avant la 0.10.0, `outil.version` sur les fiches de ces mêmes cours créées après coup sans PDF pour la donner, `logiciel` sur un cours parti de sous-titres.
+Dates au format ISO 8601. Une information inconnue est absente, jamais vide. `outil.version` manque sur les fiches créées après coup pour des transcriptions d'avant la 0.10.0, sans PDF pour la donner.
 
 N'y sont pas, exprès : `accord` et les chemins de la machine.

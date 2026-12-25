@@ -1,8 +1,9 @@
-"""L'assemblage des lots rédigés : texte-redige.md, resume.md, corrections.md et fiche-technique.json."""
+"""L'assemblage des lots rédigés : les trois Markdown, fiche-technique.json et pivot.json."""
 
 from cours.corrections import TYPES, a_lever, ecarts_de_source, maintenus
 from cours.fiche_technique import ecrire_fiche
 from mise_en_forme.entete_des_fichiers import entete
+from phase2b.pivot.assembler_pivot import ecrire_pivot
 from redaction.tableau import tableau_corrections
 from socle.console import erreur
 from socle.fichiers import ecrire
@@ -49,4 +50,7 @@ def assembler(c):
     for nom, (nature, contenu) in documents.items():
         ecrire(c.dossier / nom, entete(c.infos, c.transcription, nature) + contenu)
     ecrire_fiche(c.dossier)
-    print("Écrits :", ", ".join([*documents, "fiche-technique.json"]))
+    raison = ecrire_pivot(c)
+    print("Écrits :", ", ".join([*documents, "fiche-technique.json"] + ["pivot.json"] * (not raison)))
+    if raison:
+        print(f"pivot.json pas écrit : {raison}. Corriger, puis relancer l'assemblage.")

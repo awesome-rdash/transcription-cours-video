@@ -29,7 +29,7 @@ tests/            un fichier de tests par domaine
 | `references/plusieurs-cours/` | une consigne par rôle de `plusieurs-cours.js` et de `reprise.js`, et `regles.md`, lue par tous ces rôles. Elles renvoient aux fichiers d'étape sans les recopier | le sous-agent |
 | `references/travailler-sans-workflow.md` | ce que chaque workflow fait, avec des sous-agents lancés à la main | l'agent, si l'outil Workflow manque |
 | `references/plateformes/` | une plateforme par fichier | l'agent, selon la source |
-| `references/formats/` | contrats de données : `reglages.json`, `infos.json`, `corrections.jsonl`, texte de travail (marques et encadrés), dossier du cours | l'agent, le concepteur, et les sous-agents pour `corrections-jsonl.md` et `texte-de-travail.md` |
+| `references/formats/` | contrats de données : `reglages.json`, `infos.json`, `corrections.jsonl`, texte de travail (marques et encadrés), dossier du cours, et `pivot.json`, le contrat avec les exports, écrit pour quelqu'un qui n'a pas le code | l'agent, le concepteur, et les sous-agents pour `corrections-jsonl.md` et `texte-de-travail.md` |
 
 ### Les règles d'écriture : `regles/<profil>/`
 
@@ -70,6 +70,8 @@ scripts/
   transcription/     étape 3 : reconnaissance vocale, reprise, relecture d'un passage
   repartition/       étape 3 : contenu réel de chaque vidéo, cours recomposés à partir d'extraits
   redaction/         étapes 4 à 6 : lots, contrôles, assemblage, décisions
+  phase2b/pivot/     étape 5 : pivot.json, ses champs publics, l'état provisoire ou définitif
+  pivot_du_cours/    lire pivot.json, refuser un format inconnu
   ecoute/            étape 6 : page d'écoute, liste des cours, paragraphes déplacés, notes, report des corrections
   pdf/               étape 7 : HTML, notice, impression, mot de passe
   livraison/         étape 8 : copie des fichiers finaux, nettoyage
@@ -91,7 +93,7 @@ Un fichier n'importe que plus bas que lui :
 
 1. `socle/` : bibliothèque standard seulement. `0-installer-environnement.py` tourne avant que l'environnement existe.
 2. `cours/` : `socle`.
-3. paquets partagés entre domaines, sans jamais importer l'un d'eux : `sources_du_cours/` et `mise_en_forme/` (`socle` seulement), `texte_de_travail/` (`socle`, `cours`). `cours/fiche_technique.py` lit encore `mise_en_forme`, jusqu'au lot E du plan.
+3. paquets partagés entre domaines, sans jamais importer l'un d'eux : `sources_du_cours/` et `mise_en_forme/` (`socle` seulement), `texte_de_travail/` (`socle`, `cours`), `pivot_du_cours/` (`socle` seulement). `cours/fiche_technique.py` lit encore `phase2b/pivot/`, jusqu'au lot E du plan.
 4. domaines : tout ce qui précède, et un autre domaine dont il reprend le travail (`pdf` lit `redaction`). Jamais de cycle. Une fonction dont deux domaines ont besoin va dans un paquet partagé.
 5. points d'entrée.
 
@@ -106,6 +108,8 @@ Les bibliothèques installées par le skill (`av`, `numpy`, `PIL`, `pypdfium2`, 
 | trouver l'audio, nommer une image de diapo, recaler des horodatages | `sources_du_cours/` |
 | une marque du texte rédigé, un encadré du moteur, le découpage en blocs, la lecture du profil | `texte_de_travail/` |
 | le rendu commun au PDF et à la page d'écoute, l'en-tête des `.md`, les noms des personnes | `mise_en_forme/` |
+| ce qui sort de la machine, champ par champ | `phase2b/pivot/choisir_champs_publics.py`, jamais un chemin ni l'autorisation |
+| une donnée dont un export a besoin | `phase2b/pivot/assembler_pivot.py` et `references/formats/pivot-json.md` |
 | un contrôle du texte rédigé | `redaction/controles/`, un fichier par contrôle, inscrit dans `ensemble.py` |
 | une partie du PDF | `pdf/`, un fichier par partie |
 | la description des étapes, reprise par la notice du PDF et par `docs/` | `pdf/etapes.py` |
@@ -135,7 +139,7 @@ assets/
 
 ## Tests
 
-`tests/test_<domaine>.py` par domaine testé (`environnement/` n'a pas le sien), `tests/banc.py` pour le banc d'essai que les tests partagent (chemin des scripts, dossier durable jetable, cours d'essai), `tests/test_depot.py` pour les règles de ce fichier : tailles, noms interdits, chemins cités dans les consignes, scripts cités dans `SKILL.md` et dans `pdf/etapes.py`, workflows cités par une étape et par leur voie de repli, profils complets, chargement de chaque point d'entrée.
+`tests/test_<domaine>.py` par domaine testé (`environnement/` n'a pas le sien), `tests/banc.py` pour le banc d'essai que les tests partagent (chemin des scripts, dossier durable jetable, cours d'essai), `tests/test_depot.py` pour les règles de ce fichier : tailles, noms interdits, chemins cités dans les consignes, scripts cités dans `SKILL.md` et dans `pdf/etapes.py`, workflows cités par une étape et par leur voie de repli, profils complets, chargement de chaque point d'entrée. `tests/test_pivot_du_cours.py` compare le pivot à son format, et vérifie qu'il n'a rien de privé.
 
 `tests/test_frontieres.py` vérifie qui importe quoi et comment un fichier se nomme. Il applique déjà la règle visée par `conception/plans/2026-12-25-refactor-trois-phases.md` (sections 3.1 et 3.4), plus stricte que les couches ci-dessus : ce qui l'enfreint encore est dans ses listes d'exceptions, sous le lot qui le retire. Ne pas y ajouter un lien nouveau.
 

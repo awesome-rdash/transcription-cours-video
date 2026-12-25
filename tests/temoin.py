@@ -36,11 +36,14 @@ def produits(dossier):
     html = re.sub(r"data:[\w/+.-]+;base64,[\w+/=]+", empreinte, composer(cours))
     fiche = json.loads((dossier / "fiche-technique.json").read_text(encoding="utf-8"))
     fiche.pop("date")
+    pivot = json.loads((dossier / "pivot.json").read_text(encoding="utf-8"))
+    pivot["etat"].pop("assemble_le")
     return {
         **{nom: (dossier / nom).read_text(encoding="utf-8") for nom in MARKDOWN},
         "controle.txt": controle,
         "document.html": re.sub(r"PDF créé le [^,<]+", "PDF créé le <date>", html),
         "fiche-technique.json": json.dumps(fiche, ensure_ascii=False, indent=1),
+        "pivot.json": json.dumps(pivot, ensure_ascii=False, indent=1),
         "ecoute.json": json.dumps(donnees(cours), ensure_ascii=False, indent=1),
     }
 

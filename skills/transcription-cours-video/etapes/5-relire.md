@@ -67,3 +67,5 @@ Relancer `controler`, puis assembler :
 ```
 <py> <skill>/scripts/5-controler-et-assembler.py assembler <cours>
 ```
+
+« pivot.json pas écrit » : faire ce que la ligne demande, puis relancer.

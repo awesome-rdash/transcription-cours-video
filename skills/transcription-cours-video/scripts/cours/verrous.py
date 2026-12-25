@@ -7,10 +7,14 @@ from socle.console import erreur
 from socle.fichiers import lire_json
 
 
+def ecoute_en_attente(travail):
+    etat = lire_json(Path(travail) / "ecoute.json", {})
+    return bool(etat.get("blocs") or etat.get("reponses") or etat.get("notes"))
+
+
 def refuser_ecoute_en_attente(travail):
     """Ce que la personne a écrit dans la page d'écoute ne doit pas manquer dans la version finale."""
-    etat = lire_json(Path(travail) / "ecoute.json", {})
-    if etat.get("blocs") or etat.get("reponses") or etat.get("notes"):
+    if ecoute_en_attente(travail):
         erreur(
             "des corrections de la page d'écoute ne sont pas reportées : les reporter par la commande « reprendre »."
         )

@@ -1,6 +1,7 @@
 """Ce que la page d'écoute affiche : diapos, textes, points à trancher, paroles."""
 
 from cours.corrections import a_lever
+from cours.parties import diapo_au_moment
 from ecoute.etat import lire_etat, numero, vue
 from texte_de_travail.blocs_modifiables import blocs_par_diapo
 
@@ -8,9 +9,7 @@ from texte_de_travail.blocs_modifiables import blocs_par_diapo
 def donnees(c, doutes=False):
     etat, points = lire_etat(c), a_lever(c)
     rangement, diapos = blocs_par_diapo(c), []
-    for i, (d, segments) in enumerate(c.parties):
-        fin = c.diapos[i + 1]["debut"] if i + 1 < len(c.diapos) else float("inf")
-        debut = d["debut"] if i else 0
+    for d, segments in c.parties:
         titres, blocs = rangement[d["n"]]
         diapos.append(
             {
@@ -33,7 +32,7 @@ def donnees(c, doutes=False):
                         "reponse": etat["reponses"].get(numero(x), ""),
                     }
                     for x in points
-                    if debut <= x["t"] < fin
+                    if diapo_au_moment(c.diapos, x["t"]) is d
                 ],
                 "segments": [[s["debut"], s["fin"], s["texte"]] for s in segments],
             }

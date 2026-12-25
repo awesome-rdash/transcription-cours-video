@@ -12,7 +12,7 @@ from texte_de_travail.marques_du_texte import MARQUE
 from texte_de_travail.profil_de_regles import profil_du_cours
 
 
-def controler(c):
+def relever(c):
     """Erreurs à corriger, puis points à regarder (un nombre écrit autrement n'est pas une faute)."""
     erreurs, a_voir = [], []
     profil = profil_du_cours(c.infos)
@@ -39,7 +39,14 @@ def controler(c):
         a_voir.append(
             f"texte rédigé très court : moins de {100 * part:.0f} % de l'oral, des informations ont pu être perdues"
         )
-    print(f"{mots} mots dits, {mots_redige} mots rédigés ({100 * mots_redige / max(mots, 1):.0f} %).")
+    volume = f"{mots} mots dits, {mots_redige} mots rédigés ({100 * mots_redige / max(mots, 1):.0f} %)."
+    return volume, erreurs, a_voir
+
+
+def controler(c):
+    """Affiche le bilan. Vrai s'il n'y a rien à corriger."""
+    volume, erreurs, a_voir = relever(c)
+    print(volume)
     for titre, liste in (("À CORRIGER", erreurs), ("À REGARDER", a_voir)):
         print(f"\n{titre} : {len(liste)}")
         print("\n".join(f"- {x}" for x in liste))

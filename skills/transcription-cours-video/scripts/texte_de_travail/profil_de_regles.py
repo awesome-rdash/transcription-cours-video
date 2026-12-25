@@ -16,6 +16,7 @@ class Profil:
         # L'ordre est celui de la notice.
         tous = [e for e in siens if not e.get("apres_ecart")] + ENCADRES_DU_MOTEUR
         tous += [e for e in siens if e.get("apres_ecart")]
+        self.tous_les_encadres = tous
         self.encadres = {e["mot"]: e["genre"] for e in tous}
         # Un ancien mot se reconnaît encore dans les cours déjà rédigés, mais ne s'explique plus.
         self.reperes = [(e["genre"], e["sens"]) for e in tous if not e.get("ancien")]

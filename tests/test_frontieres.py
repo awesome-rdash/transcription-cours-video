@@ -65,7 +65,6 @@ CHAINES_INTERDITES = {
     "mise_en_forme": TRAVAIL,
 }
 # À ajouter ici quand l'objet existera :
-# lot D : pivot public (3.4, point 7)
 # lot E : ni exports.json ni libellé d'export en phase 2, texte_de_travail/, pivot_du_cours/ (3.4, point 4)
 # lot E : contenu du dossier d'export (3.4, point 7) et noms de ses fichiers (3.1, point 7)
 

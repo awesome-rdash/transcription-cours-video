@@ -1,0 +1,139 @@
+"""pivot.json : tout ce qu'un export doit savoir d'un cours, en un seul fichier (references/formats/pivot-json.md)."""
+
+import re
+from pathlib import Path
+
+from cours.corrections import maintenus
+from cours.dossier import dossier_des_regles
+from cours.parties import diapo_au_moment
+from phase2b.pivot.calculer_etat_provisoire import calculer_etat
+from phase2b.pivot.choisir_champs_publics import champs_publics, garder, source_publique
+from pivot_du_cours.lire_pivot import FORMAT
+from redaction.controles.ensemble import relever
+from socle.fichiers import ecrire_json
+from texte_de_travail.marques_du_texte import LEGENDE_DOUTE, LEGENDE_ECART, MARQUE
+from texte_de_travail.profil_de_regles import profil_du_cours
+
+# Une marque de diapo, avec les titres de partie qui la précèdent.
+OUVERTURE = re.compile(r"((?:^## .+\s+)*)" + MARQUE.pattern, re.M)
+
+
+def textes_par_diapo(redige):
+    """{diapo: ([titre de partie], texte)}. Un titre suivi de texte reste dans le texte : la diapo n'a pas changé."""
+    avant, *suite = OUVERTURE.split(redige)
+    textes = [
+        (int(n), re.findall(r"^## (.+)", titres, re.M), texte.strip())
+        for titres, n, texte in zip(suite[::3], suite[1::3], suite[2::3])
+    ]
+    if avant := avant.strip():  # écrit avant la première marque : rien ne se perd
+        n, titres, texte = textes[0]
+        textes[0] = n, titres, f"{avant}\n\n{texte}".strip()
+    return {n: (titres, texte) for n, titres, texte in textes}
+
+
+def correction_publique(x):
+    champs = {k: x.get(k) for k in ("t", "type", "sujet", "origine", "correction", "justification", "decision")}
+    return {
+        **champs,
+        "sources": list(map(source_publique, x.get("sources") or [])),
+        "ecart_source": x.get("ecart_source"),
+    }
+
+
+def point_public(x):
+    """Un doute ou un écart, tel qu'il se montre à sa diapo."""
+    c = correction_publique(x)
+    etat = "ouvert" if not c["decision"] else "maintenu" if maintenus([x]) else "tranché"
+    return {
+        **{k: c[k] for k in ("t", "type", "sujet", "justification", "decision", "sources")},
+        "etat": etat,
+        "entendu": c["origine"],
+        "recommandation": x.get("recommandation"),
+    }
+
+
+def diapos_publiques(c, corrections):
+    textes, points = textes_par_diapo(c.assemble("redige.md")), [x for x in corrections if x["type"] != "correction"]
+    diapos = []
+    for d, segments in c.parties:
+        titres, texte = textes[d["n"]]
+        diapos.append(
+            {
+                **{k: d.get(k) for k in ("n", "titre", "debut", "image")},
+                "support": garder(d.get("support") or {}, ["fichier", "page", "pris"]) or None,
+                "parties": titres,
+                "texte": texte,
+                "points": [point_public(x) for x in points if diapo_au_moment(c.diapos, x["t"]) is d],
+                "paroles": [[s["debut"], s["fin"], s["texte"]] for s in segments],
+            }
+        )
+    return diapos
+
+
+def copier_logo(c):
+    """Le logo est ailleurs sur la machine : une copie dans images/ suit le cours, sans son chemin."""
+    logo = Path(c.infos["logo"]).expanduser() if c.infos.get("logo") else None
+    if not logo or not logo.is_file():
+        return None
+    copie = c.dossier / "images" / f"logo{logo.suffix}"
+    copie.write_bytes(logo.read_bytes())
+    return copie.relative_to(c.dossier).as_posix()
+
+
+def fichiers_du_cours(c):
+    """Les entrées du cours qui existent, par leur chemin depuis son dossier."""
+
+    def presents(*motifs):
+        return [f.relative_to(c.dossier).as_posix() for m in motifs for f in sorted(c.dossier.glob(m))]
+
+    fichiers = {
+        "audio": next(iter(presents("travail/audio.*")), None),
+        "video": presents("travail/video.*", "travail/video-*.*"),
+        "texte_des_documents": next(iter(presents("travail/ressource.md")), None),
+        "transcription": next(iter(presents("transcription-brute.md")), None),
+        "image_de_l_organisme": copier_logo(c),
+    }
+    return garder(fichiers, fichiers)
+
+
+def pivot(c):
+    corrections, profil, champs = c.corrections(), profil_du_cours(c.infos), champs_publics(c)
+    signe, sens = profil.repere_oral
+    return {
+        "format": FORMAT,
+        "id": c.infos["id"],
+        "profil": dossier_des_regles(c.infos).name,
+        "etat": calculer_etat(c),
+        **champs,
+        "redaction": {**champs["redaction"], "lots": len(c.lots)},
+        "reperes": [garder(e, ["genre", "mot", "sens", "ancien"]) for e in profil.tous_les_encadres],
+        "explications": {
+            "repere_oral": {"signe": signe, "sens": sens},
+            "gras": profil.gras,
+            "legendes": {**profil.legendes, "doute": LEGENDE_DOUTE, "ecart": LEGENDE_ECART},
+            "a_savoir": profil.a_savoir,
+        },
+        "fichiers": fichiers_du_cours(c),
+        "resume": c.assemble("resume.md"),
+        "diapos": diapos_publiques(c, corrections),
+        "corrections": [correction_publique(x) for x in corrections],
+    }
+
+
+def raison_de_ne_pas_l_ecrire(c):
+    if not c.infos.get("relecture_modele"):
+        return "relecture complète par Opus pas notée (« relecture_modele », étape 5a)"
+    _, erreurs, _ = relever(c)
+    if erreurs:
+        return f"{len(erreurs)} point(s) à corriger, que le contrôle liste"
+    return None
+
+
+def ecrire_pivot(c):
+    """Rend la raison de ne pas l'avoir écrit, ou None. L'ancien est alors retiré : il ne dit plus le texte actuel."""
+    chemin, raison = c.dossier / "pivot.json", raison_de_ne_pas_l_ecrire(c)
+    if raison:
+        chemin.unlink(missing_ok=True)
+    else:
+        ecrire_json(chemin, pivot(c))
+    return raison

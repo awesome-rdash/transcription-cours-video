@@ -22,6 +22,11 @@ def decouper(segments, diapos):
     return parties
 
 
+def diapo_au_moment(diapos, t):
+    """La diapo affichée à cet instant ; avant la première, c'est elle."""
+    return next((d for d in reversed(diapos) if d["debut"] <= t), diapos[0])
+
+
 def compter_mots(segments):
     return sum(len(s["texte"].split()) for s in segments)
 

@@ -1319,6 +1319,12 @@ Preuve : témoin identique. Les prompts des agents ne diffèrent que par les che
 
 Preuve : pour chaque témoin, les clés de `fiche-technique.json` sont dans le pivot avec la même valeur ; le texte du pivot, remis bout à bout, redonne `texte-redige.md` sans son en-tête ; test du format ; test « pivot public » (ni `accord`, ni `exports`, ni chemin absolu, ni `.m3u8`).
 
+**Fait. Ce que la suite doit savoir :**
+- Le format réel est dans `references/formats/pivot-json.md`, qui l'emporte sur l'exemple de la section 4.4. En plus de cet exemple : `explications` (légendes et notice), `support.pris`, `reperes[].ancien`. `fichiers.logo` s'appelle `image_de_l_organisme`, parce que le test « pivot public » refuse la clé `logo`.
+- `perimetre` et `arborescence` arrivent au lot E, `niveau` et `sources_consultees` au lot G, les fichiers d'origine au lot H. Ce sont des ajouts : `format` reste à 1.
+- Une source dont le lien n'est pas une adresse web perd ce lien dans le pivot : une source des réglages peut être un fichier de la machine.
+- `completer` ne refait pas le pivot : après une information corrigée, il faut relancer l'assemblage. Le lot E le fait dire par le script.
+
 ### Lot E — Les exports lisent le pivot
 - `pdf/document.py`, `bilans.py`, `fiche.py`, `garde.py`, `notice.py`, `pied.py` prennent le pivot au lieu de `Cours`. `document.py:57-63` (contrôle et assemblage) est retiré : `7-creer-pdf.py` dit de lancer l'assemblage si le pivot manque.
 - `phase3/markdown/` : les quatre Markdown sont écrits depuis le pivot, dans le dossier d'export : « Cours complet rédigé » (sans tableau), « Résumé du cours », « Corrections et doutes » (le `corrections.md` d'aujourd'hui), et la transcription brute. Champ `apport` dans `sources` : `references/formats/corrections-jsonl.md`, consigne de vérification dans les sources, consigne d'intégration des décisions (encadré Écart). Le pivot le porte dans les `sources` de chaque point.
