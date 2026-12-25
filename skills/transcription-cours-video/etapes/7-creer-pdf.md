@@ -17,3 +17,5 @@ Regarder les deux premières pages du PDF, une page avec un encadré, et la noti
 - dire que les `.md` et les images restent lisibles sans mot de passe, et qu'un mot de passe perdu ne se retrouve pas, mais que le PDF peut être refait.
 
 **Cours rédigé avant la mise en valeur** (ni gras ni encadrés) : si la personne refait son PDF, proposer de l'ajouter dans les `NN.redige.md` et `NN.resume.md` d'après `references/redaction/3-mettre-en-valeur.md`, sans changer un mot, puis relancer `7-creer-pdf.py`.
+
+**Points tranchés avant l'encadré Écart** : `controler` les liste sous « source citée sans « ecart_source » ». Proposer à la personne de remplir ce champ et d'ajouter les encadrés, d'après `references/formats/corrections-jsonl.md` et `references/redaction/3-mettre-en-valeur.md`. Ses décisions ne changent pas.

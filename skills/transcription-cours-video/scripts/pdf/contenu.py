@@ -47,6 +47,8 @@ def mettre_en_valeur(html):
     mots = "|".join(ENCADRES)
     html = re.sub(rf"<p>((?:🗣\ufe0f?\s*)?)<strong>(?:❗\ufe0f?\s*)?({mots})</strong>", encadre, html)
     html = re.sub(r"\n(<strong>Réponse</strong>)", r"<br>\1", html)
+    # Écart : l'oral, la source et le choix, chacun sur sa ligne.
+    html = re.sub(r'<p class="encadre ecart">.*?</p>', lambda m: re.sub(r"(<br />)?\n", "<br>", m[0]), html, flags=re.S)
     html = re.sub("❓\ufe0f?", icone("doute"), html)
     return re.sub("❗\ufe0f?", icone("important"), html)
 

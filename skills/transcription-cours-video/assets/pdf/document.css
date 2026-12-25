@@ -140,6 +140,7 @@ tr { break-inside: avoid; }
 .contenu .savoir { border-color: #0f5c7a; background: #e8f3f7; }
 .contenu .pas-savoir { border-color: #6b7884; background: #eef0f2; }
 .contenu .doute { border-color: #6b3fa0; background: #f3ecfa; }
+.contenu .ecart { border-color: #a8326b; background: #fbeaf2; }
 .contenu .question { border-color: #2e7d4f; background: #e9f5ee; }
 
 /* Notice : doit tenir sur une page */

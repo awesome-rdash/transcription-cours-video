@@ -9,6 +9,7 @@ REPERES = [
     ("savoir", "<b>À savoir</b> : l'intervenant l'a demandé lui-même."),
     ("pas-savoir", "<b>Pas à savoir</b> : l'intervenant l'a dit lui-même."),
     ("doute", "<b>Doute</b> : à vérifier avant de s'en servir."),
+    ("ecart", "<b>Écart</b> : l'oral, une source, et ce qui est retenu."),
     ("question", "<b>Question</b> d'un participant et réponse."),
     ("<b>G</b>", "Gras : mise en valeur faite à la rédaction."),
 ]
@@ -34,5 +35,6 @@ ENCADRES = {
     "À retenir": "savoir",  # cours rédigés avant « À savoir »
     "Pas à savoir": "pas-savoir",
     "Doute": "doute",
+    "Écart": "ecart",
     "Question": "question",
 }

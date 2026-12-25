@@ -2,7 +2,8 @@
 
 import re
 
-from redaction.marques import DOUTE, MARQUE
+from cours.corrections import ecarts_de_source, justifier
+from redaction.marques import DOUTE, ENCADRE_ECART, MARQUE
 
 DE_ZERO_A_SEIZE = "zéro un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize"
 NOMBRES = {mot: str(n) for n, mot in enumerate(DE_ZERO_A_SEIZE.split())}
@@ -34,7 +35,10 @@ def controler_nombres(texte, source, corrections, diapos):
     )
     titres = nombres(" ".join(d.get("titre") or "" for d in diapos))
     sans_marques = DOUTE.sub("", MARQUE.sub("", texte))
-    if ajoutes := nombres(sans_marques) - nombres(source) - justifies - titres:
+    # Un encadré Écart, et lui seul, peut reprendre les nombres de la source citée.
+    cites = nombres(" ".join(map(justifier, ecarts_de_source(corrections))))
+    ecarts = nombres(" ".join(ENCADRE_ECART.findall(sans_marques))) - cites
+    if ajoutes := (nombres(ENCADRE_ECART.sub("", sans_marques)) | ecarts) - nombres(source) - justifies - titres:
         problemes.append(f"nombres absents de la source : {sorted(ajoutes)}")
     en_chiffres = nombres(re.sub(r"[a-zé]+", " ", source.lower()))
     if perdus := en_chiffres - nombres(texte) - justifies:

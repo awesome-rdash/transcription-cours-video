@@ -26,3 +26,10 @@ Doutes et écarts sont ensuite tranchés par la personne qui génère le documen
 "recommandation": "Suivre la diapo : la HAS donne la même dose.",
 "sources": [{"titre": "HAS, Titre de la recommandation, 2023", "page": "p. 12", "lien": "https://..."}]
 ```
+
+## Le champ `ecart_source`
+
+Ajouté par qui intègre les décisions de la personne (`references/integrer-les-retours.md`), jamais avant : c'est sa réponse qui dit s'il reste un écart. Sur chaque doute ou écart qui a une `decision` et des `sources`, sauf doute maintenu :
+
+- `true` : une de ces sources contredit ce qui a été dit ou ce qui est retenu, ou y ajoute une condition ou une limite, **sur un fait ou une conduite** (dose, seuil, indication, chose à faire). Le texte le signale par un encadré `**Écart** :` (`references/redaction/3-mettre-en-valeur.md`) ;
+- `false` : elles confirment ce qui a été dit et retenu, n'en diffèrent que par les mots, ou parlent d'un autre cas. Pas d'encadré : trop d'encadrés cacheraient les vrais écarts.

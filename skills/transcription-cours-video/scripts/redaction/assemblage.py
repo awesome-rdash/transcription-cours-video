@@ -1,6 +1,6 @@
 """L'assemblage des lots rédigés : texte-redige.md, resume.md et corrections.md."""
 
-from cours.corrections import TYPES, a_lever, maintenus
+from cours.corrections import TYPES, a_lever, ecarts_de_source, maintenus
 from redaction.entete import entete
 from redaction.marques import remplacer_marques
 from redaction.tableau import tableau_corrections
@@ -15,6 +15,9 @@ LEGENDE_VALEUR = (
     "À savoir, Pas à savoir : dit par l'intervenant."
 )
 LEGENDE_DOUTE = "Encadré Doute, ou ❓ dans le résumé : point resté incertain, à vérifier avant de s'en servir."
+LEGENDE_ECART = (
+    "Encadré Écart : ne vient pas du cours. Compare l'oral à une source consultée, et dit ce qui a été retenu."
+)
 
 
 def legende(c, redige):
@@ -29,6 +32,8 @@ def legende(c, redige):
         lignes.append("⚠ : à vérifier dans la vidéo.")
     if maintenus(c.corrections()):
         lignes.append(LEGENDE_DOUTE)
+    if ecarts_de_source(c.corrections()):
+        lignes.append(LEGENDE_ECART)
     return "".join(f"{x}\n\n" for x in lignes)
 
 

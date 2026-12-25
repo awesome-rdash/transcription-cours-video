@@ -3,6 +3,7 @@
 from cours.parties import compter_mots
 from redaction.controles.diapos import controler_diapos
 from redaction.controles.doutes import controler_doutes
+from redaction.controles.ecarts import controler_comparaisons, controler_ecarts
 from redaction.controles.longueurs import controler_longueurs
 from redaction.controles.nombres import controler_nombres
 from redaction.controles.oral import controler_oral
@@ -22,6 +23,8 @@ def controler(c):
         mots_redige += len(texte.split())
         vues += [int(n) for n in MARQUE.findall(texte)]
         erreurs += [f"{redige.name} : {x}" for x in controler_doutes(texte, corrections)]
+        erreurs += [f"{redige.name} : {x}" for x in controler_ecarts(texte, corrections)]
+        a_voir += [f"{redige.name} : {x}" for x in controler_comparaisons(corrections)]
         source = lot.read_text(encoding="utf-8")
         a_voir += [f"{redige.name} : {x}" for x in controler_longueurs(texte)]
         a_voir += [f"{redige.name} : {x}" for x in controler_oral(texte, c.diapos)]

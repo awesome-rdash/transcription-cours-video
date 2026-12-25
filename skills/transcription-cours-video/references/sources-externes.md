@@ -44,4 +44,4 @@ Les sources s'affichent avec le point, et leur liste sur la fiche technique, en 
 
 Rien de fiable trouvé : ajouter à `justification` « Aucune source fiable trouvée. » C'est un résultat, à dire à la personne tel quel.
 
-Ne pas remplir `decision`, et ne rien ajouter au texte rédigé ni au résumé. Seule exception : l'encadré `**Doute** :` d'un doute maintenu peut citer la source.
+Ne remplir ni `decision` ni `ecart_source`, et ne rien ajouter au texte rédigé ni au résumé. Une source n'entre dans le texte qu'après la décision de la personne, dans un encadré `**Doute** :` ou `**Écart** :` (`references/integrer-les-retours.md`). Dire donc dans `justification` la valeur ou la conduite exacte que donne la source : l'encadré la reprend.

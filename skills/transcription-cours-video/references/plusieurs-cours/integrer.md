@@ -4,7 +4,7 @@ La personne a écouté ce cours, corrigé des passages et répondu à des points
 
 1. Lancer `<py> <skill>/scripts/6-ecouter-et-corriger.py reprendre <cours>`. Relancée après une coupure, la commande ne reporte pas deux fois.
 2. Lire `travail/retours.md` : la liste entière des retours à intégrer, y compris ceux d'une reprise coupée.
-3. Suivre `references/integrer-les-retours.md`, consigne de ce rôle. Les demandes faites dans la conversation sont données avec le cours ; les diapos écoutées sont `ecoutees`, dans `travail/ecoute.json` ; `sources_externes` est dans `travail/infos.json`. Lire aussi `references/redaction/3-mettre-en-valeur.md` et `references/ecrire-le-resume.md`.
+3. Suivre `references/integrer-les-retours.md`, consigne de ce rôle. Les demandes faites dans la conversation sont données avec le cours ; les diapos écoutées sont `ecoutees`, dans `travail/ecoute.json` ; `sources_externes` et `realise_par` sont dans `travail/infos.json`. Lire aussi `references/redaction/3-mettre-en-valeur.md` et `references/ecrire-le-resume.md`.
 
 Après une coupure, une partie peut être déjà faite : ne pas la refaire, mais la mettre dans la liste rendue.
 

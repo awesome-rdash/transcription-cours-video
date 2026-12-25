@@ -31,6 +31,37 @@ class Controles(AvecTexte):
         self.assertTrue(ok, sortie)
         self.assertIn("À REGARDER : 0", sortie)
 
+    def test_encadre_ecart_quand_la_source_change_un_fait(self):
+        redige = "{{diapo 1}}\n\nOn donne 5 mg, 2 fois.\n\n%s{{diapo 2}}"
+        encadre = "**Écart** : à l'oral, 5 mg.\nHAS, 2023, p. 12 : 10 mg. Retenu : 5 mg.\n\n"
+        point = {"t": 5, "type": "ecart", "origine": "5 mg", "decision": "garder l'oral"}
+        point |= {"justification": "HAS : 10 mg.", "sources": [{"titre": "HAS, Titre, 2023", "page": "p. 12"}]}
+        change = {**point, "ecart_source": True}
+        faute, oubli = "encadré(s) **Écart**", "source citée sans « ecart_source »"
+        for texte, ligne, attendu in (
+            (encadre, change, None),
+            ("", change, faute),
+            ("", {**point, "ecart_source": False}, None),
+            (encadre, {**point, "ecart_source": False}, faute),
+            ("", point, oubli),  # cours fait avant ce champ : signalé, sans bloquer
+            ("", {**point, "decision": None}, None),
+            ("", {**point, "sources": []}, None),
+            (encadre.replace("10 mg", "50 mg"), change, "absents de la source : ['50']"),
+            (encadre + "On donne 10 mg.\n\n", change, "absents de la source : ['10']"),
+        ):
+            with self.subTest(texte=texte, ligne=ligne):
+                d = self.preparer(redige % texte, json.dumps(ligne) + "\n", id=f"essai:{texte}{ligne}")
+                ok, sortie = muet(controler, Cours(d))
+                self.assertEqual(ok, attendu != faute, sortie)
+                self.assertIn(attendu or "À REGARDER : 0", sortie)
+
+    def test_un_doute_maintenu_n_a_pas_d_encadre_ecart(self):
+        point = {"t": 5, "type": "doute", "origine": "5 mg", "decision": "doute maintenu : inaudible"}
+        point |= {"sources": [{"titre": "HAS"}], "ecart_source": True}
+        redige = "{{diapo 1}}\n\n**Doute** : 5 mg, 2 fois.\n\n{{diapo 2}}"
+        ok, sortie = muet(controler, Cours(self.preparer(redige, json.dumps(point) + "\n")))
+        self.assertTrue(ok, sortie)
+
     def test_le_resume_s_ecrit_apres_la_relecture(self):
         d = self.preparer("## Traitement\n\n{{diapo 1}}\n\nOn donne 5 mg, 2 fois.\n\n{{diapo 2}}")
         (d / "travail" / "lots" / "01.resume.md").unlink()

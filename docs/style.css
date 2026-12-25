@@ -82,6 +82,7 @@ a:focus-visible { outline: 3px solid var(--humain); outline-offset: -3px; }
 .savoir { border-color: #0f5c7a; background: #e8f3f7; }
 .pas-savoir { border-color: #6b7884; background: #eef0f2; }
 .doute { border-color: #6b3fa0; background: #f3ecfa; }
+.ecart { border-color: #a8326b; background: #fbeaf2; }
 .diapo { margin: 0 0 12px; padding: 14px; color: #fff; background: #0f5c7a; border-radius: 4px; }
 .diapo b { display: block; font-size: 1.15rem; }
 .entendu { font-style: italic; }

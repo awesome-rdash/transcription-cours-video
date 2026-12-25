@@ -150,6 +150,16 @@ class Documents(AvecTexte):
         self.assertIn("sauf 1 doute(s) maintenu(s)", page)
         self.assertIn("Encadré Doute", page)
 
+    def test_ecart_avec_une_source_signale_dans_le_pdf(self):
+        point = {"t": 5, "type": "ecart", "origine": "5 mg", "decision": "garder l'oral", "ecart_source": True}
+        point |= {"justification": "HAS : 10 mg.", "sources": [{"titre": "HAS, 2023"}]}
+        ecart = "**Écart** : à l'oral, 5 mg.\nHAS, 2023 : 10 mg.  \nRetenu : 5 mg."
+        redige = f"{{{{diapo 1}}}}\n\n5 mg, 2 fois.\n\n{ecart}\n\n{{{{diapo 2}}}}"
+        page, _ = muet(page_html, self.preparer(redige, json.dumps(point) + "\n"))
+        lignes = r"<strong>Écart</strong> : à l'oral, 5 mg.<br>HAS, 2023 : 10 mg.<br>Retenu : 5 mg.</p>"
+        self.assertRegex(page, r'<p class="encadre ecart"><svg.*?</svg>' + lignes)
+        self.assertIn("Encadré Écart", page)
+
     def test_ni_pdf_ni_livraison_sans_relecture_complete(self):
         d = self.preparer("{{diapo 1}}\n\n5 mg, 2 fois.\n\n{{diapo 2}}", relecture_modele=None)
         for refus in (lambda: page_html(d), lambda: livrer(d, self.tmp / "final")):

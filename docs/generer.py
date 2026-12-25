@@ -120,11 +120,17 @@ def doutes():
         "<p><strong>Doute</strong> : l'intervenant dit « antagoniste partiel », la diapo « agoniste partiel ». "
         "Le cours ne permet pas de trancher.</p>"
     )
+    ecart = mettre_en_valeur(
+        "<p><strong>Écart</strong> : à l'oral, 5 mg.\nRéférentiel du collège, 2023, p. 12 : 10 mg.\n"
+        "Retenu par Camille : 5 mg, conforme à l'oral.</p>"
+    )
     return f"""{tableau(["Ce qui se passe", "Exemple", "Ce que fait Claude", "Qui tranche"], cas)}
 <h3>Ce qui précède ta réponse</h3><ol class="lectures">{lectures}</ol>
 <p>Un passage reste incompréhensible ? Demande une lecture de plus, avec <code>large-v3</code>.</p>
 <p>Le doute reste ? Tu peux le garder. Le PDF le montre alors dans un encadré :</p>
-<div class="papier">{encadre}</div>"""
+<div class="papier">{encadre}</div>
+<p>Tu as tranché, mais une source externe dit autre chose sur un fait ? Le texte le montre aussi (exemple inventé) :</p>
+<div class="papier">{ecart}</div>"""
 
 
 def page():

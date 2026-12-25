@@ -22,3 +22,19 @@ def a_lever(c):
 def maintenus(corrections):
     """Points présentés à la personne mais restés incertains : le PDF les signale par une icône."""
     return [x for x in corrections if str(x.get("decision") or "").lower().startswith("doute maintenu")]
+
+
+def tranches_avec_source(corrections):
+    """Points tranchés, hors doutes maintenus, pour lesquels une source a été citée."""
+    gardes = maintenus(corrections)
+    return [x for x in corrections if x.get("decision") and x.get("sources") and x not in gardes]
+
+
+def ecarts_de_source(corrections):
+    """Ceux dont la source change un fait : le texte les signale par un encadré Écart."""
+    return [x for x in tranches_avec_source(corrections) if x.get("ecart_source")]
+
+
+def sources_a_comparer(corrections):
+    """Ceux où personne n'a dit si la source change un fait."""
+    return [x for x in tranches_avec_source(corrections) if x.get("ecart_source") is None]

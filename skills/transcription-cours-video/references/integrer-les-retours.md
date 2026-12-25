@@ -7,7 +7,8 @@ Il reçoit :
 - la liste des retours : les textes qu'elle a modifiés dans la page d'écoute, mot à mot (`[-retiré-] {+ajouté+}`), sa réponse à chaque doute ou écart, et ce qu'elle a demandé dans la conversation, résumé compris ;
 - les diapos qu'elle a écoutées ;
 - le dossier `travail/lots/` du cours : `NN.md` (ce qui a été dit, avec le texte des diapos), `NN.redige.md` (le texte rédigé), `NN.resume.md` (le résumé), `NN.corrections.jsonl` ; les images des diapos et `travail/ressource.md`, le support du cours ;
-- si `sources_externes` est activé.
+- si `sources_externes` est activé ;
+- le nom de la personne (`realise_par`, dans `travail/infos.json`), pour les encadrés **Écart**.
 
 Les « TEXTES MODIFIÉS » de la liste sont déjà dans les `NN.redige.md`, et ses réponses dans le champ `decision` des `NN.corrections.jsonl`. Ce qu'elle a demandé dans la conversation n'est écrit nulle part : il le reporte mot pour mot. Un « CONFLIT » de la liste ne se reporte pas : il le signale. Il reste à tirer les conséquences de chaque retour, et rien d'autre. Il lit d'abord `references/formats/corrections-jsonl.md`.
 
@@ -25,6 +26,7 @@ Les « TEXTES MODIFIÉS » de la liste sont déjà dans les `NN.redige.md`, et s
 - Elle a répondu « impossible à savoir » :
   - le point peut compter pour la pratique : remplacer sa `decision` par `doute maintenu : <pourquoi>`, en faire un encadré `**Doute** :` (`references/redaction/3-mettre-en-valeur.md`), et mettre **❓** au début de la puce du résumé qui en parle. Noter un doute n'est pas le trancher ;
   - sinon : garder le passage avec la mention *(inaudible)*, ou le retirer si elle l'a demandé.
+- Elle a tranché un point qui a des `sources` : remplir `ecart_source` sur sa ligne (`references/formats/corrections-jsonl.md`). S'il est vrai, ajouter après le passage un encadré `**Écart** :` (`references/redaction/3-mettre-en-valeur.md`). Il rapporte sa décision, il ne la discute pas. Ne citer que ce que la ligne dit de la source : ne rien chercher, ne rien compléter de mémoire. Nom inconnu : écrire « Retenu : … ».
 
 ## La même erreur ailleurs
 

@@ -46,7 +46,7 @@ La personne a tranché. Ses retours se reportent dans le texte et le résumé, l
 2. **Faire intégrer par Opus** : un seul sous-agent Opus (`model: "opus"`) pour tout le cours, car il cherche la même erreur dans tous les lots. Lui donner :
    - toute la sortie de `reprendre`, et les réponses ou corrections données dans la conversation, résumé compris ;
    - les diapos écoutées (`ecoutees`, dans `travail/ecoute.json`) ;
-   - le dossier `travail/lots/`, les images, `travail/ressource.md`, et si `sources_externes` est activé ;
+   - le dossier `travail/lots/`, les images, `travail/ressource.md`, `realise_par`, et si `sources_externes` est activé ;
    - les chemins de `references/integrer-les-retours.md`, qui est sa consigne, de `references/formats/corrections-jsonl.md`, de `references/redaction/3-mettre-en-valeur.md` et de `references/ecrire-le-resume.md`.
 
    Il met le texte et le résumé en accord avec chaque retour, sans rien modifier d'autre, et rend la liste de ses modifications et des questions nouvelles. Sans Opus disponible : le faire soi-même, en suivant sa consigne.
@@ -57,6 +57,7 @@ La personne a tranché. Ses retours se reportent dans le texte et le résumé, l
 2. **Contrôler soi-même chaque point modifié** : chaque changement affiché par `reprendre`, chaque modification rendue par les sous-agents. Lire le passage dans `NN.redige.md` et `NN.resume.md` :
    - les mots de la personne sont intacts ;
    - chaque décision est reportée dans le texte et dans le résumé, et sa marque `⚠` retirée ;
+   - chaque point tranché qui a des `sources` a le bon `ecart_source`, et son encadré `**Écart** :` ne dit rien que la ligne ne dise (`references/formats/corrections-jsonl.md`) ;
    - chaque modification découle d'un retour, ou remet le résumé en accord avec le texte. Sinon, remettre le texte d'avant ;
    - `sources_externes` activé : chercher les termes techniques qu'elle a changés ou ajoutés, selon `references/sources-externes.md`.
 3. **Un écart de fond découvert ici**, par un sous-agent ou par ce contrôle, est une nouvelle ligne `ecart` (`references/formats/corrections-jsonl.md`), donc une nouvelle question : jamais une correction directe, ni une simple note dans le texte. Les `decision` déjà prises ne changent pas. Une faute de rédaction signalée hors des retours ne se corrige pas d'office non plus : la soumettre à la personne.

@@ -2,7 +2,7 @@
 :root {
   --fond: #f4f7f9; --carte: #fff; --texte: #1d2733; --doux: #51606f; --trait: #d3dce3; --marque: #0f5c7a;
   --sur-marque: #fff; --actif: #e3f0f5; --champ: #fff; --ok: #2b7a4b;
-  --attention: #fdecea; --important: #fdf3dc; --savoir: #e8f3f7; --pas-savoir: #eef0f2; --doute: #f3ecfa; --question: #e9f5ee; --violet: #6b3fa0;
+  --attention: #fdecea; --important: #fdf3dc; --savoir: #e8f3f7; --pas-savoir: #eef0f2; --doute: #f3ecfa; --ecart: #fbeaf2; --question: #e9f5ee; --violet: #6b3fa0;
   --vert: #dff3e3; --orange: #fdebd2; --rouge: #fadbd8;
   color-scheme: light dark;
 }
@@ -10,7 +10,7 @@
   :root {
     --fond: #121a22; --carte: #1b2630; --texte: #e4eaf0; --doux: #a5b3c0; --trait: #35444f; --marque: #6cc0df;
     --sur-marque: #0c1a22; --actif: #203a47; --champ: #121a22; --ok: #7ccf9b;
-    --attention: #3d2422; --important: #3a2f19; --savoir: #1d3540; --pas-savoir: #262e35; --doute: #30263f; --question: #1f3a2b; --violet: #c3a3ec;
+    --attention: #3d2422; --important: #3a2f19; --savoir: #1d3540; --pas-savoir: #262e35; --doute: #30263f; --ecart: #3d2130; --question: #1f3a2b; --violet: #c3a3ec;
     --vert: #1d3b2a; --orange: #44331b; --rouge: #4c2826;
   }
 }
@@ -163,6 +163,7 @@ article h3 span { color: var(--doux); font-weight: 400; }
 .encadre.savoir { border-color: #0f5c7a; background: var(--savoir); }
 .encadre.pas-savoir { border-color: #6b7884; background: var(--pas-savoir); }
 .encadre.doute { border-color: #6b3fa0; background: var(--doute); }
+.encadre.ecart { border-color: #a8326b; background: var(--ecart); }
 .encadre.question { border-color: #2e7d4f; background: var(--question); }
 .a-verifier { padding: 0 6px; border-color: var(--violet); background: var(--doute); font-size: .9em; }
 .edition textarea {
