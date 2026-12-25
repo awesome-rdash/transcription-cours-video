@@ -4,17 +4,27 @@
 
 ## Où chercher
 
-D'abord les documents donnés par la personne (`travail/ressource.md`), puis les `sources` de `~/.transcription-cours-video/reglages.json` dont `pour` correspond au contenu, puis, selon le sujet :
+Dans cet ordre. Passer à la suite seulement si ce qui précède ne répond pas au point :
 
-- **Médecine et soins** :
-  1. le référentiel du collège national des enseignants de la spécialité (édition la plus récente), souvent en accès libre sur le site du collège ou de la société savante ;
-  2. les recommandations de la HAS et des sociétés savantes françaises, puis européennes ;
-  3. pour un médicament (dose, contre-indication, interaction) : le résumé des caractéristiques du produit sur la base de données publique des médicaments, et l'ANSM.
-- **Premiers secours** : les recommandations et références techniques nationales du ministère de l'Intérieur, puis l'ERC et l'ILCOR.
-- **Droit, règlements** : Légifrance.
-- **Autre domaine** : l'organisme qui fait autorité, le texte officiel ou le manuel de référence.
+1. les documents donnés par la personne pour ce cours (`travail/ressource.md`) ;
+2. les `sources` de `~/.transcription-cours-video/reglages.json` dont `pour` correspond au contenu, les collèges d'enseignants en premier ;
+3. la liste du sujet :
+   - **Médecine et soins** :
+     1. la HAS, les sociétés savantes françaises, puis européennes (ESC, ERC…), et le référentiel du collège de la spécialité s'il est en accès libre sur son site ;
+     2. pour un médicament (dose, contre-indication, interaction) : le résumé des caractéristiques du produit sur la base de données publique des médicaments, l'ANSM, l'EMA ;
+     3. en dernier, PubMed Central.
+   - **Premiers secours** : les recommandations et références techniques nationales du ministère de l'Intérieur, puis l'ERC et l'ILCOR.
+   - **Droit, règlements** : Légifrance.
 
-Ne comptent pas comme source : forum, blog, site commercial, fiche d'étudiant, Wikipédia, réponse d'une IA, ni ce que Claude sait déjà. Ils peuvent mener à une source, pas la remplacer. Référentiel payant : ne pas en chercher de copie pirate, demander à la personne si elle l'a.
+**Un dossier de collèges** : trouver le chapitre par l'index du dossier ou les noms de fichiers, puis y chercher par mots, avec les synonymes et les sigles. Un point peut relever d'une autre spécialité que le cours (un AVC cité dans un cours de cardiologie) : ouvrir aussi ce collège. Dans un texte scanné, vérifier un chiffre sur la page du PDF : la reconnaissance se trompe.
+
+**Une source des réglages ne s'écarte pas.** La personne l'a choisie : l'utiliser telle quelle, quels que soient sa provenance ou un filigrane, et ne jamais dire à un sous-agent de s'en passer. Fichier absent ou illisible : le signaler. Un référentiel payant qui n'y est pas : demander à la personne si elle l'a, ne pas le chercher ailleurs.
+
+## Une source hors de cette liste
+
+Université, manuel, revue, site d'un autre organisme : ne pas la citer, ni dans `justification` ni dans `sources`, tant que la personne ne l'a pas approuvée. La lui proposer, avec son titre, son adresse et le point qu'elle éclaire : à la question 11 de `references/questions.md` si le besoin est connu d'avance, sinon dans le bilan (`signaler`, dans un workflow). En attendant, le point est sans source. Approuvée : l'ajouter à `sources` dans les réglages (`references/formats/reglages-json.md`), puis compléter le point.
+
+Ne se proposent même pas : forum, blog, site commercial, fiche d'étudiant, Wikipédia, réponse d'une IA, ni ce que Claude sait déjà. Ils peuvent mener à une source, pas la remplacer.
 
 ## Comment
 

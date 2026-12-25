@@ -13,7 +13,7 @@
 - `<semestre>` et `<UE>` viennent de la source ou de la personne, jamais devinés. `<UE>` est le dossier **déjà présent** qui porte ce numéro d'UE (2.5 et 2.05 sont la même, 2.1 et 2.11 non) ; son nom peut différer d'un emplacement à l'autre. Plusieurs : demander lequel. Aucun : pour le travail, le créer sur le modèle de ses voisins (`UE 2.5 Processus infectieux`) et l'annoncer avec les chemins ; pour les fichiers finaux, demander.
 - `pdf_seul` : livrer avec `--pdf-seul`. Sans PDF demandé, ne rien livrer et le dire.
 
-`sources` : sources externes que la personne veut toujours voir consultées, en plus de celles de `references/sources-externes.md`. `ou` est une adresse ou un fichier :
+`sources` : sources externes que la personne a approuvées, consultées avant celles de `references/sources-externes.md`. N'en ajouter une qu'avec son accord. `ou` est une adresse, un fichier ou un dossier :
 
 ```
 "sources": [{"pour": "cours de médecine", "titre": "Référentiel du collège de cardiologie, 2022", "ou": "D:/Livres/cardio.pdf"}]

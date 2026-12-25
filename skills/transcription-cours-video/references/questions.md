@@ -31,8 +31,9 @@
 10. **Modèle de transcription**, `large-v3-turbo` par défaut :
     - **`large-v3-turbo`** : plus rapide, avec un risque d'erreurs. Dire que chaque passage douteux aura une deuxième lecture automatique ;
     - **`large-v3`** : meilleur sur certains termes médicaux, mais à l'essai il a sauté des passages et en a inventé un ; environ 7 fois plus lent sur une carte de 2 Go. Il demande une carte graphique, de préférence avec plus de 2 Go de mémoire. Sans elle, le calcul se fait sur le processeur : le dire.
-11. **Sources externes**, non par défaut : chercher aussi les doutes, les écarts et les termes techniques absents des diapos dans des sources fiables ? Conseillé si la personne écoute le cours (question 12). Citer celles qui serviraient : les `sources` des réglages dont `pour` correspond au contenu, puis les collèges d'enseignants, la HAS… (`references/sources-externes.md`).
-    - Si la personne en ajoute une qu'elle veut toujours utiliser, proposer de la garder dans `sources`.
+11. **Sources externes**, non par défaut : chercher aussi les doutes, les écarts et les termes techniques absents des diapos dans des sources fiables ? Conseillé si la personne écoute le cours (question 12). Citer celles qui serviraient, dans l'ordre de `references/sources-externes.md`.
+    - Aucune ne couvre le sujet : proposer l'organisme qui fait autorité, le texte officiel ou le manuel de référence.
+    - Une source que la personne ajoute ou approuve se garde dans les `sources` des réglages.
     - Dire que les termes cherchés partent sur internet, jamais le nom de l'intervenant ni le texte du cours.
 12. **Écoute humaine**, à poser même sans PDF : à la fin, veut-elle répondre aux doutes seulement (par défaut), ou écouter tout le cours et corriger le texte au passage ? Expliquer :
     - la même page sert aux deux, et elle peut s'arrêter et reprendre plus tard ;

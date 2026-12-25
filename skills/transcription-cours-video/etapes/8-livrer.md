@@ -14,6 +14,6 @@ Copier les fichiers finaux, avec ou sans PDF, sauf si les deux emplacements sont
 
 Puis, si l'utilisateur a choisi de ne pas garder la vidéo : `8-livrer-fichiers.py nettoyer <cours>`. Il ne touche pas à l'audio, à ne jamais supprimer.
 
-**Bilan** : les deux emplacements, les fichiers, la relecture humaine (absente, partielle ou complète), le nombre de corrections, les décisions prises, les doutes maintenus, les points vérifiés dans une source et ceux où rien n'a été trouvé, les passages fidèles au cours mais signalés comme discutables (5c, `etapes/5-relire.md`), ce qui manque ou n'a pas pu être vérifié.
+**Bilan** : les deux emplacements, les fichiers, la relecture humaine (absente, partielle ou complète), le nombre de corrections, les décisions prises, les doutes maintenus, les points vérifiés dans une source et ceux où rien n'a été trouvé, les sources à approuver (`references/sources-externes.md`), les passages fidèles au cours mais signalés comme discutables (5c, `etapes/5-relire.md`), ce qui manque ou n'a pas pu être vérifié.
 
 Ces documents contiennent le travail d'un tiers : ne pas les commiter, les publier ni les envoyer sans demande expresse de l'utilisateur et sans rappeler les conditions notées.
