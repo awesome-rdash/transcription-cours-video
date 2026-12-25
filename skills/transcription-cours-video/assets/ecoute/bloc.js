@@ -1,104 +1,90 @@
-// Texte d'une diapo
+// Texte d'une diapo : ses paragraphes, enregistrés ensemble
 
+import { annuler, diaposLiees, fleche } from "./deplacement.js";
 import { el } from "./dom.js";
 import { attente, dire, envoyer, refuses } from "./enregistrement.js";
-import { ecouter } from "./lecteur.js";
-import { enSecondes } from "./temps.js";
+import { creerParagraphe } from "./paragraphe.js";
 
-export function creerBloc(bloc) {
-  const rendu = el("div", { className: "rendu", tabIndex: 0, title: "Cliquer pour corriger" });
-  rendu.setAttribute("role", "button");
-  const zone = el("textarea", { spellcheck: true, lang: "fr" });
-  zone.setAttribute("aria-label", "Texte à corriger");
-  const outil = (texte, titre, action) => {
-    const b = el("button", { type: "button", title: titre }, texte);
-    b.onmousedown = (e) => e.preventDefault(); // garde la sélection
-    b.onclick = action;
-    return b;
-  };
-  const inserer = (avant, apres = "") => {
-    const choisi = zone.value.slice(zone.selectionStart, zone.selectionEnd);
-    zone.setRangeText(avant + choisi + apres, zone.selectionStart, zone.selectionEnd, "end");
-    if (!choisi && apres) zone.selectionEnd = zone.selectionStart -= apres.length;
-    zone.oninput();
-  };
-  const valider = outil("Terminé", "Fermer le texte (Échap)", () => zone.blur());
-  valider.className = "principal";
-  const outils = el(
-    "div",
-    { className: "outils" },
-    outil("Gras", "Mettre la sélection en gras", () => inserer("**", "**")),
-    outil("🗣 Oral", "Ce qui suit n'est dit qu'à l'oral", () => inserer("🗣 ")),
-    outil("Inaudible", "Passage impossible à comprendre", () => inserer("*(inaudible)*")),
-    valider,
-  );
-  const edition = el("div", { className: "edition", hidden: true }, zone, outils);
-  const annuler = el("button", { type: "button" }, "Revenir au texte d'avant");
-  const modifie = el("div", { className: "modifie" }, "Modifié", annuler);
+const NEUF = { separateur: "\n\n", texte: "", html: "" };
 
-  const afficher = (html) => {
-    rendu.innerHTML = html || "Rien n'est écrit pour cette diapo. Cliquer pour ajouter du texte.";
-    rendu.classList.toggle("vide", !html);
-    for (const b of rendu.querySelectorAll(".a-verifier")) {
-      b.onclick = (e) => {
-        e.stopPropagation();
-        ecouter(enSecondes(b.textContent.match(/[\d:]+$/)[0]) - 3);
-      };
-    }
-    modifie.hidden = bloc.texte === bloc.avant;
-  };
-  const ajuster = () => {
-    zone.style.height = "auto";
-    zone.style.height = zone.scrollHeight + 4 + "px";
-  };
-  const enregistrer = () => {
-    const texte = zone.value.trim();
-    envoyer(bloc.id, { bloc: bloc.id, texte }, (recu) => {
-      bloc.texte = texte;
-      afficher(recu.html);
-      if (document.activeElement !== zone) fermer();
-    });
-  };
-  const fermer = () => {
-    rendu.hidden = false;
-    edition.hidden = true;
-  };
+export function creerBloc(bloc, diapo) {
+  let lignes = [];
+  let verrou = false;
   let minuterie;
-  zone.oninput = () => {
-    ajuster();
-    dire("…");
+  const corps = el("div");
+  const ajouter = el("button", { type: "button", className: "ajouter" }, "+ Ajouter un paragraphe");
+  const retablir = el("button", { type: "button" });
+  const modifie = el("div", { className: "modifie" }, "Modifié", retablir);
+  bloc.cadre = el("div", { className: "bloc" }, corps, ajouter, modifie);
+
+  const texte = () =>
+    lignes.reduce((t, l) => (l.valeur() ? t + (t && l.separateur) + l.valeur() : t), "").trim();
+  const enregistrer = () =>
+    envoyer(bloc.id, { bloc: bloc.id, texte: texte() }, (recu) => {
+      Object.assign(bloc, recu.blocs[0]);
+      refermer();
+    });
+  const suivi = {
+    ouvrir: () => {
+      if (!verrou) bloc.cadre.classList.add("ouvert");
+      return !verrou;
+    },
+    taper: () => {
+      dire("…");
+      clearTimeout(minuterie);
+      minuterie = setTimeout(enregistrer, 700);
+    },
+    quitter: () => {
+      clearTimeout(minuterie);
+      if (texte() !== bloc.texte || refuses.has(bloc.id)) enregistrer();
+      refermer();
+    },
+  };
+  const montrer = () => {
+    const fin = bloc.paragraphes.length - 1;
+    lignes = bloc.paragraphes.map((p, i) => {
+      const fleches = [i ? null : fleche(bloc, diapo, -1, p.texte), i < fin ? null : fleche(bloc, diapo, 1, p.texte)];
+      return creerParagraphe(p, fleches.filter(Boolean), suivi);
+    });
+    const vide = el("p", { className: "vide" }, "Rien n'est écrit pour cette diapo.");
+    corps.replaceChildren(...(lignes.length ? lignes.map((l) => l.ligne) : [vide]));
+    bloc.cadre.classList.remove("ouvert");
+    modifie.hidden = bloc.texte === bloc.avant;
+    const ensemble = bloc.lies.length ? ` (diapos ${diaposLiees(bloc)} ensemble)` : "";
+    retablir.textContent = `Revenir au texte d'avant${ensemble}`;
+  };
+  // Les paragraphes ouverts se referment ensemble, une fois quittés et enregistrés : un texte refusé reste à l'écran.
+  // Le délai laisse finir le clic qui a fait quitter : la page ne bouge pas sous la souris.
+  const refermer = () =>
+    setTimeout(() => {
+      const occupe = lignes.some((l) => l.actif()) || refuses.has(bloc.id) || attente.has(bloc.id);
+      if (occupe || !lignes.some((l) => l.ouvert())) return;
+      montrer();
+      if (!attente.size) dire(refuses.values().next().value || "Enregistré", refuses.size > 0);
+    }, 200);
+
+  ajouter.onclick = () => {
+    if (verrou) return;
+    const neuf = creerParagraphe(NEUF, [], suivi);
+    if (!lignes.length) corps.replaceChildren();
+    lignes.push(neuf);
+    corps.append(neuf.ligne);
+    neuf.ouvrir();
+  };
+  retablir.onclick = () => {
     clearTimeout(minuterie);
-    minuterie = setTimeout(enregistrer, 700);
+    annuler(bloc);
   };
-  const ouvrir = () => {
-    if (!edition.hidden) return;
-    zone.value = bloc.texte;
-    rendu.hidden = true;
-    edition.hidden = false;
-    ajuster();
-    zone.focus({ preventScroll: true });
+  bloc.verrouiller = (oui) => {
+    verrou = oui;
+    for (const b of bloc.cadre.querySelectorAll("button")) b.disabled = oui;
   };
-  zone.onblur = () => {
-    clearTimeout(minuterie);
-    // Tant que ce n'est pas enregistré, le texte tapé reste à l'écran.
-    if (zone.value.trim() !== bloc.texte || refuses.has(bloc.id)) return enregistrer();
-    fermer();
-    if (!attente.size) dire("Enregistré");
+  // Le serveur a changé ce texte : déplacement ou retour en arrière.
+  bloc.remplacer = (vue) => {
+    Object.assign(bloc, vue);
+    bloc.verrouiller(false);
+    montrer();
   };
-  // Un gestionnaire « on… » qui rend false annule la touche : pas de forme courte ici.
-  zone.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") zone.blur();
-  });
-  rendu.onclick = (e) => e.target.closest("a") || getSelection().toString() || ouvrir();
-  rendu.onkeydown = (e) => {
-    if (e.target !== rendu || (e.key !== "Enter" && e.key !== " ")) return;
-    e.preventDefault();
-    ouvrir();
-  };
-  annuler.onclick = () => {
-    zone.value = bloc.avant;
-    enregistrer();
-  };
-  afficher(bloc.html);
-  return el("div", { className: "bloc" }, rendu, edition, modifie);
+  montrer();
+  return bloc.cadre;
 }

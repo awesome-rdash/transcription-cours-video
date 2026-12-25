@@ -2,8 +2,7 @@
 
 from cours.corrections import a_lever
 from ecoute.blocs import morceaux
-from ecoute.etat import lire_etat, numero
-from ecoute.rendu import en_html
+from ecoute.etat import lire_etat, numero, vue
 from redaction.marques import MARQUE
 from socle.console import erreur
 
@@ -25,10 +24,7 @@ def blocs_par_diapo(c, etat):
                 titres.append(morceau.removeprefix("## "))
                 sous_diapo = False
             elif morceau.strip() or sous_diapo:  # une diapo sans texte doit pouvoir en recevoir
-                avant = morceau.strip()
-                texte = etat["blocs"].get(f"{lot.stem}:{rang}", {}).get("texte", avant)
-                bloc = {"id": f"{lot.stem}:{rang}", "avant": avant, "texte": texte, "html": en_html(c, texte)}
-                rangement[diapo][1].append(bloc)
+                rangement[diapo][1].append(vue(c, etat, f"{lot.stem}:{rang}", morceau.strip()))
     return rangement
 
 
@@ -47,6 +43,7 @@ def donnees(c, doutes=False):
                 "image": d.get("image"),
                 "parties": titres,
                 "blocs": blocs,
+                "note": etat["notes"].get(str(d["n"]), ""),
                 "ecoutee": d["n"] in etat["ecoutees"],
                 "points": [
                     {

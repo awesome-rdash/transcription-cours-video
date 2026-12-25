@@ -6,6 +6,7 @@ import { $, el } from "./dom.js";
 import { etat } from "./etat.js";
 import { boutonEcouter, ecouter } from "./lecteur.js";
 import { fermerListe } from "./liste.js";
+import { creerNote } from "./note.js";
 import { creerPoint } from "./point.js";
 import { hms } from "./temps.js";
 
@@ -50,7 +51,7 @@ export function creerDiapo(d, i) {
       "div",
       { className: image ? "corps" : "corps seul" },
       image,
-      el("div", {}, ...d.blocs.map(creerBloc), ...d.points.map((p) => creerPoint(p, d))),
+      el("div", {}, ...d.blocs.map((b) => creerBloc(b, d)), ...d.points.map((p) => creerPoint(p, d)), creerNote(d)),
     ),
     d.passages.length ? brut : null,
     el("div", { className: "bas", hidden: etat.seulsDoutes }, el("label", {}, d.coche, " Écoutée"), i + 1 < etat.diapos.length ? suivante : null),

@@ -9,7 +9,7 @@ from socle.fichiers import lire_json
 def refuser_ecoute_en_attente(travail):
     """Ce que la personne a écrit dans la page d'écoute ne doit pas manquer dans la version finale."""
     etat = lire_json(Path(travail) / "ecoute.json", {})
-    if etat.get("blocs") or etat.get("reponses"):
+    if etat.get("blocs") or etat.get("reponses") or etat.get("notes"):
         erreur("des corrections de la page d'écoute ne sont pas reportées : « 6-ecouter-et-corriger.py reprendre ».")
 
 

@@ -7,7 +7,7 @@ Dire où en est le cours, puis le découper pour la rédaction. Ne rien rédiger
 Lire `travail/infos.json` et `travail/transcription.json`, et regarder `travail/lots/`. Premier cas qui convient :
 
 1. `transcription.json` absent, ou son `etat` n'est pas `fini` : `impossible`, « transcription pas terminée ».
-2. `travail/ecoute.json` contient des `blocs` ou des `reponses` : `impossible`, « écoute à reprendre d'abord ».
+2. `travail/ecoute.json` contient des `blocs`, des `notes` ou des `reponses` : `impossible`, « écoute à reprendre d'abord ».
 3. `relecture_modele` rempli, `texte-redige.md` et `resume.md` présents : `déjà fini`. Ne toucher à rien.
 4. Un `NN.redige.md` existe : `à faire`, sans relancer le découpage, qui décalerait les textes.
 5. Sinon : `à faire`, et lancer `<py> <skill>/scripts/4-decouper-en-lots.py <cours>`.

@@ -53,7 +53,7 @@ scripts/
   diapos/            étape 2 : détection, images, support projeté
   transcription/     étape 3 : reconnaissance vocale, reprise, relecture d'un passage
   redaction/         étapes 4 à 6 : lots, contrôles, assemblage, décisions
-  ecoute/            étape 6 : page d'écoute, liste des cours, report des corrections
+  ecoute/            étape 6 : page d'écoute, liste des cours, paragraphes déplacés, notes, report des corrections
   pdf/               étape 7 : HTML, notice, impression, mot de passe
   livraison/         étape 8 : copie des fichiers finaux, nettoyage
 ```

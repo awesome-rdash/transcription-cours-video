@@ -28,6 +28,7 @@ La L-DOPA traverse la barrière hémato-encéphalique, contrairement à la dopam
 ```
 
 - `{{diapo N}}` seul sur sa ligne pour **chaque** diapo du lot, dans l'ordre : le script y met le titre, l'horodatage et l'image. Rien dessous si l'intervenant n'en dit rien.
+- **Phrase qui déborde** : l'intervenant change souvent de diapo avant d'avoir fini, ou annonce la suivante avant de l'afficher. Une phrase dite juste avant ou juste après le changement se range sous la diapo dont elle parle : à la fin de la diapo d'avant si elle en termine l'idée, au début de celle d'après si elle l'annonce. Seulement entre deux diapos voisines du même lot, et si ce qu'elles montrent le rend évident ; sinon, la laisser sous la diapo où elle a été dite. Elle ne s'écrit qu'une fois, sa marque `[⚠ à vérifier, mm:ss]` garde son heure, et son `🗣` dépend de la diapo où elle est rangée.
 - `🗣` se place juste avant ce qui n'est **pas** sur la diapo et vaut jusqu'à la fin du paragraphe ou de la puce. Mettre donc ce que la diapo montre avant, le reste après, et couper en deux si besoin. Vérifier sur l'image : un schéma porte souvent des mots absents de `texte de la diapo`. Dans une liste, vérifier puce par puce. Sans diapo du tout, ne pas mettre de marque.
 - Ce qui n'est que sur l'image n'a pas à être recopié ; un mot suffit si le texte serait incompréhensible sans elle.
 - `##` : grandes parties données au départ. Reprendre exactement le même titre quand une partie continue d'un lot à l'autre, le script retire le doublon. Pas de `#` ni de `###`.

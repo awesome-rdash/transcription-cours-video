@@ -23,7 +23,7 @@ def repere(dossier):
 def statut_ecoute(c, etat):
     ecoutees = len(etat["ecoutees"])
     notees = (c.infos.get("relecture_humaine") or {}).get("ecoutees", 0)
-    en_attente = bool(etat["blocs"] or etat["reponses"] or ecoutees != notees)
+    en_attente = bool(etat["blocs"] or etat["reponses"] or etat["notes"] or ecoutees != notees)
     if en_attente:
         return A_REPRENDRE if etat["fini"] else EN_COURS
     if retours_a_integrer(c):

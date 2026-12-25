@@ -195,5 +195,6 @@ def ouvrir(c, navigateur, doutes=False):
     etat = lire_etat(c)
     print(
         f"Page fermée : {len(etat['ecoutees'])} diapo(s) écoutée(s) sur {len(c.diapos)}, "
-        f"{len(etat['blocs'])} texte(s) modifié(s), {len(etat['reponses'])} réponse(s). Lancer « reprendre »."
+        f"{len(etat['blocs'])} texte(s) modifié(s), {len(etat['notes'])} note(s), "
+        f"{len(etat['reponses'])} réponse(s). Lancer « reprendre »."
     )

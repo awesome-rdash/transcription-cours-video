@@ -13,6 +13,7 @@ Il compare tout le lot, dans les deux sens, et cherche surtout :
 - une nuance ou une force changée : « peut », « un peu », « risque de », « le plus souvent » perdu, conseil devenu interdiction ;
 - une liste dont la phrase d'introduction étend à toutes les puces ce qui ne vaut que pour une, ou un « déjà », « d'abord » pris pour une condition de temps ;
 - une demande d'apprentissage (« vous notez », « à apprendre »…) perdue, mise sous **Important**, ou un **À savoir** qui n'énonce pas le fait ;
+- une phrase dite au bord d'un changement de diapo et rangée sous la mauvaise (« Phrase qui déborde », dans `references/redaction/2-rediger.md`). Rangée sous la diapo voisine dont elle parle, elle n'est ni perdue ni ajoutée ;
 - un `🗣` sur ce que l'image affiche, ou absent de ce qu'elle n'affiche pas : `controler` ne compare qu'à `texte de la diapo`, pas aux schémas ;
 - si `sources_externes` est activé, les **termes techniques absents** des diapos et de `travail/ressource.md`, en une liste à part, avec leur moment.
 

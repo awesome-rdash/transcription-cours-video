@@ -13,8 +13,10 @@ from cours.dossier import Cours
 from cours.relecture import relecture_humaine
 from ecoute import accueil, avancement, raccourci
 from ecoute.blocs import morceaux, remplacer
+from ecoute.deplacement import coller, detacher
 from ecoute.donnees import donnees
 from ecoute.etat import enregistrer, lire_etat
+from ecoute.paragraphes import paragraphes
 from ecoute.report import reprendre
 from ecoute.serveur import creer_serveur, ouvrir
 from livraison.copie import livrer
@@ -108,6 +110,95 @@ class Ecoute(AvecCours):
         # Sans diapo cochée, corriger ne suffit pas pour annoncer une relecture.
         self.assertIn("Mention dans les fichiers : Pas de relecture humaine", sortie)
 
+    def test_paragraphes(self):
+        for texte, voulu in (
+            ("", []),
+            ("Un. Deux.\nSuite.\n\nTrois.", ["Un. Deux.\nSuite.", "Trois."]),
+            ("Il impose :\n- a\n    - b\n\n    - c\n- d", ["Il impose :", "- a\n    - b\n\n    - c", "- d"]),
+            ("1. a\n2. b\n\n3. c\n\nFin.", ["1. a\n2. b\n\n3. c", "Fin."]),
+            (
+                "**Question** : a ?\n**Réponse** : b.\n\n\n| a |\n|---|",
+                ["**Question** : a ?\n**Réponse** : b.", "| a |\n|---|"],
+            ),
+        ):
+            trouves = paragraphes(texte)
+            self.assertEqual([p for _, p in trouves], voulu, texte)
+            self.assertEqual("".join(s + p for s, p in trouves), texte)
+        self.assertEqual(detacher("- a\n- b", premier=True), ("- b", "- a"))
+        self.assertEqual(coller("- a", "- b"), "- a\n- b")
+        self.assertEqual(coller("Un.", "- b"), "Un.\n\n- b")
+
+    def preparer_deplacement(self):
+        ecrire(self.lot, "{{diapo 1}}\n\nUn.\n\nDeux.\n\n{{diapo 2}}\n\nTrois.\n\nQuatre.\n")
+        return [d["blocs"][-1]["id"] for d in donnees(self.cours())["diapos"]]
+
+    def textes(self):
+        return [d["blocs"][-1]["texte"] for d in donnees(self.cours())["diapos"]]
+
+    def deplacer(self, de, vers, passage):
+        return enregistrer(self.cours(), {"deplacer": de, "vers": vers, "passage": passage})
+
+    def test_deplacer_puis_reprendre(self):
+        une, deux = self.preparer_deplacement()
+        recu = self.deplacer(deux, une, "Trois.")
+        self.assertEqual({b["id"]: b["lies"] for b in recu["blocs"]}, {une: [deux], deux: [une]})
+        self.assertEqual(self.textes(), ["Un.\n\nDeux.\n\nTrois.", "Quatre."])
+        _, sortie = muet(reprendre, self.cours(), None)
+        self.assertEqual(self.lu(), "{{diapo 1}}\n\nUn.\n\nDeux.\n\nTrois.\n\n{{diapo 2}}\n\nQuatre.\n")
+        self.assertIn("PASSAGES DÉPLACÉS : 1", sortie)
+        self.assertIn(f"de la diapo 2 (bloc {deux}) à la diapo 1 (bloc {une})\nTrois.", sortie)
+        self.assertEqual(lire_etat(self.cours())["deplacements"], [])
+
+    def test_seul_le_bord_se_deplace_et_l_ordre_est_garde(self):
+        une, deux = self.preparer_deplacement()
+        for passage in ("Quatre.", "autre"):
+            with self.assertRaises(ValueError):
+                self.deplacer(deux, une, passage)
+        self.deplacer(deux, une, "Trois.")
+        self.deplacer(deux, une, "Quatre.")
+        self.assertEqual(self.textes(), ["Un.\n\nDeux.\n\nTrois.\n\nQuatre.", ""])
+        with self.assertRaises(ValueError):
+            self.deplacer(deux, une, "")
+        # Renvoyés par l'autre bouton : le texte d'avant, et plus rien à suivre.
+        self.deplacer(une, deux, "Quatre.")
+        self.deplacer(une, deux, "Trois.")
+        etat = lire_etat(self.cours())
+        self.assertEqual((etat["blocs"], etat["deplacements"]), ({}, []))
+
+    def test_annuler_un_deplacement_des_deux_cotes(self):
+        une, deux = self.preparer_deplacement()
+        avant = self.textes()
+        for bloc in (une, deux):
+            self.deplacer(une, deux, "Deux.")
+            self.assertEqual(self.textes(), ["Un.", "Deux.\n\nTrois.\n\nQuatre."])
+            recu = enregistrer(self.cours(), {"annuler": bloc})
+            self.assertEqual({b["id"] for b in recu["blocs"]}, {une, deux})
+            self.assertEqual(self.textes(), avant)
+
+    def test_un_deplacement_se_reporte_en_entier_ou_pas_du_tout(self):
+        une, deux = self.preparer_deplacement()
+        self.deplacer(deux, une, "Trois.")
+        change = self.lu().replace("Un.", "Zéro.")
+        ecrire(self.lot, change)
+        _, sortie = muet(reprendre, self.cours(), None)
+        self.assertEqual(self.lu(), change)
+        self.assertIn("PASSAGES DÉPLACÉS : 0", sortie)
+        self.assertIn("PAS REPORTÉS : 2", sortie)
+        self.assertEqual(len(lire_etat(self.cours())["deplacements"]), 1)
+
+    def test_note_pour_claude(self):
+        enregistrer(self.cours(), {"note": 2, "texte": " Ajouter : voir le TD 3.\r\n"})
+        self.assertEqual([d["note"] for d in donnees(self.cours())["diapos"]], ["", "Ajouter : voir le TD 3."])
+        with self.assertRaises(SystemExit):  # une note en attente manquerait au PDF
+            muet(page_html, self.d)
+        _, sortie = muet(reprendre, self.cours(), None)
+        self.assertIn("NOTES POUR CLAUDE : 1\n\n[00:25] diapo 2\nAjouter : voir le TD 3.", sortie)
+        self.assertIn("voir le TD 3", (self.d / "travail" / "retours.md").read_text(encoding="utf-8"))
+        self.assertEqual(lire_etat(self.cours())["notes"], {})
+        enregistrer(self.cours(), {"note": 1, "texte": "a"})
+        enregistrer(self.cours(), {"note": 1, "texte": " "})
+        self.assertEqual(lire_etat(self.cours())["notes"], {})
+
     def test_ni_pdf_ni_livraison_tant_que_l_ecoute_n_est_pas_reportee(self):
         une, deux = donnees(self.cours())["diapos"]
         enregistrer(self.cours(), {"point": deux["points"][0]["id"], "reponse": "confirmé"})
@@ -136,6 +227,11 @@ class Ecoute(AvecCours):
             {"bloc": "01:3", "texte": "marque"},
             {"bloc": "../01:2", "texte": "a"},
             {"bloc": "09:2", "texte": "a"},
+            {"deplacer": "01:4", "vers": "01:4", "passage": "On donne 5 mg."},
+            {"deplacer": "01:4", "vers": "09:2", "passage": "On donne 5 mg."},
+            {"deplacer": "01:8", "vers": "01:4", "passage": ""},
+            {"note": 9, "texte": "a"},
+            {"annuler": "09:2"},
             {"diapo": 9, "ecoutee": True},
             {"autre": 1},
         ):

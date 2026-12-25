@@ -150,7 +150,6 @@ article h3 span { color: var(--doux); font-weight: 400; }
 .rendu:hover, .rendu:focus-visible { border-color: var(--marque); }
 .rendu > :first-child { margin-top: 0; }
 .rendu > :last-child { margin-bottom: 0; }
-.rendu.vide { border-color: var(--trait); color: var(--doux); }
 .rendu p, .rendu ul, .rendu ol { margin: 0 0 10px; }
 .rendu ul, .rendu ol { padding-left: 22px; }
 .rendu table { border-collapse: collapse; font-size: .9em; }
@@ -180,6 +179,16 @@ article h3 span { color: var(--doux); font-weight: 400; }
 .outils { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
 .outils button { padding: 3px 10px; font-size: .9rem; }
 .outils .principal { margin-left: auto; }
+.paragraphe { display: flex; align-items: flex-start; gap: 18px; }
+.paragraphe > .rendu, .edition { flex: 1; min-width: 0; }
+.fleches { display: flex; flex-direction: column; gap: 4px; padding-top: 4px; }
+.fleches button, .ajouter { padding: 1px 8px; font-size: .85rem; white-space: nowrap; }
+.ouvert .fleches { display: none; }
+.vide { margin: 0 0 8px; color: var(--doux); }
+.ajouter { margin: 4px 0 6px; }
+.note { margin-top: 10px; font-size: .93rem; color: var(--doux); }
+.note textarea { display: block; width: 100%; margin-top: 6px; padding: 8px 10px; border: 1px solid var(--trait); border-radius: 8px;
+  background: var(--champ); color: var(--texte); resize: vertical; }
 .modifie { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: .85rem; color: var(--ok); }
 .modifie button { padding: 1px 8px; color: var(--texte); }
 [hidden], .doutes .pour-cours, .doutes .options, body:not(.doutes) .pour-doutes { display: none !important; }

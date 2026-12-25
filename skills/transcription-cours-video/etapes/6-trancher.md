@@ -35,7 +35,7 @@ La personne a tranché. Ses retours se reportent dans le texte et le résumé, l
    <py> <skill>/scripts/6-ecouter-et-corriger.py reprendre <cours>      # --par "Nom" si realise_par manque ou si une autre personne a écouté
    ```
 
-   Le script reporte les textes dans les `NN.redige.md`, note les réponses et affiche chaque changement. Page jamais ouverte : sauter `reprendre`. « CONFLITS, PAS REPORTÉS » : les régler avec la personne, comme le dit le script, avant la suite. Réponses données dans la conversation : les noter toutes ensemble, car les numéros changent après chaque appel.
+   Le script reporte les textes et les passages déplacés d'une diapo à une autre dans les `NN.redige.md`, note les réponses, et affiche chaque changement et chaque note laissée pour Claude, qui n'est pas encore dans le texte. Page jamais ouverte : sauter `reprendre`. « CONFLITS, PAS REPORTÉS » : les régler avec la personne, comme le dit le script, avant la suite. Réponses données dans la conversation : les noter toutes ensemble, car les numéros changent après chaque appel.
 
    ```
    <py> <skill>/scripts/6-trancher-doutes.py noter <cours> <<'FIN'
@@ -55,7 +55,8 @@ La personne a tranché. Ses retours se reportent dans le texte et le résumé, l
 
 1. **Faire relire les résumés modifiés**, eux seuls, par un sous-agent Opus (`model: "opus"`) qui n'est pas celui de 6b. Mêmes fichiers et même consigne qu'en 5c (`etapes/5-relire.md`), plus la liste des retours de la personne : ses mots ne sont pas à corriger. Sans Opus ou sans sous-agent : comme en 5c.
 2. **Contrôler soi-même chaque point modifié** : chaque changement affiché par `reprendre`, chaque modification rendue par les sous-agents. Lire le passage dans `NN.redige.md` et `NN.resume.md` :
-   - les mots de la personne sont intacts ;
+   - les mots de la personne sont intacts, et chaque passage qu'elle a déplacé est resté où elle l'a mis, une seule fois ;
+   - chaque note pour Claude est suivie, ni plus ni moins, et une précision que l'intervenant n'a pas dite porte « Précision de … » ;
    - chaque décision est reportée dans le texte et dans le résumé, et sa marque `⚠` retirée ;
    - chaque point tranché qui a des `sources` a le bon `ecart_source`, et son encadré `**Écart** :` ne dit rien que la ligne ne dise (`references/formats/corrections-jsonl.md`) ;
    - chaque modification découle d'un retour, ou remet le résumé en accord avec le texte. Sinon, remettre le texte d'avant ;

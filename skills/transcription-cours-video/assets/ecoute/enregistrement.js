@@ -12,9 +12,9 @@ export function dire(message, probleme = false) {
   $("etat").classList.toggle("probleme", probleme);
 }
 
-export function envoyer(cle, contenu, apres = null) {
+export function envoyer(cle, contenu, apres = null, siRefuse = null) {
   attente.delete(cle);
-  attente.set(cle, { contenu, apres });
+  attente.set(cle, { contenu, apres, siRefuse });
   return vider();
 }
 
@@ -39,7 +39,8 @@ async function vider() {
     const recu = await reponse.json().catch(() => ({}));
     if (reponse.ok) refuses.delete(cle);
     else refuses.set(cle, recu.erreur || "Enregistrement refusé.");
-    if (reponse.ok && envoi.apres) envoi.apres(recu);
+    if (reponse.ok) envoi.apres?.(recu);
+    else envoi.siRefuse?.();
     dire(refuses.values().next().value || "Enregistré", refuses.size > 0);
   }
   envoiEnCours = false;
