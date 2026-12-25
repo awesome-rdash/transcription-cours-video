@@ -60,7 +60,8 @@ DETAILS = [
     ),
     (
         "Dans une page, tu écoutes chaque passage douteux et tu cliques ta réponse, ou « impossible à savoir ». "
-        "Obligatoire seulement pour un PDF. Tu peux aussi y écouter tout le cours et corriger le texte.",
+        "Obligatoire seulement pour un PDF. Tu peux aussi y écouter tout le cours et corriger le texte, "
+        "et continuer un autre jour sans Claude, depuis un raccourci qui liste tes cours.",
         ["corrections.md, avec tes décisions", "travail/ecoute.json"],
         "Claude peut conseiller une réponse, mais ne décide jamais à ta place. "
         "Tes mots sont repris tels quels, la même erreur est corrigée là où elle revient, et rien d'autre ne change. "

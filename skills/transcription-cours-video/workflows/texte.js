@@ -30,11 +30,11 @@ const rediger = n =>
   agent(
     `Rédige le lot ${DOSSIER}/${n}.md. Ta consigne commence dans ${skill}/references/redaction/1-situer-et-corriger.md, qui dit quels fichiers lire ensuite, en entier et dans l'ordre.
 ${CHEMINS}
-Grandes parties (##) du cours, avec leurs diapos, à reprendre telles quelles :
+Grandes parties (##) du cours. Reprends chaque titre tel quel, sans « : diapos … », qui dit seulement où il se place :
 ${parties}
 Termes du cours : ${termes || 'aucun donné'}
 Écris seulement ${n}.redige.md et ${n}.corrections.jsonl, dans le dossier du lot.`,
-    { label: `rédiger ${n}`, phase: 'Rédiger', model: 'sonnet', schema: RETOUR },
+    { label: `rédiger ${n}`, phase: 'Rédiger', model: 'sonnet', effort: 'high', schema: RETOUR },
   )
 
 const relire = groupe =>
@@ -43,7 +43,7 @@ const relire = groupe =>
 ${CHEMINS}
 sources_externes est ${sources_externes ? 'activé' : 'désactivé'}.
 D'autres agents travaillent sur les autres lots : ne modifie que les fichiers des tiens.`,
-    { label: `relire ${groupe.join(', ')}`, phase: 'Relire', model: 'opus', schema: RETOUR },
+    { label: `relire ${groupe.join(', ')}`, phase: 'Relire', model: 'opus', effort: 'medium', schema: RETOUR },
   )
 
 const groupes = []

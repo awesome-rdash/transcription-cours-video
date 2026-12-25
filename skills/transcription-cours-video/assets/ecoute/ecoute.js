@@ -2,6 +2,7 @@
 
 import { demarrer } from "./depart.js";
 import { dire } from "./enregistrement.js";
+import { ROUVRIR } from "./etat.js";
 import "./fin.js";
 
-demarrer().catch(() => dire("Page impossible à charger : demande à Claude de la rouvrir", true));
+demarrer().catch(() => dire(`Page impossible à charger : ${ROUVRIR}`, true));

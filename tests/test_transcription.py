@@ -1,6 +1,7 @@
 """Tests de la transcription : reprise, phrases, choix du modèle, relecture des passages."""
 
 import json
+import threading
 from types import SimpleNamespace
 from unittest import mock
 
@@ -8,7 +9,7 @@ import numpy as np
 
 from banc import AvecDossier, muet, seg
 from socle.fichiers import ecrire, lire_json, lire_jsonl
-from transcription import essai, lancement, relecture
+from transcription import essai, lancement, relecture, tour
 from transcription.audio import HZ
 from transcription.modele import modele_du_cours
 from transcription.phrases import en_phrases
@@ -124,3 +125,24 @@ class Reprise(AvecDossier):
             _, sortie = muet(essai.tester, self.creer(), {"modele": "large-v3"}, "cuda", {}, None)
         self.assertIn("Essai sur processeur", sortie)
         self.assertIn("Modèle large-v3, cpu", sortie)
+
+
+class Tour(AvecDossier):
+    def test_une_seule_transcription_a_la_fois(self):
+        ordre, attend = [], threading.Event()
+
+        def seconde():
+            with tour.tour():
+                ordre.append("seconde")
+
+        with (
+            mock.patch.object(tour, "SONDAGE", 0.01),
+            mock.patch.object(tour, "print", lambda *a, **k: attend.set(), create=True),
+        ):
+            fil = threading.Thread(target=seconde)
+            with tour.tour():
+                fil.start()
+                self.assertTrue(attend.wait(5), "la seconde devait attendre")
+                ordre.append("première")
+            fil.join(5)
+        self.assertEqual(ordre, ["première", "seconde"])

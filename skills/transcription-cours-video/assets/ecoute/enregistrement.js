@@ -1,6 +1,7 @@
 // Enregistrement : une file, la dernière valeur de chaque champ gagne, nouvel essai en cas de coupure
 
 import { $ } from "./dom.js";
+import { ROUVRIR } from "./etat.js";
 
 export const attente = new Map();
 export const refuses = new Map(); // un refus reste affiché tant qu'il n'est pas corrigé
@@ -30,7 +31,7 @@ async function vider() {
         body: JSON.stringify(envoi.contenu),
       });
     } catch {
-      dire("Non enregistré : demande à Claude de rouvrir la page", true);
+      dire(`Non enregistré : ${ROUVRIR}`, true);
       setTimeout(vider, 3000);
       break;
     }

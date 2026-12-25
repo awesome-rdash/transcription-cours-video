@@ -27,7 +27,7 @@ const lancer = (verbe, phase, consigne, groupe) =>
     `${verbe} des lots ${groupe.join(', ')}, dans ${cours}/travail/lots. Ta consigne : ${skill}/references/${consigne}, à lire en entier d'abord.
 Les chemins references/… partent de ${skill}, dont tu ne modifies aucun fichier.
 D'autres agents travaillent sur les autres lots : ne modifie que les fichiers des tiens.`,
-    { label: `${phase.toLowerCase()} ${groupe.join(', ')}`, phase, model: 'opus', schema: RETOUR },
+    { label: `${phase.toLowerCase()} ${groupe.join(', ')}`, phase, model: 'opus', effort: 'medium', schema: RETOUR },
   ).catch(() => null)
 
 const groupes = []

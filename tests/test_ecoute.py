@@ -1,12 +1,17 @@
 """Tests de l'écoute humaine : page, enregistrement, report dans les fichiers."""
 
 import json
+import os
+import socket
 import threading
+import unittest
 from http.client import HTTPConnection
+from unittest import mock
 
 from banc import SKILL, AvecTexte, muet
 from cours.dossier import Cours
 from cours.relecture import relecture_humaine
+from ecoute import accueil, avancement, raccourci
 from ecoute.blocs import morceaux, remplacer
 from ecoute.donnees import donnees
 from ecoute.etat import enregistrer, lire_etat
@@ -14,12 +19,13 @@ from ecoute.report import reprendre
 from ecoute.serveur import creer_serveur, ouvrir
 from livraison.copie import livrer
 from pdf.document import page_html
+from redaction.assemblage import assembler
 from redaction.decisions import lever
-from socle.fichiers import ecrire
+from socle.fichiers import ecrire, lire_json
 
 
-class Ecoute(AvecTexte):
-    """Page d'écoute humaine : ce que la personne écrit arrive au bon endroit, et rien d'autre ne change."""
+class AvecCours(AvecTexte):
+    """Un cours rédigé, avec un doute et son audio."""
 
     REDIGE = "## Traitement\n\n{{diapo 1}}\n\nOn donne 5 mg.\n\n## Suite\n\n{{diapo 2}}\n"
     DOUTE = {
@@ -39,6 +45,10 @@ class Ecoute(AvecTexte):
 
     def cours(self):
         return Cours(self.d)
+
+
+class Ecoute(AvecCours):
+    """Page d'écoute humaine : ce que la personne écrit arrive au bon endroit, et rien d'autre ne change."""
 
     def lu(self):
         return self.lot.read_text(encoding="utf-8")
@@ -188,3 +198,111 @@ class Ecoute(AvecTexte):
         with self.assertRaises(SystemExit) as e:
             muet(ouvrir, self.cours(), False)
         self.assertIn("1-recuperer-video.py audio", str(e.exception))
+
+
+class Accueil(AvecCours):
+    """La liste des cours, qui vit sans Claude."""
+
+    def setUp(self):
+        super().setUp()
+        muet(assembler, self.cours())
+        self.ident = avancement.repere(self.d)
+
+    def ouvrir_accueil(self):
+        serveur = accueil.creer_accueil(0)
+        threading.Thread(target=serveur.serve_forever, daemon=True).start()
+        self.addCleanup(serveur.server_close)
+        self.addCleanup(serveur.shutdown)
+        return serveur
+
+    def demander(self, serveur, chemin, corps=None):
+        lien = HTTPConnection("127.0.0.1", serveur.server_port, timeout=10)
+        entetes = {"Content-Type": "application/json"} if corps else {}
+        lien.request("POST" if corps else "GET", chemin, corps and json.dumps(corps), entetes)
+        r = lien.getresponse()
+        lu = r.read()
+        lien.close()
+        return r.status, lu
+
+    def statut(self):
+        return avancement.tous_les_cours()[0]["statut"]
+
+    def test_un_cours_s_ouvre_seul_et_reprend_ou_il_en_etait(self):
+        serveur = self.ouvrir_accueil()
+        for chemin in ("/", "/accueil.js", "/accueil.css", "/dom.js"):
+            self.assertEqual(self.demander(serveur, chemin)[0], 200, chemin)
+        liste = json.loads(self.demander(serveur, "/liste")[1])
+        self.assertEqual([(x["id"], x["statut"], x["points"]) for x in liste], [(self.ident, "a_ecouter", 1)])
+        page = f"/cours/{self.ident}/"
+        for reste in ("", "ecoute.js", "audio"):
+            self.assertEqual(self.demander(serveur, page + reste)[0], 200, reste)
+        donnees_ = json.loads(self.demander(serveur, page + "donnees")[1])
+        self.assertFalse(donnees_["doutes"])
+        self.assertTrue(json.loads(self.demander(serveur, f"/points/{self.ident}/donnees")[1])["doutes"])
+        self.assertEqual(self.demander(serveur, page + "enregistrer", {"diapo": 1, "ecoutee": True})[0], 200)
+        self.assertEqual(self.statut(), "en_cours")
+        self.assertEqual(self.demander(serveur, page + "enregistrer", {"fini": True})[0], 200)
+        # Le cours est fini, la liste reste ouverte.
+        self.assertEqual(json.loads(self.demander(serveur, "/liste")[1])[0]["statut"], "a_reprendre")
+        self.assertTrue(json.loads(self.demander(serveur, page + "donnees")[1])["diapos"][0]["ecoutee"])
+        for chemin in (
+            "/cours/inconnu/",
+            f"/cours/{self.ident}",
+            "/cours/../x",
+            f"{page}travail/infos.json",
+            "/donnees",
+        ):
+            self.assertEqual(self.demander(serveur, chemin)[0], 404, chemin)
+        self.assertEqual(self.demander(serveur, "/cours/inconnu/enregistrer", {"fini": True})[0], 400)
+
+    def test_seuls_les_cours_prets_sont_montres(self):
+        for fichier in ("texte-redige.md", "travail/audio.m4a"):
+            garde = (self.d / fichier).read_bytes()
+            (self.d / fichier).unlink()
+            self.assertEqual(avancement.tous_les_cours(), [], fichier)
+            (self.d / fichier).write_bytes(garde)
+        # Un cours illisible ne cache pas les autres.
+        ecrire(self.lot, self.REDIGE)
+        autre = self.tmp / "casse"
+        ecrire(autre / "travail" / "infos.json", "{")
+        registre = lire_json(avancement.REGISTRE)
+        ecrire(avancement.REGISTRE, json.dumps({**registre, "x": {"dossier": str(autre)}}))
+        suivis, sortie = muet(avancement.tous_les_cours)
+        self.assertEqual(len(suivis), 1)
+        self.assertIn("laissé de côté", sortie)
+
+    def test_statuts_jusqu_a_la_reprise_meme_coupee(self):
+        texte = self.d / "texte-redige.md"
+        enregistrer(self.cours(), {"diapo": 1, "ecoutee": True})
+        self.assertEqual(self.statut(), "en_cours")
+        enregistrer(self.cours(), {"fini": True})
+        self.assertEqual(self.statut(), "a_reprendre")
+        self.assertIn("FINIS, À REPRENDRE : 1", muet(avancement.afficher)[1])
+        os.utime(texte, (1, 1))  # texte assemblé avant la reprise
+        muet(reprendre, self.cours(), None)
+        # Reporté, pas encore intégré : une session coupée ici doit pouvoir le retrouver.
+        self.assertEqual(self.statut(), "a_reprendre")
+        self.assertIn("RÉPONSES NOTÉES : 0", (self.d / "travail" / "retours.md").read_text(encoding="utf-8"))
+        muet(assembler, self.cours())
+        self.assertEqual(self.statut(), "fait")
+        # Rouvrir sans rien changer ne remet pas le cours en jeu ; y corriger quelque chose, si.
+        enregistrer(self.cours(), {"position": 3})
+        self.assertEqual(self.statut(), "fait")
+        enregistrer(self.cours(), {"diapo": 2, "ecoutee": True})
+        self.assertEqual(self.statut(), "en_cours")
+
+    def test_deuxieme_lancement_et_port_pris(self):
+        serveur = self.ouvrir_accueil()
+        _, sortie = muet(accueil.accueillir, False, serveur.server_port)
+        self.assertIn("déjà lancée", sortie)
+        with socket.socket() as autre:
+            autre.bind(("127.0.0.1", 0))
+            autre.listen()
+            with mock.patch.object(accueil, "deja_lance", return_value=False), self.assertRaises(SystemExit) as e:
+                accueil.accueillir(False, autre.getsockname()[1])
+        self.assertIn("autre programme", str(e.exception))
+
+    @unittest.skipUnless(os.name == "nt", "Windows seulement")
+    def test_raccourci(self):
+        _, sortie = muet(raccourci.poser, str(self.tmp))
+        self.assertTrue((self.tmp / raccourci.NOM).exists(), sortie)

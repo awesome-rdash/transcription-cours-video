@@ -24,12 +24,13 @@ tests/            un fichier de tests par domaine
 |---|---|---|
 | `SKILL.md` | but, « ne jamais modifier le skill », démarrer, règles jamais négociables, tableau étape, fichier, scripts | l'agent, toujours |
 | `etapes/N-nom.md` | le déroulé d'une étape : commandes, ordre, ce qu'on dit à la personne | l'agent, à l'étape N |
-| `references/questions.md`, `installation.md`, `reecrire-un-cours.md`, `sources-externes.md` | un sujet annexe | l'agent, sur renvoi |
+| `references/questions.md`, `installation.md`, `reecrire-un-cours.md`, `sources-externes.md`, `plusieurs-cours.md`, `ecouter-sans-claude.md` | un sujet annexe | l'agent, sur renvoi |
 | `references/redaction/` | consigne du sous-agent Sonnet qui rédige un lot, à lire en entier, dans l'ordre | le sous-agent |
 | `references/relecture-complete.md` | consigne du sous-agent Opus qui relit le texte et corrige les fautes de rédaction | le sous-agent |
 | `references/ecrire-le-resume.md` | consigne du sous-agent Opus qui écrit le résumé | le sous-agent |
 | `references/relire-le-resume.md` | consigne du sous-agent Opus qui relit le résumé | le sous-agent |
 | `references/integrer-les-retours.md` | consigne du sous-agent Opus qui reporte les retours de la personne | le sous-agent |
+| `references/plusieurs-cours/` | une consigne par rôle de `plusieurs-cours.js` et de `reprise.js`, et `regles.md`, lue par tous ces rôles. Elles renvoient aux fichiers d'étape sans les recopier | le sous-agent |
 | `references/plateformes/` | une plateforme par fichier | l'agent, selon la source |
 | `references/formats/` | contrats de données : `reglages.json`, `infos.json`, `corrections.jsonl`, dossier du cours | l'agent, le concepteur, et les sous-agents pour `corrections-jsonl.md` |
 
@@ -52,7 +53,7 @@ scripts/
   diapos/            étape 2 : détection, images, support projeté
   transcription/     étape 3 : reconnaissance vocale, reprise, relecture d'un passage
   redaction/         étapes 4 à 6 : lots, contrôles, assemblage, décisions
-  ecoute/            étape 6 : page d'écoute et report des corrections
+  ecoute/            étape 6 : page d'écoute, liste des cours, report des corrections
   pdf/               étape 7 : HTML, notice, impression, mot de passe
   livraison/         étape 8 : copie des fichiers finaux, nettoyage
 ```
@@ -93,11 +94,12 @@ Un module fait 200 lignes au plus. Au-delà, il porte deux sujets : le couper.
 
 ## Workflows
 
-Un fichier `.js` par résultat produit : `texte.js` (rédaction, puis relecture complète), `resume.js` (écriture, puis relecture). L'agent les lance par `scriptPath`, depuis l'étape qui les cite : un dossier `workflows/` de plugin ne serait pas trouvé quand le skill est installé par un lien.
+Un fichier `.js` par résultat produit : `texte.js` (rédaction, puis relecture complète), `resume.js` (écriture, puis relecture), `plusieurs-cours.js` (étapes 4 et 5 de plusieurs cours, qui lance les deux premiers), `reprise.js` (étapes 6b à 8 des cours écoutés). L'agent les lance par `scriptPath`, depuis l'étape qui les cite : un dossier `workflows/` de plugin ne serait pas trouvé quand le skill est installé par un lien.
 
 - Le script dit qui fait quoi, avec quel modèle et dans quel ordre. Ce que fait chaque agent reste dans `references/` : le script donne le chemin, il ne recopie rien.
 - Il commence par `export const meta`, sans rien avant. Il n'a ni fichiers, ni shell, ni `import` : l'agent principal lui passe tout dans `args`, et le résultat dit les lots à refaire.
-- Il ne peut rien demander à la personne : une étape où elle décide n'est jamais dans un workflow.
+- Il ne peut rien demander à la personne : une étape où elle décide n'est jamais dans un workflow, et `reprise.js` s'arrête dès qu'une question reste.
+- Il fixe le modèle et l'effort de chaque agent. Un workflow lancé par un autre ne peut pas en lancer à son tour.
 - L'outil peut manquer ou être désactivé : l'étape garde toujours une voie avec des sous-agents.
 
 ## Assets
@@ -106,7 +108,7 @@ Un fichier `.js` par résultat produit : `texte.js` (rédaction, puis relecture 
 assets/
   icones/    un fichier .svg par encadré
   pdf/       document.css
-  ecoute/    ecoute.html, ecoute.css, modules JavaScript de la page
+  ecoute/    page d'un cours (ecoute.html, ecoute.css, modules JavaScript) et liste des cours (accueil.*)
 ```
 
 ## Tests

@@ -6,6 +6,7 @@
 
 Options : --langue fr (détectée sinon), --mots "terme, nom propre, ...", --modele (sinon, celui du cours)
 Chaque passage est écrit dans travail/segments.jsonl dès qu'il est prêt.
+Une seule transcription à la fois sur la machine : une autre attend son tour.
 """
 
 import argparse
@@ -17,6 +18,7 @@ from transcription.essai import tester
 from transcription.lancement import lancer
 from transcription.modele import modele_du_cours
 from transcription.relecture import en_secondes, relire
+from transcription.tour import tour
 
 
 def main():
@@ -31,26 +33,22 @@ def main():
     analyseur.add_argument("--moments", help="moments à réécouter, sinon tous les points à trancher")
     args = analyseur.parse_args()
 
+    moments = [en_secondes(m) for m in (args.moments or "").split(",") if m.strip()]
     reglages = lire_json(MAISON / "reglages.json", {})
-    # Une reprise garde les choix du premier lancement.
-    etat = lire_json(Path(args.dossier) / "travail" / "transcription.json", {})
-    etat["modele"] = etat.get("modele") or args.modele or modele_du_cours(args.dossier)
-    etat["langue"] = etat.get("langue") or args.langue
-    etat["mots_donnes"] = args.mots or etat.get("mots_donnes")
     appareil = args.appareil or reglages.get("appareil") or "cpu"
-    if args.action == "tester":
-        tester(args.dossier, etat, appareil, reglages, args.debut)
-    elif args.action == "relire":
-        etat["modele"] = args.modele or etat["modele"]
-        relire(
-            args.dossier,
-            etat,
-            appareil,
-            reglages,
-            [en_secondes(m) for m in (args.moments or "").split(",") if m.strip()],
-        )
-    else:
-        lancer(args.dossier, etat, appareil, reglages)
+    with tour():
+        # Une reprise garde les choix du premier lancement. Lu une fois son tour venu : l'état a pu changer.
+        etat = lire_json(Path(args.dossier) / "travail" / "transcription.json", {})
+        etat["modele"] = etat.get("modele") or args.modele or modele_du_cours(args.dossier)
+        etat["langue"] = etat.get("langue") or args.langue
+        etat["mots_donnes"] = args.mots or etat.get("mots_donnes")
+        if args.action == "tester":
+            tester(args.dossier, etat, appareil, reglages, args.debut)
+        elif args.action == "relire":
+            etat["modele"] = args.modele or etat["modele"]
+            relire(args.dossier, etat, appareil, reglages, moments)
+        else:
+            lancer(args.dossier, etat, appareil, reglages)
 
 
 if __name__ == "__main__":

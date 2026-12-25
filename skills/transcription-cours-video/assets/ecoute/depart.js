@@ -5,7 +5,7 @@ import { montrerBlancs } from "./blancs.js";
 import { creerDiapo } from "./diapo.js";
 import { $ } from "./dom.js";
 import { dire } from "./enregistrement.js";
-import { etat } from "./etat.js";
+import { depuisAccueil, etat } from "./etat.js";
 import { audio } from "./lecteur.js";
 import { montrerReperes } from "./reperes.js";
 import { suivre } from "./suivi.js";
@@ -17,6 +17,7 @@ export async function demarrer() {
   etat.diapos = recu.diapos;
   etat.seulsDoutes = recu.doutes;
   document.body.classList.toggle("doutes", etat.seulsDoutes);
+  $("tous").hidden = !depuisAccueil;
   if (etat.seulsDoutes) $("suivre").checked = $("auto").checked = false;
   document.title = (etat.seulsDoutes ? "Doutes : " : "Écoute : ") + recu.titre;
   $("titre").textContent = recu.titre;

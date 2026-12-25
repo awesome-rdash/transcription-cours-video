@@ -2,7 +2,7 @@
 
 import { $, el } from "./dom.js";
 import { attente, envoyer } from "./enregistrement.js";
-import { etat } from "./etat.js";
+import { depuisAccueil, etat } from "./etat.js";
 import { audio } from "./lecteur.js";
 
 $("finir").onclick = () => {
@@ -24,7 +24,10 @@ $("confirmer").onclick = () => {
   envoyer("fini", { fini: true }, () => {
     attente.clear();
     const fin = el("div", { className: "fin" });
-    fin.append(el("h2", {}, "C'est enregistré"), el("p", {}, "Tu peux fermer cette page. Claude reprend la suite."));
+    const suite = depuisAccueil
+      ? ["Quand tu veux, dis à Claude : « reprends les cours écoutés ». ", el("a", { href: "../../" }, "Tous les cours")]
+      : ["Tu peux fermer cette page. Claude reprend la suite."];
+    fin.append(el("h2", {}, "C'est enregistré"), el("p", {}, ...suite));
     document.body.replaceChildren(fin);
   });
 };

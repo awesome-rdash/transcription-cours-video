@@ -51,5 +51,7 @@ def enregistrer(c, recu):
         etat["fini"] = bool(recu["fini"])
     else:
         raise ValueError("Action inconnue.")
+    if {"bloc", "diapo", "point"} & set(recu):
+        etat["fini"] = False  # la personne reprend un cours qu'elle avait terminé
     ecrire_json(c.travail / "ecoute.json", etat)
     return reponse

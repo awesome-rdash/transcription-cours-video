@@ -2,10 +2,13 @@
 
 import json
 import mimetypes
+import os
 import re
 import threading
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import NamedTuple
 from urllib.parse import unquote, urlsplit
 
 from cours.corrections import a_lever
@@ -19,6 +22,7 @@ DOSSIER = SKILL / "assets" / "ecoute"
 # Seuls fichiers servis : la page, son style et ses modules, par leur nom exact.
 PAGE = {"/": "ecoute.html"} | {f"/{f.name}": f.name for f in DOSSIER.glob("*") if f.suffix in {".css", ".js"}}
 SONS = {".m4a": "audio/mp4", ".mka": "audio/x-matroska", ".opus": "audio/ogg"}  # inconnus de Windows
+GENRES = {"html": "text/html", "css": "text/css", "js": "text/javascript"}
 SECURITE = "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'"
 
 
@@ -34,8 +38,26 @@ def plage(entete, taille):
     return debut, fin
 
 
+class Ouverte(NamedTuple):
+    """L'écoute d'un cours, telle que la page la demande."""
+
+    cours: Cours
+    audio: Path
+    doutes: bool
+
+
 class Page(BaseHTTPRequestHandler):
+    """La page d'un seul cours, à la racine. ecoute/accueil.py la reprend pour en servir plusieurs."""
+
     protocol_version = "HTTP/1.1"
+
+    def viser(self, chemin):
+        """(écoute visée, chemin dans sa page)."""
+        return self.server.ouverte, chemin
+
+    def terminer(self):
+        """« J'ai fini » arrête le serveur."""
+        threading.Thread(target=self.server.shutdown).start()
 
     def log_message(self, *_):
         pass
@@ -56,9 +78,11 @@ class Page(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(contenu)
 
-    def envoyer_audio(self):
+    def envoyer_page(self, nom):
+        self.repondre(200, (DOSSIER / nom).read_bytes(), f"{GENRES[nom.rsplit('.')[-1]]}; charset=utf-8")
+
+    def envoyer_audio(self, fichier):
         """Par morceaux, avec Range : sans lui, le navigateur ne peut pas sauter à une minute."""
-        fichier = self.server.audio
         taille = fichier.stat().st_size
         try:
             demande = plage(self.headers.get("Range"), taille)
@@ -82,24 +106,27 @@ class Page(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.locale():
             return self.repondre(403)
-        chemin = unquote(urlsplit(self.path).path)
-        c = self.server.cours
         try:
-            if nom := PAGE.get(chemin):
-                genre = {"html": "text/html", "css": "text/css", "js": "text/javascript"}[nom.rsplit(".")[-1]]
-                self.repondre(200, (DOSSIER / nom).read_bytes(), f"{genre}; charset=utf-8")
-            elif chemin == "/donnees":
-                with self.server.verrou:
-                    self.repondre(200, donnees(Cours(c.dossier), self.server.doutes))
-            elif chemin == "/audio":
-                self.envoyer_audio()
-            elif chemin[1:] in {d.get("image") for d in c.diapos} and (c.dossier / chemin[1:]).is_file():
-                genre = mimetypes.guess_type(chemin)[0] or "image/png"
-                self.repondre(200, (c.dossier / chemin[1:]).read_bytes(), genre)
-            else:
-                self.repondre(404)
+            self.servir(*self.viser(unquote(urlsplit(self.path).path)))
         except ConnectionError:  # le navigateur coupe l'audio dès qu'on saute ailleurs
             self.close_connection = True
+        except SystemExit as e:  # erreur() d'un module : elle ne doit pas se perdre dans ce fil
+            self.repondre(500, {"erreur": str(e)})
+
+    def servir(self, ouverte, chemin):
+        c = ouverte.cours
+        if nom := PAGE.get(chemin):
+            self.envoyer_page(nom)
+        elif chemin == "/donnees":
+            with self.server.verrou:
+                self.repondre(200, donnees(Cours(c.dossier), ouverte.doutes))
+        elif chemin == "/audio":
+            self.envoyer_audio(ouverte.audio)
+        elif chemin[1:] in {d.get("image") for d in c.diapos} and (c.dossier / chemin[1:]).is_file():
+            genre = mimetypes.guess_type(chemin)[0] or "image/png"
+            self.repondre(200, (c.dossier / chemin[1:]).read_bytes(), genre)
+        else:
+            self.repondre(404)
 
     def do_POST(self):
         # Un corps JSON oblige un autre site à demander une permission, qui n'est jamais donnée.
@@ -108,13 +135,28 @@ class Page(BaseHTTPRequestHandler):
             return self.repondre(403)
         try:
             recu = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)))
+            ouverte, _ = self.viser(unquote(urlsplit(self.path).path))
+            if not ouverte:
+                raise ValueError("Cours inconnu.")
             with self.server.verrou:
-                reponse = enregistrer(Cours(self.server.cours.dossier), recu)
+                reponse = enregistrer(Cours(ouverte.cours.dossier), recu)
         except (ValueError, KeyError, TypeError) as e:
             return self.repondre(400, {"erreur": str(e)})
         self.repondre(200, reponse)
         if recu.get("fini"):
-            threading.Thread(target=self.server.shutdown).start()
+            self.terminer()
+
+
+class Serveur(ThreadingHTTPServer):
+    """Sur cette machine seulement."""
+
+    daemon_threads = True
+    # Sous Windows, cette option laisserait deux programmes prendre le même port sans erreur.
+    allow_reuse_address = os.name != "nt"
+
+    def __init__(self, port, page):
+        super().__init__(("127.0.0.1", port), page)
+        self.verrou = threading.Lock()
 
 
 def genre_du_son(fichier):
@@ -128,11 +170,10 @@ def audio_du_cours(c):
 
 
 def creer_serveur(c, doutes=False):
-    """Sur cette machine seulement, sur un port libre."""
-    audio = audio_du_cours(c)
-    serveur = ThreadingHTTPServer(("127.0.0.1", 0), Page)
-    serveur.daemon_threads = True
-    serveur.cours, serveur.audio, serveur.doutes, serveur.verrou = c, audio, doutes, threading.Lock()
+    """La page d'un seul cours, sur un port libre."""
+    ouverte = Ouverte(c, audio_du_cours(c), doutes)
+    serveur = Serveur(0, Page)
+    serveur.ouverte = ouverte
     return serveur
 
 

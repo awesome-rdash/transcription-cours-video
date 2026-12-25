@@ -1,5 +1,9 @@
 // État de la page que plusieurs modules lisent ou changent
 
+// Page ouverte depuis la liste des cours (accueil.html), qui vit sans Claude, et non par « ouvrir ».
+export const depuisAccueil = location.pathname !== "/";
+export const ROUVRIR = depuisAccueil ? "relance le raccourci « Écoute des cours »" : "demande à Claude de rouvrir la page";
+
 export const etat = {
   diapos: [],
   active: null, // diapo qu'on entend

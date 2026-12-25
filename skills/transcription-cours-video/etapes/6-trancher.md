@@ -19,6 +19,8 @@ Dans une page, qui réunit l'audio, les diapos, le texte à corriger sur place e
 
 L'écoute complète est possible aussi plus tard, sur un cours déjà rédigé.
 
+**Plus tard, plusieurs cours, ou Claude fermé** : une page qui liste tous les cours, ouverte par un raccourci (`references/ecouter-sans-claude.md`). Le proposer dès qu'il y a plus d'un cours à écouter. Quand la personne dit « reprends les cours écoutés », `workflows/reprise.js` fait la suite, selon ce même fichier.
+
 **Sans page** (pas d'audio, ou elle ne s'ouvre pas) : afficher les points avec `6-trancher-doutes.py lister <cours>` et les demander tous en une fois dans la conversation, chacun avec sa minute, le lien de la vidéo, ce qui a été entendu, ce que dit la diapo ou la ressource, la source trouvée et les choix possibles.
 
 Claude peut proposer une lecture probable en disant sur quoi elle repose, mais **ne décide jamais à la place de la personne**, même si la réponse paraît évidente.

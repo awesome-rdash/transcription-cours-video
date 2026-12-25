@@ -1,5 +1,7 @@
 # 4. Corriger et rédiger, un lot à la fois
 
+**Deux cours ou plus à rédiger** : `references/plusieurs-cours.md`. Un seul workflow, `workflows/plusieurs-cours.js`, fait alors les étapes 4 et 5 de tous.
+
 ```
 <py> <skill>/scripts/4-decouper-en-lots.py <cours>
 ```

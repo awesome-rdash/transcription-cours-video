@@ -54,11 +54,13 @@ Elles valent à toutes les étapes, même si la personne est pressée. Le détai
 | 1. Récupérer : dossier du cours, audio, vidéo, documents | `etapes/1-recuperer.md` | `0-suivre-cours.py`, `1-recuperer-video.py`, `1-lire-documents.py` |
 | 2. Extraire les diapos | `etapes/2-extraire-diapos.md` | `2-extraire-diapos.py`, `2-analyser-support.py`, `5-controler-et-assembler.py` |
 | 3. Transcrire | `etapes/3-transcrire.md` | `3-transcrire-audio.py`, `0-suivre-cours.py` |
-| 4. Corriger et rédiger, un lot à la fois (Sonnet) | `etapes/4-rediger.md` | `4-decouper-en-lots.py`, `workflows/texte.js` |
+| 4. Corriger et rédiger, un lot à la fois (Sonnet) | `etapes/4-rediger.md` | `4-decouper-en-lots.py`, `workflows/texte.js`, `workflows/plusieurs-cours.js` |
 | 5. Relire et corriger (Opus, toujours), vérifier dans des sources si c'est activé, préparer les doutes, résumer | `etapes/5-relire.md` | `0-suivre-cours.py`, `5-controler-et-assembler.py`, `6-trancher-doutes.py`, `3-transcrire-audio.py`, `workflows/resume.js` |
-| 6. Trancher (la personne), intégrer ses retours, contrôler | `etapes/6-trancher.md` | `6-ecouter-et-corriger.py`, `6-trancher-doutes.py`, `5-controler-et-assembler.py`, `3-transcrire-audio.py` |
+| 6. Trancher (la personne), intégrer ses retours, contrôler | `etapes/6-trancher.md` | `6-ecouter-et-corriger.py`, `6-trancher-doutes.py`, `5-controler-et-assembler.py`, `3-transcrire-audio.py`, `workflows/reprise.js` |
 | 7. Faire le PDF, s'il est voulu | `etapes/7-creer-pdf.md` | `7-creer-pdf.py` |
 | 8. Livrer et faire le bilan | `etapes/8-livrer.md` | `8-livrer-fichiers.py` |
+| Rédiger et relire plusieurs cours en un lancement (étapes 4 et 5) | `references/plusieurs-cours.md` | `workflows/plusieurs-cours.js` |
+| Écouter plus tard ou sans Claude ; « reprends les cours écoutés » | `references/ecouter-sans-claude.md` | `6-ecouter-et-corriger.py`, `workflows/reprise.js` |
 | Réécrire un cours déjà relu, pour un nouveau style ou de nouvelles consignes | `references/reecrire-un-cours.md` | `6-ecouter-et-corriger.py`, `0-suivre-cours.py`, puis ceux des étapes 5 à 8 |
 
 Tous les chemins `etapes/…` et `references/…` partent de `<skill>`. Un fichier de `references/` se lit quand une étape y renvoie.

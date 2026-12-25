@@ -14,6 +14,14 @@ from socle.console import erreur
 from socle.fichiers import ecrire, ecrire_json
 from socle.temps import hms
 
+RETOURS = "retours.md"  # dans travail/ : ce que « reprendre » a affiché, pour une reprise coupée
+
+
+def retours_a_integrer(c):
+    """Reportés par « reprendre », mais le texte n'a pas été assemblé depuis : la reprise a été coupée."""
+    retours, texte = c.travail / RETOURS, c.dossier / "texte-redige.md"
+    return retours.exists() and (not texte.exists() or retours.stat().st_mtime > texte.stat().st_mtime)
+
 
 def montrer(avant, apres):
     """Changements mot à mot : [-retiré-] {+ajouté+}."""
@@ -62,6 +70,18 @@ def noter_reponses(c, etat):
     return [(ouverts[int(i) - 1], decision) for i, decision in decisions.items()]
 
 
+def bilan(reportes, conflits, notes):
+    lignes = []
+    for titre, liste in (("TEXTES MODIFIÉS", reportes), ("CONFLITS, PAS REPORTÉS", conflits)):
+        lignes.append(f"{titre} : {len(liste)}")
+        for x in liste:
+            lignes += [f"\n[{hms(x['t'])}] diapo {x['diapo']}, bloc {x['bloc']}", montrer(x["avant"], x["texte"])]
+        lignes.append("")
+    lignes.append(f"RÉPONSES NOTÉES : {len(notes)}")
+    lignes += [f"[{hms(x['t'])}] entendu « {x['origine']} » : {decision}" for x, decision in notes]
+    return "\n".join(lignes) + "\n"
+
+
 def reprendre(c, par):
     if not (c.travail / "ecoute.json").exists():
         erreur("aucune écoute commencée pour ce cours.")
@@ -81,19 +101,17 @@ def reprendre(c, par):
         "total": len(c.diapos),
         "unite": "diapo" if any(d.get("image") for d in c.diapos) else "partie",
     }
+    nouvelle = (c.infos.get("relecture_humaine") or {}).get("ecoutees", 0) != len(etat["ecoutees"])
     c.infos["relecture_humaine"] = relecture if etat["ecoutees"] else None
     ecrire_json(fiche, c.infos)
 
-    for titre, liste in (("TEXTES MODIFIÉS", reportes), ("CONFLITS, PAS REPORTÉS", conflits)):
-        print(f"{titre} : {len(liste)}")
-        for x in liste:
-            print(f"\n[{hms(x['t'])}] diapo {x['diapo']}, bloc {x['bloc']}")
-            print(montrer(x["avant"], x["texte"]))
-        print()
-    print(f"RÉPONSES NOTÉES : {len(notes)}")
-    for x, decision in notes:
-        print(f"[{hms(x['t'])}] entendu « {x['origine']} » : {decision}")
-    print(f"\nPoints encore à trancher : {len(a_lever(c))}")
+    retours = bilan(reportes, conflits, notes)
+    print(retours)
+    if reportes or conflits or notes or nouvelle:
+        fichier = c.travail / RETOURS
+        deja = fichier.read_text(encoding="utf-8") if retours_a_integrer(c) else ""
+        ecrire(fichier, f"{deja}# Retours du {relecture['date']}\n\n{retours}\n")
+    print(f"Points encore à trancher : {len(a_lever(c))}")
     print(f"Mention dans les fichiers : {relecture_humaine(c.infos)}.")
     if etat["ecoutees"] and not par:
         print("Nom inconnu : le demander, puis relancer avec --par.")
