@@ -6,16 +6,11 @@ from diapos.bandes import sans_bandes
 from diapos.calage import dernier_visible, vers_cours
 from diapos.detection import detecter
 from diapos.doublons import dedoublonner, meme_diapo, meme_texte, titres_differents
-from diapos.planches import planches
 from diapos.video import lire_images, parcourir, vignette
 from socle.console import erreur
 from socle.fichiers import ecrire_json
-from socle.noms import slug
-from socle.temps import hms
-
-
-def nom_image(d):
-    return f"{d['n']:03d}_{hms(d['debut'], '-')}_{slug(d.get('titre')) or 'sans-titre'}.png"
+from sources_du_cours.nom_image_diapo import nom_image
+from sources_du_cours.planches_de_controle import planches
 
 
 def enregistrer(dossier, diapos, images):

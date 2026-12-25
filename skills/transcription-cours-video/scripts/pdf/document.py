@@ -5,7 +5,8 @@ from html import escape
 from cours.corrections import a_lever
 from cours.dossier import Cours
 from cours.verrous import refuser_ecoute_en_attente, refuser_sans_relecture
-from pdf.contenu import corps, rendre
+from mise_en_forme.markdown_en_html import corps, rendre
+from mise_en_forme.mots_des_encadres import ENCADRES
 from pdf.fiche import fiche
 from pdf.garde import garde
 from pdf.notice import notice
@@ -25,7 +26,7 @@ def composer(cours):
     infos = cours.infos
     sections, sommaire = [], []
     for nom, titre in SECTIONS.items():
-        contenu, plan = rendre(corps(cours.dossier / f"{nom}.md"), cours.dossier, nom)
+        contenu, plan = rendre(corps(cours.dossier / f"{nom}.md"), cours.dossier, nom, ENCADRES)
         sections.append(f'<section class="contenu" id="{nom}"><h2 class="section">{titre}</h2>{contenu}</section>')
         sous_titres = plan if nom == "texte-redige" else ""
         sommaire.append(f'<li><a href="#{nom}"><b>{titre}</b></a>{sous_titres}</li>')
@@ -56,7 +57,7 @@ def page_html(dossier):
     cours = Cours(dossier)
     refuser_ecoute_en_attente(cours.travail)
     if points := a_lever(cours):
-        erreur(f"{len(points)} doute(s) ou écart(s) à trancher avant le PDF : voir « 6-trancher-doutes.py lister ».")
+        erreur(f"{len(points)} doute(s) ou écart(s) à trancher avant le PDF : les lister, puis les faire trancher.")
     refuser_sans_relecture(cours.infos)
     if not controler(cours):
         erreur("le contrôle signale des points à corriger : aucun PDF créé.")

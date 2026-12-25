@@ -5,9 +5,9 @@ from pathlib import Path
 
 from recuperation.flux import recuperer
 from recuperation.presse_papiers import lire_presse_papiers
-from recuperation.recadrage import recadrer, recadrer_segments
 from socle.console import erreur
 from socle.fichiers import ecrire_json
+from sources_du_cours.recadrer_horodatages import recadrer, recadrer_segments
 
 
 def recuperer_page(cours, debut, duree):

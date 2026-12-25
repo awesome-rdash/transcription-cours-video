@@ -1,7 +1,7 @@
 """Recaler les passages et les diapos d'un extrait sur la ligne de temps du cours recomposé."""
 
 from cours.parties import decouper
-from recuperation.recadrage import recadrer
+from sources_du_cours.recadrer_horodatages import recadrer
 
 
 def garder(segments, debut, fin):

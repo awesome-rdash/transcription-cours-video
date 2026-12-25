@@ -4,7 +4,8 @@ import subprocess
 import sys
 
 from banc import SKILL, AvecDossier, seg
-from recuperation import recadrage, sous_titres
+from recuperation import sous_titres
+from sources_du_cours.recadrer_horodatages import recadrer, recadrer_segments
 
 
 class Adresses(AvecDossier):
@@ -26,14 +27,14 @@ class Adresses(AvecDossier):
 
     def test_horodatages_d_un_extrait(self):
         d = [{"t": t} for t in (0, 50, 130, 200, 700)]
-        self.assertEqual([x["t"] for x in recadrage.recadrer(d, 100, 300)], [0, 30, 100])
-        self.assertEqual(recadrage.recadrer(d), d)
+        self.assertEqual([x["t"] for x in recadrer(d, 100, 300)], [0, 30, 100])
+        self.assertEqual(recadrer(d), d)
 
     def test_segments_d_un_extrait(self):
         s = [[0, 213, 1000], [1000, 1300, 4000]]
-        self.assertEqual(recadrage.recadrer_segments(s), (0, None, s))
-        self.assertEqual(recadrage.recadrer_segments(s, 900, 200), (1112, 288, [[0, 1, 100], [100, 188, 200]]))
-        self.assertIsNone(recadrage.recadrer_segments(s, 5000, 10))
+        self.assertEqual(recadrer_segments(s), (0, None, s))
+        self.assertEqual(recadrer_segments(s, 900, 200), (1112, 288, [[0, 1, 100], [100, 188, 200]]))
+        self.assertIsNone(recadrer_segments(s, 5000, 10))
 
     def test_sous_titres(self):
         vtt = (

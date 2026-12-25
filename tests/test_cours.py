@@ -5,7 +5,7 @@ import unittest
 from banc import AvecDossier, seg
 from cours import creation, registre
 from cours.parties import decouper
-from cours.personnes import intervenants, noms, personnes
+from mise_en_forme.personnes_du_cours import intervenants, noms, personnes
 from redaction.lots import en_lots
 from socle.fichiers import ecrire_json, lire_json
 

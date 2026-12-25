@@ -1,8 +1,8 @@
 """L'en-tête des fichiers produits : titre, intervenant, modèles, relecture."""
 
-from cours.extraits import origines
-from cours.personnes import etiquette, intervenants, noms
-from cours.relecture import relecture_humaine
+from mise_en_forme.mention_relecture_humaine import relecture_humaine
+from mise_en_forme.origines_des_extraits import origines
+from mise_en_forme.personnes_du_cours import etiquette, intervenants, noms
 from socle.temps import hms
 
 FIN_ENTETE = "\n---\n\n"

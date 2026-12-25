@@ -11,16 +11,6 @@ from transcription.phrases import en_phrases
 AVANT, APRES = 10, 20  # secondes réécoutées autour d'un point : Whisper lit 30 s à la fois
 
 
-def en_secondes(moment):
-    try:
-        s = 0
-        for x in moment.strip().split(":"):
-            s = s * 60 + int(x)
-        return s
-    except ValueError:
-        erreur(f"moment « {moment} » illisible : écrire 32:34 ou 1:02:12.")
-
-
 def relire(dossier, etat, appareil, reglages, moments):
     """Réécoute 30 s autour de chaque point : un autre découpage change souvent ce qui est reconnu."""
     c = Cours(dossier)

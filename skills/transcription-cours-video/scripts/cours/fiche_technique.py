@@ -5,7 +5,7 @@ from pathlib import Path
 
 from cours.corrections import maintenus, sources_citees
 from cours.dossier import Cours
-from cours.personnes import auteurs_support, intervenants
+from mise_en_forme.personnes_du_cours import auteurs_support, intervenants
 from socle.chemins import SKILL
 from socle.fichiers import ecrire_json, lire_json
 

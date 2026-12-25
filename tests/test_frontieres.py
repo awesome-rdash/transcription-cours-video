@@ -38,11 +38,10 @@ PERMIS = {
     "phase3": {"socle", "pivot_du_cours", "mise_en_forme"},
 }
 
-# Les noms d'avant le lot I. Un fichier que le lot B sort d'une phase reste dans cette phase tant qu'il n'a pas bougé.
+# Les noms d'avant le lot I. Un paquet absent d'ici porte déjà son nom définitif, dans PERMIS.
 ANCIENS = {
     "dossier_du_cours": "cours/creation.py cours/dossier.py cours/registre.py",
     "texte_de_travail": "cours/corrections.py cours/lots.py cours/parties.py",
-    "mise_en_forme": "cours/extraits.py cours/personnes.py cours/relecture.py",
     "phase0": "environnement/",
     "phase1": "recuperation/ diapos/ livraison/nettoyage.py 2-analyser-support.py 2-extraire-diapos.py",
     "phase2a": "transcription/ repartition/ redaction/ cours/verrous.py "
@@ -72,14 +71,6 @@ CHAINES_INTERDITES = {
 
 # Les exceptions : {lot qui la retire: [fautes]}.
 IMPORTS_FAUTIFS = {
-    "B": [
-        "ecoute/rendu.py importe pdf/contenu.py",
-        "repartition/composition.py importe diapos/extraction.py",
-        "repartition/composition.py importe diapos/planches.py",
-        "repartition/composition.py importe ecoute/serveur.py",
-        "repartition/composition.py importe transcription/relecture.py",
-        "repartition/recalage.py importe recuperation/recadrage.py",
-    ],
     "E": [
         "8-livrer-fichiers.py importe livraison/nettoyage.py",
         "cours/creation.py importe cours/fiche_technique.py",
@@ -117,28 +108,7 @@ CHAINES_FAUTIVES = {
         "2-extraire-diapos.py contient 'lots'",
     ],
 }
-SCRIPTS_CITES = {
-    "B": [
-        "cours/dossier.py cite 0-suivre-cours.py",
-        "cours/verrous.py cite 0-suivre-cours.py",
-        "cours/verrous.py cite 6-ecouter-et-corriger.py",
-        "diapos/support/remplacement.py cite 2-extraire-diapos.py",
-        "ecoute/serveur.py cite 1-recuperer-video.py",
-        "pdf/document.py cite 6-trancher-doutes.py",
-        "redaction/lots.py cite 3-transcrire-audio.py",
-        "repartition/composition.py cite 3-transcrire-audio.py",
-        "transcription/audio.py cite 1-recuperer-video.py",
-    ],
-}
 NOMS_A_CHANGER = {
-    "B": """
-        scripts/cours/extraits.py scripts/cours/personnes.py scripts/cours/relecture.py
-        scripts/diapos/planches.py
-        scripts/ecoute/blocs.py
-        scripts/pdf/contenu.py
-        scripts/recuperation/recadrage.py
-        scripts/redaction/entete.py scripts/redaction/marques.py
-    """.split(),
     "C": """
         scripts/pdf/reperes.py
     """.split(),
@@ -199,7 +169,7 @@ NOMS_A_CHANGER = {
         workflows/texte.js
     """.split(),
 }
-DOUBLONS = {"B": ["relecture.py"], "I": ["etat.py", "lots.py"]}
+DOUBLONS = {"I": ["etat.py", "lots.py"]}
 
 
 def phase(chemin):
@@ -306,7 +276,7 @@ class Frontiere(AvecExceptions):
             for c in chaines(n)
             for script in re.findall(r"\d[abc]?-[\w-]+\.py", c)
         ]
-        self.comparer(fautes, SCRIPTS_CITES)
+        self.assertEqual(fautes, [])
 
 
 class Convention(AvecExceptions):

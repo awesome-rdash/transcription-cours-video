@@ -14,10 +14,11 @@ from pathlib import Path
 
 from socle.chemins import MAISON
 from socle.fichiers import lire_json
+from socle.temps import en_secondes
 from transcription.essai import tester
 from transcription.lancement import lancer
 from transcription.modele import modele_du_cours
-from transcription.relecture import en_secondes, relire
+from transcription.relecture import relire
 from transcription.tour import tour
 
 

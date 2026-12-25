@@ -31,7 +31,8 @@ from textes import (  # noqa: E402
     RESUME,
 )
 
-from pdf.contenu import mettre_en_valeur  # noqa: E402
+from mise_en_forme.markdown_en_html import mettre_en_valeur  # noqa: E402
+from mise_en_forme.mots_des_encadres import ENCADRES  # noqa: E402
 from pdf.etapes import ETAPES  # noqa: E402
 from pdf.notice import qui_fait_quoi, reperes  # noqa: E402
 from pdf.reperes import A_SAVOIR, REPERE_ORAL, REPERES  # noqa: E402
@@ -88,7 +89,7 @@ def etape(n, titre, roles, scripts):
 
 
 def exemple():
-    paragraphes = mettre_en_valeur("".join(f"<p>{p}</p>" for p in REDIGE))
+    paragraphes = mettre_en_valeur("".join(f"<p>{p}</p>" for p in REDIGE), ENCADRES)
     return f"""<div class="grille deux">
 <div class="carte"><h3>1. Ce qui est dit</h3>
 <p class="entendu">[1:49:45] Alors euh le <mark>syndrome de l'aïeul</mark>, c'est, c'est rare hein, mais alors là,
@@ -99,7 +100,7 @@ fièvre plus bulles sous traitement, urgence.</p></div>
 <p><mark>l'aïeul</mark> se prononce presque comme <b>Lyell</b>, et la diapo le confirme : l'erreur est évidente,
 elle est corrigée et notée.</p></div>
 <div class="papier"><h3>3. Ce que tu lis</h3>{paragraphes}</div>
-<div class="papier"><h3>4. Dans le résumé</h3><p>• {mettre_en_valeur(RESUME)}</p>
+<div class="papier"><h3>4. Dans le résumé</h3><p>• {mettre_en_valeur(RESUME, ENCADRES)}</p>
 <h3>Et dans les corrections</h3><p>1:49:45 · « syndrome de l'aïeul » devient « syndrome de Lyell » · diapo 112</p></div>
 </div>"""
 
@@ -118,11 +119,13 @@ def doutes():
     )
     encadre = mettre_en_valeur(
         "<p><strong>Doute</strong> : l'intervenant dit « antagoniste partiel », la diapo « agoniste partiel ». "
-        "Le cours ne permet pas de trancher.</p>"
+        "Le cours ne permet pas de trancher.</p>",
+        ENCADRES,
     )
     ecart = mettre_en_valeur(
         "<p><strong>Écart</strong> : à l'oral, 5 mg.\nRéférentiel du collège, 2023, p. 12 : 10 mg.\n"
-        "Retenu par Camille : 5 mg, conforme à l'oral.</p>"
+        "Retenu par Camille : 5 mg, conforme à l'oral.</p>",
+        ENCADRES,
     )
     return f"""{tableau(["Ce qui se passe", "Exemple", "Ce que fait Claude", "Qui tranche"], cas)}
 <h3>Ce qui précède ta réponse</h3><ol class="lectures">{lectures}</ol>

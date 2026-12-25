@@ -2,11 +2,11 @@
 
 from cours.corrections import TYPES, a_lever, ecarts_de_source, maintenus
 from cours.fiche_technique import ecrire_fiche
-from redaction.entete import entete
-from redaction.marques import remplacer_marques
+from mise_en_forme.entete_des_fichiers import entete
 from redaction.tableau import tableau_corrections
 from socle.console import erreur
 from socle.fichiers import ecrire
+from texte_de_travail.marques_du_texte import remplacer_marques
 
 LEGENDE_ORAL = (
     "🗣 : la suite du paragraphe ou de la puce n'est dite qu'à l'oral. Sans marque : figure aussi sur la diapo."

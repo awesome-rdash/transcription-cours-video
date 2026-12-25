@@ -5,8 +5,9 @@ import webbrowser
 
 from cours.dossier import Cours
 from ecoute.avancement import dossiers, pret, tous_les_cours
-from ecoute.serveur import PAGE, Ouverte, Page, Serveur, audio_du_cours
+from ecoute.serveur import PAGE, Ouverte, Page, Serveur
 from socle.console import erreur
+from sources_du_cours.trouver_audio import audio_du_cours
 
 # Fixe : l'adresse peut se garder en favori, et une page restée ouverte se raccroche quand on relance.
 PORT = 47811
@@ -25,7 +26,7 @@ class Accueil(Page):
             if not dossier or not pret(dossier):
                 return None, chemin
             c = Cours(dossier)
-            ouvertes[cle] = Ouverte(c, audio_du_cours(c), genre == "points")
+            ouvertes[cle] = Ouverte(c, audio_du_cours(c.dossier), genre == "points")
         return ouvertes[cle], f"/{reste}"
 
     def servir(self, ouverte, chemin):

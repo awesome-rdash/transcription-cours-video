@@ -8,16 +8,15 @@ from pathlib import Path
 from cours.creation import completer, creer
 from cours.dossier import Cours
 from cours.fiche_technique import actualiser_fiche, ecrire_fiche
-from diapos.extraction import nom_image
-from diapos.planches import planches
-from ecoute.serveur import audio_du_cours
 from repartition.recalage import parties_sans_diapo, recaler_diapos, recaler_segments
 from repartition.son import reunir
 from socle.console import erreur
 from socle.fichiers import ecrire, ecrire_json, lire_json
 from socle.noms import slug
-from socle.temps import hms
-from transcription.relecture import en_secondes
+from socle.temps import en_secondes, hms
+from sources_du_cours.nom_image_diapo import nom_image
+from sources_du_cours.planches_de_controle import planches
+from sources_du_cours.trouver_audio import audio_du_cours
 
 # À part : une vidéo du même titre a déjà son dossier à côté.
 SOUS_DOSSIER = "cours-recomposes"
@@ -40,7 +39,7 @@ def lire_extrait(demande):
     if c.infos.get("extraits"):
         erreur(f"{nom} est déjà un cours recomposé : partir des vidéos d'origine.")
     if c.transcription.get("etat") != "fini":
-        erreur(f"{nom} n'est pas transcrite jusqu'au bout : 3-transcrire-audio.py lancer.")
+        erreur(f"{nom} n'est pas transcrite jusqu'au bout : relancer sa transcription.")
     duree = c.transcription.get("duree_audio") or c.segments[-1]["fin"]
     debut, fin = (
         en_secondes(x) if isinstance(x, str) and x else x or None for x in (demande.get("debut"), demande.get("fin"))
@@ -123,7 +122,7 @@ def composer(racine, demande):
     lus = [lire_extrait(e) for e in demande["extraits"]]
     videos = [c for c, _, _ in lus]
     infos = informations(racine, {k: v for k, v in demande.items() if k != "extraits"}, videos)
-    sons = [(audio_du_cours(c), debut, fin) for c, debut, fin in lus]
+    sons = [(audio_du_cours(c.dossier), debut, fin) for c, debut, fin in lus]
     dossier, _ = creer(Path(racine) / SOUS_DOSSIER, infos)
     vider(dossier)
     travail = dossier / "travail"

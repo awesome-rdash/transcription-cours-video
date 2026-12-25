@@ -4,7 +4,6 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from diapos.planches import planches
 from diapos.support.appariement import apparier, au_format, reduite
 from diapos.support.choix import poser
 from diapos.support.comparaison import comparer
@@ -12,6 +11,7 @@ from diapos.support.conversion import ouvrir_pages
 from socle.console import erreur
 from socle.fichiers import ecrire_json, lire_json
 from socle.temps import hms
+from sources_du_cours.planches_de_controle import planches
 
 LARGEUR = 1600
 
@@ -44,7 +44,7 @@ def remplacer(dossier, fichiers):
     diapos = lire_json(fiche)
     avec = [d for d in diapos or [] if d.get("image")]
     if not avec:
-        erreur("pas d'image de diapo : lancer d'abord « 2-extraire-diapos.py detecter » ou « horodatages ».")
+        erreur("pas d'image de diapo : extraire d'abord les diapos de la vidéo, par « detecter » ou « horodatages ».")
     for x in ("captures", "pages"):
         (dossier / "travail" / x).mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:

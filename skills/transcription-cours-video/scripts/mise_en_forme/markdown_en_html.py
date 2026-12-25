@@ -4,7 +4,6 @@ import base64
 import mimetypes
 import re
 
-from pdf.reperes import ENCADRES
 from socle.chemins import SKILL
 
 ASSETS = SKILL / "assets" / "icones"
@@ -15,8 +14,8 @@ def corps(fichier):
     return fichier.read_text(encoding="utf-8").split("\n---\n", 1)[1]
 
 
-def rendre(contenu, dossier, prefixe):
-    """Markdown vers (HTML, plan des titres). `prefixe` évite deux ancres du même nom."""
+def rendre(contenu, dossier, prefixe, encadres):
+    """Markdown vers (HTML, plan des titres). `prefixe` évite deux ancres du même nom, `encadres` : {mot: classe}."""
     import markdown
 
     def ancre(titre, _separateur):
@@ -33,18 +32,19 @@ def rendre(contenu, dossier, prefixe):
         extension_configs={"toc": {"slugify": ancre, "toc_depth": "2-3"}},
     )
     html = re.sub(r'src="(images/[^"]+)"', image, md.convert(contenu))
-    return mettre_en_valeur(html), md.toc
+    return mettre_en_valeur(html, encadres), md.toc
 
 
-def mettre_en_valeur(html):
-    """Paragraphe qui s'ouvre par un mot d'ENCADRES en gras : encadré avec son icône. ❗ et ❓ : icône seule."""
+def mettre_en_valeur(html, encadres):
+    """Paragraphe qui s'ouvre en gras par un mot d'`encadres` : encadré avec son icône.
+    ❗ et ❓ : icône seule."""
 
     def encadre(m):
         oral, mot = m[1], m[2]
-        classe = ENCADRES[mot]
+        classe = encadres[mot]
         return f'<p class="encadre {classe}">{icone(classe)}{oral}<strong>{mot}</strong>'
 
-    mots = "|".join(ENCADRES)
+    mots = "|".join(encadres)
     html = re.sub(rf"<p>((?:🗣\ufe0f?\s*)?)<strong>(?:❗\ufe0f?\s*)?({mots})</strong>", encadre, html)
     html = re.sub(r"\n(<strong>Réponse</strong>)", r"<br>\1", html)
     # Écart : l'oral, la source et le choix, chacun sur sa ligne.

@@ -24,7 +24,7 @@ class Cours:
         self.travail = self.dossier / "travail"
         self.infos = lire_json(self.travail / "infos.json")
         if self.infos is None:
-            erreur("indiquer un dossier créé par 0-suivre-cours.py.")
+            erreur("indiquer le dossier d'un cours déjà créé, ou créer le cours d'abord.")
         self.transcription = lire_json(self.travail / "transcription.json", {})
         self.segments = lire_jsonl(self.travail / "segments.jsonl")
         self.parties = decouper(self.segments, lire_json(self.travail / "diapos.json", []))

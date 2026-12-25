@@ -7,7 +7,7 @@ Le format se décrit à un seul endroit : `<skill>/references/formats/`. Les ét
 1. `references/formats/infos-json.md` : nom, valeurs possibles, qui le remplit (l'agent, un script) et quand.
 2. Le modèle donné à `0-suivre-cours.py creer`, dans ce même fichier, si l'agent le remplit à la création.
 3. Le code qui le lit. Toujours `infos.get("champ")` : les cours déjà faits ne l'ont pas.
-4. S'il s'affiche : `scripts/pdf/garde.py` ou `scripts/pdf/fiche.py`, et l'en-tête des `.md` dans `scripts/redaction/entete.py`. Une information absente ne laisse ni ligne ni étiquette vide.
+4. S'il s'affiche : `scripts/pdf/garde.py` ou `scripts/pdf/fiche.py`, et l'en-tête des `.md` dans `scripts/mise_en_forme/entete_des_fichiers.py`. Une information absente ne laisse ni ligne ni étiquette vide.
 5. S'il se reprend des réglages d'un cours à l'autre : `REPRIS` dans `scripts/cours/creation.py`.
 6. Un champ rempli par un script ne s'écrit jamais à la main : le dire dans le format.
 

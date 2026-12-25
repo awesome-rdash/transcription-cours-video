@@ -3,8 +3,8 @@
 import shutil
 from pathlib import Path
 
-from diapos.planches import planches
 from socle.fichiers import ecrire_json, lire_json
+from sources_du_cours.planches_de_controle import planches
 
 
 def poser(dossier, d, choix):

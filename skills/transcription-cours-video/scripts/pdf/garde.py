@@ -3,8 +3,8 @@
 from html import escape
 from pathlib import Path
 
-from cours.personnes import etiquette, intervenants, noms
-from pdf.contenu import integrer
+from mise_en_forme.markdown_en_html import integrer
+from mise_en_forme.personnes_du_cours import etiquette, intervenants, noms
 from socle.temps import date_fr, hms
 
 

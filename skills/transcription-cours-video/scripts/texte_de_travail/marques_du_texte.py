@@ -1,4 +1,4 @@
-"""Les marques du texte rédigé : {{diapo N}}, [⚠ à vérifier, <heure>] et l'encadré Écart."""
+"""Les marques du texte rédigé : {{diapo N}}, [⚠ à vérifier, <heure>] et les encadrés Doute et Écart."""
 
 import re
 
@@ -6,6 +6,7 @@ from cours.parties import titre_diapo
 
 MARQUE = re.compile(r"\{\{diapo (\d+)\}\}")
 DOUTE = re.compile(r"\[⚠ à vérifier, ([\d:]+)\]")
+ENCADRE_DOUTE = re.compile(r"^(?:🗣\ufe0f?\s*)?\*\*Doute\*\*", re.M)
 ENCADRE_ECART = re.compile(r"^(?:🗣\ufe0f?\s*)?\*\*Écart\*\*.*(?:\n.*\S.*)*", re.M)  # tout le paragraphe
 
 

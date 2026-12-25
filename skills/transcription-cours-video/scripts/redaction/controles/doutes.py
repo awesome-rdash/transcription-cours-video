@@ -3,10 +3,8 @@
 import re
 
 from cours.corrections import maintenus
-from redaction.marques import DOUTE
 from socle.temps import hms
-
-ENCADRE_DOUTE = re.compile(r"^(?:🗣\ufe0f?\s*)?\*\*Doute\*\*", re.M)
+from texte_de_travail.marques_du_texte import DOUTE, ENCADRE_DOUTE
 
 
 def controler_doutes(texte, corrections):

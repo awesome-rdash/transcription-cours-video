@@ -1,10 +1,11 @@
 """La notice, dernière page du PDF : comment le document a été fait, comment le lire."""
 
+from mise_en_forme.markdown_en_html import icone
+from mise_en_forme.mots_des_encadres import ENCADRES
 from pdf.balises import texte
 from pdf.bilans import bilans
-from pdf.contenu import icone
 from pdf.etapes import ETAPES
-from pdf.reperes import A_SAVOIR, ENCADRES, REPERE_ORAL, REPERES
+from pdf.reperes import A_SAVOIR, REPERE_ORAL, REPERES
 
 
 def notice(cours, credits):

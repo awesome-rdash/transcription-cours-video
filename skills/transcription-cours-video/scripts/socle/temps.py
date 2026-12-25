@@ -2,6 +2,8 @@
 
 from datetime import datetime
 
+from socle.console import erreur
+
 MOIS = "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split()
 
 
@@ -12,6 +14,16 @@ def hms(secondes, separateur=":"):
     if separateur != ":":
         return separateur.join(f"{x:02d}" for x in (h, m, s))
     return f"{h}:{m:02d}:{s:02d}" if h else f"{m:02d}:{s:02d}"
+
+
+def en_secondes(moment):
+    try:
+        s = 0
+        for x in moment.strip().split(":"):
+            s = s * 60 + int(x)
+        return s
+    except ValueError:
+        erreur(f"moment « {moment} » illisible : écrire 32:34 ou 1:02:12.")
 
 
 def date_fr(valeur):

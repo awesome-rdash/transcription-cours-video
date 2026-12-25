@@ -5,15 +5,15 @@ from datetime import datetime
 
 from cours.corrections import a_lever
 from cours.dossier import fiche_du_cours
-from cours.relecture import relecture_humaine
-from ecoute.blocs import morceaux, remplacer
 from ecoute.deplacement import lies
 from ecoute.etat import lire_etat, numero
+from mise_en_forme.mention_relecture_humaine import relecture_humaine
 from redaction.decisions import lever
-from redaction.marques import MARQUE
 from socle.console import erreur
 from socle.fichiers import ecrire, ecrire_json
 from socle.temps import hms
+from texte_de_travail.blocs_modifiables import morceaux, remplacer
+from texte_de_travail.marques_du_texte import MARQUE
 
 RETOURS = "retours.md"  # dans travail/ : ce que « reprendre » a affiché, pour une reprise coupée
 

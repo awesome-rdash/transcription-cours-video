@@ -3,7 +3,7 @@
 import re
 
 from cours.corrections import ecarts_de_source, justifier
-from redaction.marques import DOUTE, ENCADRE_ECART, MARQUE
+from texte_de_travail.marques_du_texte import DOUTE, ENCADRE_ECART, MARQUE
 
 DE_ZERO_A_SEIZE = "zéro un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize"
 NOMBRES = {mot: str(n) for n, mot in enumerate(DE_ZERO_A_SEIZE.split())}

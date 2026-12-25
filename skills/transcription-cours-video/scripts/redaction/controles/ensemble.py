@@ -7,8 +7,8 @@ from redaction.controles.ecarts import controler_comparaisons, controler_ecarts
 from redaction.controles.longueurs import controler_longueurs
 from redaction.controles.nombres import controler_nombres
 from redaction.controles.oral import controler_oral
-from redaction.marques import MARQUE
 from socle.fichiers import lire_jsonl
+from texte_de_travail.marques_du_texte import MARQUE
 
 
 def controler(c):

@@ -1,8 +1,8 @@
 """Contrôle des écarts avec une source : encadrés Écart."""
 
 from cours.corrections import ecarts_de_source, sources_a_comparer
-from redaction.marques import ENCADRE_ECART
 from socle.temps import hms
+from texte_de_travail.marques_du_texte import ENCADRE_ECART
 
 
 def controler_ecarts(texte, corrections):

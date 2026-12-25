@@ -2,6 +2,9 @@
 
 import re
 
+from socle.console import erreur
+from texte_de_travail.marques_du_texte import MARQUE
+
 FIXES = re.compile(r"(^## .+$|\{\{diapo \d+\}\})", re.M)  # ce que la page montre sans laisser le modifier
 
 
@@ -25,3 +28,24 @@ def texte_actuel(c, bloc):
     lot = next((f for f in c.lots if f.stem == nom), None)
     parties = morceaux(lot) if lot else []
     return parties[int(rang)].strip() if int(rang) < len(parties) and int(rang) % 2 == 0 else None
+
+
+def blocs_par_diapo(c):
+    """{diapo: ([titre de partie], [(repère du bloc, texte)])}, dans l'ordre du texte."""
+    rangement = {d["n"]: ([], []) for d in c.diapos}
+    diapo, titres = c.diapos[0]["n"], []
+    for lot in c.lots:
+        sous_diapo = False
+        for rang, morceau in enumerate(morceaux(lot)):
+            if m := MARQUE.fullmatch(morceau):
+                diapo = int(m[1])
+                if diapo not in rangement:
+                    erreur(f"{lot.stem}.redige.md cite la diapo {diapo}, qui n'existe pas : lancer « controler ».")
+                rangement[diapo][0].extend(titres)
+                titres, sous_diapo = [], True
+            elif rang % 2:
+                titres.append(morceau.removeprefix("## "))
+                sous_diapo = False
+            elif morceau.strip() or sous_diapo:  # une diapo sans texte doit pouvoir en recevoir
+                rangement[diapo][1].append((f"{lot.stem}:{rang}", morceau.strip()))
+    return rangement

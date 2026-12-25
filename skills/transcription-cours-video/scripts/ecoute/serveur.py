@@ -17,6 +17,7 @@ from ecoute.donnees import donnees
 from ecoute.etat import enregistrer, lire_etat
 from socle.chemins import SKILL
 from socle.console import erreur
+from sources_du_cours.trouver_audio import audio_du_cours
 
 # Seuls fichiers servis, lus au démarrage : une mise à jour ne change pas la moitié d'une page déjà lancée.
 FICHIERS = {f.name: f.read_bytes() for f in (SKILL / "assets" / "ecoute").iterdir()}
@@ -163,15 +164,9 @@ def genre_du_son(fichier):
     return SONS.get(fichier.suffix) or mimetypes.guess_type(fichier.name)[0] or "application/octet-stream"
 
 
-def audio_du_cours(c):
-    if fichier := next(iter(sorted(c.travail.glob("audio.*"))), None):
-        return fichier
-    erreur("pas d'audio dans travail/ : le récupérer avec 1-recuperer-video.py audio, puis relancer.")
-
-
 def creer_serveur(c, doutes=False):
     """La page d'un seul cours, sur un port libre."""
-    ouverte = Ouverte(c, audio_du_cours(c), doutes)
+    ouverte = Ouverte(c, audio_du_cours(c.dossier), doutes)
     serveur = Serveur(0, Page)
     serveur.ouverte = ouverte
     return serveur

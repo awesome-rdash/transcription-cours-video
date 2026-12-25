@@ -4,12 +4,12 @@ import hashlib
 import json
 import re
 
-from ecoute.blocs import texte_actuel
 from ecoute.deplacement import coller, detacher, lies, suivre
 from ecoute.paragraphes import paragraphes
 from ecoute.rendu import en_html
-from redaction.marques import MARQUE
 from socle.fichiers import ecrire_json, lire_json
+from texte_de_travail.blocs_modifiables import texte_actuel
+from texte_de_travail.marques_du_texte import MARQUE
 
 
 def lire_etat(c):

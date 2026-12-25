@@ -49,6 +49,9 @@ scripts/
   N-verbe-objet.py   point d'entrée de l'étape N
   socle/             sans connaissance du métier
   cours/             le dossier d'un cours, lu par tous les domaines
+  sources_du_cours/  audio, images, planches de contrôle, horodatages, pour plusieurs étapes
+  texte_de_travail/  marques et blocs du texte rédigé
+  mise_en_forme/     présenter un texte, une personne, une origine, en HTML ou en Markdown
   environnement/     étape 0 : Python, paquets, carte graphique
   recuperation/      étape 1 : audio, vidéo, sous-titres, documents
   diapos/            étape 2 : détection, images, support projeté
@@ -76,8 +79,9 @@ Un fichier n'importe que plus bas que lui :
 
 1. `socle/` : bibliothèque standard seulement. `0-installer-environnement.py` tourne avant que l'environnement existe.
 2. `cours/` : `socle`.
-3. domaines : `socle`, `cours`, et un autre domaine dont il reprend le travail (`pdf` lit `redaction`, `ecoute` lit `pdf.contenu` pour montrer le même rendu). Jamais de cycle.
-4. points d'entrée.
+3. paquets partagés entre domaines, sans jamais importer l'un d'eux : `sources_du_cours/` et `mise_en_forme/` (`socle` seulement), `texte_de_travail/` (`socle`, `cours`). `cours/fiche_technique.py` lit encore `mise_en_forme`, jusqu'au lot E du plan.
+4. domaines : tout ce qui précède, et un autre domaine dont il reprend le travail (`pdf` lit `redaction`). Jamais de cycle. Une fonction dont deux domaines ont besoin va dans un paquet partagé.
+5. points d'entrée.
 
 Les bibliothèques installées par le skill (`av`, `numpy`, `PIL`, `pypdfium2`, `pypdf`, `markdown`, `faster_whisper`, `yt_dlp`) s'importent dans la fonction qui s'en sert, jamais en tête de module. Importer un module ne doit rien coûter : `--help` et `verifier` tournent sans elles. `environnement/`, comme `socle/`, n'importe que la bibliothèque standard, car l'installation tourne avant que l'environnement existe.
 
@@ -87,9 +91,12 @@ Les bibliothèques installées par le skill (`av`, `numpy`, `PIL`, `pypdfium2`, 
 |---|---|
 | lire ou écrire un fichier, horodatage, nom de fichier sûr, message d'erreur | `socle/` |
 | ce qu'est un cours : dossier, parties, extraits de vidéos, lots, corrections, relecture humaine, refus, registre | `cours/` |
+| trouver l'audio, nommer une image de diapo, recaler des horodatages | `sources_du_cours/` |
+| une marque du texte rédigé, son découpage en blocs | `texte_de_travail/` |
+| le rendu commun au PDF et à la page d'écoute, l'en-tête des `.md`, les noms des personnes | `mise_en_forme/` |
 | un contrôle du texte rédigé | `redaction/controles/`, un fichier par contrôle, inscrit dans `ensemble.py` |
 | une partie du PDF | `pdf/`, un fichier par partie |
-| la description des étapes et des repères, reprise par la notice du PDF et par `docs/` | `pdf/etapes.py`, `pdf/reperes.py` |
+| la description des étapes et des repères, reprise par la notice du PDF et par `docs/` | `pdf/etapes.py`, `pdf/reperes.py` ; les mots qui ouvrent un encadré : `mise_en_forme/mots_des_encadres.py` |
 | une plateforme | `recuperation/<plateforme>.py` et `references/plateformes/<plateforme>.md` |
 
 Un module fait 200 lignes au plus. Au-delà, il porte deux sujets : le couper.

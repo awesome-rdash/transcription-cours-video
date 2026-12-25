@@ -2,7 +2,7 @@
 
 import re
 
-from cours.personnes import auteurs_support, intervenants, noms
+from mise_en_forme.personnes_du_cours import auteurs_support, intervenants, noms
 
 
 def pied(infos):

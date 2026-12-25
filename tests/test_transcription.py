@@ -120,7 +120,6 @@ class Reprise(AvecDossier):
         for moments, present in (([10], False), ([500], True)):
             with self.assertRaises(SystemExit):
                 self.relire(d, [], moments, present=present)
-        self.assertEqual([relecture.en_secondes(m) for m in ("32:34", " 1:02:12")], [1954, 3732])
 
     def test_essai_sur_processeur_si_la_carte_graphique_echoue(self):
         with (

@@ -1,7 +1,7 @@
 """Ce que contient une vidéo, en quelques lignes : diapos et paroles par tranche de cinq minutes."""
 
 from cours.dossier import Cours
-from cours.personnes import intervenants, noms
+from mise_en_forme.personnes_du_cours import intervenants, noms
 from socle.fichiers import lire_json
 from socle.temps import hms
 

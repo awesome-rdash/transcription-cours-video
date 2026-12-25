@@ -25,16 +25,3 @@ A_SAVOIR = [
     "L'intervenant n'a pas relu ce document. Chaque correction est listée, avec sa minute, dans "
     f"« {SECTIONS['corrections']} ».",
 ]
-
-
-# Mot en gras qui ouvre un paragraphe, classe CSS et nom de l'icône.
-ENCADRES = {
-    "Attention": "attention",
-    "Important": "important",
-    "À savoir": "savoir",
-    "À retenir": "savoir",  # cours rédigés avant « À savoir »
-    "Pas à savoir": "pas-savoir",
-    "Doute": "doute",
-    "Écart": "ecart",
-    "Question": "question",
-}

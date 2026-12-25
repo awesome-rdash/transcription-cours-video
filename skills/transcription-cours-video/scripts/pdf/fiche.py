@@ -3,11 +3,11 @@
 from pathlib import Path
 
 from cours.corrections import maintenus, sources_citees
-from cours.extraits import origines
-from cours.personnes import auteurs_support, etiquette, intervenants, noms
-from cours.relecture import relecture_humaine
+from mise_en_forme.markdown_en_html import icone
+from mise_en_forme.mention_relecture_humaine import relecture_humaine
+from mise_en_forme.origines_des_extraits import origines
+from mise_en_forme.personnes_du_cours import auteurs_support, etiquette, intervenants, noms
 from pdf.balises import enumerer, lien, texte
-from pdf.contenu import icone
 from socle.temps import date_fr
 
 

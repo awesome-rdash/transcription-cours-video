@@ -10,9 +10,7 @@ from unittest import mock
 
 from banc import SKILL, AvecTexte, muet
 from cours.dossier import Cours
-from cours.relecture import relecture_humaine
 from ecoute import accueil, avancement, raccourci
-from ecoute.blocs import morceaux, remplacer
 from ecoute.deplacement import coller, detacher
 from ecoute.donnees import donnees
 from ecoute.etat import enregistrer, lire_etat
@@ -20,10 +18,12 @@ from ecoute.paragraphes import paragraphes
 from ecoute.report import reprendre
 from ecoute.serveur import creer_serveur, ouvrir
 from livraison.copie import livrer
+from mise_en_forme.mention_relecture_humaine import relecture_humaine
 from pdf.document import page_html
 from redaction.assemblage import assembler
 from redaction.decisions import lever
 from socle.fichiers import ecrire, lire_json
+from texte_de_travail.blocs_modifiables import morceaux, remplacer
 
 
 class AvecCours(AvecTexte):
@@ -295,7 +295,7 @@ class Ecoute(AvecCours):
         (self.d / "travail" / "audio.m4a").unlink()
         with self.assertRaises(SystemExit) as e:
             muet(ouvrir, self.cours(), False)
-        self.assertIn("1-recuperer-video.py audio", str(e.exception))
+        self.assertIn("récupérer l'audio", str(e.exception))
 
 
 class Accueil(AvecCours):

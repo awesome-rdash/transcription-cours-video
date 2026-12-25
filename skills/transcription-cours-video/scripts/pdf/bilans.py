@@ -3,9 +3,9 @@
 from datetime import datetime
 
 from cours.corrections import maintenus
-from cours.relecture import relecture_humaine
+from mise_en_forme.markdown_en_html import icone
+from mise_en_forme.mention_relecture_humaine import relecture_humaine
 from pdf.balises import compter, insecable, texte
-from pdf.contenu import icone
 from socle.temps import date_fr, hms
 
 

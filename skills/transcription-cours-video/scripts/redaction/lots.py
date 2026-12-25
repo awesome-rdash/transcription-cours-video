@@ -2,7 +2,7 @@
 
 from cours.parties import compter_mots, titre_diapo
 from cours.verrous import refuser_contenu_non_verifie
-from redaction.entete import entete
+from mise_en_forme.entete_des_fichiers import entete
 from socle.console import erreur
 from socle.fichiers import ecrire
 from socle.temps import hms
@@ -43,7 +43,7 @@ def decrire_diapo(d):
 def ecrire_lots(c, mots_max):
     """Écrit transcription-brute.md, puis un fichier par lot à rédiger."""
     if c.transcription.get("etat") != "fini":
-        erreur("transcription pas terminée : relancer 3-transcrire-audio.py lancer.")
+        erreur("transcription pas terminée : relancer la transcription du cours.")
     if any(f.exists() for f in c.morceaux("redige.md")):
         erreur("des lots sont déjà rédigés : un nouveau découpage les décalerait. Les déplacer d'abord.")
     refuser_contenu_non_verifie(c.infos)

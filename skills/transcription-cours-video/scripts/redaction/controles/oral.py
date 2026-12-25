@@ -3,8 +3,8 @@
 import re
 
 from redaction.controles.longueurs import en_blocs
-from redaction.marques import MARQUE
 from socle.noms import slug
+from texte_de_travail.marques_du_texte import MARQUE
 
 # Ici 🗣 porte sur ce que l'intervenant demande ou répond, pas sur les mots, qui peuvent être sur la diapo.
 DIT_PAR_NATURE = re.compile(r"\s*\*\*(?:À savoir|Pas à savoir|Question)\*\*")

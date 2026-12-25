@@ -2,8 +2,8 @@
 
 from pathlib import Path
 
-from diapos.extraction import nom_image
 from socle.fichiers import ecrire_json, lire_json
+from sources_du_cours.nom_image_diapo import nom_image
 
 
 def titrer(dossier, titres):
