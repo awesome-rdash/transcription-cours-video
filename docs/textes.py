@@ -206,14 +206,12 @@ def exporte(cle, role):
 
 # (nom, rôle, vrai s'il est dans le dossier d'export)
 ARBRE = [
-    exporte("pdf", "seulement si demandé"),
-    exporte("texte", "le cours, diapo par diapo, avec les images"),
-    exporte("resume", "liste à puces par partie"),
-    exporte("corrections", "corrections, doutes, écarts, décisions"),
-    exporte("transcription", "sortie de la reconnaissance vocale, erreurs comprises"),
+    exporte("pdf", "seulement si demandé : résumé, texte avec les images, corrections, décisions"),
     exporte("audio", "l'enregistrement, et la vidéo si tu la gardes, sans place en plus sur le disque"),
     exporte("donnees", "tout le cours en un fichier, pour un site ou un autre programme"),
+    exporte("cartes", "le texte rangé par page du support, pour un générateur de cartes"),
     ("images/", "une image par diapo", True),
+    ("transcription-brute.md", "sortie de la reconnaissance vocale, erreurs comprises", False),
     ("pivot.json", "ce que lisent les exports", False),
     ("exports.json", "ce que tu veux en sortie, et où c'est", False),
     ("fiche.json", "titre, intervenants, droits, niveau de relecture", False),

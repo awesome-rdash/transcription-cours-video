@@ -51,6 +51,13 @@ class Garder(AvecTexte):
         self.assertEqual(list(c.documents.iterdir()), [])
         self.assertEqual(recu.read_text(encoding="utf-8"), "un")
 
+    def test_une_presentation_convertie_le_pdf_est_le_support(self):
+        c, pptx = Chemins(self.creer()), self.fichier("recu/cours.pptx", "diapos")
+        for conversion in ("un pdf", "le même, à une autre heure"):
+            self.assertEqual(garder_support(c, self.fichier("tmp/cours.pdf", conversion), original=pptx), "cours.pdf")
+        self.assertEqual([f.read_text(encoding="utf-8") for f in c.support.iterdir()], ["un pdf"])
+        self.assertEqual([f.name for f in c.documents.iterdir()], ["cours.pptx"])
+
     def test_le_pivot_liste_les_entrees(self):
         d = self.preparer("{{diapo 1}}\n\n5 mg, 2 fois.\n\n{{diapo 2}}\n\nSuite.")
         muet(lire_documents, d, [self.fichier("recu/consignes.txt", "à lire")])

@@ -32,7 +32,7 @@ def rendre(contenu, dossier, prefixe, encadres):
 
 def mettre_en_valeur(html, encadres):
     """Paragraphe qui s'ouvre en gras par un mot d'`encadres` : encadré avec son icône.
-    ❗ et ❓ : icône seule."""
+    ❗, ❓ et 🎧 : icône seule."""
 
     def encadre(m):
         oral, mot = m[1], m[2]
@@ -45,6 +45,7 @@ def mettre_en_valeur(html, encadres):
     # Écart : l'oral, la source et le choix, chacun sur sa ligne.
     html = re.sub(r'<p class="encadre ecart">.*?</p>', lambda m: re.sub(r"(<br />)?\n", "<br>", m[0]), html, flags=re.S)
     html = re.sub("❓\ufe0f?", icone("doute"), html)
+    html = html.replace("🎧", icone("ecoute"))
     return re.sub("❗\ufe0f?", icone("important"), html)
 
 

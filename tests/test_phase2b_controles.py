@@ -8,7 +8,7 @@ from phase2b.controles.controler_lots_rediges import controler
 from phase2b.controles.controler_marque_orale import controler_oral
 from phase2b.controles.controler_nombres import controler_nombres
 from phase2b.pivot.assembler_pivot import assembler
-from phase3.markdown.ecrire_fichiers_markdown import fichiers_markdown
+from phase3.markdown.tableau_des_corrections import tableau_corrections
 from socle.fichiers_de_donnees import ecrire_json
 from texte_de_travail.contenu_du_cours import Cours
 from texte_de_travail.profil_de_regles import profil_du_cours
@@ -137,7 +137,7 @@ class Apport(AvecTexte):
         points = [p for d in pivot["diapos"] for p in d["points"]] + pivot["corrections"]
         self.assertEqual([p["sources"] for p in points], [[une, {"titre": "Collège, 2022"}]] * len(points))
         self.assertTrue(points)
-        ecrit = fichiers_markdown(pivot)["corrections"]
+        ecrit = tableau_corrections(pivot["corrections"])
         self.assertIn("La diapo dit 10 mg.", ecrit)
         self.assertIn("HAS, 2023, p. 12 : la dose est **10 mg**", ecrit)
 

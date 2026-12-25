@@ -22,6 +22,7 @@ def fiche(infos, pivot, credits):
     est_relu, relue = bool(infos.get("relecture_humaine")), texte(relecture_humaine(infos))
     source = lien(infos.get("lien")) or texte(infos.get("fichier"))
     videos = "<br>".join(f"{lien(url, titre)}, {minutes}" for titre, url, minutes in origines(infos))
+    supports = sorted({d["support"]["fichier"] for d in pivot["diapos"] if d["support"]})
     calcul = f"{transcription['calcul_s'] / 60:.0f} min" if transcription.get("calcul_s") else ""
     volume = f"{transcription['mots']} mots" if transcription.get("mots") else ""
     blocs = {
@@ -31,6 +32,7 @@ def fiche(infos, pivot, credits):
             "Par": info("realise_par"),
             "Accès le": texte(date_fr(infos.get("date_acces"))),
             "Ressource associée": info("ressource"),
+            "Support du cours": enumerer(supports, " ; "),
             "Parties manquantes": enumerer(infos.get("manques"), " ; "),
         },
         "Droits": {

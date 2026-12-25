@@ -21,17 +21,11 @@ from phase2b.controles.controler_lots_rediges import controler
 from phase2b.pivot.assembler_pivot import assembler
 from phase2c.ecoute.donnees_page_ecoute import donnees
 from phase3.dossier.ecrire_dossier_export import ecrire_dossier
+from phase3.markdown.composer_cours_redige import cours_redige
+from phase3.markdown.tableau_des_corrections import tableau_corrections
 from phase3.pdf.composer_document_html import composer
 from pivot_du_cours.lire_pivot import lire_pivot
 from texte_de_travail.contenu_du_cours import Cours
-
-# Les noms de la comparaison ne suivent pas ceux des exports : une référence ancienne reste lisible.
-MARKDOWN = {
-    "transcription": "transcription-brute.md",
-    "texte": "texte-redige.md",
-    "resume": "resume.md",
-    "corrections": "corrections.md",
-}
 
 
 def empreinte(m):
@@ -47,10 +41,14 @@ def produits(dossier, export):
     pivot = lire_pivot(dossier / "pivot.json")
     html = re.sub(r"data:[\w/+.-]+;base64,[\w+/=]+", empreinte, composer(pivot, dossier))
     ecrire_dossier(dossier, pivot, export, "Cours")
-    donnees_du_cours = json.loads(next(export.glob("*.json")).read_text(encoding="utf-8"))["fichiers"]
+    cartes = [f.read_text(encoding="utf-8") for f in export.glob("*cartes.md")]
     pivot["etat"].pop("assemble_le")
     return {
-        **{nom: (export / donnees_du_cours[k]["nom"]).read_text(encoding="utf-8") for k, nom in MARKDOWN.items()},
+        "transcription-brute.md": (dossier / "transcription-brute.md").read_text(encoding="utf-8"),
+        "texte-redige.md": cours_redige(pivot),
+        "resume.md": pivot["resume"],
+        "corrections.md": tableau_corrections(pivot["corrections"]),
+        "cartes.md": "".join(cartes),
         "controle.txt": controle,
         "document.html": re.sub(r"PDF créé le [^,<]+", "PDF créé le <date>", html),
         "pivot.json": json.dumps(pivot, ensure_ascii=False, indent=1),

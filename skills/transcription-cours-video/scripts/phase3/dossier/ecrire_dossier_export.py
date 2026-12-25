@@ -1,9 +1,9 @@
-"""Écrire un dossier d'export : les Markdown, le PDF, les images et les entrées du cours, puis la liste de tout cela."""
+"""Écrire un dossier d'export : le PDF, le fichier des cartes, les images et les entrées du cours, puis leur liste."""
 
+from phase3.cartes.preparer_cours_pour_cartes import preparer
 from phase3.dossier.lier_entrees_du_cours import poser_entrees
 from phase3.dossier.lire_donnees_exportees import donnees_du_cours, fichiers_poses, images_du_pivot, noms_listes
 from phase3.dossier.nommer_fichiers_export import nom_fichier
-from phase3.markdown.ecrire_fichiers_markdown import fichiers_markdown
 from socle.console_du_script import erreur
 from socle.fichiers_de_donnees import copier, ecrire, ecrire_json
 
@@ -20,16 +20,18 @@ def poser_fichiers(source, pivot, dossier, prefixe, pdf, entrees):
     anciens = fichiers_poses(dossier, pivot["id"])
     precedent = next(reversed(donnees_du_cours(dossier, pivot["id"]).values()), {"fichiers": {}})["fichiers"]
     version, fichiers = pivot["etat"]["version"], {}
-    provisoire = version == "provisoire"
     if pdf:
-        nom = nom_fichier(prefixe, "pdf", ".pdf", provisoire=provisoire)
+        nom = nom_fichier(prefixe, "pdf", ".pdf", provisoire=version == "provisoire")
         if pdf[0] != dossier / nom:
             copier(pdf[0], dossier / nom)
         fichiers["pdf"] = {"nom": nom, "version": version, "protege": pdf[1]}
-    for cle, contenu in fichiers_markdown(pivot).items():
-        nom = nom_fichier(prefixe, cle, ".md", provisoire=provisoire)
-        ecrire(dossier / nom, contenu)
-        fichiers[cle] = {"nom": nom, "version": version}
+    cartes, raison = preparer(source, pivot)
+    if cartes:
+        nom = nom_fichier(prefixe, "cartes", ".md")
+        ecrire(dossier / nom, cartes)
+        fichiers["cartes"] = {"nom": nom, "version": version}
+    else:
+        print(f"Pas de fichier pour les cartes : {raison}.")
     fichiers |= poser_entrees(source, pivot["fichiers"], dossier, prefixe, **entrees)
     for image in (images := images_du_pivot(pivot)):
         if (source / image).exists():

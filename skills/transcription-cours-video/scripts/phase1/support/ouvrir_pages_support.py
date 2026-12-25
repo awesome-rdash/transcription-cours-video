@@ -51,19 +51,20 @@ def en_pdf(fichier, tmp):
 
 
 def ouvrir_pages(fichiers, tmp):
-    """Rend (PDF ouverts, pages de tous les supports : fichier, numéro, page)."""
+    """Rend (PDF ouverts, {fichier donné: son PDF}, pages de tous les supports : fichier donné, numéro, page)."""
     import pypdfium2
 
-    ouverts, pages = [], []
+    ouverts, pdfs, pages = [], {}, []
     for f in map(Path, fichiers):
         if not f.is_file():
             erreur(f"fichier introuvable : {f}")
+        pdfs[f] = en_pdf(f, tmp)
         try:
-            pdf = pypdfium2.PdfDocument(str(en_pdf(f, tmp)))
+            pdf = pypdfium2.PdfDocument(str(pdfs[f]))
         except pypdfium2.PdfiumError:
             erreur(f"{f.name} ne s'ouvre pas : PDF abîmé ou protégé par un mot de passe.")
         ouverts.append(pdf)
         pages += [(f, n, pdf[n - 1]) for n in range(1, len(pdf) + 1)]
     if not pages:
         erreur("ce support n'a aucune page.")
-    return ouverts, pages
+    return ouverts, pdfs, pages

@@ -116,7 +116,9 @@ scripts/
   phase2b/pivot/          pivot.json, ses champs publics, l'état provisoire ou définitif, comparaison avec un ancien texte
   phase2c/                décisions sur les points à trancher
   phase2c/ecoute/         page d'écoute, liste des cours, paragraphes déplacés, notes, report des corrections
-  phase3/markdown/        le cours rédigé, l'encadré des points ouverts, le résumé, les corrections, en Markdown
+  phase3/diapos_exportees/ les diapos que les exports montrent, et leur titre
+  phase3/markdown/        le cours rédigé, l'encadré des points ouverts, les corrections, en Markdown, pour le PDF
+  phase3/cartes/          le fichier du générateur de cartes, et ses contrôles
   phase3/pdf/             HTML, notice, impression, mot de passe
   phase3/dossier/         noms et place des exports, liens vers l'audio et la vidéo, livraison ailleurs
 ```
@@ -175,7 +177,7 @@ Les bibliothèques installées par le skill (`av`, `numpy`, `PIL`, `pypdfium2`, 
 | l'ancien rangement (`travail/infos.json`) | `dossier_du_cours/ancien_rangement.py`, lu par la migration seulement. Aucun autre script ne le lit, même en secours |
 | trouver l'audio, nommer une image de diapo, recaler des horodatages | `sources_du_cours/` |
 | une marque du texte rédigé, un encadré du moteur, le découpage en blocs, la lecture du profil | `texte_de_travail/` |
-| le rendu commun au PDF et à la page d'écoute, l'en-tête des `.md`, les noms des personnes, le titre d'une diapo, la justification d'un point, la mention de la relecture humaine | `mise_en_forme/` |
+| le rendu commun au PDF et à la page d'écoute, l'en-tête de `transcription-brute.md`, les noms des personnes, le titre d'une diapo, la justification d'un point, la mention de la relecture humaine | `mise_en_forme/` |
 | ce que la personne veut en sortie, où c'est, où le cours se range | `dossier_du_cours/`, lu par les scripts d'entrée `3-…`, jamais par `phase3/` |
 | un type de fichier exporté, son libellé, une limite de longueur | `phase3/dossier/nommer_fichiers_export.py`, seul à fabriquer un nom, et `references/formats/dossier-d-export.md` |
 | écrire, copier ou lier un fichier sans jamais ouvrir l'ancien | `socle/fichiers_de_donnees.py` : un fichier exporté peut être un lien vers l'audio |
@@ -184,7 +186,9 @@ Les bibliothèques installées par le skill (`av`, `numpy`, `PIL`, `pypdfium2`, 
 | une donnée dont un export a besoin | `phase2b/pivot/assembler_pivot.py` et `references/formats/pivot-json.md` |
 | un contrôle du texte rédigé | `phase2b/controles/`, un fichier par contrôle, inscrit dans `controler_lots_rediges.py` |
 | une partie du PDF | `phase3/pdf/`, un fichier par partie |
-| l'encadré d'un point ouvert, ses lignes et sa place | `phase3/markdown/encadrer_points_ouverts.py`, seul : le PDF met en page le même Markdown |
+| l'encadré d'un point ouvert, ses lignes et sa place | `phase3/markdown/encadrer_points_ouverts.py`, seul ; dans le fichier des cartes, un point ouvert tient en une ligne, `phase3/cartes/noter_points_non_tranches.py` |
+| quelles diapos un export montre, et leur titre | `phase3/diapos_exportees/`, seul, pour que le PDF et les cartes disent les mêmes numéros |
+| le numéro d'une partie | `phase2b/pivot/numeroter_parties.py`, seul : les exports le lisent dans le titre |
 | pourquoi un cours est provisoire | `phase2b/pivot/calculer_etat_provisoire.py` ; les exports affichent ses `raisons` sans les juger |
 | une écriture qui change le cours après l'assemblage | elle doit rendre un lot, `fiche.json`, `sources/diapos.json`, `sources-consultees.json` ou `ecoute.json` plus récent que `pivot.json`, et seulement alors : `dossier_du_cours/refuser_pivot_perime.py` |
 | la description des étapes, reprise par la notice du PDF et par `docs/` | `phase3/pdf/etapes_du_skill.py` |

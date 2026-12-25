@@ -49,8 +49,8 @@ def remplacer(dossier, fichiers):
     for x in (chemins.captures, chemins.pages):
         x.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
-        ouverts, pages = ouvrir_pages(fichiers, tmp)
-        noms = {f: garder_support(chemins, f) for f in dict.fromkeys(f for f, _, _ in pages)}
+        ouverts, pdfs, pages = ouvrir_pages(fichiers, tmp)
+        noms = {f: garder_support(chemins, pdf, original=f) for f, pdf in pdfs.items()}
         # Tout est lisible : repartir des captures si un support était déjà en place.
         for d in avec:
             poser(dossier, d, "capture")

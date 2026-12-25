@@ -7,6 +7,7 @@ from dossier_du_cours.dossier_des_regles import dossier_des_regles
 from phase2b.controles.controler_lots_rediges import relever
 from phase2b.pivot.calculer_etat_provisoire import calculer_etat
 from phase2b.pivot.choisir_champs_publics import champs_publics, garder, source_publique
+from phase2b.pivot.numeroter_parties import numeroter_parties
 from pivot_du_cours.lire_pivot import FORMAT
 from socle.console_du_script import erreur
 from socle.fichiers_de_donnees import ecrire_json
@@ -15,6 +16,8 @@ from texte_de_travail.marques_du_texte import LEGENDE_DOUTE, LEGENDE_ECART, MARQ
 from texte_de_travail.passages_par_diapo import diapo_au_moment
 from texte_de_travail.profil_de_regles import profil_du_cours
 
+# Ressemblance à partir de laquelle la page trouvée est la bonne, même si l'image montrée est celle de la vidéo.
+NOTE_SURE = 0.9
 # Une marque de diapo, avec les titres de partie qui la précèdent.
 OUVERTURE = re.compile(r"((?:^## .+\s+)*)" + MARQUE.pattern, re.M)
 
@@ -53,6 +56,13 @@ def point_public(x):
     }
 
 
+def support_public(support):
+    if not support:
+        return None
+    sure = support.get("pris") == "page" or (support.get("note") or 0) >= NOTE_SURE
+    return {**garder(support, ["fichier", "page", "pris"]), "page_sure": sure}
+
+
 def diapos_publiques(c, corrections):
     textes, points = textes_par_diapo(c.assemble("redige.md")), [x for x in corrections if x["type"] != "correction"]
     diapos = []
@@ -61,7 +71,7 @@ def diapos_publiques(c, corrections):
         diapos.append(
             {
                 **{k: d.get(k) for k in ("n", "titre", "debut", "image")},
-                "support": garder(d.get("support") or {}, ["fichier", "page", "pris"]) or None,
+                "support": support_public(d.get("support")),
                 "parties": titres,
                 "texte": texte,
                 "points": [point_public(x) for x in points if diapo_au_moment(c.diapos, x["t"]) is d],
@@ -94,7 +104,6 @@ def fichiers_du_cours(c):
         "documents": presents(sorted(c.chemins.documents.glob("*"))),
         "sous_titres": presents(c.chemins.sous_titres_origine()),
         "texte_des_documents": next(iter(presents([c.chemins.ressource])), None),
-        "transcription": next(iter(presents([c.chemins.transcription_brute])), None),
         "image_de_l_organisme": copier_logo(c),
     }
     return garder(fichiers, fichiers)
@@ -115,6 +124,7 @@ def explications_du_profil(profil):
 
 def pivot(c):
     corrections, champs = c.corrections(), champs_publics(c)
+    diapos = diapos_publiques(c, corrections)
     return {
         "format": FORMAT,
         "id": c.infos["id"],
@@ -124,8 +134,8 @@ def pivot(c):
         "redaction": {**champs["redaction"], "lots": len(c.lots)},
         **explications_du_profil(profil_du_cours(c.infos)),
         "fichiers": fichiers_du_cours(c),
-        "resume": c.assemble("resume.md"),
-        "diapos": diapos_publiques(c, corrections),
+        "resume": numeroter_parties(diapos, c.assemble("resume.md")),
+        "diapos": diapos,
         "corrections": [correction_publique(x) for x in corrections],
     }
 

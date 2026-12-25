@@ -1,10 +1,10 @@
 """Écrit le dossier d'export d'un cours à partir de pivot.json, ou le livre ailleurs.
 
-    3-exporter-dossier.py <cours>                              Markdown, images, audio, vidéo et données du cours
+    3-exporter-dossier.py <cours>                              fichier des cartes, images, audio, vidéo, données
     3-exporter-dossier.py <cours> <destination> [--pdf-seul] [--complet]     une copie, sur une clé par exemple
 
-Refuse si le cours a changé depuis son assemblage. Un cours provisoire s'exporte : ses fichiers le disent, dans leur
-nom et dedans. --definitif : refuser alors, et dire ce qui reste à faire.
+Refuse si le cours a changé depuis son assemblage. Un cours provisoire s'exporte : ses fichiers le disent dedans, et
+le PDF dans son nom. --definitif : refuser alors, et dire ce qui reste à faire.
 Le PDF se fait à part (3-exporter-pdf.py) ; déjà fait, il est repris, sauf s'il est plus ancien que pivot.json.
 Avec une destination : ni audio ni vidéo, sauf --complet. --pdf-seul : le PDF, et rien d'autre.
 --copier-la-video : si le disque ne permet pas de lien vers la vidéo, la copier quand même dans le dossier d'export.

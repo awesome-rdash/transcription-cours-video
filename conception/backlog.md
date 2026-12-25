@@ -2,31 +2,7 @@
 
 Ce que la personne a demandé pour le skill, et qui n'est pas encore fait. Une entrée faite est retirée d'ici ; si elle change le comportement du skill, sa décision va dans `conception/decisions/`. Les lots du refactor en trois phases sont dans `conception/plans/2026-12-25-refactor-trois-phases.md`, pas ici.
 
-## 1. Deuxième écoute dans l'encadré Écart
-
-Demandé le 25 décembre 2026. À faire après le lot G.
-
-L'encadré d'un point ouvert recopie la ligne « Relecture automatique (<modèle>) : … », qui répète souvent l'oral. La remplacer par une ligne courte, avec une icône d'écoute et sans le nom du modèle :
-
-- elle a entendu la même chose : « 🎧 La deuxième écoute a entendu la même chose. » ;
-- elle a entendu autre chose : « 🎧 Deuxième écoute : « … » ».
-
-La ligne « Conseil : … » suit, comme aujourd'hui.
-
-- **Où** : `scripts/phase3/markdown/encadrer_points_ouverts.py`, pour le PDF et « Cours complet rédigé ». Dans le PDF, une icône dessinée comme celles de `assets/icones/`.
-- **Ne change pas** : le tableau « Corrections et doutes » et la page d'écoute gardent la ligne entière.
-- **Règle, validée par la personne le 25 décembre 2026** : c'est « la même chose » si tous les mots de la première écoute se retrouvent dans la deuxième, à la suite et dans le même ordre, sans compter les majuscules ni la ponctuation. Au moindre mot, chiffre ou négation différent, montrer le texte.
-
-## 2. Titres numérotés dans « Cours complet rédigé »
-
-Demandé le 25 décembre 2026. À faire après le refactor. Sert au générateur de cartes, qui repère chaque connaissance par la page du cours.
-
-- Chaque partie porte un numéro, mis par le script et non par le rédacteur.
-- Chaque diapo porte son numéro et la page du PDF du cours. Ne pas inventer une page incertaine ; nommer le fichier s'il y a plusieurs supports.
-- Une diapo sur laquelle rien n'est dit n'apparaît pas.
-- Ce qui appartient à un autre cours n'apparaît pas.
-
-## 3. Couper les blancs de l'audio
+## 1. Couper les blancs de l'audio
 
 Demandé le 25 décembre 2026. À faire après le refactor.
 
@@ -36,7 +12,7 @@ Couper le blanc du début, celui de la fin, et la pause entre deux cours d'une m
 - Couper décale toutes les heures : diapos, paroles, corrections, marques ⚠, position d'écoute. L'heure dans la vidéo d'origine doit rester retrouvable.
 - Le premier mot transcrit ne suffit pas pour trouver le début : un mot isolé peut précéder plusieurs minutes de blanc.
 
-## 4. Pages du support refusées pour une différence de couleur
+## 2. Pages du support refusées pour une différence de couleur
 
 Demandé le 25 décembre 2026. À faire après le refactor. Sans urgence : le texte des cours est juste.
 
@@ -55,7 +31,7 @@ Dans « Introduction aux biostatistiques et à l'épidémiologie » (UE 1.2), le
   - rien ne change sans raison sur les quatre cours témoins.
 - **Cours déjà faits** : la correction ne les change pas. Il faudra relancer le rattachement du support, l'assemblage et l'export, à la demande de la personne.
 
-## 5. Prévenir dès le départ si le support ne correspond pas à la vidéo
+## 3. Prévenir dès le départ si le support ne correspond pas à la vidéo
 
 Demandé le 26 décembre 2026. À faire après le refactor.
 

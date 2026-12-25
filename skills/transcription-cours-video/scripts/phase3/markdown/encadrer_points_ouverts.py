@@ -1,4 +1,4 @@
-"""L'encadré Écart d'un point que personne n'a tranché, et sa place dans le texte. Le PDF et le Markdown le reprennent.
+"""L'encadré Écart d'un point que personne n'a tranché, et sa place dans le texte du PDF.
 
 Il n'est écrit ni dans les lots ni dans le pivot : une fois le point tranché, l'export suivant ne le fait plus.
 """
@@ -8,6 +8,8 @@ from html import escape
 from urllib.parse import quote
 
 from mise_en_forme.mention_sans_decision import SANS_DECISION
+from phase3.diapos_exportees.choisir_diapos_exportees import points_ouverts
+from phase3.markdown.resumer_deuxieme_ecoute import resumer_ecoute
 from socle.horodatages_affiches import hms
 
 MOTS_EN_GRAS = 8  # au-delà, le gras ne montre plus la valeur qui diffère
@@ -16,8 +18,7 @@ DEBUTS = {"ecart": "à l'oral", "doute": "mal entendu"}
 
 def encadrer_points(diapo, mot):
     """Le texte de la diapo, avec un encadré par point ouvert. `mot` : celui qui ouvre l'encadré, dans `reperes`."""
-    points = sorted((p for p in diapo["points"] if p["etat"] == "ouvert"), key=lambda p: p["t"])
-    if not points:
+    if not (points := points_ouverts(diapo)):
         return diapo["texte"]
     blocs, places = re.split(r"\n\s*\n", diapo["texte"]) if diapo["texte"] else [""], {}
     for p in points:
@@ -66,7 +67,8 @@ def encadre(point, mot):
     if entendu and len(entendu.split()) <= MOTS_EN_GRAS:
         entendu = f"**{entendu}**"
     lignes = [f"**{mot}** : {DEBUTS[point['type']]} : {entendu or 'passage à ' + hms(point['t'])}."]
-    lignes += [ligne_sure(x) for x in (point["justification"] or "").splitlines() if x.strip()]
+    justification = [x for x in (point["justification"] or "").splitlines() if x.strip()]
+    lignes += [ligne_sure(resumer_ecoute(x, point["entendu"])) for x in justification]
     lignes += map(ligne_de_source, point["sources"])
     if conseil := " ".join((point["recommandation"] or "").split()):
         lignes.append(f"Conseil : {gras_retabli(echapper(conseil))}")

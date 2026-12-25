@@ -5,11 +5,9 @@ import re
 from socle.chemins_du_skill import MAISON
 from socle.console_du_script import erreur
 from socle.fichiers_de_donnees import lire_json
-from socle.nom_de_fichier_sur import couper
 
-SANS_REGLE = [{"court": "{type} {numero}", "long": "{type} {numero} {titre}"}]
+SANS_REGLE = [{"dossier": "{type} {numero} {titre}"}]
 CHAMP = re.compile(r"\{(\w+)\}")
-CHAMP_COURT = 30
 
 
 def regles_avec_perimetre():
@@ -30,28 +28,21 @@ def perimetre_a_noter(donne):
     return donne or next(iter(connus), None)
 
 
-def remplir(modele, infos, longueur=None):
+def remplir(modele, infos):
     """Une information inconnue disparaît du modèle ; si toutes manquent, il ne reste rien."""
     connus = {c: " ".join(str(infos[c]).split()) for c in CHAMP.findall(modele) if infos.get(c)}
     if not connus:
         return ""
-    return " ".join(CHAMP.sub(lambda m: couper(connus.get(m[1], ""), longueur), modele).split())
-
-
-def remplir_element(element, infos):
-    """Sans numéro, « CM » seul ne distingue pas deux cours : la forme courte prend alors la longue, abrégée."""
-    modele = element.get("long") or element["court"]
-    if all(infos.get(c) for c in CHAMP.findall(element["court"])):
-        court = remplir(element["court"], infos)
-    else:
-        court = remplir(modele, infos, CHAMP_COURT)
-    return {"court": court, "long": remplir(modele, infos)}
+    return " ".join(CHAMP.sub(lambda m: connus.get(m[1], ""), modele).split())
 
 
 def place_du_cours(infos):
-    """{"perimetre", "arborescence": [{"court", "long"}]}, formes des dossiers et des fichiers."""
+    """{"perimetre", "arborescence": [{"dossier", "fichier"}]} : ce qu'un élément donne au nom du dossier, et à celui
+    des fichiers. Sans « fichier » dans la règle, c'est le même."""
     regle = regle_du_perimetre(infos.get("perimetre"))
     for modeles in (regle.get("arborescence") or SANS_REGLE, SANS_REGLE):
-        if elements := [e for e in (remplir_element(m, infos) for m in modeles) if e["long"]]:
+        formes = ((m["dossier"], m.get("fichier") or m["dossier"]) for m in modeles)
+        elements = [{"dossier": remplir(d, infos), "fichier": remplir(f, infos)} for d, f in formes]
+        if elements := [e for e in elements if e["dossier"] or e["fichier"]]:
             break
     return {"perimetre": infos.get("perimetre") or regle.get("perimetre"), "arborescence": elements}

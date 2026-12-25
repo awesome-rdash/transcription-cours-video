@@ -20,7 +20,7 @@ Regarder les deux premières pages du PDF, une page avec un encadré, et la noti
 
 - le script ouvre une fenêtre où l'utilisateur tape lui-même le mot de passe : le prévenir avant de lancer ;
 - ne jamais demander, lire ni transmettre ce mot de passe dans la conversation ;
-- dire que les `.md` et les images restent lisibles sans mot de passe, et qu'un mot de passe perdu ne se retrouve pas, mais que le PDF peut être refait.
+- dire que « Données du cours », « Cours pour les cartes » et les images restent lisibles sans mot de passe, et qu'un mot de passe perdu ne se retrouve pas, mais que le PDF peut être refait.
 
 **Cours rédigé avant la mise en valeur** (ni gras ni encadrés) : si la personne refait son PDF, proposer de l'ajouter dans les `NN.redige.md` et `NN.resume.md` d'après `<regles>/2a-rediger-3-mettre-en-valeur.md`, sans changer un mot, puis relancer `2b-assembler-pivot.py` et `3-exporter-pdf.py`.
 
@@ -33,9 +33,11 @@ Regarder les deux premières pages du PDF, une page avec un encadré, et la noti
 <py> <skill>/scripts/3-exporter-dossier.py <cours> --definitif      # sans --definitif : comme pour le PDF
 ```
 
-- Il écrit, à part du dossier de travail, tout ce qui se lit ou se donne à un autre programme : texte, résumé, corrections, images, audio, données du cours. Noms, types et place : `references/formats/dossier-d-export.md`.
+- Il écrit, à part du dossier de travail, tout ce qui se lit ou se donne à un autre programme : PDF, images, audio, données du cours, fichier des cartes. Noms, types et place : `references/formats/dossier-d-export.md`.
 - `3-exporter-pdf.py` l'écrit aussi : après lui, inutile de le relancer. Le relancer après tout nouveau `2b-assembler-pivot.py`, et le PDF aussi : un PDF plus ancien que `pivot.json` est retiré.
 - L'audio et la vidéo y sont le même fichier que dans le dossier de travail, sous un autre nom : ils ne prennent pas de place en plus. Ne jamais les modifier.
+- « Pas de fichier pour les cartes », avec la raison : le dire à la personne, le reste est fait (`references/formats/cours-pour-les-cartes.md`).
+- Sans PDF, rien dans ce dossier ne se lit directement : le dire à la personne, et proposer de le faire.
 - « aucun dossier où exporter » : poser les questions de `references/questions-des-exports.md`.
 
 ## Livrer ailleurs, si la personne le veut
@@ -48,7 +50,7 @@ Une copie, sur une clé, dans un dossier synchronisé ou à l'endroit donné par
 
 - Le relancer après tout nouvel export. Une copie livrée au même endroit sous un ancien nom est remplacée, une version provisoire par la définitive aussi.
 - Il refuse d'écraser ce qui ne vient pas de ce cours : compléter le titre ou le numéro, ou choisir un autre dossier.
-- PDF protégé : rappeler que le texte rédigé et le résumé copiés à côté se lisent sans mot de passe, et proposer `--pdf-seul`.
+- PDF protégé : rappeler que le texte du cours, dans « Données du cours » et « Cours pour les cartes », se lit sans mot de passe, et proposer `--pdf-seul`.
 
 ## Plusieurs cours
 

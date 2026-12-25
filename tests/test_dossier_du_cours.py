@@ -229,10 +229,15 @@ class Perimetre(AvecDossier):
 
     def test_un_cours_sans_perimetre_prend_la_seule_regle(self):
         infos = {"titre": "T", "semestre": "3"}
-        self.assertEqual(place_du_cours(infos), {"perimetre": None, "arborescence": [{"court": "T", "long": "T"}]})
-        regle = {"perimetre": "IFSI", "arborescence": [{"court": "S{semestre}"}, *SANS_REGLE]}
+        self.assertEqual(place_du_cours(infos), {"perimetre": None, "arborescence": [{"dossier": "T", "fichier": "T"}]})
+        regle = {
+            "perimetre": "IFSI",
+            "arborescence": [{"dossier": "S{semestre} {ue_nom}", "fichier": "S{semestre}"}, *SANS_REGLE],
+        }
         self.regler(regle)
-        place = {"perimetre": "IFSI", "arborescence": [{"court": "S3", "long": "S3"}, {"court": "T", "long": "T"}]}
+        semestre = {"dossier": "S3 Pharmaco", "fichier": "S3"}
+        place = {"perimetre": "IFSI", "arborescence": [semestre, {"dossier": "T", "fichier": "T"}]}
+        infos["ue_nom"] = "Pharmaco"
         self.assertEqual(place_du_cours(infos), place)
         self.regler(regle, {"perimetre": "PSE"})
         self.assertIsNone(place_du_cours(infos)["perimetre"])
@@ -301,4 +306,5 @@ class Fraicheur(AvecExport):
         ecrire_json(self.d / "travail" / "ecoute.json", {"notes": {"1": "x"}})
         self.pivot(self.d)
         export, _ = self.exporter(self.d)
-        self.assertEqual(len(list(export.glob("*(provisoire)*"))), 3)
+        (donnees,) = export.glob("* - Données du cours.json")
+        self.assertEqual(lire_json(donnees)["etat"]["version"], "provisoire")

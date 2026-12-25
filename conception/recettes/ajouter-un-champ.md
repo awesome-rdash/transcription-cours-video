@@ -8,7 +8,7 @@ Le format se décrit à un seul endroit : `<skill>/references/formats/`. Les ét
 2. Le modèle donné à `0-suivre-cours.py creer`, dans ce même fichier, si l'agent le remplit à la création.
 3. Le code qui le lit. Toujours `infos.get("champ")` : les cours déjà faits ne l'ont pas. Une valeur d'office ou des valeurs à refuser : une seule fonction les connaît, comme `scripts/dossier_du_cours/niveau_de_relecture.py`, et `creer` et `completer` l'appellent.
 4. S'il s'affiche ou doit sortir du dossier (PDF, Markdown, site) : d'abord le pivot, seul lu par les exports. La liste `COURS` ou `REDACTION` de `scripts/phase2b/pivot/choisir_champs_publics.py`, et `references/formats/pivot-json.md`. Jamais un chemin de la machine ni l'autorisation.
-5. Puis où il s'affiche : `scripts/phase3/pdf/page_de_garde.py` ou `scripts/phase3/pdf/fiche_technique_du_pdf.py`, et l'en-tête des `.md` dans `scripts/mise_en_forme/entete_des_fichiers.py`. Une information absente ne laisse ni ligne ni étiquette vide.
+5. Puis où il s'affiche : `scripts/phase3/pdf/page_de_garde.py` ou `scripts/phase3/pdf/fiche_technique_du_pdf.py`, et l'en-tête de `transcription-brute.md` dans `scripts/mise_en_forme/entete_des_fichiers.py`. Une information absente ne laisse ni ligne ni étiquette vide.
 6. S'il se reprend des réglages d'un cours à l'autre : `REPRIS` dans `scripts/dossier_du_cours/creer_cours.py`.
 7. Un champ rempli par un script ne s'écrit jamais à la main : le dire dans le format.
 

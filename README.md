@@ -1,6 +1,6 @@
 # transcription-cours-video
 
-Skill Claude Code qui transcrit **en local** un cours, une conférence, une formation ou toute vidéo parlée, et en tire un texte rédigé avec les images des diapos, un résumé, la liste des corrections et, si tu le veux, un PDF.
+Skill Claude Code qui transcrit **en local** un cours, une conférence, une formation ou toute vidéo parlée, et en tire un texte rédigé avec les images des diapos, un résumé et la liste des corrections, réunis dans un PDF si tu le veux.
 
 **En images** : [docs/index.html](docs/index.html), à ouvrir dans un navigateur. Les étapes, qui les fait, ce qui arrive aux passages douteux et comment lire le PDF.
 
@@ -9,13 +9,13 @@ Toutes les questions (vidéos à faire, droits, dossiers, PDF ou non…) sont po
 Prévois deux emplacements, sur le même disque, en local, hors Google Drive ou OneDrive :
 
 - **dossier de travail** : ce que les scripts écrivent, avec l'audio et la vidéo ;
-- **cours exportés** : ce que tu lis et ce que tu donnes, un dossier par cours. Texte, résumé, corrections, images, PDF s'il est voulu, audio et vidéo (qui n'y prennent aucune place en plus). Chaque nom dit tout : `IFSI - S3 - UE 2.11 Pharmacologie - CM 4 Médicaments du tube digestif - PDF transcrit.pdf`. Une racine courte, à la racine du disque par exemple, car Windows limite la longueur des chemins.
+- **cours exportés** : ce que tu lis et ce que tu donnes, un dossier par cours. Le PDF, s'il est voulu, est le document à lire : résumé, texte, corrections. À côté, les images, le support, l'audio et la vidéo (qui n'y prennent aucune place en plus), et deux fichiers pour d'autres programmes. Chaque nom dit tout : `IFSI - S3 - UE 2.11 - CM 4 Médicaments du tube digestif - PDF transcrit.pdf`. Une racine courte, à la racine du disque par exemple, car Windows limite la longueur des chemins.
 
 Les cours transcrits avec une version d'avant ce rangement sont à migrer une fois : Claude te montre ce qui changera, garde une sauvegarde, et peut tout remettre comme avant.
 
 Tu peux aussi demander une copie ailleurs, sur une clé ou dans un dossier synchronisé, sans audio ni vidéo. Le PDF peut y aller seul.
 
-Pour un site ou un autre programme, « Données du cours » (`.json`) réunit tout le cours : informations, texte par diapo, points douteux et leurs sources, paroles horodatées, noms des autres fichiers.
+Pour un site ou un autre programme, « Données du cours » (`.json`) réunit tout le cours : informations, texte par diapo, points douteux et leurs sources, paroles horodatées, noms des autres fichiers. Pour un générateur de cartes, « Cours pour les cartes » (`.md`) donne le texte rangé par page du support de l'intervenant, quand il y a un PDF.
 
 Tu peux fixer une règle par type de contenu, par exemple « mes cours de la fac : toujours ici, dans le dossier du semestre et de l'UE ». Dis-le à Claude, il la garde dans tes réglages et ne repose plus la question.
 

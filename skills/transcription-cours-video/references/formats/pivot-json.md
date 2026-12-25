@@ -15,13 +15,13 @@
 
 | Clé | Contenu |
 |---|---|
-| `format` | numéro de ce format, `1`. Voir « Version », à la fin |
+| `format` | numéro de ce format, `2`. Voir « Version », à la fin |
 | `id` | identifiant stable du cours, le même que `cours.id` |
 | `profil` | les règles d'écriture suivies, `cours-ifsi` par exemple |
 | `etat`, `outil`, `cours`, `transcription`, `redaction`, `verification` | objets, décrits plus bas |
 | `reperes`, `explications` | comment reconnaître et expliquer les encadrés et les marques du texte |
 | `fichiers` | les entrées du cours |
-| `resume` | le résumé, en Markdown : un titre `##` par partie, puis des puces |
+| `resume` | le résumé, en Markdown : un titre `##` par partie, avec le même numéro que dans `diapos`, puis des puces |
 | `diapos` | le texte, une entrée par diapo, dans l'ordre |
 | `corrections` | toutes les corrections, tous les doutes et tous les écarts, dans l'ordre du cours |
 
@@ -43,7 +43,7 @@
 | `id`, `titre`, `type`, `numero` | `type` : CM, conférence, formation… `numero` : celui de la séance dans l'UE |
 | `semestre`, `ue_numero`, `ue_nom`, `diplome`, `annee_etude`, `annee_universitaire`, `organisme` | où se place le cours ; `organisme` : l'université |
 | `perimetre` | le grand ensemble où se range le cours, « IFSI » par exemple |
-| `arborescence` | sa place dans ce périmètre, du plus large au plus précis : une liste de `court` (« UE 2.11 », pour un dossier) et `long` (« UE 2.11 Pharmacologie », pour un titre ou un nom de fichier) |
+| `arborescence` | sa place dans ce périmètre, du plus large au plus précis : une liste de `dossier` (« UE 2.11 Pharmacologie ») et `fichier` (« UE 2.11 »), ce que chaque élément donne au nom d'un dossier et à celui des fichiers |
 | `intervenants`, `auteurs_support` | qui parle, et qui a fait les diapos : des listes de `nom` et `statut` (absent si inconnu). `Dr` et `Pr` s'affichent devant le nom, le reste entre parenthèses |
 | `date_video`, `duree`, `lien`, `fichier` | de l'enregistrement : sa date, sa durée, l'adresse de la page de la vidéo, ou le nom du fichier donné |
 | `date_acces`, `ressource`, `realise_par`, `partage` | quand la vidéo a été récupérée, le document associé, qui a produit ce texte, les conditions de partage |
@@ -81,7 +81,7 @@
 
 | Clé | Contenu |
 |---|---|
-| `audio`, `transcription`, `texte_des_documents` | l'enregistrement, ce que la machine a entendu (non corrigé), le texte tiré des documents donnés |
+| `audio`, `texte_des_documents` | l'enregistrement, le texte tiré des documents donnés |
 | `video`, `support`, `documents`, `sous_titres` | des listes : un cours peut avoir plusieurs vidéos ; les fichiers donnés pour ce cours, tels que reçus (support projeté, autres documents, sous-titres). Un cours d'avant leur conservation ne les a pas tous |
 | `image_de_l_organisme` | son logo |
 
@@ -92,13 +92,13 @@ Un cours sans diapo est coupé en parties de dix minutes, sans image.
 | Clé | Contenu |
 |---|---|
 | `n`, `titre`, `debut`, `image` | numéro, titre (`null` si inconnu), moment où elle s'affiche, image ou `null` |
-| `support` | la page du support qui lui correspond : `fichier` (son nom), `page`, et `pris` : `page` si l'image vient du support, `capture` si elle vient de la vidéo. `null` sans support |
-| `parties` | les titres de grande partie qui s'ouvrent avec cette diapo, à afficher avant elle |
+| `support` | la page du support qui lui correspond : `fichier` (son nom), `page` (son rang dans ce fichier, pas le numéro imprimé), `pris` : `page` si l'image vient du support, `capture` si elle vient de la vidéo, et `page_sure`. À `false`, cette page n'est qu'une supposition : ne pas la citer. `null` sans page trouvée |
+| `parties` | les titres de grande partie qui s'ouvrent avec cette diapo, à afficher avant elle. Leur numéro est dedans (« 3. Cancer ») : ne pas en ajouter |
 | `texte` | le texte rédigé, en Markdown ; vide si rien n'en a été dit |
 | `points` | les doutes et les écarts de cette diapo |
 | `paroles` | ce que la machine a entendu : une liste de `[début, fin, texte]` |
 
-**Lire `texte`.** 🗣 : la suite du paragraphe ou de la puce n'est dite qu'à l'oral. `[⚠ à vérifier, mm:ss]`, ou `h:mm:ss` après une heure : un doute ouvert, à ce moment. Une grande partie qui s'ouvre sans changer de diapo y reste, en titre `##`. Une liste n'a pas toujours de ligne vide avant elle. Dans un encadré Écart, chaque ligne se lit seule, et la dernière dit ce qui est retenu ou « Doute maintenu : ». Un point ouvert n'a pas d'encadré ici : l'export l'ajoute d'après `points`, un autre programme l'affiche à sa façon ; dans un encadré Question, **Réponse** ouvre la seconde ligne. Dans `resume`, ❓ marque un doute maintenu et ❗ ce sur quoi l'intervenant insiste.
+**Lire `texte`.** 🗣 : la suite du paragraphe ou de la puce n'est dite qu'à l'oral. `[⚠ à vérifier, mm:ss]`, ou `h:mm:ss` après une heure : un doute ouvert, à ce moment. Une grande partie qui s'ouvre sans changer de diapo y reste, en titre `##` numéroté. Une liste n'a pas toujours de ligne vide avant elle. Dans un encadré Écart, chaque ligne se lit seule, et la dernière dit ce qui est retenu ou « Doute maintenu : ». Un point ouvert n'a pas d'encadré ici : l'export l'ajoute d'après `points`, un autre programme l'affiche à sa façon ; dans un encadré Question, **Réponse** ouvre la seconde ligne. Dans `resume`, ❓ marque un doute maintenu et ❗ ce sur quoi l'intervenant insiste.
 
 ## `points` et `corrections`
 
@@ -114,7 +114,7 @@ Un cours sans diapo est coupé en parties de dix minutes, sans image.
 | `sources` | les sources ouvertes pour ce point : `titre`, et si on les a `page`, `lien`, et `apport`, ce qu'elle en dit en une phrase. Sans `apport`, montrer `justification` |
 | `ecart_source` | `true` si une source change un fait : le texte a alors un encadré Écart, comme pour un doute maintenu. `null` si personne ne l'a dit. Dans `corrections` seulement |
 
-## Version : `1`, premier format
+## Version : `2` (`dossier` et `fichier` au lieu de `court` et `long`, `fichiers.transcription` retiré, parties numérotées)
 
 - Une clé qui s'ajoute ne change pas `format` : ignorer une clé inconnue.
 - Une clé renommée, retirée, ou qui change de sens ajoute 1 à `format`. Refuser un numéro inconnu, et demander de relancer l'assemblage.

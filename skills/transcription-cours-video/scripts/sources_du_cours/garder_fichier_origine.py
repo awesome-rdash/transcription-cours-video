@@ -35,8 +35,17 @@ def garder_original(fichier, dossier, nom=None):
     return cible
 
 
-def garder_support(chemins, fichier):
-    """Rend le nom sous lequel les diapos le citent. Lu d'abord comme document, il ne reste pas en double."""
+def garder_support(chemins, fichier, original=None):
+    """Rend le nom sous lequel les diapos le citent. Lu d'abord comme document, il ne reste pas en double.
+
+    `original` : la présentation dont ce PDF est la conversion. Les pages citées sont celles du PDF, donc c'est lui le
+    support ; la présentation reste, parmi les documents."""
+    if original and original != fichier:
+        converti = chemins.support / fichier.name
+        # Deux conversions du même fichier diffèrent d'une date : garder la première.
+        if deja_la(original, chemins.documents) and converti.exists():
+            return converti.name
+        garder_document(chemins, original)
     garde = garder_original(fichier, chemins.support)
     if garde and (double := deja_la(garde, chemins.documents)):
         double.unlink()

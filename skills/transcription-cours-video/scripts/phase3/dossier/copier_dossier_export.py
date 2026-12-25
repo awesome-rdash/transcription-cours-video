@@ -5,7 +5,7 @@ from pathlib import Path
 from phase3.dossier.ecrire_dossier_export import ecrire_dossier
 from phase3.dossier.lier_entrees_du_cours import LOURDS
 from phase3.dossier.lire_donnees_exportees import donnees_du_cours, images_du_pivot
-from phase3.dossier.nommer_fichiers_export import CHEMIN_MAX, dossiers_du_cours, nom_fichier, prefixe_abrege
+from phase3.dossier.nommer_fichiers_export import CHEMIN_MAX, dossier_abrege, nom_fichier, prefixe_abrege
 from socle.console_du_script import erreur
 from socle.fichiers_de_donnees import copier
 
@@ -17,7 +17,7 @@ def choisir_cible(pivot, destination, livraisons, pdf_seul):
         provisoire = pivot["etat"]["version"] == "provisoire"
         cible = destination / nom_fichier(prefixe_abrege(cours, destination), "pdf", ".pdf", provisoire=provisoire)
     else:
-        cible = destination / dossiers_du_cours(cours)[-1]
+        cible = dossier_abrege(cours, destination)
         prefixe_abrege(cours, cible)  # refuse un chemin trop long avant de rien écrire
         if trop := [i for i in images_du_pivot(pivot) if len(str(cible / i)) > CHEMIN_MAX]:
             erreur(f"chemin trop long pour {len(trop)} image(s) : plus de {CHEMIN_MAX} caractères dans {cible}.")

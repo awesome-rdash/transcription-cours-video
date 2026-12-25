@@ -1,4 +1,4 @@
-"""Tests des Markdown exportés : leur en-tête, et l'encadré Écart d'un point que personne n'a tranché."""
+"""Tests du texte mis en page dans le PDF : l'encadré Écart d'un point que personne n'a tranché, la deuxième écoute."""
 
 import json
 import re
@@ -6,9 +6,9 @@ import unittest
 
 from banc import AvecTexte
 from mise_en_forme.markdown_en_html import icone, rendre
-from phase3.markdown.ecrire_fichiers_markdown import fichiers_markdown
+from phase3.markdown.composer_cours_redige import cours_redige
 from phase3.markdown.encadrer_points_ouverts import encadre, encadrer_points
-from socle.fichiers_de_donnees import ecrire_json, lire_json
+from phase3.markdown.resumer_deuxieme_ecoute import MEME_CHOSE, resumer_ecoute
 
 FIN = "Pas de décision humaine prise."
 
@@ -20,28 +20,6 @@ def point(**champs):
 
 def diapo(texte, *points, paroles=()):
     return {"texte": texte, "points": list(points), "paroles": list(paroles)}
-
-
-class Entetes(AvecTexte):
-    def test_chaque_fichier_nomme_le_modele_qui_l_a_ecrit(self):
-        texte = "## Traitement\n\n{{diapo 1}}\n\nOn donne 5 mg, 2 fois.\n\n{{diapo 2}}"
-        d = self.preparer(texte, redaction_modele="Sonnet", resume_modele="Opus")
-        ecrits = fichiers_markdown(self.pivot(d))
-        self.assertIn("**Rédaction** : Sonnet\n", ecrits["texte"])
-        self.assertIn("**Rédaction** : Opus\n", ecrits["resume"])
-        # Modèle du résumé inconnu : aucun nom, surtout pas celui du texte.
-        infos = d / "fiche.json"
-        ecrire_json(infos, {**lire_json(infos), "resume_modele": None})
-        self.assertNotIn("**Rédaction**", fichiers_markdown(self.pivot(d))["resume"])
-
-    def test_ce_qui_manque_est_dit_en_tete_du_texte_et_du_resume(self):
-        texte = "## Traitement\n\n{{diapo 1}}\n\nOn donne 5 mg, 2 fois.\n\n{{diapo 2}}"
-        for manques, attendu in ((["début coupé", "00:30 inaudible"], 1), ([], 0)):
-            d = self.preparer(texte, id=f"essai:{attendu}", manques=manques)
-            ecrits = fichiers_markdown(self.pivot(d))
-            for lu in (ecrits["texte"], ecrits["resume"]):
-                self.assertEqual(lu.count("- **Parties manquantes** : début coupé ; 00:30 inaudible\n"), attendu)
-                self.assertEqual(lu.count("Parties manquantes"), attendu)
 
 
 class Lignes(unittest.TestCase):
@@ -98,6 +76,37 @@ class Lignes(unittest.TestCase):
             self.assertIn(f"\n{piege}\n", visible)
         self.assertIn("à l'oral : a * b_c_ <i>.", visible)
         self.assertIn("[T] *x*.", visible)
+
+
+class DeuxiemeEcoute(unittest.TestCase):
+    def test_la_meme_chose_ou_le_texte(self):
+        for entendu, seconde, pareil in (
+            ("86 % de mortalité", "à peu près 86 % de Mortalité.", True),
+            ("la chirurgie est indispensable", "Et la chirurgie, elle est indispensable", False),
+            ("86 % de mortalité", "96 % de mortalité", False),
+            ("il ne boit plus", "il boit plus", False),
+            ("5 mg", "15 mg", False),
+            ("3,5 mg", "3 5 mg", False),
+            ("> 5 mg", "5 mg", False),
+            ("", "un mot", False),
+        ):
+            with self.subTest(entendu, seconde=seconde):
+                rendu = resumer_ecoute(f"Relecture automatique (large-v3-turbo) : « {seconde} ».", entendu)
+                self.assertEqual(rendu, MEME_CHOSE if pareil else f"🎧 Deuxième écoute : « {seconde} »")
+
+    def test_ce_qui_n_est_pas_une_ecoute_ne_change_pas(self):
+        for ligne in (
+            "Diapo 3 : 10 mg.",
+            "Relecture automatique (claude-opus-5-6) : phrase hachée ; « pas » ou « par ».",
+        ):
+            self.assertEqual(resumer_ecoute(ligne, "10 mg"), ligne)
+
+    def test_dans_l_encadre_avec_son_icone(self):
+        p = point(justification="Relecture automatique (x) : « 5 mg »", recommandation="Suivre la diapo.")
+        lignes = encadre(p, "Écart").split("\n")
+        self.assertEqual(lignes[1:3], [MEME_CHOSE, "Conseil : Suivre la diapo."])
+        html, _ = rendre("\n".join(lignes), None, "", {"Écart": "ecart"})
+        self.assertIn(f"<br>{icone('ecoute')} La deuxième écoute", html)
 
 
 class Place(unittest.TestCase):
@@ -158,10 +167,8 @@ class Documents(AvecTexte):
             d = self.preparer(
                 f"{{{{diapo 1}}}}\n\n5 mg, 2 fois.\n\n{{{{diapo 2}}}}\n\nSuite{marque}.", lignes, id=f"e:{n}"
             )
-            page, markdown = self.page(d), fichiers_markdown(self.pivot(d))
+            page, markdown = self.page(d), cours_redige(self.pivot(d))
             self.assertEqual((page.count(FIN), page.count('class="encadre ecart"')), (n, n))
-            self.assertEqual(markdown["texte"].count(FIN), n)
-            self.assertEqual("Encadré Écart" in markdown["texte"], bool(n))
-            for cle in ("texte", "corrections", "resume"):
-                self.assertEqual("- **Version** : provisoire (2 points à trancher)\n" in markdown[cle], bool(n), cle)
+            self.assertEqual(markdown.count(FIN), n)
+            self.assertEqual("Encadré Écart" in markdown, bool(n))
             self.assertNotIn(FIN, (d / "pivot.json").read_text(encoding="utf-8"))

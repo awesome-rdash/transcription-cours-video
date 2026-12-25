@@ -12,10 +12,7 @@ from socle.nom_de_fichier_sur import couper
 TYPES = {
     "donnees": ("Données du cours", False),
     "pdf": ("PDF transcrit", True),
-    "texte": ("Cours complet rédigé", True),
-    "corrections": ("Corrections et doutes", True),
-    "resume": ("Résumé du cours", True),
-    "transcription": ("Transcription brute non corrigée", False),
+    "cartes": ("Cours pour les cartes", False),
     "support": ("Support de cours", False),
     "documents": ("Document complémentaire", False),
     "texte_des_documents": ("Texte extrait des documents", False),
@@ -26,7 +23,7 @@ TYPES = {
 PROVISOIRE = " (provisoire)"
 CHEMIN_MAX, NOM_MAX = 259, 255  # Windows
 NOM_COURT = 13  # « \ » et les 12 caractères du nom court : ce qu'un ancien programme ajoute au dossier
-TITRE_MIN = 40
+TITRE_MIN, DOSSIER_MIN = 40, 15
 # Ce qui suit le préfixe, au plus long : tous les fichiers d'un cours ont ainsi le même préfixe.
 RESERVE = max(len(f" - {libelle}{PROVISOIRE if change else ' 10'}.docx") for libelle, change in TYPES.values())
 
@@ -43,13 +40,22 @@ def nom_fichier(prefixe, cle, extension, rang=None, provisoire=False):
 
 
 def dossiers_du_cours(cours):
-    """Les dossiers emboîtés, du périmètre au cours, aux formes courtes : c'est leur longueur qui compte le plus."""
-    noms = [propre(n) for n in [cours.get("perimetre") or "", *(e["court"] for e in cours["arborescence"])]]
+    """Les dossiers emboîtés, du périmètre au cours."""
+    noms = [propre(n) for n in [cours.get("perimetre") or "", *(e["dossier"] for e in cours["arborescence"])]]
     return [n for n in noms if n]
 
 
+def dossier_abrege(cours, parent, suffixe=""):
+    """Le dossier du cours dans `parent`. Son nom, et non celui des fichiers, est coupé pour que le chemin tienne."""
+    nom = dossiers_du_cours(cours)[-1]
+    place = CHEMIN_MAX - RESERVE - len(prefixe_entier(cours)) - len(str(parent)) - 2 - len(suffixe)
+    if len(nom) > place >= DOSSIER_MIN:
+        nom = couper(nom, place - 1) + "…"
+    return Path(parent) / (nom + suffixe)
+
+
 def prefixe_entier(cours):
-    noms = [propre(n) for n in [cours.get("perimetre") or "", *(e["long"] for e in cours["arborescence"])]]
+    noms = [propre(n) for n in [cours.get("perimetre") or "", *(e["fichier"] for e in cours["arborescence"])]]
     return " - ".join(n for n in noms if n)
 
 

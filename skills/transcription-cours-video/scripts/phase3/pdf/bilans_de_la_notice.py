@@ -4,6 +4,7 @@ from datetime import datetime
 
 from mise_en_forme.markdown_en_html import icone
 from mise_en_forme.mention_relecture_humaine import relecture_humaine
+from phase3.diapos_exportees.choisir_diapos_exportees import diapos_exportees
 from phase3.pdf.briques_html import compter, insecable, texte
 from socle.horodatages_affiches import date_fr, hms
 
@@ -32,7 +33,8 @@ def bilans(pivot, credits):
     ]
 
 
-def bilan_diapos(diapos):
+def bilan_diapos(toutes):
+    diapos = diapos_exportees(toutes)
     images = [d for d in diapos if d.get("image")]
     if not images:
         return "Pas d'image de diapo dans ce document."
@@ -41,7 +43,12 @@ def bilan_diapos(diapos):
         f"{compter(pages, 'page')} du support" if pages else "",
         f"{compter(len(images) - pages, 'capture')} de la vidéo" if len(images) > pages else "",
     ]
-    return f"{compter(len(images), 'diapo')} : {' et '.join(o for o in origines if o)}."
+    # Sans cette phrase, un numéro de diapo qui manque passerait pour un oubli.
+    muettes = len(toutes) - len(diapos)
+    retirees = (
+        f" {compter(muettes, 'diapo')} sans rien à en dire, pas reprise{'s' if muettes > 1 else ''}." if muettes else ""
+    )
+    return f"{compter(len(images), 'diapo')} : {' et '.join(o for o in origines if o)}.{retirees}"
 
 
 def bilan_transcription(transcription):

@@ -8,6 +8,7 @@ from pathlib import Path
 from dossier_du_cours.chemins_du_cours import Chemins
 from mise_en_forme.titre_de_diapo import titre_diapo
 from phase2b.pivot.assembler_pivot import ecrire_pivot
+from phase2b.pivot.numeroter_parties import sans_numero
 from socle.fichiers_de_donnees import lire_json
 from texte_de_travail.contenu_du_cours import Cours
 
@@ -33,12 +34,12 @@ def texte_du_pivot(pivot):
     """Dans la forme de l'ancien texte-redige.md, sans son en-tête ni sa légende."""
     morceaux = []
     for d in pivot["diapos"]:
-        morceaux += [*(f"## {t}" for t in d["parties"]), f"### {titre_diapo(d)}"]
+        morceaux += [*(sans_numero(f"## {t}") for t in d["parties"]), f"### {titre_diapo(d)}"]
         if d["image"]:
             titre = re.sub(r"[][]", "", d["titre"] or f"Diapo {d['n']}")
             morceaux.append(f"![{titre}]({d['image']})")
         if d["texte"]:
-            morceaux.append(d["texte"])
+            morceaux.append(sans_numero(d["texte"]))
     return "\n\n".join(morceaux)
 
 

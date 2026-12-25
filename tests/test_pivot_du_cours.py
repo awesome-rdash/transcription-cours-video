@@ -5,9 +5,10 @@ import re
 
 from banc import SKILL, AvecTexte, muet
 from dossier_du_cours.fiche_du_cours import completer
-from phase2b.pivot.assembler_pivot import assembler, textes_par_diapo
+from phase2b.pivot.assembler_pivot import assembler, support_public, textes_par_diapo
+from phase2b.pivot.numeroter_parties import sans_numero
 from pivot_du_cours.lire_pivot import FORMAT, lire_pivot
-from socle.fichiers_de_donnees import ecrire_json, lire_json
+from socle.fichiers_de_donnees import ecrire, ecrire_json, lire_json
 from texte_de_travail.contenu_du_cours import Cours
 
 REDIGE = "## Traitement\n\n{{diapo 1}}\n\nOn donne **5 mg**, 2 fois.\n\n{{diapo 2}}\n\n🗣 Attention à la suite%s."
@@ -111,7 +112,9 @@ class Format(AvecPivot):
 
     def test_rien_de_prive_ne_sort(self):
         d = self.complet()
-        tout = list(elements(lire_pivot(d / "pivot.json")))
+        pivot = lire_pivot(d / "pivot.json")
+        self.assertEqual([set(e) for e in pivot["cours"].pop("arborescence")], [{"dossier", "fichier"}])
+        tout = list(elements(pivot))
         self.assertEqual(
             {c for c, _ in tout} & {"accord", "exports", "pdf", "livres", "logo", "flux", "dossier"}, set()
         )
@@ -198,6 +201,28 @@ class Contenu(AvecPivot):
             {1: (["A", "B"], "avant\n\nun\n\n## C\n\nsuite"), 2: (["D"], ""), 3: ([], "## E")},
         )
 
+    def test_les_parties_sont_numerotees_une_seule_fois(self):
+        redige = "## A\n\n{{diapo 1}}\n\n1. un\n\n## B\n\ndeux\n\n## C\n\n{{diapo 2}}\n\ntrois"
+        d = self.preparer(redige)
+        # Le résumé n'a pas la partie B, et a un titre que le texte n'a pas.
+        ecrire(d / "travail" / "lots" / "01.resume.md", "## A\n\n- un\n\n## C\n\n- trois\n\n## Autre\n\n- x\n")
+        pivot = self.pivot(d)
+        une, deux = pivot["diapos"]
+        self.assertEqual((une["parties"], une["texte"]), (["1. A"], "1. un\n\n## 2. B\n\ndeux"))
+        self.assertEqual(deux["parties"], ["3. C"])
+        self.assertEqual(re.findall("## .+", pivot["resume"]), ["## 1. A", "## 3. C", "## Autre"])
+        self.assertEqual(sans_numero(une["texte"]), "1. un\n\n## B\n\ndeux")
+
+    def test_une_page_est_sure_par_son_image_ou_sa_ressemblance(self):
+        for support, sure in (
+            ({"pris": "page", "note": 0.4}, True),
+            ({"pris": "capture", "note": 0.9}, True),
+            ({"pris": "capture", "note": 0.89}, False),
+            ({"pris": "capture"}, False),
+        ):
+            self.assertEqual(support_public({"fichier": "s.pdf", "page": 3, **support})["page_sure"], sure, support)
+        self.assertIsNone(support_public(None))
+
     def test_un_point_est_a_sa_diapo_avec_son_etat(self):
         source = {"titre": "HAS, 2023", "apport": "**10 mg**."}
         points = [
@@ -222,5 +247,5 @@ class Contenu(AvecPivot):
         self.assertEqual(deux["paroles"], [[30, 39, "Attention à la suite."]])
         self.assertEqual([c["t"] for c in pivot["corrections"]], [5, 26, 27, 28])
         self.assertEqual(
-            (pivot["etat"]["points_ouverts"], pivot["profil"], une["parties"]), (1, "cours-ifsi", ["Traitement"])
+            (pivot["etat"]["points_ouverts"], pivot["profil"], une["parties"]), (1, "cours-ifsi", ["1. Traitement"])
         )

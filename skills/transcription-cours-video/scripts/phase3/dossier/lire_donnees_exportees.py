@@ -5,10 +5,15 @@ from socle.console_du_script import erreur
 from socle.fichiers_de_donnees import lire_json
 
 
-def donnees_du_cours(dossier, ident):
-    """{fichier: contenu}, le plus récent en dernier. Il y en a deux si un export a été coupé après un nouveau titre."""
+def donnees_presentes(dossier):
+    """{fichier: contenu} de tout cours exporté ici, le plus récent en dernier."""
     trouves = sorted(dossier.glob("*" + nom_fichier("", "donnees", ".json")), key=lambda f: f.stat().st_mtime)
-    return {f: d for f in trouves if (d := lire_json(f)).get("id") == ident}
+    return {f: lire_json(f) for f in trouves}
+
+
+def donnees_du_cours(dossier, ident):
+    """Celles de ce cours. Il y en a deux si un export a été coupé après un nouveau titre."""
+    return {f: d for f, d in donnees_presentes(dossier).items() if d.get("id") == ident}
 
 
 def dans_le_dossier(dossier, nom):

@@ -10,7 +10,9 @@ from phase3.dossier import lier_entrees_du_cours
 from phase3.dossier.nommer_fichiers_export import TYPES, nom_fichier
 from socle.fichiers_de_donnees import copier, ecrire, ecrire_json, lire_json
 
-AUDIO, DONNEES, TEXTE, VIDEO = (f"{TYPES[c][0]}" for c in ("audio", "donnees", "texte", "video"))
+AUDIO, DONNEES, VIDEO = (f"{TYPES[c][0]}" for c in ("audio", "donnees", "video"))
+ANCIENS = ("Cours complet rédigé", "Résumé du cours", "Corrections et doutes", "Transcription brute non corrigée")
+NOM = "CM 4 Cours d'essai"
 
 
 class Export(AvecExport):
@@ -44,6 +46,7 @@ class Contenu(Export):
         noms = [e["nom"] for v in fichiers.values() for e in (v if isinstance(v, list) else [v]) if "nom" in e]
         self.assertEqual({*noms, "images/1.png", self.fichier(export, DONNEES).name}, set(self.contenu(export)))
         self.assertEqual([v["nom"][-6:] for v in fichiers["video"]], [" 1.mkv", " 2.mkv"])
+        self.assertFalse([n for n in self.contenu(export) if any(a in n for a in ANCIENS)])
         # Le pivot, lui, ne sait rien des exports.
         self.assertFalse([n for n in noms if n in (d / "pivot.json").read_text(encoding="utf-8")])
 
@@ -54,16 +57,21 @@ class Contenu(Export):
         self.assertEqual(self.exporter(d)[0], export)
         self.assertEqual(self.contenu(export), avant)
 
-    def test_un_markdown_modifie_ne_change_pas_le_pdf(self):
-        d = self.cours()
-        export, _ = self.exporter(d)
-        page = self.page(d)
-        texte = self.fichier(export, TEXTE)
-        exporte = texte.read_bytes()
-        texte.write_text("modifié à la main", encoding="utf-8")
-        self.assertEqual(self.page(d), page)
-        self.exporter(d)
-        self.assertEqual(texte.read_bytes(), exporte)
+    def test_les_markdown_d_un_ancien_export_partent(self):
+        d, cle = self.cours(), self.tmp / "clé"
+        brute = (d / "transcription-brute.md").read_bytes()
+        for dossier, options in ((self.exporter(d)[0], ()), (self.exporter(d, cle)[0], (cle,))):
+            f = self.fichier(dossier, DONNEES)
+            donnees = lire_json(f)
+            for cle_, libelle in zip(("texte", "resume", "corrections", "transcription"), ANCIENS):
+                nom = f"Cours d'essai - {libelle}.md"
+                ecrire(dossier / nom, "ancien")
+                donnees["fichiers"][cle_] = {"nom": nom, "version": "provisoire"}
+            ecrire_json(f, donnees)
+            ecrire(dossier / "à moi.md", "x")
+            self.exporter(d, *options)
+            self.assertEqual([x.name for x in dossier.glob("*.md")], ["à moi.md"])
+        self.assertEqual((d / "transcription-brute.md").read_bytes(), brute)
 
 
 class Liens(Export):
@@ -77,9 +85,6 @@ class Liens(Export):
         export, _ = self.exporter(d)
         for libelle, nom in ((AUDIO, "audio.m4a"), (VIDEO, "video.mkv")):
             self.assertTrue(self.fichier(export, libelle).samefile(d / "sources" / nom), libelle)
-        # Le texte est une copie : le modifier dans l'export ne touche pas au cours.
-        brute = self.fichier(export, TYPES["transcription"][0])
-        self.assertFalse(brute.samefile(d / "transcription-brute.md"))
 
     def test_rien_ne_s_ecrit_a_travers_un_lien(self):
         source = self.tmp / "audio.m4a"
@@ -133,14 +138,15 @@ class Retrait(Export):
     def test_titre_corrige_l_ancien_part_un_fichier_etranger_reste(self):
         d = self.cours(type="CM", numero="4")
         export, _ = self.exporter(d)
-        self.assertEqual(export.name, "CM 4")
+        self.assertEqual(export.name, "CM 4 Cours d'essai")
         (export / "à moi.pdf").write_bytes(b"x")
         completer(d, {"titre": "Titre corrigé"})
         self.pivot(d)
-        self.assertEqual(self.exporter(d)[0], export)
-        noms = set(self.contenu(export))
+        nouveau = self.exporter(d)[0]
+        self.assertEqual((nouveau.name, export.exists()), ("CM 4 Titre corrigé", False))
+        noms = set(self.contenu(nouveau))
         self.assertEqual({n for n in noms if not n.startswith("CM 4 Titre corrigé - ")}, {"à moi.pdf"})
-        self.assertEqual(len(noms), 7)
+        self.assertEqual(len(noms), 3)  # les données, l'audio, et celui de la personne
 
     def test_un_nom_qui_sort_du_dossier_n_est_jamais_retire(self):
         d = self.cours()
@@ -177,11 +183,41 @@ class Place(Export):
     def test_deux_cours_au_meme_endroit(self):
         un = self.cours(id="essai:1", type="CM", numero="4")
         deux = self.cours(id="essai:2", type="CM", numero="4")
-        self.assertEqual([self.exporter(d)[0].name for d in (un, deux)], ["CM 4", "CM 4 (2)"])
+        self.assertEqual([self.exporter(d)[0].name for d in (un, deux)], [NOM, f"{NOM} (2)"])
         # Chacun reprend le sien, même quand le premier n'est plus là.
-        self.assertEqual([self.exporter(d)[0].name for d in (deux, un)], ["CM 4 (2)", "CM 4"])
-        (self.tmp / "Exports" / "CM 4").rename(self.tmp / "ailleurs")
-        self.assertEqual(self.exporter(deux)[0].name, "CM 4 (2)")
+        self.assertEqual([self.exporter(d)[0].name for d in (deux, un)], [f"{NOM} (2)", NOM])
+        (self.tmp / "Exports" / NOM).rename(self.tmp / "ailleurs")
+        self.assertEqual(self.exporter(deux)[0].name, f"{NOM} (2)")
+
+    def test_le_meme_cours_une_autre_annee(self):
+        def noms(*dates, **infos):
+            self.n = getattr(self, "n", 0) + 1
+            cours = [
+                self.cours(id=f"essai:{self.n}-{i}", type="CM", numero=self.n, date_video=date, **infos)
+                for i, date in enumerate(dates)
+            ]
+            ecrits = [self.exporter(d)[0].name for d in cours]
+            # Chacun garde le sien au prochain export.
+            self.assertEqual([self.exporter(d)[0].name for d in reversed(cours)], ecrits[::-1])
+            return [e.removeprefix(f"CM {self.n} Cours d'essai") for e in ecrits]
+
+        self.assertEqual(noms("2024-11-05", "2025-11-05"), ["", " (2025)"])
+        self.assertEqual(noms("2025-11-05", "2025-12-05"), ["", " (2)"])
+        self.assertEqual(noms("2024-11-05", None), ["", " (2)"])
+        extraits = [{"titre": "V", "debut": 0, "fin": 60}]
+        self.assertEqual(noms("2024-11-05", "2025-11-05", extraits=extraits), ["", " (2)"])
+
+    def test_un_titre_qui_finit_par_un_numero(self):
+        un, deux = (self.cours(id=f"essai:{n}", titre="Noyaux (2)") for n in (1, 2))
+        for _ in range(2):
+            self.assertEqual([self.exporter(d)[0].name for d in (un, deux)], ["Noyaux (2)", "Noyaux (2) (2)"])
+
+    def test_un_ancien_dossier_prend_le_nouveau_nom(self):
+        d = self.cours(type="CM", numero="4")
+        export, _ = self.exporter(d)
+        ancien = export.rename(export.with_name("CM 4"))
+        ecrire_json(d / "exports.json", {**lire_json(d / "exports.json"), "dossier": str(ancien)})
+        self.assertEqual((self.exporter(d)[0], ancien.exists()), (export, False))
 
     def test_le_dossier_suit_le_numero(self):
         d = self.cours(type="CM", numero="4")
@@ -190,7 +226,9 @@ class Place(Export):
         completer(d, {"numero": "5"})
         self.pivot(d)
         nouveau, _ = self.exporter(d)
-        self.assertEqual((nouveau.name, export.exists(), (nouveau / "à moi.pdf").exists()), ("CM 5", False, True))
+        self.assertEqual(
+            (nouveau.name, export.exists(), (nouveau / "à moi.pdf").exists()), ("CM 5 Cours d'essai", False, True)
+        )
         self.assertEqual(lire_json(d / "exports.json")["dossier"], str(nouveau))
 
 
@@ -211,10 +249,9 @@ class Livraison(AvecExport):
         self.avec_pdf(d)
         cle = self.tmp / "clé"
         livre, _ = self.exporter(d, cle)
-        self.assertEqual(livre, (cle / "CM 4").resolve())
-        noms = sorted(f.name.partition(" - ")[2] for f in livre.iterdir())
-        cles = ("texte", "corrections", "donnees", "pdf", "resume", "transcription")
-        self.assertEqual([n.rpartition(".")[0] for n in noms], sorted(TYPES[c][0] for c in cles))
+        self.assertEqual(livre, (cle / NOM).resolve())
+        noms = sorted(f.stem.partition(" - ")[2] for f in livre.iterdir())
+        self.assertEqual(noms, sorted(TYPES[c][0] for c in ("donnees", "pdf")))
         self.exporter(d, cle, "--complet")
         (audio,) = livre.glob("* - Audio du cours.m4a")
         # Une copie, jamais un lien : la modifier ne touche pas au cours.
@@ -232,9 +269,10 @@ class Livraison(AvecExport):
         self.exporter(d, cle)
         self.exporter(d, cle, "--pdf-seul")
         self.assertEqual(
-            {f.name for f in cle.iterdir()}, {"CM 5", "à moi.pdf", "CM 5 Cours d'essai - PDF transcrit.pdf"}
+            {f.name for f in cle.iterdir()},
+            {"CM 5 Cours d'essai", "à moi.pdf", "CM 5 Cours d'essai - PDF transcrit.pdf"},
         )
-        self.assertTrue(all(f.name.startswith("CM 5 ") for f in (cle / "CM 5").iterdir()))
+        self.assertTrue(all(f.name.startswith("CM 5 ") for f in (cle / "CM 5 Cours d'essai").iterdir()))
 
     def test_deux_cours_de_meme_nom_au_meme_endroit_le_second_est_refuse(self):
         un, deux = (self.cours(id=f"essai:{n}", type="CM", numero="4") for n in (1, 2))
@@ -266,7 +304,7 @@ class Livraison(AvecExport):
         self.assertIn("retours de la page d'écoute pas reportés", str(e.exception))
         self.assertFalse(cle.exists())
         livre, _ = self.exporter(d, cle)  # provisoire : son nom le dit
-        self.assertEqual(len(list(livre.glob("*(provisoire)*"))), 4)
+        self.assertEqual([f.suffix for f in livre.glob("*(provisoire)*")], [".pdf"])
 
     def test_le_definitif_remplace_le_provisoire(self):
         d, cle = self.cours(), self.tmp / "clé"
@@ -279,4 +317,3 @@ class Livraison(AvecExport):
             for dossier in (cle, cle / "Cours d'essai", self.exporter(d)[0]):
                 pdfs = [f.name for f in dossier.glob("*.pdf")]
                 self.assertEqual(pdfs, [f"Cours d'essai - PDF transcrit{fin}.pdf"], dossier)
-                self.assertEqual(len(list(dossier.glob("*(provisoire).md"))), 3 if fin and dossier != cle else 0)

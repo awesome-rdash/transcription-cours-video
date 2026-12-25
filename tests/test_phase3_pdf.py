@@ -6,7 +6,6 @@ import re
 from banc import RACINE, SKILL, AvecTexte
 from dossier_du_cours.fiche_du_cours import completer
 from phase2c.noter_decisions import lever
-from phase3.markdown.ecrire_fichiers_markdown import fichiers_markdown
 from phase3.pdf.bas_de_page import pied
 from phase3.pdf.imprimer_en_pdf import paginer
 from phase3.pdf.proteger_par_mot_de_passe import chiffrer
@@ -102,8 +101,6 @@ class Documents(AvecTexte):
             self.assertEqual(page.count('class="alerte"'), 0 if relecture else 1)
             bloc = voulu.removeprefix("Relecture humaine ").replace("&", "&amp;") if relecture else "aucune"
             self.assertIn(f"<dt>Relecture humaine</dt><dd>{bloc}</dd>", page)
-            for nom, contenu in fichiers_markdown(self.pivot(d)).items():
-                self.assertIn(f"- **Relecture** : {voulu}\n", contenu, nom)
         self.assertNotIn("Pas de relecture humaine", page)
         self.assertNotIn("Relecture", (d / "transcription-brute.md").read_text(encoding="utf-8"))
 
@@ -213,7 +210,8 @@ class Documents(AvecTexte):
         completer(d, {"relecture_modele": "Opus", "realise_par": "Camille Exemple"})
         page = re.sub(r"</?span[^>]*>", "", self.page(d))
         for present in (
-            "2 diapos : 1 page du support et 1 capture de la vidéo.",
+            "1 diapo : 1 page du support. 1 diapo sans rien à en dire, pas reprise.",
+            "<dt>Support du cours</dt><dd>s.pdf</dd>",
             "9 mots. 2 min de calcul. Logiciel : whisper 1, modèle turbo.",
             "Relecture complète par Opus.",
             "2 points tranchés par Camille Exemple.",

@@ -7,7 +7,7 @@ from socle.fichiers_de_donnees import copier, lier
 
 LOURDS = ("audio", "video")
 AVEC_NOM_D_ORIGINE = ("support", "documents", "sous_titres")
-ENTREES = (*AVEC_NOM_D_ORIGINE, "texte_des_documents", "transcription", *LOURDS)
+ENTREES = (*AVEC_NOM_D_ORIGINE, "texte_des_documents", *LOURDS)
 
 
 def poser_entrees(source, entrees, dossier, prefixe, liens=True, copier_la_video=False):

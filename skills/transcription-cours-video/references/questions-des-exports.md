@@ -9,7 +9,7 @@ Si une règle d'`emplacements` s'applique et donne `exports`, `perimetre` et `do
   - Le même disque que le travail : l'audio et la vidéo n'y prennent alors aucune place en plus.
   - Hors Google Drive, OneDrive ou autre synchronisation, qui enverrait l'audio et la vidéo entiers.
 - **Périmètre** (`perimetre`) : le grand ensemble où se range ce contenu, « IFSI », « PSE » ou « Conférences ». C'est le premier dossier, et le début de chaque nom de fichier. Le proposer d'après le contenu. Si les réglages en ont plusieurs, `creer` refuse un cours sans périmètre.
-- **PDF** (`pdf`) : en veut-elle un, en plus des autres fichiers ? Si oui, protégé par un mot de passe ou non. Dire que sa version définitive demandera de trancher les passages douteux. La page de réécoute (question 11) est proposée avec ou sans PDF.
-- **Une copie ailleurs**, facultative, non par défaut : une clé, un dossier synchronisé. Texte rédigé avec ses images, résumé, corrections, PDF s'il est voulu, sans audio ni vidéo. Le PDF peut y aller seul.
+- **PDF** (`pdf`) : en veut-elle un, en plus des autres fichiers ? C'est le seul fichier du dossier fait pour être lu : les autres servent à un site ou à un générateur de cartes. Si oui, protégé par un mot de passe ou non. Dire que sa version définitive demandera de trancher les passages douteux. La page de réécoute (question 11) est proposée avec ou sans PDF.
+- **Une copie ailleurs**, facultative, non par défaut : une clé, un dossier synchronisé. PDF s'il est voulu, images, support, données du cours, fichier des cartes, sans audio ni vidéo. Le PDF peut y aller seul.
 
 Si elle range toujours ce type de contenu ainsi, proposer d'en garder la règle.
