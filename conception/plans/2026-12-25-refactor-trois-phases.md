@@ -3,7 +3,7 @@
 État : **lots 0 à J faits** sur la branche `refactor-trois-phases`, version 0.12.0. Pas encore fusionnée dans `main`.
 Reste, avec l'accord de la personne :
 - « un cours seul par workflow » (section 3.5, point 1, et lot G), qui attend sa mesure ;
-- la migration des vrais cours et ce qui la suit (section 8, étapes 2 à 8 ; section 9, « Hors du dépôt »).
+- la migration des vrais cours et ce qui la suit (section 8, étapes 3 à 8 ; section 9, « Hors du dépôt »).
 
 Ce plan est maintenant une archive : ce qui vaut est dans `conception/architecture.md`, `conception/recettes/`, `conception/decisions/` et les formats du skill. En cas de désaccord, ce sont eux qui l'emportent. Restent utiles ici : la correspondance des anciens noms (3.3), la migration (8), les prompts des autres sessions (10). Les sections 11 et 12 disent l'état d'avant les lots.
 
@@ -1222,7 +1222,7 @@ Des fichiers de `travail/` ne sont écrits sous ce nom par aucun script du skill
 | Où | Ce qu'il contient | Effet de la migration |
 |---|---|---|
 | `registre.json`, champ `dossier` | le dossier de chaque cours | aucun : le dossier ne bouge pas. `registre.py:37,55,57` lit `fiche.json` et le pivot |
-| `extraits[].dossier` d'un cours recomposé | le dossier de la vidéo d'origine | aucun. Aucun des 141 cours n'a d'extraits : couvert par un test sur le cours d'essai |
+| `extraits[].dossier` d'un cours recomposé | le dossier de la vidéo d'origine | aucun : ce dossier ne bouge pas. Trois cours recomposés depuis le relevé (Introduction à l'UE 2.8, BPCO, Vaccinations), essayés à l'étape 2 |
 | `livres` (2 cours) | des fichiers livrés ailleurs | recopié tel quel dans `livraisons`. Les fichiers livrés ne sont pas touchés |
 | réglages, `emplacements` | dossier de travail et dossier final | la personne y ajoute `perimetre`, `arborescence` et `exports` avant la migration (section 4.6). La migration donne aux 141 cours le périmètre de la seule règle qui existe. Avec plusieurs règles, elle demanderait |
 | site, `chemins.local.json` | `skill` et `sources` (`chemins.exemple.json`) | `skill` est retiré par la session du site ; `sources` devient la racine des exports |
@@ -1232,13 +1232,28 @@ Des fichiers de `travail/` ne sont écrits sous ce nom par aucun script du skill
 | Étape | Quoi | Le skill installé | Le site |
 |---|---|---|---|
 | 1 | tous les lots, de 0 à J, sur la branche | marche : `main` n'a pas bougé | marche |
-| 2 | essai sur des copies : migration, pivot, export. Cela donne des dossiers d'export d'exemple | marche | marche |
+| 2 | essai sur des copies : migration, pivot, export. Cela donne des dossiers d'export d'exemple. **Fait**, voir plus bas | marche | marche |
 | 3 | la session du site écrit son nouveau lecteur sur sa propre branche, avec ces exemples. Elle ne publie pas | marche | marche |
 | 4 | **gel** : plus de génération, plus d'export du site. Simulation sur les 141, sauvegarde, `appliquer`, `verifier` | **ne lit plus les cours** | ne doit pas être relancé ; ce qui est en ligne reste |
 | 5 | pivot et export des 48 cours rédigés, avec la branche ; PDF pour ceux qui en veulent un | de même | de même |
 | 6 | le site fusionne sa branche, exporte, publie | de même | marche, sur les exports |
 | 7 | fusion du skill dans `main`, mise à jour du skill installé | marche | marche |
 | 8 | `nettoyer-anciens-produits` | marche | marche |
+
+**Étape 2, faite le 25 décembre 2026**, sur des copies de 14 cours choisis pour leurs différences : 3 recomposés, 4 vidéos réparties, 3 tranchés, deux intervenants, aucun intervenant, ancien champ `intervenant`, titre très long, phrase de confidentialité, sans image.
+- **Migration.** `simuler`, `appliquer` et `verifier` : aucun conflit, aucune erreur, moins de 15 secondes chacun. `annuler` : les 5 257 fichiers sont revenus identiques, dates comprises. Puis migrés de nouveau.
+- **Pivot, export et PDF** de 11 cours : 3 définitifs, 8 provisoires. Contrôlés en ne lisant que le dossier d'export : fichiers et images présents, audio et paroles de même durée, un encadré par point ouvert dans le texte et dans le PDF, ni chemin de la machine ni état de l'autorisation. Les 3 vidéos entièrement remplacées par un cours recomposé ne sont pas exportées.
+- **Pas couvert** : aucun de ces cours n'a de point « maintenu », ni de source avec `apport`, ni de support autre qu'un PDF.
+
+**À régler avant l'étape 4.**
+1. **Le relevé a changé** : 146 entrées au registre, et des cours s'ajoutent. L'outil refuse de partir tant qu'une transcription ou la page d'écoute tourne.
+2. **Trois cours du registre sont dans le dossier de travail du générateur de cartes** (`sources/ifsi/s3/UE 2.5 Processus infectieux/Panopto/`). Sans cours nommés, `appliquer` les migrerait aussi : le demander à la personne.
+3. **Un support ne se retrouve pas**, celui de « IEC, ARA II, diurétiques » : noté sous le nom d'origine du professeur, posé à côté sous un autre. Le site le publie aujourd'hui, et le perdrait. Avec l'accord de la personne, le mettre dans `sources/support/` après la migration. Vu sur tous les cours, c'est le seul des cours en ligne.
+4. **« Particularités des infections chez les enfants »** porte `repartie_dans`, mais n'a cédé que ses 31 dernières secondes : à exporter à l'étape 5, contrairement aux trois autres vidéos réparties.
+5. **Réglages** : ajouter `perimetre`, `arborescence` et `exports` à la règle d'`emplacements`, avec une racine courte (« C:/Cours exportés »). Sous la racine des exemples, un chemin atteint 274 caractères ; les programmes qui ne passent pas 259 ne l'ouvrent pas.
+6. **Temps des PDF** : 15 secondes par cours sur une machine libre, jusqu'à 2 minutes quand une transcription tourne.
+
+`correspondance.json` (ancien dossier, `id`, dossier d'export) se fait depuis `registre.json` et le champ `dossier` de chaque `exports.json` : à refaire à la fin de l'étape 5, pour le site.
 
 Les étapes 4 à 7 se font d'une traite. Pendant ce temps, seule la personne est gênée : elle ne lance ni génération ni export du site. Les lecteurs du site ne voient rien. En cas de problème à l'étape 4 ou 5 : `annuler`, et tout marche comme avant.
 
@@ -1472,10 +1487,10 @@ Les étapes sont celles de la section 8. Fusion dans `main` seulement après l'a
 >
 > **Où sont les cours.** Sous une racine des exports, un dossier par cours. `sources`, dans `chemins.local.json`, désigne cette racine. Un cours se reconnaît au seul fichier de son dossier qui finit par ` - Données du cours.json`. Ne devine jamais un autre nom : ce fichier donne, dans `fichiers`, le nom de chaque fichier du dossier sous une clé stable (`pdf`, `audio`, `images`…). Les noms sont longs et lisibles, avec des accents et des espaces ; ils changent si le titre est corrigé.
 >
-> **Ce que le site prend** : Données du cours (informations, état, texte par diapo en Markdown, points avec leurs sources, paroles horodatées, corrections), `images/`, l'audio (`fichiers.audio.nom`) et le PDF (`fichiers.pdf.nom`). Le reste du dossier ne le concerne pas : les Markdown, support, documents, sous-titres, vidéo. Le dossier ne contient rien de privé : ni l'état de l'autorisation, ni chemin de la machine. Il contient des œuvres d'autrui : ne publie que ce que le site publie déjà.
+> **Ce que le site prend** : Données du cours (informations, état, texte par diapo en Markdown, points avec leurs sources, paroles horodatées, corrections), `images/`, l'audio (`fichiers.audio.nom`), le PDF (`fichiers.pdf.nom`) et le support de l'enseignant (point 13). Le reste du dossier ne le concerne pas : les Markdown, les autres documents, les sous-titres, la vidéo. Le dossier ne contient rien de privé : ni l'état de l'autorisation, ni chemin de la machine. Il contient des œuvres d'autrui : ne publie que ce que le site publie déjà.
 >
 > **À faire dans `tools/exporter.py`** :
-> 1. Supprimer `skill()` (lignes 68-85) et la clé `skill` de `chemins.local.json`. `lister` cherche les fichiers ` - Données du cours.json`.
+> 1. Supprimer `skill()` et la clé `skill` de `chemins.local.json`. `lister` cherche les fichiers ` - Données du cours.json`.
 > 2. `lire_infos` lit `cours.*`, `transcription.*`, `redaction.*`, `outil.version`. Les intervenants et les auteurs du support y sont des listes : reprendre dans le site la mise en forme des noms.
 > 3. `construire_contenu` : pour chaque diapo, `n`, `titre`, `debut`, `image`, `parties`, `points` viennent des données. Le texte est du Markdown : le site le met lui-même en HTML, avec la bibliothèque `markdown` déjà déclarée, puis `filtrer`. Un paragraphe qui s'ouvre par un mot en gras de `reperes[].mot`, avec ou sans 🗣 devant, est un encadré de classe `reperes[].genre` ; le site a ses propres icônes par `genre`. L'encadré « Écart » sert aux doutes comme aux écarts : sa dernière ligne dit l'état (ce qui est retenu, « Doute maintenu : … », ou « Pas de décision humaine prise. »). Pour un point `ouvert`, il n'est pas dans le texte : fabrique-le depuis `points`, à la diapo, avec cette dernière ligne. Garde la même couleur avant et après la décision. Reprendre trois détails du rendu actuel : une ligne vide avant une liste, « Réponse » à la ligne dans un encadré Question, chaque ligne de l'encadré Écart sur sa ligne. La marque `[⚠ à vérifier, mm:ss]`, ou `h:mm:ss` après une heure, devient le repère cliquable d'aujourd'hui. **Montre ce que disent les sources à la diapo concernée** : chaque point de `diapos[].points` a ses `sources`, avec `apport` (ce que la source dit, en une phrase), `titre`, `page` et `lien`. Affiche-les avec le point, à sa diapo, pas dans une page à part. Quand `apport` manque (anciens cours), affiche `justification`.
 > 4. `points_douteux` : `points[].etat` vaut `ouvert`, `maintenu` ou `tranché`. Garder les deux premiers.
@@ -1484,11 +1499,14 @@ Les étapes sont celles de la section 8. Fusion dans `main` seulement après l'a
 > 7. La mention de partage imprimée dans le PDF vient de `cours.partage`, et le site ne peut plus la remplacer. Elle s'imprime telle quelle pour tous les cours ; 4 cours y ont une phrase de confidentialité, et ils se publient comme les autres. Dis si la constante `MENTION` doit rester affichée sur la page du cours.
 > 8. `etat.version` : `provisoire` ou `definitif`. **45 des 48 cours déjà en ligne seront « provisoires » au premier export**, parce qu'ils ont encore des points à vérifier ou n'ont pas été écoutés, et 45 PDF provisoires nouveaux arriveront. Ne dépublie rien. Affiche une mention courte avec `etat.raisons`, sur la page du cours et dans le bilan. L'avertissement « corrections de la page d'écoute pas encore reprises » vient de `etat.raisons`.
 > 9. Adresses : garde tes adresses, faites de `id` et de la clé du type. Ne mets pas les noms longs dans une adresse.
-> 10. Une vidéo répartie n'a en principe pas de dossier d'export. Si `cours.repartie_dans` n'est pas vide, ne la publie pas : ce sont les cours recomposés qui comptent. La règle « garder figée » de la spec 008 s'applique à un cours en ligne qui n'a plus d'export.
+> 10. Vidéo répartie : `cours.repartie_dans` n'est pas vide, et des cours recomposés la remplacent, en général tout à fait. Elle n'a alors pas de dossier d'export, et la règle « garder figée » de la spec 008 s'applique. Si elle en a un, c'est voulu : elle garde un cours à elle. `catalogue.json` décide (`publier`) ; dis-le dans le bilan. Les cours recomposés ont un `id` qui commence par `cours:`, des `extraits`, et pas de `lien`. Trois reprennent l'entrée de leur vidéo au catalogue, avec les mêmes `id`, `nom` et accord : `s6yyaj` (Introduction à l'UE 2.8), `7d2tat` (BPCO), `af7jqr` (Vaccinations). Leurs heures, leurs numéros de diapo et leur audio ont changé : l'audio en ligne ne va plus avec le nouveau texte. L'introduction contient 7 min 35 de la vidéo BPCO, qui est « sans audio » : demande à la personne si l'accord avec audio vaut pour ce passage. « Particularités des infections chez les enfants » (`duwxix`) est le cas du dossier voulu : seules ses 31 dernières secondes vont à Vaccinations.
 > 11. Refuser un `format` plus grand que celui que le site connaît, avec un message clair.
 > 12. `page_video` et `controler_adresses` restent des règles du site : il choisit quel lien il affiche. `cours.lien` est l'adresse de la page donnée par l'étudiant, jamais une adresse de flux.
+> 13. **Support de l'enseignant** (`trouver_supports`, spec 011). Le site le cherchait à côté du dossier du cours, sous le nom `Support - *.pdf` : il est maintenant dans le dossier d'export. Prends `fichiers.support`. S'il est absent ou vide, prends dans `fichiers.documents` le seul PDF dont le `nom_d_origine` commence par `Support - ` : quelques cours l'ont rangé là. Un support peut aussi être un PowerPoint : garde ta règle, un seul PDF, sinon la raison.
+> 14. **`catalogue.json`, champ `dossier`.** Il contient le chemin de l'ancien dossier du cours, qui ne mène plus à rien. Désigne plutôt un cours par `cours.id`, qui ne change jamais ; le dossier d'export, lui, change si le titre ou le numéro est corrigé. `correspondance.json`, à côté des exemples, donne pour chaque cours l'ancien dossier, l'`id` et le dossier d'export ; le même fichier sera refait pour tous les cours après la migration. Garde les `id` et les `nom` du catalogue : aucune adresse ne change.
+> 15. **« Modifié le » et les empreintes.** `etat.assemble_le` change à chaque assemblage, même sans changement du texte : ne le mets dans aucune empreinte. Au premier passage, toutes les empreintes changent de forme : ne marque pas les 46 cours en ligne « modifiés aujourd'hui » si leur contenu est resté le même. `date_sources` d'un cours nouveau : la date de `etat.assemble_le`.
 >
-> **Calendrier.** Écris d'abord ce lecteur sur une branche, avec les dossiers d'export d'exemple qu'on te donnera. Ne publie pas. Quand les vrais cours auront été migrés et exportés, tu fusionneras et tu publieras. Entre les deux, ne lance pas l'export du site : il ne trouverait plus les cours à l'ancien endroit.
+> **Calendrier.** Écris d'abord ce lecteur sur une branche, avec les dossiers d'export d'exemple : `<dossier des exemples>/exports`, à lire seulement. Ce sont des œuvres d'autrui : ne les copie ni dans le dépôt ni en ligne. Ne publie pas. Quand les vrais cours auront été migrés et exportés, tu fusionneras et tu publieras. Entre les deux, ne lance pas l'export du site : il ne trouverait plus les cours à l'ancien endroit.
 >
 > Mettre à jour `specs/001-site-cours-promo/contracts/preparation.md` (« Seul module qui charge le skill » n'est plus vrai) et les empreintes : elles se calculent sur les fichiers du dossier d'export.
 >
