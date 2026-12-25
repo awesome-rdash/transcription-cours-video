@@ -1,7 +1,5 @@
 """Les parties d'un cours : les passages de la transcription rangés sous chaque diapo."""
 
-from socle.temps import hms
-
 SANS_DIAPO = 600  # secondes par partie quand la vidéo n'a pas de diapo
 
 
@@ -29,7 +27,3 @@ def diapo_au_moment(diapos, t):
 
 def compter_mots(segments):
     return sum(len(s["texte"].split()) for s in segments)
-
-
-def titre_diapo(d):
-    return f"{d['n']}. {d.get('titre') or 'Diapo sans titre'} ({hms(d['debut'])})"

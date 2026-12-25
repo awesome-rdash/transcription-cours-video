@@ -2,6 +2,8 @@
 
 Version 0.10.0.
 
+**Remplacé le même jour** pour le fichier : `pivot.json` le contient, et « Données du cours » le donne aux autres programmes (`2026-12-25-dossier-d-export.md`). Un cours seulement transcrit n'a donc plus de fichier pour un autre programme avant son premier assemblage. La partie sur les personnes reste vraie.
+
 ## Pourquoi
 
 La personne veut afficher sur un site les informations techniques de chaque cours : version, dates, modèles. Elles étaient réparties entre `travail/infos.json`, `travail/transcription.json` et les lots, et la version de l'outil n'était écrite que dans le PDF.

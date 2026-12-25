@@ -35,10 +35,12 @@ from textes import (  # noqa: E402
 from mise_en_forme.markdown_en_html import mettre_en_valeur  # noqa: E402
 from pdf.etapes import ETAPES  # noqa: E402
 from pdf.notice import a_savoir, qui_fait_quoi, reperes  # noqa: E402
+from phase2b.pivot.assembler_pivot import explications_du_profil  # noqa: E402
 from socle.fichiers import lire_json  # noqa: E402
 from texte_de_travail.profil_de_regles import profil_du_cours  # noqa: E402
 
 PROFIL = profil_du_cours({})  # celui par défaut
+EXPLICATIONS = explications_du_profil(PROFIL)
 
 
 def usage(nom):
@@ -169,9 +171,9 @@ def page():
             "Lire le PDF",
             "Ses parties, dans l'ordre, puis les repères que sa notice explique.",
             f'<ol class="pages">{"".join(f"<li><b>{t}</b>{d}</li>" for t, d in PARTIES_PDF)}</ol>'
-            f'<h3>Les repères</h3><div class="reperes">{reperes(PROFIL)}</div>'
+            f'<h3>Les repères</h3><div class="reperes">{reperes(EXPLICATIONS)}</div>'
             "<h3>Ce que la notice rappelle à chaque lecteur</h3>"
-            f"<ul>{a_savoir(PROFIL)}</ul>",
+            f"<ul>{a_savoir(EXPLICATIONS)}</ul>",
         ),
         (
             "donnees",
@@ -184,7 +186,8 @@ def page():
         (
             "fichiers",
             "Fichiers",
-            "Le dossier de travail d'un cours. En gras et en couleur, ce qui est aussi copié dans le dossier final.",
+            "En gras et en couleur, le dossier d'export : ce que tu lis et ce que tu donnes. "
+            "Ensuite, le dossier de travail.",
             '<dl class="arbre carte">'
             + "".join(
                 f'<dt class="{"final" if final else ""}"><code>{nom}</code></dt><dd>{role}</dd>'

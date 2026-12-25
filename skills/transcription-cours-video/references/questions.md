@@ -17,12 +17,11 @@
    - Ses pages remplacent les captures de la vidéo : images nettes, et termes techniques mieux reconnus.
    - **Autres documents** utiles, facultatifs : notes, polycopié, glossaire.
 4. **Sous-titres existants**, s'il y en a : partir d'eux ou transcrire. Fournis par l'auteur, ils valent souvent mieux que Whisper ; automatiques, ils sont plutôt moins bons.
-5. **Deux emplacements**, qui peuvent être le même. Si une règle d'`emplacements` s'applique, ne pas demander : annoncer les deux chemins complets, que la personne peut corriger pour cette fois. Sinon, les expliquer, et si elle range toujours ce type de contenu ainsi, proposer d'en garder la règle.
-   - **Fichiers de travail** : le dossier complet du cours (`.md`, images, données de reprise, audio et vidéo). Conseiller un dossier local, hors Google Drive, OneDrive ou autre synchronisation : fichiers lourds et réécrits sans cesse. Il doit rester en place, sinon le cours n'est plus reconnu comme fait.
-   - **Fichiers finaux** : une copie du texte rédigé, avec ses images, du résumé, et du PDF s'il est voulu. C'est ce qu'on lit, range ou donne à une autre IA ; un dossier synchronisé convient. Le PDF peut y aller seul, si le texte rédigé doit rester avec les fichiers de travail.
+5. **Dossier de travail** : le dossier complet du cours (images, données de reprise, audio et vidéo). Si une règle d'`emplacements` s'applique (`references/formats/reglages-json.md`), ne pas demander : annoncer le chemin complet, que la personne peut corriger pour cette fois. Sinon, si elle range toujours ce type de contenu ainsi, proposer d'en garder la règle.
+   - Conseiller un dossier local, hors Google Drive, OneDrive ou autre synchronisation : fichiers lourds et réécrits sans cesse. Il doit rester en place, sinon le cours n'est plus reconnu comme fait.
 6. **Vidéo** : la garder ou la supprimer à la fin. L'audio est toujours gardé.
-7. **PDF** : en veut-il un, en plus des fichiers `.md` ? Si oui, protégé par un mot de passe ou non. Dire qu'il demandera de trancher les passages douteux. La page de réécoute (question 12) est proposée avec ou sans PDF.
-8. **Informations du cours**, avec ou sans PDF, même pour une simple transcription : elles vont dans `fiche-technique.json`, et sur la page de garde s'il y a un PDF. Dans la même question, lister ce qui a été trouvé et ce qui manque.
+7. **Exports** : ce qu'elle veut en sortie, et où. Poser ici, sous ce numéro, les questions de `references/questions-des-exports.md`.
+8. **Informations du cours**, avec ou sans PDF, même pour une simple transcription : elles vont dans les fichiers exportés, dans leurs noms, et sur la page de garde s'il y a un PDF. Dans la même question, lister ce qui a été trouvé et ce qui manque.
    - Toujours : intervenants, auteurs du support, organisme, nom de la personne qui réalise le document.
    - Pour un cours, aussi : diplôme, année, semestre, UE, type et numéro de séance. Ne citer que ce qui a un sens pour ce contenu : pas de semestre pour une conférence.
    - Une information inconnue reste vide, sa ligne disparaît ; ne jamais la deviner.

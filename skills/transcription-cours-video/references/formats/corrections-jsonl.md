@@ -10,16 +10,21 @@ Dans `travail/lots/`, un objet JSON par ligne :
 
 `t` en secondes (6585 pour 1:49:45). `sujet` : `terme`, `nom`, `chiffre`, `négation`, `formulation` ou `autre`. Ce qui distingue une correction, un doute et un écart : « Doute, écart ou différence de mots », dans `<regles>/2a-rediger-1-situer.md`.
 
-Doutes et écarts sont ensuite tranchés par la personne qui génère le document (champ `decision`, ajouté par `6-trancher-doutes.py noter`). Ne pas remplir ce champ soi-même. Donner dans `justification` ce qu'il faut pour décider vite, **une ligne par élément** (`\n` dans le JSON), chacune commençant par son origine, qui choisit l'icône de la page d'écoute : `Diapo 14 : …`, `Ressource p. 12 : …`, `Collège : …`, `Relecture automatique (<modèle>) : …`. Dire ce qui est incohérent, en phrases courtes. Ajouter `recommandation` : en une phrase, la réponse conseillée et pourquoi (« Suivre la diapo : … »). Elle conseille, elle ne tranche pas ; sans élément pour conseiller, la laisser absente. Si un document fourni autre que le support projeté (référentiel, polycopié) éclaire le point, le citer dans `sources`, comme décrit plus bas.
+Doutes et écarts sont ensuite tranchés par la personne qui génère le document (champ `decision`, ajouté par `6-trancher-doutes.py noter`). Ne pas remplir ce champ soi-même. Donner dans `justification` ce qu'il faut pour décider vite, **une ligne par élément** (`\n` dans le JSON), chacune commençant par son origine, qui choisit l'icône de la page d'écoute : `Diapo 14 : …`, `Ressource p. 12 : …`, `Relecture automatique (<modèle>) : …`. Dire ce qui est incohérent, en phrases courtes. Ajouter `recommandation` : en une phrase, la réponse conseillée et pourquoi (« Suivre la diapo : … »). Elle conseille, elle ne tranche pas ; sans élément pour conseiller, la laisser absente. Si un document fourni autre que le support projeté (référentiel, polycopié) éclaire le point, le citer dans `sources`, comme décrit plus bas.
 
 ## Le champ `sources`
 
-- `sources` : la liste des sources réellement ouvertes et utiles à ce point. `titre` : organisme, titre, année, écrit de la même façon chaque fois. `page` (ou section) et `lien` si on les a.
+La liste des sources réellement ouvertes et utiles à ce point :
+
+- `titre`, obligatoire : organisme, titre, année, écrit de la même façon chaque fois ;
+- `page` (ou section) et `lien`, si on les a ;
+- `apport` : ce que cette source dit de ce point, en une phrase reformulée, la valeur ou la conduite en gras, 400 caractères au plus. Jamais un passage recopié. Il s'affiche avec la source, dans la page d'écoute et dans les corrections : ne pas le répéter dans `justification`. Les cours plus anciens ne l'ont pas : leur `justification` le dit.
 
 ```
-"justification": "Diapo 14 : « 50 mg ».\nHAS : 50 mg par jour chez l'adulte.",
+"justification": "Diapo 14 : « 50 mg ».",
 "recommandation": "Suivre la diapo : la HAS donne la même dose.",
-"sources": [{"titre": "HAS, Titre de la recommandation, 2023", "page": "p. 12", "lien": "https://..."}]
+"sources": [{"titre": "HAS, Titre de la recommandation, 2023", "page": "p. 12", "lien": "https://...",
+             "apport": "La dose est de **50 mg** par jour chez l'adulte."}]
 ```
 
 ## Le champ `ecart_source`

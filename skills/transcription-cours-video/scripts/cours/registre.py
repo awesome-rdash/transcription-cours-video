@@ -11,9 +11,6 @@ from socle.temps import hms
 REGISTRE = MAISON / "registre.json"
 
 
-FICHIERS = ["transcription-brute.md", "texte-redige.md", "resume.md", "corrections.md"]
-
-
 def identifiant(video):
     """Stable d'une fois à l'autre : identifiant de la plateforme, sinon empreinte."""
     if video.get("id"):
@@ -44,15 +41,14 @@ def cours_tires(infos, registre):
 
 
 def statut(ident, registre):
-    """Lu sur le disque : fait seulement si tous les fichiers voulus sont encore là.
+    """Lu sur le disque : fait quand son pivot est écrit, quels que soient les exports voulus.
 
     Une vidéo répartie n'est faite que quand tous les cours qui en sont tirés le sont.
     """
     dossier, infos = registre.get(ident, {}).get("dossier"), informations(ident, registre)
     if tires := cours_tires(infos, registre):
         return "✅" if set(tires.values()) == {"✅"} else "🟠"
-    voulus = FICHIERS + (["document.pdf"] if infos.get("pdf") else [])
-    if dossier and all((Path(dossier) / f).exists() for f in voulus):
+    if dossier and (Path(dossier) / "pivot.json").exists():
         return "✅"
     if dossier and (Path(dossier) / "travail" / "infos.json").exists():
         return "🟠"

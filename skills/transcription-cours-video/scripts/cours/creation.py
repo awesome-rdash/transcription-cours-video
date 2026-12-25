@@ -4,8 +4,8 @@ from datetime import datetime
 from pathlib import Path
 
 from cours.dossier import dossier_des_regles, fiche_du_cours
-from cours.fiche_technique import actualiser_fiche
 from cours.registre import REGISTRE, identifiant, statut
+from dossier_du_cours.exports_voulus import noter_exports
 from socle.chemins import MAISON
 from socle.console import erreur
 from socle.fichiers import ecrire_json, lire_json
@@ -39,7 +39,7 @@ def creer(racine, infos):
     infos.setdefault("date_acces", datetime.now().astimezone().isoformat(timespec="minutes"))
     dossier = dossier_libre(Path(racine).expanduser().resolve() / (slug(infos["titre"], 80) or "cours"))
     (dossier / "images").mkdir(parents=True)
-    ecrire_json(dossier / "travail" / "infos.json", infos)
+    noter_reponses(dossier, infos)
     registre[infos["id"]] = {
         "titre": infos["titre"],
         "lien": infos.get("lien"),
@@ -50,9 +50,16 @@ def creer(racine, infos):
     return dossier, True
 
 
+def noter_reponses(dossier, infos):
+    """Ce qui concerne les exports va à part, recopié sans être regardé : les autres phases n'en savent rien."""
+    if exports := infos.pop("exports", None):
+        noter_exports(dossier, **exports)
+    ecrire_json(Path(dossier) / "travail" / "infos.json", infos)
+
+
 def completer(dossier, ajouts):
-    fiche = fiche_du_cours(dossier)
-    infos = {**lire_json(fiche), **ajouts}
+    """Vrai si un pivot existe et ne dit plus la même chose que les informations."""
+    infos = {**lire_json(fiche_du_cours(dossier)), **ajouts}
     dossier_des_regles(infos)
-    ecrire_json(fiche, infos)
-    actualiser_fiche(dossier)
+    noter_reponses(dossier, infos)
+    return bool(ajouts.keys() - {"exports"}) and (Path(dossier) / "pivot.json").exists()

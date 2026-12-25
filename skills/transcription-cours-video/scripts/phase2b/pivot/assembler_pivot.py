@@ -96,16 +96,9 @@ def fichiers_du_cours(c):
     return garder(fichiers, fichiers)
 
 
-def pivot(c):
-    corrections, profil, champs = c.corrections(), profil_du_cours(c.infos), champs_publics(c)
+def explications_du_profil(profil):
     signe, sens = profil.repere_oral
     return {
-        "format": FORMAT,
-        "id": c.infos["id"],
-        "profil": dossier_des_regles(c.infos).name,
-        "etat": calculer_etat(c),
-        **champs,
-        "redaction": {**champs["redaction"], "lots": len(c.lots)},
         "reperes": [garder(e, ["genre", "mot", "sens", "ancien"]) for e in profil.tous_les_encadres],
         "explications": {
             "repere_oral": {"signe": signe, "sens": sens},
@@ -113,6 +106,19 @@ def pivot(c):
             "legendes": {**profil.legendes, "doute": LEGENDE_DOUTE, "ecart": LEGENDE_ECART},
             "a_savoir": profil.a_savoir,
         },
+    }
+
+
+def pivot(c):
+    corrections, champs = c.corrections(), champs_publics(c)
+    return {
+        "format": FORMAT,
+        "id": c.infos["id"],
+        "profil": dossier_des_regles(c.infos).name,
+        "etat": calculer_etat(c),
+        **champs,
+        "redaction": {**champs["redaction"], "lots": len(c.lots)},
+        **explications_du_profil(profil_du_cours(c.infos)),
         "fichiers": fichiers_du_cours(c),
         "resume": c.assemble("resume.md"),
         "diapos": diapos_publiques(c, corrections),

@@ -15,21 +15,22 @@ Les tests tournent sans réseau ni modèle. `tests/test_depot.py` et `tests/test
 
 ## Rangement sans changement de comportement
 
-`tests/temoin.py` écrit ce que le skill produit pour des cours déjà rédigés (Markdown, HTML du PDF, fiche technique, pivot, contrôle, données de la page d'écoute), et compare deux sorties :
+`tests/temoin.py` écrit ce que le skill produit pour des cours déjà rédigés (Markdown, HTML du PDF, pivot, contrôle, données de la page d'écoute), et compare deux sorties :
 
 ```
 <py> tests/temoin.py <cours>... <sortie>
 <py> tests/temoin.py --comparer <référence> <sortie>
 ```
 
-Écrire la référence avant de commencer. Prendre des copies de cours, hors du dépôt : avec relecture humaine et encadrés Écart, avec des points ouverts, sans image.
+Écrire la référence avant de commencer. Les cours donnés ne sont pas touchés : tout se fait dans une copie temporaire. Les garder hors du dépôt : avec relecture humaine et encadrés Écart, avec des points ouverts, sans image.
 
 ## Selon ce qui a changé
 
 | Changement | À faire |
 |---|---|
 | notice du PDF, icône, crédits, aide d'un script | `<py> docs/generer.py`, puis commiter `docs/index.html`. Un test signale une page périmée. |
-| mise en page du PDF | `<py> <skill>/scripts/7-creer-pdf.py <cours d'essai>`, regarder les deux premières pages, une page avec un encadré, la notice. |
+| mise en page du PDF | `5-controler-et-assembler.py assembler <cours d'essai>`, puis `<py> <skill>/scripts/7-creer-pdf.py <cours d'essai>`, regarder les deux premières pages, une page avec un encadré, la notice. |
+| noms, liens ou place des exports | `<py> <skill>/scripts/3-exporter-dossier.py <copie d'un cours>`, avec `racine` sur un dossier d'essai du même disque (`0-suivre-cours.py completer`, clé `exports`). Changer le titre, relancer `assembler` et l'export : les anciens noms partent, l'audio du cours est intact. |
 | page d'écoute | `<py> <skill>/scripts/6-ecouter-et-corriger.py ouvrir <cours d'essai>` : lecture, correction d'un bloc, réponse à un doute, « J'ai fini », puis `reprendre`. Puis `accueil`, avec `TRANSCRIPTION_COURS_MAISON` sur un dossier d'essai qui a son `registre.json` : ouvrir un cours, couper le serveur, relancer, retrouver l'avancement. |
 | consigne (`SKILL.md`, `etapes/`, `references/`, `regles/`) | relire le fichier seul, comme l'agent qui ne connaît rien d'autre. Si elle va à un sous-agent, vérifier qu'elle se suffit. |
 | workflow (`workflows/`) | `tests/test_workflows.py` le joue avec de faux agents (il demande Node). Puis le lancer pour de vrai sur une copie d'un cours d'essai, découpée en petits lots (`4-decouper-en-lots.py --mots 400`). |

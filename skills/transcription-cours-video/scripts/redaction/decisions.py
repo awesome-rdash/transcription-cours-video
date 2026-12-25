@@ -2,7 +2,8 @@
 
 import json
 
-from cours.corrections import a_lever, justifier
+from cours.corrections import a_lever
+from mise_en_forme.justification_des_points import justifier
 from socle.console import erreur
 from socle.fichiers import ecrire, lire_jsonl
 from socle.temps import hms

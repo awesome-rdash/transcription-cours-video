@@ -1,0 +1,45 @@
+"""Où un cours se range : son périmètre et sa place dedans, d'après la règle d'« emplacements » des réglages."""
+
+import re
+
+from socle.chemins import MAISON
+from socle.fichiers import lire_json
+from socle.noms import couper
+
+SANS_REGLE = [{"court": "{type} {numero}", "long": "{type} {numero} {titre}"}]
+CHAMP = re.compile(r"\{(\w+)\}")
+CHAMP_COURT = 30
+
+
+def regle_du_perimetre(perimetre):
+    """Un cours sans périmètre prend la seule règle qui existe : entre plusieurs, on ne devine pas."""
+    emplacements = lire_json(MAISON / "reglages.json", {}).get("emplacements") or []
+    regles = [r for r in emplacements if r.get("perimetre") and perimetre in (None, r["perimetre"])]
+    return regles[0] if perimetre and regles or len(regles) == 1 else {}
+
+
+def remplir(modele, infos, longueur=None):
+    """Une information inconnue disparaît du modèle ; si toutes manquent, il ne reste rien."""
+    connus = {c: " ".join(str(infos[c]).split()) for c in CHAMP.findall(modele) if infos.get(c)}
+    if not connus:
+        return ""
+    return " ".join(CHAMP.sub(lambda m: couper(connus.get(m[1], ""), longueur), modele).split())
+
+
+def remplir_element(element, infos):
+    """Sans numéro, « CM » seul ne distingue pas deux cours : la forme courte prend alors la longue, abrégée."""
+    modele = element.get("long") or element["court"]
+    if all(infos.get(c) for c in CHAMP.findall(element["court"])):
+        court = remplir(element["court"], infos)
+    else:
+        court = remplir(modele, infos, CHAMP_COURT)
+    return {"court": court, "long": remplir(modele, infos)}
+
+
+def place_du_cours(infos):
+    """{"perimetre", "arborescence": [{"court", "long"}]}, formes des dossiers et des fichiers."""
+    regle = regle_du_perimetre(infos.get("perimetre"))
+    for modeles in (regle.get("arborescence") or SANS_REGLE, SANS_REGLE):
+        if elements := [e for e in (remplir_element(m, infos) for m in modeles) if e["long"]]:
+            break
+    return {"perimetre": infos.get("perimetre") or regle.get("perimetre"), "arborescence": elements}

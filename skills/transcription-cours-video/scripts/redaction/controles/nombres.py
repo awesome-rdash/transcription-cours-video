@@ -2,7 +2,8 @@
 
 import re
 
-from cours.corrections import ecarts_de_source, justifier
+from cours.corrections import ecarts_de_source
+from mise_en_forme.justification_des_points import justifier
 from texte_de_travail.marques_du_texte import DOUTE, ENCADRE_ECART, MARQUE
 
 DE_ZERO_A_SEIZE = "zéro un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize"

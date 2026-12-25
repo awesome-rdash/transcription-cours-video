@@ -4,6 +4,7 @@ from datetime import datetime
 
 from cours.corrections import a_lever
 from cours.verrous import ecoute_en_attente
+from pivot_du_cours.refuser_document_incomplet import RETOURS_EN_ATTENTE
 
 
 def raisons_du_provisoire(c, ouverts):
@@ -11,7 +12,7 @@ def raisons_du_provisoire(c, ouverts):
     if ouverts:
         raisons.append(f"{ouverts} point{'s' if ouverts > 1 else ''} à trancher")
     if ecoute_en_attente(c.travail):
-        raisons.append("retours de la page d'écoute pas reportés")
+        raisons.append(RETOURS_EN_ATTENTE)
     # Une écoute que personne n'a prévue ne manque pas : le document dit déjà « Pas de relecture humaine ».
     if c.infos.get("ecoute_humaine"):
         r = c.infos.get("relecture_humaine")

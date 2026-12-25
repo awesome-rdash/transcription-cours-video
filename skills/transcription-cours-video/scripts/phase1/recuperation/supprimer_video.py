@@ -1,4 +1,4 @@
-"""Le nettoyage du dossier de travail : la vidéo seulement, jamais l'audio."""
+"""Supprimer la vidéo d'un cours, si la personne ne la garde pas. Jamais l'audio."""
 
 from pathlib import Path
 

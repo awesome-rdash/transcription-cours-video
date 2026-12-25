@@ -1,7 +1,7 @@
 """Contrôle les lots rédigés et les réunit.
 
 5-controler-et-assembler.py controler   <cours>            diapos, liens, marques, chiffres
-5-controler-et-assembler.py assembler   <cours>            texte rédigé, résumé, corrections, fiche technique, pivot
+5-controler-et-assembler.py assembler   <cours>            écrit pivot.json, que lisent les exports
 5-controler-et-assembler.py echantillon <cours> [--n 10]   passages au hasard, à retrouver dans le texte rédigé
 """
 

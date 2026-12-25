@@ -5,7 +5,6 @@ import json
 from banc import AvecDossier, muet, seg
 from cours import creation, registre
 from cours.dossier import Cours
-from cours.fiche_technique import ecrire_fiche
 from ecoute import avancement
 from redaction.lots import ecrire_lots
 from repartition.apercu import apercu
@@ -103,11 +102,9 @@ class Repartition(AvecDossier):
         self.assertEqual((c.infos["ue_numero"], c.infos["numero"], c.infos["modele"]), ("2.1", "8", "large-v3"))
         self.assertNotIn("intervenant", c.infos)
         self.assertEqual(c.infos["partage"], "promotion ; usage personnel")
-        # Sa fiche dit d'où il vient, sans chemin de la machine.
-        fiche = lire_json(d / "fiche-technique.json")
-        self.assertEqual([(e["id"], e["debut"]) for e in fiche["cours"]["extraits"]], [("essai:a", 10), ("essai:b", 0)])
-        self.assertNotIn(str(self.tmp.resolve()), str(fiche).replace("\\\\", "\\"))
-        self.assertEqual(fiche["transcription"]["duree_audio"], 20)
+        # Il dit d'où il vient.
+        self.assertEqual([(e["id"], e["debut"]) for e in c.infos["extraits"]], [("essai:a", 10), ("essai:b", 0)])
+        self.assertEqual(lire_json(d / "travail" / "transcription.json")["duree_audio"], 20)
         # Les vidéos d'origine ne changent pas.
         self.assertEqual({f: f.read_bytes() for f in avant}, avant)
         # La suite l'accepte, et le document dit d'où il vient.
@@ -120,16 +117,14 @@ class Repartition(AvecDossier):
 
     def test_relancer_corrige_la_coupure_dans_le_meme_dossier(self):
         a, b = self.video("a"), self.video("b")
-        ecrire_fiche(b)
         d, _ = self.composer((a, 0, None), (b, 0, 10))
-        self.assertEqual(lire_json(b / "fiche-technique.json")["cours"]["repartie_dans"], [Cours(d).infos["id"]])
+        self.assertEqual(lire_json(b / "travail" / "infos.json")["repartie_dans"], [Cours(d).infos["id"]])
         d2, _ = self.composer((a, 0, 10))
         self.assertEqual(d2, d)
         self.assertEqual(len(Cours(d).segments), 5)
         self.assertEqual(len(list((d / "images").glob("*.png"))), 1)
         # b n'y est plus : elle redevient une vidéo à part entière.
         self.assertEqual(lire_json(b / "travail" / "infos.json")["repartie_dans"], [])
-        self.assertNotIn("repartie_dans", lire_json(b / "fiche-technique.json")["cours"])
         ecrire(d / "travail" / "lots" / "01.redige.md", "x")
         self.assertIn("a commencé", self.refus(self.composer, (a, 0, None)))
         self.assertEqual(len(Cours(d).segments), 5)
@@ -181,14 +176,13 @@ class Repartition(AvecDossier):
 
         self.assertIn("| 🟠 | 1 | a → cours réels : Un, Deux |", ligne())
         for d, etat in ((un, "🟠"), (deux, "✅")):
-            for f in registre.FICHIERS:
-                ecrire(d / f, "x")
+            ecrire(d / "pivot.json", "{}")
             self.assertIn(f"| {etat} |", ligne())
 
     def test_la_page_d_ecoute_montre_le_cours_et_jamais_les_videos(self):
         a = self.video("a")
         d, _ = self.composer((a, 0, None), relecture_modele="Opus")
-        ecrire(d / "texte-redige.md", "x")
+        ecrire(d / "pivot.json", "{}")
         self.assertEqual([x["titre"] for x in avancement.tous_les_cours()], ["Réel"])
 
     def test_apercu(self):

@@ -38,14 +38,14 @@ def pret(dossier):
     infos = lire_json(dossier / "travail" / "infos.json", {})
     return bool(
         infos.get("relecture_modele")
-        and (dossier / "texte-redige.md").exists()
+        and (dossier / "pivot.json").exists()
         and any((dossier / "travail").glob("audio.*"))
     )
 
 
 def suivre(dossier):
     """Relu seulement si le cours a changé : la liste se recharge souvent, et le semestre entier est long à lire."""
-    fichiers = (dossier / n for n in ("travail/infos.json", "travail/ecoute.json", "texte-redige.md"))
+    fichiers = (dossier / n for n in ("travail/infos.json", "travail/ecoute.json", "pivot.json"))
     return lire_suivi(dossier, tuple(f.stat().st_mtime_ns if f.exists() else 0 for f in fichiers))
 
 

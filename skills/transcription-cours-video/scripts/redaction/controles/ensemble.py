@@ -1,6 +1,7 @@
 """Tous les contrôles des lots rédigés, et leur bilan."""
 
 from cours.parties import compter_mots
+from redaction.controles.controler_sources import controler_sources
 from redaction.controles.diapos import controler_diapos
 from redaction.controles.doutes import controler_doutes
 from redaction.controles.ecarts import controler_comparaisons, controler_ecarts
@@ -27,6 +28,7 @@ def relever(c):
         vues += [int(n) for n in MARQUE.findall(texte)]
         erreurs += [f"{redige.name} : {x}" for x in controler_doutes(texte, corrections)]
         erreurs += [f"{redige.name} : {x}" for x in controler_ecarts(texte, corrections)]
+        erreurs += [f"{redige.name} : {x}" for x in controler_sources(corrections)]
         a_voir += [f"{redige.name} : {x}" for x in controler_comparaisons(corrections)]
         source = lot.read_text(encoding="utf-8")
         a_voir += [f"{redige.name} : {x}" for x in controler_longueurs(texte, seuils["mots_par_paragraphe"])]

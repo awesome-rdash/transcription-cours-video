@@ -3,6 +3,7 @@
 1-recuperer-video.py lister <url|dossier> | 0-suivre-cours.py lister     tableau ✅ 🟠 🔴
 0-suivre-cours.py creer     <dossier de travail>  < infos.json           crée le dossier du cours
 0-suivre-cours.py completer <cours>               < infos.json           ajoute ou corrige des informations
+0-suivre-cours.py montrer   <cours>                                      ses règles et ses exports voulus
 """
 
 import argparse
@@ -12,6 +13,7 @@ import sys
 from cours.creation import completer, creer
 from cours.dossier import dossier_des_regles, fiche_du_cours
 from cours.registre import REGISTRE, tableau
+from dossier_du_cours.exports_voulus import lire_exports
 from socle.console import erreur
 from socle.fichiers import lire_json
 
@@ -23,13 +25,15 @@ def lire_entree():
         erreur(f"JSON attendu sur l'entrée standard ({e}).")
 
 
-def afficher_regles(dossier):
+def afficher_cours(dossier):
+    """Ce que l'orchestrateur donne ensuite aux agents, ou lance."""
     print(f"<regles> : {dossier_des_regles(lire_json(fiche_du_cours(dossier))).as_posix()}")
+    print(f"Exports voulus : {json.dumps(lire_exports(dossier), ensure_ascii=False)}")
 
 
 def main():
     analyseur = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    analyseur.add_argument("action", choices=["lister", "creer", "completer"])
+    analyseur.add_argument("action", choices=["lister", "creer", "completer", "montrer"])
     analyseur.add_argument("dossier", nargs="?")
     args = analyseur.parse_args()
 
@@ -40,11 +44,15 @@ def main():
     elif args.action == "creer":
         dossier, nouveau = creer(args.dossier, lire_entree())
         print(f"{'Créé' if nouveau else 'Déjà commencé ou fait, dossier repris'} : {dossier}")
-        afficher_regles(dossier)
+        afficher_cours(dossier)
+    elif args.action == "montrer":
+        afficher_cours(args.dossier)
     else:
-        completer(args.dossier, lire_entree())
+        perime = completer(args.dossier, lire_entree())
         print("Informations mises à jour.")
-        afficher_regles(args.dossier)
+        if perime:
+            print("pivot.json ne les a pas encore : relancer 5-controler-et-assembler.py assembler, puis les exports.")
+        afficher_cours(args.dossier)
 
 
 if __name__ == "__main__":

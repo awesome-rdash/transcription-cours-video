@@ -3,7 +3,8 @@
     temoin.py <cours>... <sortie>          écrit les produits de chaque cours dans <sortie>/<nom du cours>/
     temoin.py --comparer <avant> <après>   dit quels produits diffèrent ; code 1 s'il y en a
 
-Les cours sont des copies, hors du dépôt : ce sont des contenus de tiers, et leurs fichiers assemblés sont récrits.
+Les cours restent hors du dépôt : ce sont des contenus de tiers. Ils ne sont pas touchés, tout se fait dans une copie
+temporaire, export compris.
 """
 
 import argparse
@@ -11,16 +12,26 @@ import difflib
 import hashlib
 import json
 import re
+import shutil
+import tempfile
 from pathlib import Path
 
 from banc import muet
 from cours.dossier import Cours
 from ecoute.donnees import donnees
 from pdf.document import composer
+from phase3.dossier.ecrire_dossier_export import ecrire_dossier
+from pivot_du_cours.lire_pivot import lire_pivot
 from redaction.assemblage import assembler
 from redaction.controles.ensemble import controler
 
-MARKDOWN = ["transcription-brute.md", "texte-redige.md", "resume.md", "corrections.md"]
+# Les noms de la comparaison ne suivent pas ceux des exports : une référence ancienne reste lisible.
+MARKDOWN = {
+    "transcription": "transcription-brute.md",
+    "texte": "texte-redige.md",
+    "resume": "resume.md",
+    "corrections": "corrections.md",
+}
 
 
 def empreinte(m):
@@ -28,21 +39,20 @@ def empreinte(m):
     return "data:" + hashlib.sha256(m[0].encode()).hexdigest()
 
 
-def produits(dossier):
-    """{nom: texte}, sans ce qui change à chaque lancement (la date)."""
+def produits(dossier, export):
+    """{nom: texte}, sans ce qui change à chaque lancement (la date). Compose le PDF même si des points sont ouverts."""
     _, controle = muet(controler, Cours(dossier))
     muet(assembler, Cours(dossier))
     cours = Cours(dossier)
-    html = re.sub(r"data:[\w/+.-]+;base64,[\w+/=]+", empreinte, composer(cours))
-    fiche = json.loads((dossier / "fiche-technique.json").read_text(encoding="utf-8"))
-    fiche.pop("date")
-    pivot = json.loads((dossier / "pivot.json").read_text(encoding="utf-8"))
+    pivot = lire_pivot(dossier / "pivot.json")
+    html = re.sub(r"data:[\w/+.-]+;base64,[\w+/=]+", empreinte, composer(pivot, dossier))
+    ecrire_dossier(dossier, pivot, export, "Cours")
+    donnees_du_cours = json.loads(next(export.glob("*.json")).read_text(encoding="utf-8"))["fichiers"]
     pivot["etat"].pop("assemble_le")
     return {
-        **{nom: (dossier / nom).read_text(encoding="utf-8") for nom in MARKDOWN},
+        **{nom: (export / donnees_du_cours[k]["nom"]).read_text(encoding="utf-8") for k, nom in MARKDOWN.items()},
         "controle.txt": controle,
         "document.html": re.sub(r"PDF créé le [^,<]+", "PDF créé le <date>", html),
-        "fiche-technique.json": json.dumps(fiche, ensure_ascii=False, indent=1),
         "pivot.json": json.dumps(pivot, ensure_ascii=False, indent=1),
         "ecoute.json": json.dumps(donnees(cours), ensure_ascii=False, indent=1),
     }
@@ -52,8 +62,10 @@ def ecrire(dossiers, sortie):
     for dossier in dossiers:
         cible = sortie / dossier.name
         cible.mkdir(parents=True)  # déjà là : refuser, pour ne pas écraser une référence
-        for nom, texte in produits(dossier).items():
-            (cible / nom).write_text(texte, encoding="utf-8", newline="\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            copie = shutil.copytree(dossier, Path(tmp) / "cours")
+            for nom, texte in produits(copie, Path(tmp) / "export").items():
+                (cible / nom).write_text(texte, encoding="utf-8", newline="\n")
         print(f"{dossier.name} : écrit")
 
 

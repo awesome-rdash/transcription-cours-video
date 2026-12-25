@@ -14,12 +14,12 @@ Dans une page, qui réunit l'audio, les diapos, le texte à corriger sur place e
 ```
 
 1. La commande affiche l'adresse de la page. L'ouvrir dans le navigateur de Claude s'il y en a un ; sinon, ou si l'audio n'y marche pas, relancer avec `--navigateur`, qui l'ouvre dans celui de la personne.
-2. Lui dire en deux phrases quoi faire, puis de cliquer sur « J'ai fini ». Le résumé n'est pas dans la page : il a été relu par une IA, et elle peut lire `resume.md` à part si elle le veut. Ne modifier aucun lot pendant ce temps.
+2. Lui dire en deux phrases quoi faire, puis de cliquer sur « J'ai fini ». Le résumé n'est pas dans la page : il a été relu par une IA, et elle peut lire les `travail/lots/NN.resume.md` à part si elle le veut. Ne modifier aucun lot pendant ce temps.
 3. Attendre la fin de la commande : « J'ai fini » l'arrête. Si elle s'arrête autrement, ou si la personne veut continuer un autre jour, la relancer : tout est gardé dans `travail/ecoute.json`.
 
 L'écoute complète est possible aussi plus tard, sur un cours déjà rédigé.
 
-**Plus tard, plusieurs cours, ou Claude fermé** : une page qui liste tous les cours, ouverte par un raccourci (`references/ecouter-sans-claude.md`). Le proposer dès qu'il y a plus d'un cours à écouter. Quand la personne dit « reprends les cours écoutés », `workflows/reprise.js` fait la suite, selon ce même fichier.
+**Plus tard, plusieurs cours, ou Claude fermé** : une page qui liste tous les cours, ouverte par un raccourci (`references/ecouter-sans-claude.md`). Le proposer dès qu'il y a plus d'un cours à écouter. Quand la personne dit « reprends les cours écoutés », `workflows/reprise.js` fait 6b et 6c, puis `workflows/3-exporter-cours.js` les étapes 7 et 8, selon ce même fichier.
 
 **Sans page** (pas d'audio, ou elle ne s'ouvre pas) : afficher les points avec `6-trancher-doutes.py lister <cours>` et les demander tous en une fois dans la conversation, chacun avec sa minute, le lien de la vidéo, ce qui a été entendu, ce que dit la diapo ou la ressource, la source trouvée et les choix possibles.
 

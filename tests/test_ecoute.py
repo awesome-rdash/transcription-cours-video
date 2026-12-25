@@ -17,9 +17,8 @@ from ecoute.etat import enregistrer, lire_etat
 from ecoute.paragraphes import paragraphes
 from ecoute.report import reprendre
 from ecoute.serveur import creer_serveur, ouvrir
-from livraison.copie import livrer
 from mise_en_forme.mention_relecture_humaine import relecture_humaine
-from pdf.document import page_html
+from pivot_du_cours.refuser_document_incomplet import refuser_retours_en_attente
 from redaction.assemblage import assembler
 from redaction.decisions import lever
 from socle.fichiers import ecrire, lire_json
@@ -44,6 +43,10 @@ class AvecCours(AvecTexte):
         self.d = self.preparer(self.REDIGE, json.dumps(self.DOUTE) + "\n", realise_par="Camille Exemple")
         (self.d / "travail" / "audio.m4a").write_bytes(bytes(range(100)))
         self.lot = self.d / "travail" / "lots" / "01.redige.md"
+
+    def marquer_le_doute(self):
+        """Un doute ouvert sans sa marque dans le texte ne s'assemble pas."""
+        ecrire(self.lot, self.REDIGE + "\nLa suite [⚠ à vérifier, 00:30].\n")
 
     def cours(self):
         return Cours(self.d)
@@ -190,7 +193,7 @@ class Ecoute(AvecCours):
         enregistrer(self.cours(), {"note": 2, "texte": " Ajouter : voir le TD 3.\r\n"})
         self.assertEqual([d["note"] for d in donnees(self.cours())["diapos"]], ["", "Ajouter : voir le TD 3."])
         with self.assertRaises(SystemExit):  # une note en attente manquerait au PDF
-            muet(page_html, self.d)
+            self.page(self.d)
         _, sortie = muet(reprendre, self.cours(), None)
         self.assertIn("NOTES POUR CLAUDE : 1\n\n[00:25] diapo 2\nAjouter : voir le TD 3.", sortie)
         self.assertIn("voir le TD 3", (self.d / "travail" / "retours.md").read_text(encoding="utf-8"))
@@ -200,17 +203,18 @@ class Ecoute(AvecCours):
         self.assertEqual(lire_etat(self.cours())["notes"], {})
 
     def test_ni_pdf_ni_livraison_tant_que_l_ecoute_n_est_pas_reportee(self):
+        self.marquer_le_doute()
         une, deux = donnees(self.cours())["diapos"]
         enregistrer(self.cours(), {"point": deux["points"][0]["id"], "reponse": "confirmé"})
-        for refus in (lambda: page_html(self.d), lambda: livrer(self.d, self.tmp / "final")):
+        for refus in (lambda: self.page(self.d), lambda: refuser_retours_en_attente(self.pivot(self.d))):
             with self.assertRaises(SystemExit) as e:
-                muet(refus)
+                refus()
             self.assertIn("reprendre", str(e.exception))
         muet(reprendre, self.cours(), None)
-        page, _ = muet(page_html, self.d)
+        ecrire(self.lot, self.REDIGE)
+        page = self.page(self.d)
         # Répondre aux doutes n'est pas écouter le cours.
         self.assertIn("Pas de relecture humaine", page)
-        livrer(self.d, self.tmp / "final")
 
     def test_page_des_doutes_seulement(self):
         self.assertFalse(donnees(self.cours())["doutes"])
@@ -303,6 +307,7 @@ class Accueil(AvecCours):
 
     def setUp(self):
         super().setUp()
+        self.marquer_le_doute()
         muet(assembler, self.cours())
         self.ident = avancement.repere(self.d)
 
@@ -354,7 +359,7 @@ class Accueil(AvecCours):
         self.assertEqual(self.demander(serveur, "/cours/inconnu/enregistrer", {"fini": True})[0], 400)
 
     def test_seuls_les_cours_prets_sont_montres(self):
-        for fichier in ("texte-redige.md", "travail/audio.m4a"):
+        for fichier in ("pivot.json", "travail/audio.m4a"):
             garde = (self.d / fichier).read_bytes()
             (self.d / fichier).unlink()
             self.assertEqual(avancement.tous_les_cours(), [], fichier)
@@ -370,13 +375,13 @@ class Accueil(AvecCours):
         self.assertIn("laissé de côté", sortie)
 
     def test_statuts_jusqu_a_la_reprise_meme_coupee(self):
-        texte = self.d / "texte-redige.md"
+        pivot = self.d / "pivot.json"
         enregistrer(self.cours(), {"diapo": 1, "ecoutee": True})
         self.assertEqual(self.statut(), "en_cours")
         enregistrer(self.cours(), {"fini": True})
         self.assertEqual(self.statut(), "a_reprendre")
         self.assertIn("FINIS, À REPRENDRE : 1", muet(avancement.afficher)[1])
-        os.utime(texte, (1, 1))  # texte assemblé avant la reprise
+        os.utime(pivot, (1, 1))  # texte assemblé avant la reprise
         muet(reprendre, self.cours(), None)
         # Reporté, pas encore intégré : une session coupée ici doit pouvoir le retrouver.
         self.assertEqual(self.statut(), "a_reprendre")

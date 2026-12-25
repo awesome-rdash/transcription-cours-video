@@ -9,7 +9,7 @@ Produire des documents qui remplacent l'écoute, pour un humain comme pour une I
 
 « Cours » désigne ici tout contenu parlé : cours, conférence, vidéo YouTube, formation, recommandations. L'utilisateur n'est pas forcément étudiant, ni l'intervenant enseignant : reprendre leurs mots.
 
-Ce qui est mécanique est fait par les scripts de `scripts/`. Ne pas relire le cours entier à chaque étape : les scripts découpent, assemblent et contrôlent, Claude lit un lot à la fois. Le numéro d'un script est celui de son étape ; les dossiers à côté sont leur code et ne se lancent pas.
+Ce qui est mécanique est fait par les scripts de `scripts/`. Ne pas relire le cours entier à chaque étape : les scripts découpent, assemblent et contrôlent, Claude lit un lot à la fois. Le numéro d'un script est celui de son étape, sauf `3-exporter-dossier.py` (étape 8) ; les dossiers à côté sont leur code et ne se lancent pas.
 
 ## Ne jamais modifier le skill
 
@@ -26,7 +26,7 @@ python <skill>/scripts/0-installer-environnement.py verifier
 - `"pret": true` : `<py>` est la valeur de `python`. Tous les autres scripts se lancent avec `<py>`.
 - Sinon, ou si une carte NVIDIA est présente sans `bibliotheques_nvidia` : suivre `references/installation.md`.
 
-`<regles>` est le dossier des règles d'écriture et de relecture du cours : `<skill>/regles/<profil>`, où `<profil>` est le champ `profil` de son `travail/infos.json`, `cours-ifsi` s'il est absent. `0-suivre-cours.py creer` et `completer` l'affichent avec le dossier du cours.
+`<regles>` est le dossier des règles d'écriture et de relecture du cours : `<skill>/regles/<profil>`, où `<profil>` est le champ `profil` de son `travail/infos.json`, `cours-ifsi` s'il est absent. `0-suivre-cours.py creer`, `completer` et `montrer` l'affichent, avec les exports voulus.
 
 Lire ensuite `references/formats/reglages-json.md` : ce que l'utilisateur a déjà donné et fait garder dans `~/.transcription-cours-video/reglages.json`, à ne pas redemander.
 
@@ -60,9 +60,9 @@ Elles valent à toutes les étapes, même si la personne est pressée. Le détai
 | 5. Relire et corriger (Opus, toujours), vérifier dans des sources si c'est activé, préparer les doutes, résumer | `etapes/5-relire.md` | `0-suivre-cours.py`, `5-controler-et-assembler.py`, `6-trancher-doutes.py`, `3-transcrire-audio.py`, `workflows/resume.js` |
 | 6. Trancher (la personne), intégrer ses retours, contrôler | `etapes/6-trancher.md` | `6-ecouter-et-corriger.py`, `6-trancher-doutes.py`, `5-controler-et-assembler.py`, `3-transcrire-audio.py`, `workflows/reprise.js` |
 | 7. Faire le PDF, s'il est voulu | `etapes/7-creer-pdf.md` | `7-creer-pdf.py` |
-| 8. Livrer et faire le bilan | `etapes/8-livrer.md` | `8-livrer-fichiers.py` |
+| 8. Exporter, livrer et faire le bilan | `etapes/8-livrer.md` | `3-exporter-dossier.py`, `1-recuperer-video.py`, `workflows/3-exporter-cours.js` |
 | Rédiger et relire plusieurs cours en un lancement (étapes 4 et 5) | `references/plusieurs-cours.md` | `workflows/plusieurs-cours.js` |
-| Écouter plus tard ou sans Claude ; « reprends les cours écoutés » | `references/ecouter-sans-claude.md` | `6-ecouter-et-corriger.py`, `workflows/reprise.js` |
+| Écouter plus tard ou sans Claude ; « reprends les cours écoutés » | `references/ecouter-sans-claude.md` | `6-ecouter-et-corriger.py`, `workflows/reprise.js`, `workflows/3-exporter-cours.js` |
 | Réécrire un cours déjà relu, pour un nouveau style ou de nouvelles consignes | `references/reecrire-un-cours.md` | `6-ecouter-et-corriger.py`, `0-suivre-cours.py`, puis ceux des étapes 5 à 8 |
 
 Tous les chemins `etapes/…` et `references/…` partent de `<skill>`. Un fichier de `references/` se lit quand une étape y renvoie.

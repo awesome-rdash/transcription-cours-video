@@ -23,7 +23,7 @@ Sans sous-agent disponible : rédiger soi-même, un lot à la fois, avec la mêm
 
 ## Relire le texte (`workflows/texte.js`)
 
-Un sous-agent Opus (`model: "opus"`) qui n'a pas rédigé, un pour trois lots au plus. Lui donner les chemins de `NN.md`, `NN.redige.md`, `NN.corrections.jsonl`, des images, de `travail/ressource.md`, des quatre fichiers `<regles>/2a-rediger-*.md`, de `references/formats/texte-de-travail.md`, de `references/formats/corrections-jsonl.md` et de `<regles>/2b-relire-le-texte.md`, qui est sa consigne.
+Un sous-agent Opus (`model: "opus"`) qui n'a pas rédigé, un pour trois lots au plus. Lui donner les chemins de `NN.md`, `NN.redige.md`, `NN.corrections.jsonl`, des images, de `travail/ressource.md`, de `<regles>/2a-rediger-1-situer.md`, de `<regles>/2a-rediger-2-ecrire.md`, de `<regles>/2a-rediger-3-mettre-en-valeur.md`, de `<regles>/2a-rediger-4-se-relire.md`, de `references/formats/texte-de-travail.md`, de `references/formats/corrections-jsonl.md` et de `<regles>/2b-relire-le-texte.md`, qui est sa consigne.
 
 Lui dire aussi si `sources_externes` est activé : une partie de sa consigne en dépend.
 
@@ -46,4 +46,8 @@ Un cours après l'autre, selon `etapes/4-rediger.md` et `etapes/5-relire.md`.
 
 ## Reprendre les cours écoutés (`workflows/reprise.js`)
 
-Les étapes 6b, 6c (`etapes/6-trancher.md`), 7 et 8, un cours après l'autre.
+Les étapes 6b et 6c (`etapes/6-trancher.md`), un cours après l'autre.
+
+## Exporter (`workflows/3-exporter-cours.js`)
+
+Les étapes 7 et 8 (`etapes/7-creer-pdf.md`, `etapes/8-livrer.md`), un cours après l'autre.

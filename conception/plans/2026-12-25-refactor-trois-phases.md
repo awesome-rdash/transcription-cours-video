@@ -1339,6 +1339,14 @@ Preuve : pour chaque témoin, les clés de `fiche-technique.json` sont dans le p
 
 Preuve : HTML du PDF identique ; Markdown identiques ; test « frontière » sans exception pour la phase 3, points 2 et 4 compris ; point 7 du test de convention. Tests des noms : champ absent, plusieurs supports, nom entier quand le chemin dépasse 259 dans le dossier d'export, refus si dossier + 13 dépasse 259 ou si le nom dépasse 255, volume sans nom court (la limite de 259 s'applique), coupe puis refus dans une livraison ailleurs, deux cours de même nom livrés au même endroit, titre corrigé (l'ancien fichier part, un fichier étranger reste), disque sans lien physique. Test : dans le pivot, chaque source d'un point a un titre, et aucun `apport` ne dépasse 400 caractères ; le pivot n'a pas de clé `complements`. Test : un `.md` modifié à la main ne change pas le HTML du PDF. Écarts prévus dans le contenu : aucun pour les cours témoins, qui n'ont pas `apport`.
 
+**Fait. Ce que la suite doit savoir :**
+- Formats réels : `references/formats/dossier-d-export.md` et `exports-json.md`. Clé `racine` en plus dans `exports.json` ; `a_retirer` dans « Données du cours », pour un ancien fichier qu'un programme tenait ouvert.
+- La transcription brute est copiée, pas refaite : la refaire changeait son en-tête dans 3 témoins.
+- `7-creer-pdf.py` et `3-exporter-dossier.py` écrivent chacun tout le dossier d'export.
+- **Lot F** : le PDF ne voyait plus une correction écrite dans la page d'écoute après l'assemblage. Les scripts d'export refusent un pivot plus ancien que le texte de travail.
+- **Lot H** : retirer la lecture de secours de `pdf` et `livres` dans `infos.json` (`dossier_du_cours/exports_voulus.py`) ; ajouter `exports`, `perimetre` et `arborescence` à la règle d'`emplacements` de la personne, avec son accord : sans racine, l'export refuse.
+- **Site** : il importe des modules que ce lot a déplacés ou supprimés. Il ne marchera pas avec cette branche avant d'avoir été adapté (section 10).
+
 ### Lot F — Provisoire et définitif
 Section 4.5 : `calculer_etat_provisoire.py` prend effet, `--definitif`, bandeau et mentions du PDF, en-tête des Markdown, « (provisoire) » dans les noms (table de la section 4.6), encadré Écart des points ouverts dans le PDF et dans « Cours complet rédigé » (`phase3/pdf/encadres_des_points_ouverts.py`, son pendant dans `phase3/markdown/`), règles 6 et 7 de `SKILL.md`, étapes 2c et 3, argument `definitif` de `3-exporter-cours.js`. Supprimer `cours/verrous.py`. Écrire `conception/decisions/<date>-export-provisoire.md`, qui note aussi le comportement changé de la reprise.
 

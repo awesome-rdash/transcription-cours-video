@@ -9,7 +9,7 @@ Tout ce que la machine peut faire seule se fait ici, pour que la personne ne soi
 <py> <skill>/scripts/5-controler-et-assembler.py controler <cours>
 ```
 
-- `redaction_modele` : le modèle qui a rédigé. `redaction_effort` : seulement si l'utilisateur ou la session l'indique. `relecture_modele` : le modèle qui a fait la relecture complète, à remplir **une fois faite**, jamais avant. Tant qu'il est vide, les scripts refusent le PDF et la livraison.
+- `redaction_modele` : le modèle qui a rédigé. `redaction_effort` : seulement si l'utilisateur ou la session l'indique. `relecture_modele` : le modèle qui a fait la relecture complète, à remplir **une fois faite**, jamais avant. Tant qu'il est vide, `assembler` refuse, donc ni export, ni PDF, ni livraison.
 - `manques` : ce que le document ne contient pas, passage inaudible ou enregistrement coupé au début ou à la fin (« l'enregistrement s'arrête à 05:00, pendant la diapo 6 »). Affiché en tête du texte et du résumé, sinon le lecteur croirait le cours complet.
 - `intervenants`, s'il manque : les noms affichés sur la diapo de titre (ouvrir l'image, une planche est trop petite), au format de `references/formats/infos-json.md`. Si la personne dit remplacer celle de la diapo, le nom affiché va dans `auteurs_support`. Un nom seulement entendu est souvent mal écrit : ne pas l'écrire, le donner dans le bilan.
 - `controler` : corriger tout ce qui est « À CORRIGER » ; examiner « À REGARDER », où un nombre absent de la source peut être une invention. Il ne lit pas le résumé, qui n'existe pas encore.
@@ -60,7 +60,7 @@ Puis, dans les deux cas :
 3. **Un passage du texte que le relecteur signale** : le vérifier sur le lot et la diapo. Faute de rédaction : la corriger dans le texte et le résumé. Doute ou écart de fond : l'ajouter à `NN.corrections.jsonl`, avec sa marque dans le texte et le résumé (`<regles>/2a-rediger-1-situer.md`, `references/formats/corrections-jsonl.md`), puis refaire 5b pour ce seul point. Passage fidèle au cours, que le relecteur trouve pourtant faux, dépassé ou contradictoire : ne rien changer, et le mettre dans le bilan (`etapes/8-livrer.md`), avec sa minute et la raison, en disant si elle vient d'une source ou des seules connaissances de l'IA.
 4. Noter `resume_modele`, le modèle qui a écrit le résumé, avec `0-suivre-cours.py completer`.
 
-La personne n'a pas à relire le résumé. Si elle le veut, elle lit `resume.md` et dit ses corrections dans la conversation : elles s'intègrent avec ses autres retours (6b, `etapes/6-trancher.md`).
+La personne n'a pas à relire le résumé. Si elle le veut, elle lit les `travail/lots/NN.resume.md` et dit ses corrections dans la conversation : elles s'intègrent avec ses autres retours (6b, `etapes/6-trancher.md`).
 
 Relancer `controler`, puis assembler :
 
@@ -68,4 +68,4 @@ Relancer `controler`, puis assembler :
 <py> <skill>/scripts/5-controler-et-assembler.py assembler <cours>
 ```
 
-« pivot.json pas écrit » : faire ce que la ligne demande, puis relancer.
+Il écrit `pivot.json`, que lisent tous les exports (`references/formats/pivot-json.md`). « pivot.json pas écrit » : faire ce que la ligne demande, puis relancer.

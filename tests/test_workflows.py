@@ -91,7 +91,14 @@ class Workflows(unittest.TestCase):
         self.assertEqual((r["a_ecrire"], r["a_relire"]), (["04"], []))
 
     def test_args_incomplets_refuses(self):
-        for nom in ("repartition.js", "texte.js", "resume.js", "plusieurs-cours.js", "reprise.js"):
+        for nom in (
+            "repartition.js",
+            "texte.js",
+            "resume.js",
+            "plusieurs-cours.js",
+            "reprise.js",
+            "3-exporter-cours.js",
+        ):
             for args in (json.dumps({**COURS, "lots": ["01"]}), {**COURS, "lots": []}):
                 with self.assertRaisesRegex(ValueError, "args attendus"):
                     self.jouer(nom, args)
@@ -104,6 +111,7 @@ class Workflows(unittest.TestCase):
             ("resume.js", {"cours": "C", "lots": ["01"]}),
             ("plusieurs-cours.js", {"py": "P", "cours": ["D/a"]}),
             ("reprise.js", {"py": "P", "cours": [{"dossier": "D/a"}]}),
+            ("3-exporter-cours.js", {"py": "P", "cours": [{"dossier": "D/a"}]}),
         ):
             with self.subTest(nom), self.assertRaisesRegex(ValueError, "args attendus : {skill, regles, "):
                 self.jouer(nom, {"skill": "S", **args})
@@ -186,31 +194,51 @@ class Workflows(unittest.TestCase):
         )
 
     def reprendre(self, controle, **cours):
-        controle = {"assemble": True, "points": 0, "pdf": "oui", "questions": [], "signaler": [], **controle}
+        controle = {"assemble": True, "points": 0, "questions": [], "signaler": [], **controle}
         reponses = {
             "intégrer a": {"modifications": "m", "resumes_modifies": [], "questions": []},
             "contrôler a": controle,
-            "produire a": {"pdf": "a.pdf", "livre": "F/a", "signaler": []},
         }
         args = {"skill": "S", "regles": "R", "py": "P", "cours": [{"dossier": "D/a", **cours}]}
         r, appels = self.jouer("reprise.js", args, reponses)
-        return r, [(a["label"], a["modele"]) for a in appels], appels[-1]["consigne"]
+        # Quoi qu'il arrive, la reprise s'arrête au contrôle : exporter est un autre workflow.
+        self.assertEqual([(a["label"], a["modele"]) for a in appels], [("intégrer a", "opus"), ("contrôler a", "opus")])
+        return r, appels[-1]["consigne"]
 
-    def test_reprise_jusqu_a_la_livraison(self):
-        r, appels, consigne = self.reprendre({}, final="F", demandes="retire la phrase")
-        self.assertEqual(appels, [("intégrer a", "opus"), ("contrôler a", "opus"), ("produire a", "sonnet")])
-        self.assertEqual((r["termines"][0]["livre"], r["echecs"]), ("F/a", []))
-        self.assertIn("Dossier final : F.", consigne)
+    def test_reprise_jusqu_au_cours_assemble(self):
+        r, consigne = self.reprendre({}, demandes="retire la phrase")
+        self.assertEqual((r["prets"][0]["cours"], r["a_voir_avec_la_personne"], r["echecs"]), ("D/a", [], []))
         self.assertIn("retire la phrase", consigne)
-        # Sans PDF, un point laissé ouvert n'empêche pas la livraison.
-        self.assertEqual(len(self.reprendre({"points": 2, "pdf": "non"})[0]["termines"]), 1)
 
-    def test_reprise_s_arrete_quand_la_personne_doit_agir(self):
-        for controle in ({"points": 1}, {"questions": ["?"]}, {"questions": ["?"], "pdf": "non"}, {"pdf": "protégé"}):
-            r, appels, _ = self.reprendre(controle)
-            self.assertEqual((len(r["a_voir_avec_la_personne"]), len(appels)), (1, 2), controle)
-        r, appels, _ = self.reprendre({"assemble": False, "signaler": ["erreur"]})
-        self.assertEqual((r["echecs"][0]["raison"], len(appels)), ("pas assemblé : erreur", 2))
+    def test_reprise_rend_ce_que_la_personne_doit_trancher(self):
+        for controle in ({"points": 1}, {"questions": ["?"]}):
+            r, _ = self.reprendre(controle)
+            self.assertEqual((len(r["a_voir_avec_la_personne"]), r["prets"]), (1, []), controle)
+        r, _ = self.reprendre({"assemble": False, "signaler": ["erreur"]})
+        self.assertEqual(r["echecs"][0]["raison"], "pas assemblé : erreur")
+
+    def test_export_un_agent_par_cours(self):
+        def rendu(etat):
+            return {"etat": etat, "raison": "", "export": "E", "pdf": "", "livre": "", "signaler": []}
+
+        noms = {"a": "terminé", "b": "à trancher", "c": "mot de passe à taper", "d": "échec"}
+        cours = [{"dossier": f"D/{n}"} for n in [*noms, "e"]]
+        cours[0] |= {"final": "F", "pdf_seul": True, "demandes": "retire la phrase"}
+        reponses = {f"exporter {n}": rendu(etat) for n, etat in noms.items()} | {"exporter e": None}
+        r, appels = self.jouer(
+            "3-exporter-cours.js", {"skill": "S", "regles": "R", "py": "P", "cours": cours}, reponses
+        )
+        self.assertEqual(
+            {cle: [x["cours"] for x in liste] for cle, liste in r.items()},
+            {"termines": ["D/a"], "a_voir_avec_la_personne": ["D/b", "D/c"], "echecs": ["D/d", "D/e"]},
+        )
+        # Un agent en panne est relancé une fois.
+        self.assertEqual(sum(a["label"] == "exporter e" for a in appels), 2)
+        self.assertEqual({(a["modele"], a["effort"]) for a in appels}, {("sonnet", "high")})
+        consignes = {a["label"]: a["consigne"] for a in appels}
+        for present in ("Dossier final : F, avec --pdf-seul.", "retire la phrase", "<regles> est R."):
+            self.assertIn(present, consignes["exporter a"])
+        self.assertIn("aucun, ne livre pas", consignes["exporter b"])
 
     def test_repartition_un_agent_par_groupe(self):
         def rendu(*cours):

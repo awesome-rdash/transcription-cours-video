@@ -1,18 +1,15 @@
-# Fichiers produits
+# Le dossier de travail d'un cours
 
-Dans le dossier de travail ; `livrer` copie `texte-redige.md`, `images/`, `resume.md` et le PDF, sous son nom lisible, dans `<dossier final>/<cours>/`.
+Ce qui se lit et se donne est ailleurs, dans le dossier d'export (`references/formats/dossier-d-export.md`).
 
 ```
 <cours>/
-  document.pdf             seulement si demandé : page de garde, fiche technique, sommaire, résumé, texte, corrections et décisions, notice
-  texte-redige.md          texte rédigé, avec les images
-  resume.md                liste à puces par partie
-  corrections.md           corrections, incertitudes, écarts avec la ressource, décisions
-  fiche-technique.json     versions, dates, modèles et relectures, pour un autre programme (`references/formats/fiche-technique-json.md`)
-  pivot.json               tout le cours en un fichier, écrit à l'assemblage, pour un site ou un autre programme (`references/formats/pivot-json.md`)
+  pivot.json               tout le cours en un fichier, écrit à l'assemblage ; les exports ne lisent que lui (`references/formats/pivot-json.md`)
+  exports.json             les exports voulus, et où ils sont (`references/formats/exports-json.md`)
   transcription-brute.md   sortie de la reconnaissance vocale, jamais modifiée
+  document.html            le PDF à imprimer soi-même, si aucun navigateur n'a pu le faire
   images/                  012_00-35-10_titre-court.png
-  travail/                 données des scripts : reprise, lots, informations de la page de garde
+  travail/                 données des scripts : reprise, lots rédigés, informations du cours
 ```
 
 Un cours recomposé à partir de plusieurs vidéos (`references/repartir-les-cours.md`) a le même contenu, dans `<dossier de travail>/cours-recomposes/<cours>/`. Les dossiers des vidéos d'origine restent, avec leur transcription et leur audio complets, sans texte rédigé.

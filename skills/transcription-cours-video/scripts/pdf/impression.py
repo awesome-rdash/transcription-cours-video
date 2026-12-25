@@ -10,7 +10,7 @@ from urllib.parse import unquote
 
 from pdf.protection import chiffrer
 from socle.console import erreur
-from socle.fichiers import ecrire
+from socle.fichiers import copier, ecrire
 
 COMMANDES = [
     "chrome",
@@ -103,7 +103,7 @@ def produire(contenu, sortie, mot_de_passe):
             if mot_de_passe:
                 chiffrer(brut, sortie, mot_de_passe)
             else:
-                shutil.copyfile(brut, sortie)
+                copier(brut, sortie)
         except PermissionError:
             erreur(f"{sortie.name} est ouvert dans un autre programme : le fermer, puis relancer.")
     return True

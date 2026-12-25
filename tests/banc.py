@@ -10,7 +10,9 @@ import sys
 import tempfile
 import unittest
 from contextlib import redirect_stdout
+from importlib import import_module
 from pathlib import Path
+from unittest import mock
 
 RACINE = Path(__file__).resolve().parent.parent
 SKILL = RACINE / "skills" / "transcription-cours-video"
@@ -20,6 +22,10 @@ sys.path.insert(0, str(SKILL / "scripts"))
 
 from cours import creation, registre  # noqa: E402
 from cours.dossier import Cours  # noqa: E402
+from pdf.document import composer  # noqa: E402
+from pivot_du_cours.lire_pivot import lire_pivot  # noqa: E402
+from pivot_du_cours.refuser_document_incomplet import refuser_points_ouverts, refuser_retours_en_attente  # noqa: E402
+from redaction.assemblage import assembler  # noqa: E402
 from redaction.lots import ecrire_lots  # noqa: E402
 from socle.fichiers import ecrire, ecrire_json  # noqa: E402
 
@@ -70,3 +76,33 @@ class AvecTexte(AvecDossier):
         ecrire(t / "lots" / "01.resume.md", "## Traitement\n\n- 5 mg\n")
         ecrire(t / "lots" / "01.corrections.jsonl", corrections)
         return d
+
+    def pivot(self, d):
+        """Assemble le cours et rend son pivot."""
+        muet(assembler, Cours(d))
+        return lire_pivot(d / "pivot.json")
+
+    def page(self, d):
+        """Le HTML du PDF, avec les refus de l'étape 7, sans navigateur."""
+        pivot = self.pivot(d)
+        refuser_retours_en_attente(pivot)
+        refuser_points_ouverts(pivot)
+        return composer(pivot, d)
+
+
+class AvecExport(AvecTexte):
+    """Un cours assemblé, dont les exports vont dans le dossier jetable."""
+
+    REDIGE = "## Traitement\n\n{{diapo 1}}\n\nOn donne 5 mg, 2 fois.\n\n{{diapo 2}}\n\n🗣 Suite."
+
+    def cours(self, **infos):
+        d = self.preparer(self.REDIGE, **{"exports": {"racine": str(self.tmp / "Exports")}, **infos})
+        (d / "travail" / "audio.m4a").write_bytes(b"le son")
+        self.pivot(d)
+        return d
+
+    def exporter(self, d, *options):
+        """Joue 3-exporter-dossier.py ; rend (dossier d'export, ce qu'il affiche)."""
+        with mock.patch.object(sys, "argv", ["3-exporter-dossier.py", str(d), *map(str, options)]):
+            _, sortie = muet(import_module("3-exporter-dossier").main)
+        return Path(sortie.strip().rpartition(" : ")[2]), sortie

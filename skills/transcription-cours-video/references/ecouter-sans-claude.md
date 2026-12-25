@@ -21,21 +21,19 @@ Pour ouvrir la même page depuis Claude : `6-ecouter-et-corriger.py accueil`, en
 ## « Reprends les cours écoutés »
 
 1. `<py> <skill>/scripts/6-ecouter-et-corriger.py avancement` : les cours finis à reprendre, et ceux en cours d'écoute. Reprendre les premiers seulement, ou ceux que la personne nomme. Ne pas toucher aux autres.
-2. Relever ce qu'elle a demandé dans la conversation pour ces cours, et leur dossier final (`emplacements`, `references/formats/reglages-json.md`). Inconnu : le demander avant de lancer.
+2. Relever ce qu'elle a demandé dans la conversation pour ces cours.
 3. Lancer, dix cours au plus :
 
    ```
    Workflow({scriptPath: "<skill>/workflows/reprise.js", args: {"skill": "<skill>", "regles": "<regles>", "py": "<py>", "cours": [
-     {"dossier": "<cours>", "final": "<dossier final>", "pdf_seul": false, "demandes": ""}
+     {"dossier": "<cours>", "demandes": ""}
    ]}})
    ```
 
-   Il fait 6b, 6c, puis le PDF et la livraison (étapes 7 et 8) des cours où plus rien n'est à trancher. `demandes` : ses mots exacts. Sans l'outil Workflow : `references/travailler-sans-workflow.md`.
+   Il fait 6b et 6c, jusqu'à l'assemblage. `demandes` : ses mots exacts. Sans l'outil Workflow : `references/travailler-sans-workflow.md`.
 
 ## Le résultat
 
-- `termines` : le bilan de l'étape 8 (`etapes/8-livrer.md`). `nettoyer` reste à faire si elle ne garde pas la vidéo.
-- `a_voir_avec_la_personne` :
-  - « à trancher » : lui donner les `questions`, toutes ensemble. Les points restants sont dans la liste, sous « Points seulement ». Puis relancer pour ce cours.
-  - « mot de passe à taper » : étapes 7 et 8, avec elle.
+- `prets` : enchaîner tout de suite avec `workflows/3-exporter-cours.js`, selon `etapes/8-livrer.md`, avec les mêmes `demandes`.
+- `a_voir_avec_la_personne` : lui donner les `questions`, toutes ensemble. Les points restants sont dans la liste, sous « Points seulement ». Puis relancer pour ce cours. Il ne reste que des points, et pas de PDF voulu : ils peuvent rester ouverts, exporter ce cours avec les autres.
 - `echecs`, avec leur `raison` : relancer une fois. Rien de ce qu'elle a écrit n'est perdu : `travail/retours.md` garde ce qui est reporté et pas encore intégré.

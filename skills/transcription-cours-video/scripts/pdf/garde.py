@@ -1,14 +1,13 @@
 """La page de garde."""
 
 from html import escape
-from pathlib import Path
 
 from mise_en_forme.markdown_en_html import integrer
 from mise_en_forme.personnes_du_cours import etiquette, intervenants, noms
 from socle.temps import date_fr, hms
 
 
-def garde(infos):
+def garde(infos, logo):
     """Une information absente ne laisse ni ligne ni étiquette vide."""
 
     def champ(cle):
@@ -33,7 +32,7 @@ def garde(infos):
         f'<div class="organisme">{champ("organisme")}</div>' if infos.get("organisme") else "",
         f'<div class="diplome">{diplome}</div>' if diplome else "",
     )
-    etablissement = reunir("", logo(infos), f"<div>{ecole}</div>" if ecole else "")
+    etablissement = reunir("", image(logo), f"<div>{ecole}</div>" if ecole else "")
     return f"""<div class="garde">
 <div class="centre">
 {f'<div class="ue">{ue}</div>' if ue else ""}
@@ -45,6 +44,5 @@ def garde(infos):
 </div>"""
 
 
-def logo(infos):
-    chemin = Path(infos["logo"]).expanduser() if infos.get("logo") else None
+def image(chemin):
     return f'<img src="{integrer(chemin)}" alt="">' if chemin and chemin.is_file() else ""

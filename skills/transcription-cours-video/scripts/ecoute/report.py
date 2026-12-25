@@ -20,8 +20,8 @@ RETOURS = "retours.md"  # dans travail/ : ce que « reprendre » a affiché, pou
 
 def retours_a_integrer(c):
     """Reportés par « reprendre », mais le texte n'a pas été assemblé depuis : la reprise a été coupée."""
-    retours, texte = c.travail / RETOURS, c.dossier / "texte-redige.md"
-    return retours.exists() and (not texte.exists() or retours.stat().st_mtime > texte.stat().st_mtime)
+    retours, pivot = c.travail / RETOURS, c.dossier / "pivot.json"
+    return retours.exists() and (not pivot.exists() or retours.stat().st_mtime > pivot.stat().st_mtime)
 
 
 def montrer(avant, apres):

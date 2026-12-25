@@ -1,8 +1,5 @@
 """La fiche technique : d'où vient le texte, comment il a été fait, à quelles conditions il se partage."""
 
-from pathlib import Path
-
-from cours.corrections import maintenus, sources_citees
 from mise_en_forme.markdown_en_html import icone
 from mise_en_forme.mention_relecture_humaine import relecture_humaine
 from mise_en_forme.origines_des_extraits import origines
@@ -11,8 +8,9 @@ from pdf.balises import enumerer, lien, texte
 from socle.temps import date_fr
 
 
-def fiche(infos, transcription, credits, corrections):
+def fiche(infos, pivot, credits):
     """D'où vient le texte, comment il a été fait, à quelles conditions il se partage."""
+    transcription, verification = pivot["transcription"], pivot["verification"]
 
     def info(cle):
         return texte(infos.get(cle))
@@ -22,7 +20,7 @@ def fiche(infos, transcription, credits, corrections):
 
     orateurs, auteurs = intervenants(infos), auteurs_support(infos)
     est_relu, relue = bool(infos.get("relecture_humaine")), texte(relecture_humaine(infos))
-    source = lien(infos.get("lien")) or texte(infos.get("fichier") and Path(infos["fichier"]).name)
+    source = lien(infos.get("lien")) or texte(infos.get("fichier"))
     videos = "<br>".join(f"{lien(url, titre)}, {minutes}" for titre, url, minutes in origines(infos))
     calcul = f"{transcription['calcul_s'] / 60:.0f} min" if transcription.get("calcul_s") else ""
     volume = f"{transcription['mots']} mots" if transcription.get("mots") else ""
@@ -57,7 +55,7 @@ def fiche(infos, transcription, credits, corrections):
             "Résumé écrit par": info("resume_modele"),
             "Relecture humaine": relue.removeprefix("Relecture humaine ") if est_relu else "aucune",
         },
-        "Vérification des doutes": {"Sources consultées": sources(corrections) or "aucune"},
+        "Vérification des doutes": {"Sources consultées": sources(verification) or "aucune"},
         "Outil": {
             "Nom": texte(credits["outil"]),
             "Conçu par": texte(credits["auteur"]),
@@ -68,29 +66,27 @@ def fiche(infos, transcription, credits, corrections):
         },
     }
     return f"""<section class="fiche"><h2 class="section">Fiche technique</h2>
-{"" if est_relu else alerte(infos, corrections)}
+{"" if est_relu else alerte(infos, verification)}
 <div class="blocs">{"".join(definitions(titre, lignes) for titre, lignes in blocs.items())}</div>
 <p class="avertissement">{texte(credits["avertissement"])}</p></section>"""
 
 
-def alerte(infos, corrections):
+def alerte(infos, verification):
     """Le bandeau rouge d'un texte que personne n'a relu."""
-    types = [c.get("type") for c in corrections]
-    corrigees = types.count("correction")
-    tranchees = types.count("doute") + types.count("ecart")
+    tranches = verification["doutes"] + verification["ecarts"]
     juge = texte(infos.get("realise_par")) or "la personne qui a réalisé ce document"
-    restants = len(maintenus(corrections))
+    restants = verification["doutes_maintenus"]
     issue = f"tous tranchés par {juge}"
     if restants:
         issue = f"tranchés par {juge}, sauf {restants} doute(s) maintenu(s) et signalé(s) par {icone('doute')}"
     return f"""<div class="alerte">Texte produit par une IA à partir de l'enregistrement, non relu par l'intervenant.
 <b>{texte(relecture_humaine(infos))}.</b>
-{corrigees} correction(s) de la transcription.
-{tranchees} incertitude(s) ou écart(s), {issue} : voir la fin du document.</div>"""
+{verification["corrections"]} correction(s) de la transcription.
+{tranches} incertitude(s) ou écart(s), {issue} : voir la fin du document.</div>"""
 
 
-def sources(corrections):
-    return "<br>".join(lien(url, titre) for titre, url in sources_citees(corrections).items())
+def sources(verification):
+    return "<br>".join(lien(s.get("lien"), s["titre"]) for s in verification["sources"])
 
 
 def definitions(titre, lignes):

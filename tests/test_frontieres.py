@@ -13,6 +13,7 @@ from collections import Counter
 from graphlib import TopologicalSorter
 
 from banc import SKILL
+from phase3.dossier.nommer_fichiers_export import TYPES
 
 SCRIPTS = SKILL / "scripts"
 ARBRES = {
@@ -44,51 +45,36 @@ ANCIENS = {
     "dossier_du_cours": "cours/creation.py cours/dossier.py cours/registre.py",
     "texte_de_travail": "cours/corrections.py cours/lots.py cours/parties.py",
     "phase0": "environnement/",
-    "phase1": "recuperation/ diapos/ livraison/nettoyage.py 2-analyser-support.py 2-extraire-diapos.py",
+    "phase1": "recuperation/ diapos/ 2-analyser-support.py 2-extraire-diapos.py",
     "phase2a": "transcription/ repartition/ redaction/ cours/verrous.py "
     "3-transcrire-audio.py 3-repartir-cours.py 4-decouper-en-lots.py",
     "phase2b": "transcription/relecture.py redaction/controles/ redaction/assemblage.py redaction/echantillon.py "
-    "cours/fiche_technique.py 5-controler-et-assembler.py",
+    "5-controler-et-assembler.py",
     "phase2c": "ecoute/ redaction/decisions.py 6-ecouter-et-corriger.py 6-trancher-doutes.py",
-    "phase3": "pdf/ livraison/ redaction/tableau.py 7-creer-pdf.py 8-livrer-fichiers.py",
+    "phase3": "pdf/ 7-creer-pdf.py",
 }
 # Un paquet définitif, « phase2a/ », ou un script d'entrée définitif, « 2a-… ».
 DEBUTS = [(debut, p) for p in PERMIS for debut in (f"{p}/", p.removeprefix("phase") + "-")]
 DEBUTS += [(debut, p) for p, debuts in ANCIENS.items() for debut in debuts.split()]
 
-# Le dossier de travail et ses fichiers. « lots » dans une phrase ou un nom de script n'est pas un chemin.
-TRAVAIL = r"(^|[/\\])(travail|lots)([/\\]|$)|(infos|fiche|exports|ecoute)\.json"
+# Les libellés d'export ne sont écrits que dans la phase 3 : en ajouter un ne touche à aucune autre.
+LIBELLES = "|".join(re.escape(libelle) for libelle, _ in TYPES.values())
+EXPORTS = rf"exports\.json|{LIBELLES}"
+# Le dossier de travail et ses fichiers. « lots » seul est une clé du pivot : on n'y arrive que par « travail ».
+TRAVAIL = r"(^|[/\\])travail([/\\]|$)|[/\\]lots([/\\]|$)|^lots[/\\]|(infos|fiche|exports|ecoute)\.json"
 CHAINES_INTERDITES = {
     "phase1": r"(^|[/\\])lots([/\\]|$)|redige|pivot",
+    "texte_de_travail": EXPORTS,
+    "phase2a": EXPORTS,
+    "phase2b": EXPORTS,
+    "phase2c": EXPORTS,
     "phase3": TRAVAIL,
-    "pivot_du_cours": TRAVAIL,
+    "pivot_du_cours": rf"{TRAVAIL}|{LIBELLES}",
     "mise_en_forme": TRAVAIL,
 }
-# À ajouter ici quand l'objet existera :
-# lot E : ni exports.json ni libellé d'export en phase 2, texte_de_travail/, pivot_du_cours/ (3.4, point 4)
-# lot E : contenu du dossier d'export (3.4, point 7) et noms de ses fichiers (3.1, point 7)
 
 # Les exceptions : {lot qui la retire: [fautes]}.
 IMPORTS_FAUTIFS = {
-    "E": [
-        "8-livrer-fichiers.py importe livraison/nettoyage.py",
-        "cours/creation.py importe cours/fiche_technique.py",
-        "livraison/copie.py importe cours/dossier.py",
-        "livraison/copie.py importe cours/verrous.py",
-        "pdf/bilans.py importe cours/corrections.py",
-        "pdf/document.py importe cours/corrections.py",
-        "pdf/document.py importe cours/dossier.py",
-        "pdf/document.py importe cours/verrous.py",
-        "pdf/document.py importe redaction/assemblage.py",
-        "pdf/document.py importe redaction/controles/ensemble.py",
-        "pdf/document.py importe texte_de_travail/profil_de_regles.py",
-        "pdf/fiche.py importe cours/corrections.py",
-        "recuperation/sous_titres.py importe cours/fiche_technique.py",
-        "redaction/assemblage.py importe redaction/tableau.py",
-        "redaction/tableau.py importe cours/corrections.py",
-        "repartition/composition.py importe cours/fiche_technique.py",
-        "transcription/lancement.py importe cours/fiche_technique.py",
-    ],
     "H": [
         "cours/dossier.py importe cours/lots.py",
         "cours/dossier.py importe cours/parties.py",
@@ -98,21 +84,12 @@ IMPORTS_FAUTIFS = {
     ],
 }
 CHAINES_FAUTIVES = {
-    "E": [
-        "7-creer-pdf.py contient 'infos.json'",
-        "7-creer-pdf.py contient 'travail'",
-        "livraison/copie.py contient 'travail'",
-    ],
     "H": [
         "2-extraire-diapos.py contient '*.redige.md'",
         "2-extraire-diapos.py contient 'lots'",
     ],
 }
 NOMS_A_CHANGER = {
-    "E": """
-        scripts/8-livrer-fichiers.py
-        scripts/livraison/nom.py
-    """.split(),
     "F": """
         scripts/cours/verrous.py
     """.split(),
@@ -131,7 +108,7 @@ NOMS_A_CHANGER = {
         scripts/2-analyser-support.py scripts/2-extraire-diapos.py scripts/3-repartir-cours.py
         scripts/3-transcrire-audio.py scripts/4-decouper-en-lots.py scripts/5-controler-et-assembler.py
         scripts/6-ecouter-et-corriger.py scripts/6-trancher-doutes.py scripts/7-creer-pdf.py scripts/cours
-        scripts/diapos scripts/ecoute scripts/environnement scripts/livraison scripts/pdf scripts/recuperation
+        scripts/diapos scripts/ecoute scripts/environnement scripts/pdf scripts/recuperation
         scripts/redaction scripts/repartition scripts/transcription
         scripts/cours/corrections.py scripts/cours/creation.py scripts/cours/dossier.py scripts/cours/lots.py
         scripts/cours/parties.py scripts/cours/registre.py
@@ -143,14 +120,13 @@ NOMS_A_CHANGER = {
         scripts/ecoute/donnees.py scripts/ecoute/etat.py scripts/ecoute/paragraphes.py scripts/ecoute/raccourci.py
         scripts/ecoute/rendu.py scripts/ecoute/report.py scripts/ecoute/serveur.py
         scripts/environnement/etat.py scripts/environnement/installation.py
-        scripts/livraison/copie.py scripts/livraison/nettoyage.py
         scripts/pdf/balises.py scripts/pdf/bilans.py scripts/pdf/document.py scripts/pdf/etapes.py
         scripts/pdf/fiche.py scripts/pdf/garde.py scripts/pdf/impression.py scripts/pdf/notice.py
         scripts/pdf/pied.py scripts/pdf/protection.py scripts/pdf/sections.py
         scripts/recuperation/documents.py scripts/recuperation/flux.py scripts/recuperation/liste.py
         scripts/recuperation/panopto.py scripts/recuperation/youtube.py
         scripts/redaction/assemblage.py scripts/redaction/decisions.py scripts/redaction/echantillon.py
-        scripts/redaction/lots.py scripts/redaction/tableau.py
+        scripts/redaction/lots.py
         scripts/redaction/controles/diapos.py scripts/redaction/controles/doutes.py
         scripts/redaction/controles/ecarts.py scripts/redaction/controles/ensemble.py
         scripts/redaction/controles/longueurs.py scripts/redaction/controles/nombres.py

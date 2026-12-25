@@ -46,8 +46,8 @@ class AvecPivot(AvecTexte):
             {"titre": "Collège, 2022", "lien": "D:/chemin-prive/college.pdf"},
         ]
         extrait = {"id": "essai:v", "titre": "V", "lien": "https://exemple.fr/v", "date_video": "2026-11-03"}
-        champs = "type numero organisme diplome annee_etude annee_universitaire semestre ue_numero ue_nom ressource "
-        champs += "date_video date_acces realise_par partage redaction_modele redaction_effort resume_modele"
+        champs = "perimetre type numero organisme diplome annee_etude annee_universitaire semestre ue_numero ue_nom "
+        champs += "ressource date_video date_acces realise_par partage redaction_modele redaction_effort resume_modele"
         d = self.preparer(
             REDIGE % " [⚠ à vérifier, 00:30]",
             "".join(json.dumps(p) + "\n" for p in ({**ECART, "sources": sources}, DOUTE)),
@@ -161,12 +161,11 @@ class Etat(AvecPivot):
             ecrire_json(fiche, infos)
             muet(assembler, Cours(d))
             self.assertTrue((d / "pivot.json").exists())
-            (d / "texte-redige.md").unlink()
             change()
-            _, sortie = muet(assembler, Cours(d))
+            with self.assertRaises(SystemExit) as e:
+                muet(assembler, Cours(d))
             self.assertFalse((d / "pivot.json").exists())  # l'ancien dirait autre chose que le texte
-            self.assertTrue((d / "texte-redige.md").exists())
-            self.assertIn(f"pivot.json pas écrit : {attendu}", sortie)
+            self.assertIn(f"pivot.json pas écrit : {attendu}", str(e.exception))
 
 
 class Contenu(AvecPivot):

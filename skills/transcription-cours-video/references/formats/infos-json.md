@@ -5,10 +5,11 @@ Ce que `0-suivre-cours.py creer` reçoit sur l'entrée standard, à l'étape 1 :
 ```
 {"titre": "", "lien": "", "date_video": "AAAA-MM-JJ", "intervenants": [{"nom": "", "statut": ""}], "auteurs_support": [{"nom": "", "statut": ""}], "organisme": "",
  "diplome": "", "annee_etude": "", "annee_universitaire": "", "semestre": "", "ue_numero": "", "ue_nom": "",
- "type": "CM, conférence, formation...", "numero": "", "ressource": "nom et version", "accord": "", "partage": "", "realise_par": "", "modele": "large-v3-turbo", "sources_externes": false, "ecoute_humaine": false, "pdf": false}
+ "type": "CM, conférence, formation...", "numero": "", "ressource": "nom et version", "accord": "", "partage": "", "realise_par": "", "modele": "large-v3-turbo", "sources_externes": false, "ecoute_humaine": false,
+ "perimetre": "", "exports": {"pdf": "oui", "racine": ""}}
 ```
 
-`modele` : `"large-v3-turbo"` ou `"large-v3"`. `sources_externes` et `ecoute_humaine` : `true` ou `false`. `pdf` : `false`, `true` ou `"protégé"`. Omettre les champs vides. `fichier` remplace `lien` pour un fichier local. `profil` : le nom d'un dossier de `<skill>/regles/`, les règles suivies pour écrire ce cours ; absent, `cours-ifsi`. Un nom inconnu est refusé. `0-suivre-cours.py completer <cours>` ajoute ou corrige ensuite.
+`modele` : `"large-v3-turbo"` ou `"large-v3"`. `sources_externes` et `ecoute_humaine` : `true` ou `false`. `perimetre` : le grand ensemble où se range le cours, « IFSI » par exemple, premier mot de ses noms de fichiers ; absent, celui de la règle d'`emplacements`, s'il n'y en a qu'une. `exports` : ce que la personne veut en sortie, noté à part (`references/formats/exports-json.md`). Omettre les champs vides. `fichier` remplace `lien` pour un fichier local. `profil` : le nom d'un dossier de `<skill>/regles/`, les règles suivies pour écrire ce cours ; absent, `cours-ifsi`. Un nom inconnu est refusé. `0-suivre-cours.py completer <cours>` ajoute ou corrige ensuite.
 
 `intervenants` (qui parle) et `auteurs_support` (qui a fait les diapos) : des listes, même pour une seule personne. `nom` : prénom et nom, sans titre. `statut` : `"Dr"`, `"Pr"`, `"IDE"`, `"MCU-PH"`, `"cadre de santé"`..., tel que le support ou la personne le donne, omis s'il est inconnu, jamais deviné. Plusieurs statuts affichés : garder `Dr` ou `Pr`. `Dr` et `Pr` s'affichent devant le nom, le reste entre parenthèses. Un remplaçant est l'intervenant ; la personne nommée sur la diapo reste auteur du support. Les anciens cours ont `intervenant`, un simple texte : il est encore lu, `intervenants` le remplace.
 

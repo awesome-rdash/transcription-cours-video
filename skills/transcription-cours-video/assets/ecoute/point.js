@@ -64,8 +64,10 @@ export function creerPoint(point, diapo) {
   const nature = point.type === "doute" ? "Doute" : "Écart avec la diapo ou un document";
   const sources = point.sources.map((s) => {
     const page = s.page ? `, ${s.page}` : "";
+    // Ce que dit la source, la valeur en gras.
+    const apport = s.apport ? [" : ", ...s.apport.split("**").map((m, i) => (i % 2 ? el("b", {}, m) : m))] : [];
     const nom = /^https?:\/\//.test(s.lien || "") ? [lier(s.lien, s.titre)] : avecLiens(s.titre);
-    return el("li", {}, el("span", { ariaHidden: "true" }, "📚"), el("span", {}, ...nom, page));
+    return el("li", {}, el("span", { ariaHidden: "true" }, "📚"), el("span", {}, ...nom, page, ...apport));
   });
   carte.append(
     el("p", { className: "nature" }, nature, ecoute),

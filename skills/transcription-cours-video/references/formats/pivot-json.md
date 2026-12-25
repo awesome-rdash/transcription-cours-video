@@ -9,7 +9,7 @@
 - Les temps et les durées sont en secondes, depuis le début du cours. Les dates sont au format ISO 8601.
 - Les chemins partent du dossier du cours et s'écrivent avec `/`.
 - Dans `etat`, `diapos`, `points` et `corrections`, toutes les clés sont toujours là : `null`, un texte vide ou une liste vide disent qu'il n'y a rien. Ailleurs, une information inconnue est absente, jamais vide.
-- N'y sont pas, exprès : l'état de l'autorisation, les chemins de la machine, les réglages et les noms des fichiers exportés (PDF par exemple). Rien n'est donc à retirer avant de s'en servir. Il contient le travail d'autrui : `cours.partage` dit à quelles conditions il se partage.
+- N'y sont pas, exprès : l'état de l'autorisation, les chemins de la machine, les réglages et les noms des fichiers exportés (PDF par exemple). Ces noms sont dans la copie de ce fichier que porte le dossier d'export, et là seulement (`references/formats/dossier-d-export.md`). Rien n'est donc à retirer avant de s'en servir. Il contient le travail d'autrui : `cours.partage` dit à quelles conditions il se partage.
 
 ## Racine
 
@@ -42,6 +42,8 @@
 |---|---|
 | `id`, `titre`, `type`, `numero` | `type` : CM, conférence, formation… `numero` : celui de la séance dans l'UE |
 | `semestre`, `ue_numero`, `ue_nom`, `diplome`, `annee_etude`, `annee_universitaire`, `organisme` | où se place le cours ; `organisme` : l'université |
+| `perimetre` | le grand ensemble où se range le cours, « IFSI » par exemple |
+| `arborescence` | sa place dans ce périmètre, du plus large au plus précis : une liste de `court` (« UE 2.11 », pour un dossier) et `long` (« UE 2.11 Pharmacologie », pour un titre ou un nom de fichier) |
 | `intervenants`, `auteurs_support` | qui parle, et qui a fait les diapos : des listes de `nom` et `statut` (absent si inconnu). `Dr` et `Pr` s'affichent devant le nom, le reste entre parenthèses |
 | `date_video`, `duree`, `lien`, `fichier` | de l'enregistrement : sa date, sa durée, l'adresse de la page de la vidéo, ou le nom du fichier donné |
 | `date_acces`, `ressource`, `realise_par`, `partage` | quand la vidéo a été récupérée, le document associé, qui a produit ce texte, les conditions de partage |
@@ -114,5 +116,5 @@ Un cours sans diapo est coupé en parties de dix minutes, sans image.
 
 ## Version : `1`, premier format
 
-- Une clé qui s'ajoute ne change pas `format` : ignorer une clé inconnue. Sont prévus : le périmètre et l'arborescence du cours, le niveau de relecture, les sources consultées sans résultat, les fichiers d'origine (support, documents, sous-titres).
+- Une clé qui s'ajoute ne change pas `format` : ignorer une clé inconnue. Sont prévus : le niveau de relecture, les sources consultées sans résultat, les fichiers d'origine (support, documents, sous-titres).
 - Une clé renommée, retirée, ou qui change de sens ajoute 1 à `format`. Refuser un numéro inconnu, et demander de relancer l'assemblage.

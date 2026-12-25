@@ -17,7 +17,7 @@ Une page identique à la capture est prise d'office. Si elle diffère par endroi
 - annotation de l'intervenant, chiffre ou texte modifié depuis : garder la capture, c'est elle qui a été montrée ;
 - mauvaise page prise d'office : `2-analyser-support.py capture <cours> 5`.
 
-Aucune correspondance : les captures restent, le dire dans le bilan. Un support reçu plus tard se traite de même, sans refaire la rédaction ; relancer ensuite `5-controler-et-assembler.py assembler`, et le PDF s'il existe.
+Aucune correspondance : les captures restent, le dire dans le bilan. Un support reçu plus tard se traite de même, sans refaire la rédaction ; relancer ensuite `5-controler-et-assembler.py assembler`, puis les étapes 7 et 8 si le cours est déjà exporté.
 
 Lire ensuite les planches `travail/planche-NN.png` (neuf diapos par image) et donner les titres manquants : `2-extraire-diapos.py titrer <cours>` avec `{"3": "Titre court", "7": null}`. `null` retire ce qui n'est pas une diapo (caméra, bureau, doublon). Titres courts, repris de la diapo. À finir avant l'étape 4, car les numéros sont ensuite figés.
 

@@ -1,8 +1,9 @@
 """Les lots à rédiger : transcription-brute.md et travail/lots/NN.md."""
 
-from cours.parties import compter_mots, titre_diapo
+from cours.parties import compter_mots
 from cours.verrous import refuser_contenu_non_verifie
 from mise_en_forme.entete_des_fichiers import entete
+from mise_en_forme.titre_de_diapo import titre_diapo
 from socle.console import erreur
 from socle.fichiers import ecrire
 from socle.temps import hms

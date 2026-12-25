@@ -6,16 +6,18 @@ Skill Claude Code qui transcrit **en local** un cours, une conférence, une form
 
 Toutes les questions (vidéos à faire, droits, dossiers, PDF ou non…) sont posées en une fois, avant de commencer.
 
-Prévois deux emplacements, qui peuvent être le même :
+Prévois deux emplacements, sur le même disque, en local, hors Google Drive ou OneDrive :
 
-- **fichiers de travail** : tout le dossier du cours, de préférence en local, hors Google Drive ou OneDrive ;
-- **fichiers finaux** : une copie du texte rédigé, avec ses images, du résumé et du PDF. Le PDF peut aussi y aller seul.
+- **dossier de travail** : ce que les scripts écrivent, avec l'audio et la vidéo ;
+- **cours exportés** : ce que tu lis et ce que tu donnes, un dossier par cours. Texte, résumé, corrections, images, PDF s'il est voulu, audio et vidéo (qui n'y prennent aucune place en plus). Chaque nom dit tout : `IFSI - S3 - UE 2.11 Pharmacologie - CM 4 Médicaments du tube digestif - PDF transcrit.pdf`. Une racine courte, à la racine du disque par exemple, car Windows limite la longueur des chemins.
 
-Dans le dossier de travail, `fiche-technique.json` réunit pour un autre programme les informations du cours (titre, UE, intervenants, dates), les versions et les modèles. Elle existe dès la transcription.
+Tu peux aussi demander une copie ailleurs, sur une clé ou dans un dossier synchronisé, sans audio ni vidéo. Le PDF peut y aller seul.
+
+Pour un site ou un autre programme, « Données du cours » (`.json`) réunit tout le cours : informations, texte par diapo, points douteux et leurs sources, paroles horodatées, noms des autres fichiers.
 
 Tu peux fixer une règle par type de contenu, par exemple « mes cours de la fac : toujours ici, dans le dossier du semestre et de l'UE ». Dis-le à Claude, il la garde dans tes réglages et ne repose plus la question.
 
-Le PDF est facultatif. Il n'est produit qu'une fois les passages douteux présentés à la personne qui le génère ; un doute qui subsiste y est signalé par une icône. Avant cela, chaque tâche a son modèle : Sonnet rédige, un Opus qui n'a pas rédigé relit tout le texte contre la transcription et les diapos et corrige les fautes de rédaction, un autre écrit le résumé d'après le texte relu, un troisième relit ce résumé. Ces agents sont lancés par des workflows de Claude Code quand ils sont disponibles, sinon un par un. Pour plusieurs cours, un seul lancement les mène tous jusqu'au texte prêt à écouter, dix à la fois au plus. Le PDF peut être protégé par un mot de passe. L'essentiel y est en gras, et les mises en garde, points importants et points à savoir ou pas à savoir sont dans des encadrés avec une icône. La dernière page est une notice : les étapes, qui les fait (ordinateur, IA, humain), et ce qui s'est passé pour ce document. Il est livré sous un nom lisible, par exemple `S3 - UE 2.11 - CM 4 - Médicaments du tube digestif.pdf`.
+Le PDF est facultatif. Il n'est produit qu'une fois les passages douteux présentés à la personne qui le génère ; un doute qui subsiste y est signalé par une icône. Avant cela, chaque tâche a son modèle : Sonnet rédige, un Opus qui n'a pas rédigé relit tout le texte contre la transcription et les diapos et corrige les fautes de rédaction, un autre écrit le résumé d'après le texte relu, un troisième relit ce résumé. Ces agents sont lancés par des workflows de Claude Code quand ils sont disponibles, sinon un par un. Pour plusieurs cours, un seul lancement les mène tous jusqu'au texte prêt à écouter, dix à la fois au plus. Le PDF peut être protégé par un mot de passe. L'essentiel y est en gras, et les mises en garde, points importants et points à savoir ou pas à savoir sont dans des encadrés avec une icône. La dernière page est une notice : les étapes, qui les fait (ordinateur, IA, humain), et ce qui s'est passé pour ce document.
 
 Trois choix, indépendants :
 

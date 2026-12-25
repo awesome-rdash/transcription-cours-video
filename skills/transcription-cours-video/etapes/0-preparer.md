@@ -18,6 +18,6 @@ Relever au passage ce que la page et la première page de la ressource disent de
 
 La personne répond une fois, puis laisse tourner : une question oubliée ici l'interrompra plus tard. Poser donc **toutes** les questions dans un même message numéroté, avant tout téléchargement, sans celles dont la réponse est déjà dite, lue dans la source ou dans les réglages. Proposer pour chacune une réponse par défaut, pour qu'on puisse répondre « ok » ou « 3 : non ». Droits et choix des vidéos n'ont pas de défaut.
 
-Les douze questions, avec leurs réponses par défaut et ce qu'il faut expliquer, sont dans `references/questions.md` : le lire en entier avant de les poser.
+Les douze questions, avec leurs réponses par défaut et ce qu'il faut expliquer, sont dans `references/questions.md`, et dans `references/questions-des-exports.md` pour ce qu'elle veut en sortie : les lire en entier avant de les poser.
 
 **Ne rien télécharger avant la réponse.** Ensuite, ne redemander que ce qu'on ne pouvait pas savoir avant : le feu vert après l'extrait de l'étape 3, et la relecture de l'étape 6.

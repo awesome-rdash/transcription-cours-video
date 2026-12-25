@@ -4,7 +4,6 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from cours.fiche_technique import ecrire_fiche
 from socle.chemins import SKILL
 from socle.console import erreur
 from socle.fichiers import ecrire_json, lire_json, lire_jsonl
@@ -91,4 +90,3 @@ def lancer(dossier, etat, appareil, reglages):
             print(f"Carte graphique abandonnée ({e}). Suite sur processeur.", flush=True)
             appareil = "cpu"
     terminer(segments, fiche, etat)
-    ecrire_fiche(dossier)

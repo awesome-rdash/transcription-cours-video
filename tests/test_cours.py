@@ -8,7 +8,7 @@ from cours.dossier import dossier_des_regles
 from cours.parties import decouper
 from mise_en_forme.personnes_du_cours import intervenants, noms, personnes
 from redaction.lots import en_lots
-from socle.fichiers import ecrire_json, lire_json
+from socle.fichiers import lire_json
 
 
 class Personnes(unittest.TestCase):
@@ -52,7 +52,8 @@ class Decoupage(unittest.TestCase):
 
 class Registre(AvecDossier):
     def test_vert_orange_rouge(self):
-        d = self.creer(id="youtube:aaaaaaaaaaa")
+        # Les exports voulus ne comptent pas : un cours rédigé est fait.
+        d = self.creer(id="youtube:aaaaaaaaaaa", exports={"pdf": "protégé"})
         videos = [
             {"titre": "Un", "lien": "https://youtu.be/aaaaaaaaaaa", "duree": 60},
             {"titre": "De|ux", "lien": "https://youtu.be/bbbbbbbbbbb"},
@@ -62,18 +63,9 @@ class Registre(AvecDossier):
             return registre.tableau(videos, lire_json(registre.REGISTRE, {}))
 
         self.assertIn("| 🟠 | 1 |", t())
-        for f in registre.FICHIERS:
-            (d / f).write_text("x", encoding="utf-8")
+        (d / "pivot.json").write_text("{}", encoding="utf-8")
         self.assertIn("| ✅ | 1 |", t())
         self.assertIn("| 🔴 | 2 | [De\\|ux]", t())
-        # Le PDF ne compte que s'il a été demandé.
-        infos = d / "travail" / "infos.json"
-        ecrire_json(infos, {**lire_json(infos), "pdf": "protégé"})
-        self.assertIn("| 🟠 | 1 |", t())
-        (d / "document.pdf").write_text("x", encoding="utf-8")
-        self.assertIn("| ✅ | 1 |", t())
-        (d / "resume.md").unlink()
-        self.assertIn("| 🟠 | 1 |", t())
 
     def test_un_cours_deja_commence_est_repris(self):
         d = self.creer()

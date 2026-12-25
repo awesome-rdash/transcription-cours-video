@@ -2,31 +2,29 @@
 
 from datetime import datetime
 
-from cours.corrections import maintenus
 from mise_en_forme.markdown_en_html import icone
 from mise_en_forme.mention_relecture_humaine import relecture_humaine
 from pdf.balises import compter, insecable, texte
 from socle.temps import date_fr, hms
 
 
-def bilans(cours, credits):
+def bilans(pivot, credits):
     """Ce qui s'est passé pour ce document, une phrase par étape d'ETAPES."""
-    infos, corrections = cours.infos, cours.corrections()
-    corriges = sum(c["type"] == "correction" for c in corrections)
-    citees = len({s["titre"] for c in corrections for s in c.get("sources") or []})
+    infos, verification = {**pivot["cours"], **pivot["redaction"]}, pivot["verification"]
+    points, citees = verification["doutes"] + verification["ecarts"], len(verification["sources"])
     duree = f" de {hms(infos['duree'])}" if infos.get("duree") else ""
     acces = f", récupéré le {date_fr(infos['date_acces'][:10])}" if infos.get("date_acces") else ""
     modele, relecture = insecable(infos.get("redaction_modele")), infos.get("relecture_modele")
     sources_citees = f" {compter(citees, 'source')} citée{'s' if citees > 1 else ''}, voir la fiche technique."
     return [
         f"Enregistrement{duree}{acces}.",
-        bilan_diapos(cours.diapos),
-        bilan_transcription(cours.transcription),
-        f"{compter(len(cours.lots), 'lot')}, {compter(corriges, 'correction')}."
+        bilan_diapos(pivot["diapos"]),
+        bilan_transcription(pivot["transcription"]),
+        f"{compter(infos['lots'], 'lot')}, {compter(verification['corrections'], 'correction')}."
         + (f" Modèle : {modele}." if modele else ""),
         (f"Relecture complète par {insecable(relecture)}." if relecture != "aucune" else "Pas de relecture complète.")
         + (sources_citees if citees else ""),
-        bilan_doutes(len(corrections) - corriges, len(maintenus(corrections)), texte(infos.get("realise_par")))
+        bilan_doutes(points, verification["doutes_maintenus"], texte(infos.get("realise_par")))
         + f" {texte(relecture_humaine(infos))}.",
         f"PDF créé le {date_fr(datetime.now().date().isoformat())}, outil version {texte(credits['version'])}.",
     ]

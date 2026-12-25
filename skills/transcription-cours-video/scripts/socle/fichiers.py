@@ -1,6 +1,8 @@
-"""Lire et écrire les fichiers de travail : JSON, JSON par lignes, texte écrit en entier ou pas du tout."""
+"""Lire et écrire les fichiers : JSON, JSON par lignes, texte et copies posés en entier ou pas du tout."""
 
 import json
+import os
+import shutil
 import time
 from pathlib import Path
 
@@ -12,12 +14,16 @@ def lire_json(chemin, defaut=None):
     return json.loads(chemin.read_text(encoding="utf-8-sig"))
 
 
-def ecrire(chemin, texte):
-    """Écrit en entier ou pas du tout : une coupure ne laisse pas de fichier tronqué."""
-    chemin = Path(chemin)
+def provisoire_de(chemin):
+    """Où écrire avant de renommer. Un reste est retiré, jamais rouvert : ce peut être un lien vers l'audio."""
     chemin.parent.mkdir(parents=True, exist_ok=True)
-    provisoire = chemin.with_name(chemin.name + ".tmp")
-    provisoire.write_text(texte, encoding="utf-8", newline="\n")
+    # Coupé : le nom d'un export peut être aussi long que Windows le permet.
+    provisoire = chemin.with_name(chemin.name[:200] + ".tmp")
+    provisoire.unlink(missing_ok=True)
+    return provisoire
+
+
+def renommer(provisoire, chemin):
     for essai in range(5):
         try:
             provisoire.replace(chemin)
@@ -26,6 +32,34 @@ def ecrire(chemin, texte):
             if essai == 4:
                 raise
             time.sleep(0.3)
+
+
+def ecrire(chemin, texte):
+    """Écrit en entier ou pas du tout : une coupure ne laisse pas de fichier tronqué."""
+    provisoire = provisoire_de(chemin := Path(chemin))
+    provisoire.write_text(texte, encoding="utf-8", newline="\n")
+    renommer(provisoire, chemin)
+
+
+def copier(source, chemin):
+    """Remplace l'ancien fichier sans jamais l'ouvrir : ce peut être un lien vers l'audio."""
+    provisoire = provisoire_de(chemin := Path(chemin))
+    shutil.copyfile(source, provisoire)
+    renommer(provisoire, chemin)
+
+
+def lier(source, chemin):
+    """Pose un lien physique : le même fichier sous un autre nom. Faux si le disque ne sait pas le faire."""
+    chemin = Path(chemin)
+    if chemin.exists() and chemin.samefile(source):
+        return True
+    provisoire = provisoire_de(chemin)
+    try:
+        os.link(source, provisoire)
+    except OSError:
+        return False
+    renommer(provisoire, chemin)
+    return True
 
 
 def ecrire_json(chemin, donnees):

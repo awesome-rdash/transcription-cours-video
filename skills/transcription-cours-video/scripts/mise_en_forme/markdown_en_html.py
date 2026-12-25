@@ -9,11 +9,6 @@ from socle.chemins import SKILL
 ASSETS = SKILL / "assets" / "icones"
 
 
-def corps(fichier):
-    """Texte sans l'en-tête, que la fiche technique remplace."""
-    return fichier.read_text(encoding="utf-8").split("\n---\n", 1)[1]
-
-
 def rendre(contenu, dossier, prefixe, encadres):
     """Markdown vers (HTML, plan des titres). `prefixe` évite deux ancres du même nom, `encadres` : {mot: classe}."""
     import markdown

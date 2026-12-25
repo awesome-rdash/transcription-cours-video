@@ -1,12 +1,14 @@
-"""Le tableau des corrections, écrit dans corrections.md."""
+"""Le tableau de ce qui a été corrigé, tranché, ou reste ouvert."""
 
-from cours.corrections import TYPES, justifier
+from mise_en_forme.justification_des_points import justifier
 from socle.temps import hms
+
+TITRES = {"correction": "Corrections", "doute": "Incertitudes", "ecart": "Écarts avec la ressource"}
 
 
 def tableau_corrections(corrections):
     blocs = []
-    for type_, titre in TYPES.items():
+    for type_, titre in TITRES.items():
         lignes = [x for x in corrections if x["type"] == type_]
         blocs.append(f"## {titre} ({len(lignes)})\n")
         if not lignes:

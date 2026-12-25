@@ -25,11 +25,11 @@ tests/            un fichier de tests par domaine
 |---|---|---|
 | `SKILL.md` | but, « ne jamais modifier le skill », démarrer, règles jamais négociables, tableau étape, fichier, scripts | l'agent, toujours |
 | `etapes/N-nom.md` | le déroulé d'une étape : commandes, ordre, ce qu'on dit à la personne | l'agent, à l'étape N |
-| `references/questions.md`, `installation.md`, `reecrire-un-cours.md`, `repartir-les-cours.md`, `plusieurs-cours.md`, `ecouter-sans-claude.md` | un sujet annexe | l'agent, sur renvoi |
-| `references/plusieurs-cours/` | une consigne par rôle de `plusieurs-cours.js` et de `reprise.js`, et `regles.md`, lue par tous ces rôles. Elles renvoient aux fichiers d'étape sans les recopier | le sous-agent |
+| `references/questions.md`, `questions-des-exports.md` (ce que la personne veut en sortie), `installation.md`, `reecrire-un-cours.md`, `repartir-les-cours.md`, `plusieurs-cours.md`, `ecouter-sans-claude.md` | un sujet annexe | l'agent, sur renvoi |
+| `references/plusieurs-cours/` | une consigne par rôle de `plusieurs-cours.js`, de `reprise.js` et de `3-exporter-cours.js`, et `regles.md`, lue par tous ces rôles. Elles renvoient aux fichiers d'étape sans les recopier | le sous-agent |
 | `references/travailler-sans-workflow.md` | ce que chaque workflow fait, avec des sous-agents lancés à la main | l'agent, si l'outil Workflow manque |
 | `references/plateformes/` | une plateforme par fichier | l'agent, selon la source |
-| `references/formats/` | contrats de données : `reglages.json`, `infos.json`, `corrections.jsonl`, texte de travail (marques et encadrés), dossier du cours, et `pivot.json`, le contrat avec les exports, écrit pour quelqu'un qui n'a pas le code | l'agent, le concepteur, et les sous-agents pour `corrections-jsonl.md` et `texte-de-travail.md` |
+| `references/formats/` | contrats de données : `reglages.json`, `infos.json`, `corrections.jsonl`, texte de travail (marques et encadrés), dossier du cours, `exports.json`, et deux contrats écrits pour quelqu'un qui n'a pas le code : `pivot.json`, seul lu par les exports, et le dossier d'export | l'agent, le concepteur, et les sous-agents pour `corrections-jsonl.md` et `texte-de-travail.md` |
 
 ### Les règles d'écriture : `regles/<profil>/`
 
@@ -51,30 +51,33 @@ Règles :
 
 - Un fichier donné à un sous-agent se suffit : le sous-agent ne voit pas `SKILL.md`. Un rôle, un fichier : jamais une consigne à plusieurs usages.
 - Un format de fichier se décrit dans `references/formats/`, nulle part ailleurs. Le script qui lit ce fichier suit ce texte.
-- Une règle dont l'oubli abîme le document (relecture complète, décisions de la personne) a aussi un refus dans un script : `scripts/cours/verrous.py`. Une consigne seule peut être sautée.
+- Une règle dont l'oubli abîme le document (relecture complète, décisions de la personne) a aussi un refus dans un script : `phase2b/pivot/assembler_pivot.py` (pas de pivot sans relecture), `pivot_du_cours/refuser_document_incomplet.py` (PDF, livraison), `cours/verrous.py` (rédaction). Une consigne seule peut être sautée.
 - Le texte des consignes a été réglé par l'expérience. Pour le changer, voir `recettes/modifier-une-consigne.md`.
 
 ## Scripts
 
 ```
 scripts/
-  N-verbe-objet.py   point d'entrée de l'étape N
+  N-verbe-objet.py   point d'entrée de l'étape N ; `3-exporter-dossier.py` porte déjà le numéro de sa phase (étapes 7 et 8)
   socle/             sans connaissance du métier
-  cours/             le dossier d'un cours, lu par tous les domaines
+  cours/             le dossier d'un cours, lu par les domaines des étapes 1 à 6
+  dossier_du_cours/  les exports voulus d'un cours, et sa place dans son périmètre
   sources_du_cours/  audio, images, planches de contrôle, horodatages, pour plusieurs étapes
   texte_de_travail/  marques et blocs du texte rédigé
   mise_en_forme/     présenter un texte, une personne, une origine, en HTML ou en Markdown
   environnement/     étape 0 : Python, paquets, carte graphique
   recuperation/      étape 1 : audio, vidéo, sous-titres, documents
+  phase1/recuperation/  supprimer la vidéo, si la personne ne la garde pas
   diapos/            étape 2 : détection, images, support projeté
   transcription/     étape 3 : reconnaissance vocale, reprise, relecture d'un passage
   repartition/       étape 3 : contenu réel de chaque vidéo, cours recomposés à partir d'extraits
   redaction/         étapes 4 à 6 : lots, contrôles, assemblage, décisions
   phase2b/pivot/     étape 5 : pivot.json, ses champs publics, l'état provisoire ou définitif
-  pivot_du_cours/    lire pivot.json, refuser un format inconnu
+  pivot_du_cours/    lire pivot.json, refuser un format inconnu ou un document incomplet
   ecoute/            étape 6 : page d'écoute, liste des cours, paragraphes déplacés, notes, report des corrections
   pdf/               étape 7 : HTML, notice, impression, mot de passe
-  livraison/         étape 8 : copie des fichiers finaux, nettoyage
+  phase3/markdown/   étapes 7 et 8 : le cours rédigé, le résumé, les corrections, en Markdown
+  phase3/dossier/    étapes 7 et 8 : noms et place des exports, liens vers l'audio et la vidéo, livraison ailleurs
 ```
 
 Chaque dossier a un `__init__.py` vide. Sans lui, un paquet installé du même nom (`pdf`, par exemple) passerait devant.
@@ -93,8 +96,8 @@ Un fichier n'importe que plus bas que lui :
 
 1. `socle/` : bibliothèque standard seulement. `0-installer-environnement.py` tourne avant que l'environnement existe.
 2. `cours/` : `socle`.
-3. paquets partagés entre domaines, sans jamais importer l'un d'eux : `sources_du_cours/` et `mise_en_forme/` (`socle` seulement), `texte_de_travail/` (`socle`, `cours`), `pivot_du_cours/` (`socle` seulement). `cours/fiche_technique.py` lit encore `phase2b/pivot/`, jusqu'au lot E du plan.
-4. domaines : tout ce qui précède, et un autre domaine dont il reprend le travail (`pdf` lit `redaction`). Jamais de cycle. Une fonction dont deux domaines ont besoin va dans un paquet partagé.
+3. paquets partagés entre domaines, sans jamais importer l'un d'eux : `sources_du_cours/` et `mise_en_forme/` (`socle` seulement), `dossier_du_cours/` et `pivot_du_cours/` (`socle` seulement), `texte_de_travail/` (`socle`, `cours`). `cours/creation.py` note les exports voulus par `dossier_du_cours/`.
+4. domaines : tout ce qui précède, et un autre domaine dont il reprend le travail (`ecoute` lit `redaction`). Jamais de cycle. Exception : `pdf/` et `phase3/` ne lisent que `socle`, `pivot_du_cours`, `mise_en_forme`, et l'un l'autre. Un export ne connaît d'un cours que son pivot et les fichiers qu'il désigne. Une fonction dont deux domaines ont besoin va dans un paquet partagé.
 5. points d'entrée.
 
 Les bibliothèques installées par le skill (`av`, `numpy`, `PIL`, `pypdfium2`, `pypdf`, `markdown`, `faster_whisper`, `yt_dlp`) s'importent dans la fonction qui s'en sert, jamais en tête de module. Importer un module ne doit rien coûter : `--help` et `verifier` tournent sans elles. `environnement/`, comme `socle/`, n'importe que la bibliothèque standard, car l'installation tourne avant que l'environnement existe.
@@ -107,7 +110,10 @@ Les bibliothèques installées par le skill (`av`, `numpy`, `PIL`, `pypdfium2`, 
 | ce qu'est un cours : dossier, parties, extraits de vidéos, lots, corrections, relecture humaine, refus, registre | `cours/` |
 | trouver l'audio, nommer une image de diapo, recaler des horodatages | `sources_du_cours/` |
 | une marque du texte rédigé, un encadré du moteur, le découpage en blocs, la lecture du profil | `texte_de_travail/` |
-| le rendu commun au PDF et à la page d'écoute, l'en-tête des `.md`, les noms des personnes | `mise_en_forme/` |
+| le rendu commun au PDF et à la page d'écoute, l'en-tête des `.md`, les noms des personnes, le titre d'une diapo, la justification d'un point | `mise_en_forme/` |
+| ce que la personne veut en sortie, où c'est, où le cours se range | `dossier_du_cours/`, lu par les scripts d'entrée `3-…` et `7-…`, jamais par `phase3/` ni `pdf/` |
+| un type de fichier exporté, son libellé, une limite de longueur | `phase3/dossier/nommer_fichiers_export.py`, seul à fabriquer un nom, et `references/formats/dossier-d-export.md` |
+| écrire, copier ou lier un fichier sans jamais ouvrir l'ancien | `socle/fichiers.py` : un fichier exporté peut être un lien vers l'audio |
 | ce qui sort de la machine, champ par champ | `phase2b/pivot/choisir_champs_publics.py`, jamais un chemin ni l'autorisation |
 | une donnée dont un export a besoin | `phase2b/pivot/assembler_pivot.py` et `references/formats/pivot-json.md` |
 | un contrôle du texte rédigé | `redaction/controles/`, un fichier par contrôle, inscrit dans `ensemble.py` |
@@ -120,11 +126,11 @@ Un module fait 200 lignes au plus. Au-delà, il porte deux sujets : le couper.
 
 ## Workflows
 
-Un fichier `.js` par résultat produit : `repartition.js` (fin de l'étape 3, les cours réels à proposer), `texte.js` (rédaction, puis relecture complète), `resume.js` (écriture, puis relecture), `plusieurs-cours.js` (étapes 4 et 5 de plusieurs cours, qui lance les deux premiers), `reprise.js` (étapes 6b à 8 des cours écoutés). L'agent les lance par `scriptPath`, depuis l'étape qui les cite : un dossier `workflows/` de plugin ne serait pas trouvé quand le skill est installé par un lien.
+Un fichier `.js` par résultat produit : `repartition.js` (fin de l'étape 3, les cours réels à proposer), `texte.js` (rédaction, puis relecture complète), `resume.js` (écriture, puis relecture), `plusieurs-cours.js` (étapes 4 et 5 de plusieurs cours, qui lance les deux premiers), `reprise.js` (étapes 6b et 6c des cours écoutés), `3-exporter-cours.js` (étapes 7 et 8). L'agent les lance par `scriptPath`, depuis l'étape qui les cite : un dossier `workflows/` de plugin ne serait pas trouvé quand le skill est installé par un lien.
 
 - Le script dit qui fait quoi, avec quel modèle et dans quel ordre. Ce que fait chaque agent reste dans `regles/` ou `references/` : le script donne le chemin, il ne recopie rien.
 - Il commence par `export const meta`, sans rien avant. Il n'a ni fichiers, ni shell, ni `import` : l'agent principal lui passe tout dans `args`, et le résultat dit les lots à refaire.
-- Il ne peut rien demander à la personne : une étape où elle décide n'est jamais dans un workflow, et `reprise.js` s'arrête dès qu'une question reste.
+- Il ne peut rien demander à la personne : une étape où elle décide n'est jamais dans un workflow. `reprise.js` rend les questions qui restent, et `3-exporter-cours.js` s'arrête devant un mot de passe à taper.
 - Il fixe le modèle et l'effort de chaque agent. Un workflow lancé par un autre ne peut pas en lancer à son tour.
 - L'outil peut manquer ou être désactivé : chaque workflow a sa voie de repli, écrite dans `references/travailler-sans-workflow.md` et nulle part ailleurs.
 
@@ -139,7 +145,7 @@ assets/
 
 ## Tests
 
-`tests/test_<domaine>.py` par domaine testé (`environnement/` n'a pas le sien), `tests/banc.py` pour le banc d'essai que les tests partagent (chemin des scripts, dossier durable jetable, cours d'essai), `tests/test_depot.py` pour les règles de ce fichier : tailles, noms interdits, chemins cités dans les consignes, scripts cités dans `SKILL.md` et dans `pdf/etapes.py`, workflows cités par une étape et par leur voie de repli, profils complets, chargement de chaque point d'entrée. `tests/test_pivot_du_cours.py` compare le pivot à son format, et vérifie qu'il n'a rien de privé.
+`tests/test_<domaine>.py` par domaine testé (`environnement/` n'a pas le sien), `tests/banc.py` pour le banc d'essai que les tests partagent (chemin des scripts, dossier durable jetable, cours d'essai), `tests/test_depot.py` pour les règles de ce fichier : tailles, noms interdits, chemins cités dans les consignes, scripts cités dans `SKILL.md` et dans `pdf/etapes.py`, workflows cités par une étape et par leur voie de repli, profils complets, chargement de chaque point d'entrée. `tests/test_pivot_du_cours.py` compare le pivot à son format, et vérifie qu'il n'a rien de privé. Les exports ont un fichier de tests par sujet : `test_noms_des_exports.py`, `test_dossier_d_export.py`, `test_livraison.py`, `test_exports_voulus.py`.
 
 `tests/test_frontieres.py` vérifie qui importe quoi et comment un fichier se nomme. Il applique déjà la règle visée par `conception/plans/2026-12-25-refactor-trois-phases.md` (sections 3.1 et 3.4), plus stricte que les couches ci-dessus : ce qui l'enfreint encore est dans ses listes d'exceptions, sous le lot qui le retire. Ne pas y ajouter un lien nouveau.
 

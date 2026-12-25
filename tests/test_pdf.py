@@ -3,15 +3,14 @@
 import json
 import re
 
-from banc import RACINE, SKILL, AvecTexte, muet
+from banc import RACINE, SKILL, AvecTexte
 from cours import creation
 from cours.corrections import a_lever
 from cours.dossier import Cours
-from livraison.copie import livrer
-from pdf.document import page_html
 from pdf.impression import paginer
 from pdf.pied import pied
 from pdf.protection import chiffrer
+from phase3.markdown.ecrire_fichiers_markdown import fichiers_markdown
 from redaction.decisions import lever
 from socle.fichiers import ecrire, ecrire_json, lire_json
 
@@ -28,7 +27,7 @@ class Documents(AvecTexte):
         )
         d = self.preparer("{{diapo 1}}\n\n5 mg, 2 fois.\n\n{{diapo 2}}\n\nSuite [⚠ à vérifier, 00:30].", corr)
         with self.assertRaises(SystemExit) as e:
-            muet(page_html, d)
+            self.page(d)
         self.assertIn("2 doute(s) ou écart(s)", str(e.exception))
         with self.assertRaises(SystemExit):
             lever(Cours(d), {"1": "ok", "9": "?"})
@@ -37,16 +36,16 @@ class Documents(AvecTexte):
         self.assertEqual(lever(Cours(d), {"1": "« la suite » confirmé à l'écoute"}), 0)
         # La marque ⚠ doit avoir quitté le texte.
         with self.assertRaises(SystemExit):
-            muet(page_html, d)
+            self.page(d)
         f = d / "travail" / "lots" / "01.redige.md"
         ecrire(f, f.read_text(encoding="utf-8").replace(" [⚠ à vérifier, 00:30]", ""))
-        page, _ = muet(page_html, d)
+        page = self.page(d)
         self.assertIn("2 incertitude(s)", page)
         self.assertIn("la suite » confirmé", page)
 
     def test_pdf_sans_les_champs_facultatifs(self):
         d = self.preparer("## Traitement\n\n{{diapo 1}}\n\n5 mg <b>\n\n{{diapo 2}}")
-        page, _ = muet(page_html, d)
+        page = self.page(d)
         for absent in ("None", "Semestre", "UE ", "Faites un don", "Ressource associée"):
             self.assertNotIn(absent, page)
         self.assertIn("Cours d&#x27;essai", page)
@@ -59,7 +58,7 @@ class Documents(AvecTexte):
             {"titre": "Un <autre>", "lien": "https://exemple.fr/1", "debut": 5400, "fin": 6000},
             {"titre": "Deux", "debut": 0, "fin": 60},
         ]
-        page, _ = muet(page_html, self.preparer("{{diapo 1}}\n\n5 mg\n\n{{diapo 2}}", extraits=extraits))
+        page = self.page(self.preparer("{{diapo 1}}\n\n5 mg\n\n{{diapo 2}}", extraits=extraits))
         self.assertIn(
             '<a href="https://exemple.fr/1">Un &lt;autre&gt;</a>, de 1:30:00 à 1:40:00, ici à partir de 00:00'
             "<br>Deux, de 00:00 à 01:00, ici à partir de 10:00",
@@ -76,7 +75,7 @@ class Documents(AvecTexte):
             date_acces="2026-12-01T09:05+01:00",
             resume_modele="Opus",
         )
-        page, _ = muet(page_html, d)
+        page = self.page(d)
         champs = ("UE 2.11 · Pharmaco &amp; co", "Camille Exemple", "1er décembre 2026 à 9 h 05")
         for present in (*champs, "<dt>Résumé écrit par</dt><dd>Opus</dd>"):
             self.assertIn(present, page)
@@ -90,14 +89,14 @@ class Documents(AvecTexte):
             ({**r, "ecoutees": 2}, "Relecture humaine du texte rédigé, par Zoé & co, le 1er décembre 2026"),
         ):
             creation.completer(d, {"relecture_humaine": relecture})
-            page, _ = muet(page_html, d)
+            page = self.page(d)
             # Notice, et bandeau de la fiche technique seulement si personne n'a relu.
             self.assertEqual(page.count(voulu.replace("&", "&amp;") + "."), 1 if relecture else 2)
             self.assertEqual(page.count('class="alerte"'), 0 if relecture else 1)
             bloc = voulu.removeprefix("Relecture humaine ").replace("&", "&amp;") if relecture else "aucune"
             self.assertIn(f"<dt>Relecture humaine</dt><dd>{bloc}</dd>", page)
-            for nom in ("texte-redige.md", "resume.md", "corrections.md"):
-                self.assertIn(f"- **Relecture** : {voulu}\n", (d / nom).read_text(encoding="utf-8"))
+            for nom, contenu in fichiers_markdown(self.pivot(d)).items():
+                self.assertIn(f"- **Relecture** : {voulu}\n", contenu, nom)
         self.assertNotIn("Pas de relecture humaine", page)
         self.assertNotIn("Relecture", (d / "transcription-brute.md").read_text(encoding="utf-8"))
 
@@ -108,7 +107,7 @@ class Documents(AvecTexte):
             "🗣 **Question** : pourquoi ?\n**Réponse** : voilà.\n\n{{diapo 2}}"
         )
         ecrire(d / "travail" / "lots" / "01.resume.md", "- ❗ 5 mg\n")
-        page, _ = muet(page_html, d)
+        page = self.page(d)
         self.assertRegex(page, r'<p class="encadre attention"><svg.*?</svg>🗣 <strong>Attention</strong> : 5 mg')
         self.assertRegex(page, r'<p class="encadre savoir"><svg.*?</svg><strong>À retenir</strong>, la dose')
         self.assertRegex(page, r'<p class="encadre savoir"><svg.*?</svg><strong>À savoir</strong> : la dose')
@@ -143,7 +142,7 @@ class Documents(AvecTexte):
 
     def test_numeros_de_page_du_sommaire(self):
         d = self.preparer("{{diapo 1}}\n\n5 mg, 2 fois.\n\n{{diapo 2}}")
-        page, _ = muet(page_html, d)
+        page = self.page(d)
         numerotee = paginer(page, {"resume": 4, "notice": 9})
         self.assertIn('<a href="#resume"><b>Résumé</b><span class="page">4</span></a>', numerotee)
         self.assertIn('<a href="#notice"><b>Notice</b><span class="page">9</span></a>', numerotee)
@@ -157,11 +156,11 @@ class Documents(AvecTexte):
         d = self.preparer(redige, json.dumps(ecart) + "\n")
         # Une décision « doute maintenu » sans encadré passerait inaperçue du lecteur.
         with self.assertRaises(SystemExit):
-            muet(page_html, d)
+            self.page(d)
         lots = d / "travail" / "lots"
         ecrire(lots / "01.redige.md", redige.replace("5 mg", "🗣 **Doute** : 5 mg"))
         ecrire(lots / "01.resume.md", "- ❓ 5 mg\n")
-        page, _ = muet(page_html, d)
+        page = self.page(d)
         self.assertRegex(page, r'<p class="encadre doute"><svg.*?</svg>🗣 <strong>Doute</strong> : 5 mg')
         self.assertRegex(page, r"<li><svg.*?</svg> 5 mg")
         self.assertIn("sauf 1 doute(s) maintenu(s)", page)
@@ -172,22 +171,14 @@ class Documents(AvecTexte):
         point |= {"justification": "HAS : 10 mg.", "sources": [{"titre": "HAS, 2023"}]}
         ecart = "**Écart** : à l'oral, 5 mg.\nHAS, 2023 : 10 mg.  \nRetenu : 5 mg."
         redige = f"{{{{diapo 1}}}}\n\n5 mg, 2 fois.\n\n{ecart}\n\n{{{{diapo 2}}}}"
-        page, _ = muet(page_html, self.preparer(redige, json.dumps(point) + "\n"))
+        page = self.page(self.preparer(redige, json.dumps(point) + "\n"))
         lignes = r"<strong>Écart</strong> : à l'oral, 5 mg.<br>HAS, 2023 : 10 mg.<br>Retenu : 5 mg.</p>"
         self.assertRegex(page, r'<p class="encadre ecart"><svg.*?</svg>' + lignes)
         self.assertIn("Encadré Écart", page)
 
-    def test_ni_pdf_ni_livraison_sans_relecture_complete(self):
-        d = self.preparer("{{diapo 1}}\n\n5 mg, 2 fois.\n\n{{diapo 2}}", relecture_modele=None)
-        for refus in (lambda: page_html(d), lambda: livrer(d, self.tmp / "final")):
-            with self.assertRaises(SystemExit) as e:
-                muet(refus)
-            self.assertIn("relecture_modele", str(e.exception))
-        self.assertFalse((self.tmp / "final").exists())
-
     def test_notice_selon_le_cours(self):
         d = self.preparer("{{diapo 1}}\n\n5 mg, 2 fois.\n\n{{diapo 2}}", relecture_modele="aucune")
-        page, _ = muet(page_html, d)
+        page = self.page(d)
         for present in ("Pas d'image de diapo", "Pas de relecture complète.", "Aucun point", "Origine : <span"):
             self.assertIn(present, page)
         self.assertNotIn("Dit à l'oral seulement", page)
@@ -205,7 +196,7 @@ class Documents(AvecTexte):
         points = [{"t": t, "type": "ecart", "origine": "5 mg", "decision": "garder l'oral"} for t in (5, 6)]
         ecrire(travail / "lots" / "01.corrections.jsonl", "".join(json.dumps(p) + "\n" for p in points))
         creation.completer(d, {"relecture_modele": "Opus", "realise_par": "Camille Exemple"})
-        page = re.sub(r"</?span[^>]*>", "", muet(page_html, d)[0])
+        page = re.sub(r"</?span[^>]*>", "", self.page(d))
         for present in (
             "2 diapos : 1 page du support et 1 capture de la vidéo.",
             "9 mots. 2 min de calcul. Logiciel : whisper 1, modèle turbo.",
@@ -216,7 +207,7 @@ class Documents(AvecTexte):
             self.assertIn(present, page)
 
     def test_notice_cite_des_scripts_qui_existent(self):
-        page, _ = muet(page_html, self.preparer("{{diapo 1}} {{diapo 2}}"))
+        page = self.page(self.preparer("{{diapo 1}} {{diapo 2}}"))
         cites = set(re.findall(r"\d-[\w-]+\.py", page))
         self.assertEqual({c[0] for c in cites}, set("1234567"))
         for documentation in [RACINE / "README.md", *SKILL.rglob("*.md")]:
@@ -237,7 +228,7 @@ class Documents(AvecTexte):
             },
         ]
         redige = "{{diapo 1}}\n\n5 mg, 2 fois.\n\n{{diapo 2}}"
-        page, _ = muet(page_html, self.preparer(redige, "".join(json.dumps(x) + "\n" for x in points)))
+        page = self.page(self.preparer(redige, "".join(json.dumps(x) + "\n" for x in points)))
         lien = '<a href="https://example.org/has">HAS, Titre &amp; suite, 2023</a>'
         self.assertIn(f"<dt>Sources consultées</dt><dd>{lien}<br>Collège X</dd>", page)
         self.assertIn(f"Source : {lien}, p. 12.", page)

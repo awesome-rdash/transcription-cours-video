@@ -11,5 +11,4 @@ Rendre :
 
 - `assemble` : vrai seulement si `assembler` a réussi.
 - `points` : le nombre de points qu'affiche `<py> <skill>/scripts/6-trancher-doutes.py lister <cours>`.
-- `pdf` : le champ `pdf` de `travail/infos.json` : `non` pour faux ou absent, `oui` pour vrai, `protégé`.
 - `questions` : tout ce que la personne doit encore dire et qui n'est pas un de ces points, celles de l'autre agent comprises si elles tiennent toujours.

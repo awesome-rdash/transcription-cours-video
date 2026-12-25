@@ -46,12 +46,11 @@ La diapo ou un document vérifie déjà les termes qui y figurent. Chercher les 
 
 Pour un point déjà listé, compléter dans `NN.corrections.jsonl` sa ligne, sans toucher aux autres champs :
 
-- `justification` : ajouter une ligne (`\n`) qui dit ce que dit la source, en une phrase reformulée ;
 - `recommandation` : la mettre à jour si la source change le conseil ;
-- `sources` : voir « Le champ `sources` » dans `references/formats/corrections-jsonl.md`.
+- `sources` : la source ouverte, et dans son `apport` ce qu'elle dit de ce point, sans rien ajouter à `justification` (« Le champ `sources` », dans `references/formats/corrections-jsonl.md`).
 
 Les sources s'affichent avec le point, et leur liste sur la fiche technique, en page 2 du PDF.
 
 Rien de fiable trouvé : ajouter à `justification` « Aucune source fiable trouvée. » C'est un résultat, à dire à la personne tel quel.
 
-Ne remplir ni `decision` ni `ecart_source`, et ne rien ajouter au texte rédigé ni au résumé. Une source n'entre dans le texte qu'après la décision de la personne, dans un encadré `**Doute** :` ou `**Écart** :` (`<regles>/2c-integrer-les-retours.md`). Dire donc dans `justification` la valeur ou la conduite exacte que donne la source : l'encadré la reprend.
+Ne remplir ni `decision` ni `ecart_source`, et ne rien ajouter au texte rédigé ni au résumé. Une source n'entre dans le texte qu'après la décision de la personne, dans un encadré `**Doute** :` ou `**Écart** :` (`<regles>/2c-integrer-les-retours.md`). Dire donc dans `apport` la valeur ou la conduite exacte que donne la source : l'encadré la reprend.

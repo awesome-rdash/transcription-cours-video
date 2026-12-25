@@ -18,8 +18,6 @@ class Profil:
         tous += [e for e in siens if e.get("apres_ecart")]
         self.tous_les_encadres = tous
         self.encadres = {e["mot"]: e["genre"] for e in tous}
-        # Un ancien mot se reconnaît encore dans les cours déjà rédigés, mais ne s'explique plus.
-        self.reperes = [(e["genre"], e["sens"]) for e in tous if not e.get("ancien")]
         self.repere_oral = REPERE_ORAL
         self.dits_par_nature = [e["mot"] for e in siens if e.get("dit_par_nature")]
         self.gras = donnees["gras"]

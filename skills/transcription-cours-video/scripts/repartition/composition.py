@@ -7,7 +7,7 @@ from pathlib import Path
 
 from cours.creation import completer, creer
 from cours.dossier import Cours
-from cours.fiche_technique import actualiser_fiche, ecrire_fiche
+from dossier_du_cours.exports_voulus import reponses_a_reprendre
 from repartition.recalage import parties_sans_diapo, recaler_diapos, recaler_segments
 from repartition.son import reunir
 from socle.console import erreur
@@ -23,7 +23,7 @@ SOUS_DOSSIER = "cours-recomposes"
 # Repris de la première vidéo. Titre, numéro, intervenant et support, non : ils peuvent être ceux d'un autre cours.
 REPRIS = (
     "realise_par organisme logo diplome annee_etude annee_universitaire semestre ue_numero ue_nom type date_video "
-    "date_acces modele sources_externes ecoute_humaine pdf profil"
+    "date_acces modele sources_externes ecoute_humaine perimetre profil"
 ).split()
 
 
@@ -61,6 +61,8 @@ def informations(racine, donnees, videos):
     premiere = videos[0].infos
     infos = {k: premiere[k] for k in REPRIS if premiere.get(k) is not None}
     infos |= {k: v for k in ("accord", "partage") if (v := reunis(c.infos.get(k) for c in videos))}
+    if exports := reponses_a_reprendre(videos[0].dossier):
+        infos["exports"] = exports
     infos |= donnees
     return {**infos, "id": identifiant(racine, infos)}
 
@@ -112,7 +114,6 @@ def noter_dans_les_videos(ident, anciens, nouveaux):
         if infos := lire_json(fiche):
             autres = [i for i in infos.get("repartie_dans") or [] if i != ident]
             ecrire_json(fiche, {**infos, "repartie_dans": autres + [ident] * (dossier in nouveaux)})
-            actualiser_fiche(dossier)
 
 
 def composer(racine, demande):
@@ -150,7 +151,6 @@ def composer(racine, demande):
     completer(dossier, {**infos, "extraits": extraits, "duree": round(place), "contenu_verifie": True})
     noter_dans_les_videos(infos["id"], anciens, [e["dossier"] for e in extraits])
     ecrire_json(travail / "transcription.json", transcription_reunie(videos, segments, place))
-    ecrire_fiche(dossier)
     return dossier, extraits
 
 

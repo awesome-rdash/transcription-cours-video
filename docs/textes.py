@@ -2,6 +2,7 @@
 
 # generer.py ouvre le chemin des scripts du skill avant d'importer ce fichier.
 from pdf.sections import SECTIONS
+from phase3.dossier.nommer_fichiers_export import TYPES
 
 # Étapes du dossier etapes/ que la notice ne cite pas : elles ne concernent pas le lecteur du PDF.
 PREPARER = (
@@ -16,12 +17,12 @@ PREPARER = (
 
 
 LIVRER = (
-    "Livrer",
+    "Exporter",
     {
-        "ordinateur": "copie les fichiers finaux sous un nom lisible, et supprime la vidéo si demandé.",
+        "ordinateur": "range tout sous des noms lisibles, dans un dossier à part, et en livre une copie si demandé.",
         "IA": "fait le bilan : corrections, décisions, doutes maintenus, ce qui manque.",
     },
-    "8-livrer-fichiers.py",
+    "3-exporter-dossier.py",
 )
 
 
@@ -56,7 +57,7 @@ DETAILS = [
     ),
     (
         "",
-        ["texte-redige.md", "resume.md", "corrections.md", "fiche-technique.json", "pivot.json"],
+        ["travail/lots/, relus", "pivot.json"],
         "La relecture est faite par Opus, dans un agent qui n'a pas rédigé. Le résumé est écrit après elle, "
         "puis relu par un autre agent. Aucun doute n'est tranché ici.",
     ),
@@ -64,7 +65,7 @@ DETAILS = [
         "Dans une page, tu écoutes chaque passage douteux et tu cliques ta réponse, ou « impossible à savoir ». "
         "Obligatoire seulement pour un PDF. Tu peux aussi y écouter tout le cours et corriger le texte, "
         "et continuer un autre jour sans Claude, depuis un raccourci qui liste tes cours.",
-        ["corrections.md, avec tes décisions", "travail/ecoute.json"],
+        ["travail/ecoute.json", "pivot.json, avec tes décisions"],
         "Claude peut conseiller une réponse, mais ne décide jamais à ta place. "
         "Tes mots sont repris tels quels, la même erreur est corrigée là où elle revient, et rien d'autre ne change. "
         "Pas de PDF tant que tes corrections ne sont pas reportées. "
@@ -72,12 +73,13 @@ DETAILS = [
     ),
     (
         "Tu tapes le mot de passe dans une fenêtre, si tu veux un PDF protégé.",
-        ["document.pdf"],
+        [f"… - {TYPES['pdf'][0]}.pdf"],
         "Facultative. Le mot de passe ne passe jamais par la conversation.",
     ),
     (
         "",
-        ["<dossier final>/<cours>/"],
+        ["<cours exportés>/IFSI/S3/UE 2.11/CM 4/, par exemple"],
+        "Une copie livrée ailleurs n'écrase jamais un fichier d'un autre cours. "
         "Tant que le dossier de travail reste en place, la vidéo est reconnue comme déjà faite.",
     ),
 ]
@@ -166,11 +168,11 @@ CHOIX = [
         "Aucun : les images sont des captures de la vidéo.",
         "Le fichier des diapos : images nettes, et termes techniques mieux reconnus.",
     ),
-    ("PDF", "Non : les fichiers <code>.md</code> et les images.", "Oui, avec ou sans mot de passe."),
+    ("PDF", "Non : le texte, le résumé, les corrections et les images.", "Oui, avec ou sans mot de passe."),
     (
         "Emplacements",
-        "Un seul dossier pour tout.",
-        "Fichiers de travail en local, fichiers finaux ailleurs, par exemple dans un dossier synchronisé.",
+        "Un dossier de travail, et un dossier d'export qui a tout ce qui se lit.",
+        "En plus, une copie sans audio ni vidéo ailleurs, par exemple dans un dossier synchronisé.",
     ),
 ]
 
@@ -201,14 +203,21 @@ CIRCULATION = [
 ]
 
 
+def exporte(cle, role):
+    return f"… - {TYPES[cle][0]}", role, True
+
+
+# (nom, rôle, vrai s'il est dans le dossier d'export)
 ARBRE = [
-    ("document.pdf", "seulement si demandé", True),
-    ("texte-redige.md", "texte rédigé, avec les images", True),
-    ("resume.md", "liste à puces par partie", True),
-    ("corrections.md", "corrections, doutes, écarts, décisions", False),
-    ("fiche-technique.json", "versions, dates, modèles, relectures, pour un autre programme", False),
-    ("pivot.json", "tout le cours en un fichier, pour un site ou un autre programme", False),
-    ("transcription-brute.md", "sortie de la reconnaissance vocale, jamais modifiée", False),
+    exporte("pdf", "seulement si demandé"),
+    exporte("texte", "le cours, diapo par diapo, avec les images"),
+    exporte("resume", "liste à puces par partie"),
+    exporte("corrections", "corrections, doutes, écarts, décisions"),
+    exporte("transcription", "sortie de la reconnaissance vocale, erreurs comprises"),
+    exporte("audio", "l'enregistrement, et la vidéo si tu la gardes, sans place en plus sur le disque"),
+    exporte("donnees", "tout le cours en un fichier, pour un site ou un autre programme"),
     ("images/", "une image par diapo", True),
-    ("travail/", "données de reprise, audio (toujours gardé) et vidéo", False),
+    ("pivot.json", "ce que lisent les exports", False),
+    ("exports.json", "ce que tu veux en sortie, et où c'est", False),
+    ("travail/", "données de reprise, textes en cours, audio (toujours gardé) et vidéo", False),
 ]

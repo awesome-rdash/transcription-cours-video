@@ -34,7 +34,7 @@ Les « PASSAGES DÉPLACÉS » et les « TEXTES MODIFIÉS » de la liste sont dé
 - Elle a répondu « impossible à savoir » :
   - le point peut compter pour la pratique : remplacer sa `decision` par `doute maintenu : <pourquoi>`, en faire un encadré `**Doute** :` (`references/formats/texte-de-travail.md`), et mettre **❓** au début de la puce du résumé qui en parle. Noter un doute n'est pas le trancher ;
   - sinon : garder le passage avec la mention *(inaudible)*, ou le retirer si elle l'a demandé.
-- Elle a tranché un point qui a des `sources` : remplir `ecart_source` sur sa ligne (`references/formats/corrections-jsonl.md`). S'il est vrai, ajouter après le passage un encadré `**Écart** :` (`references/formats/texte-de-travail.md`). Il rapporte sa décision, il ne la discute pas. Ne citer que ce que la ligne dit de la source : ne rien chercher, ne rien compléter de mémoire. Nom inconnu : écrire « Retenu : … ».
+- Elle a tranché un point qui a des `sources` : remplir `ecart_source` sur sa ligne (`references/formats/corrections-jsonl.md`). S'il est vrai, ajouter après le passage un encadré `**Écart** :` (`references/formats/texte-de-travail.md`). Il rapporte sa décision, il ne la discute pas. Ce que dit chaque source est dans son `apport`, ou dans `justification` s'il manque (cours plus ancien) : ne rien chercher, ne rien compléter de mémoire. Nom inconnu : écrire « Retenu : … ».
 
 ## La même erreur ailleurs
 

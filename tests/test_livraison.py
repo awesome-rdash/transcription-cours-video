@@ -1,70 +1,74 @@
-"""Tests de la livraison : copie des fichiers finaux, nettoyage, nom du PDF."""
+"""Tests de la livraison : une copie du dossier d'export, ou du PDF seul, ailleurs."""
 
-from banc import AvecDossier
-from livraison.copie import livrer
-from livraison.nettoyage import nettoyer
-from livraison.nom import nom_pdf
-from socle.fichiers import ecrire, ecrire_json, lire_json
+from banc import AvecExport
+from cours.creation import completer
+from phase3.dossier.nommer_fichiers_export import TYPES
+from socle.fichiers import ecrire_json, lire_json
 
 
-class Livraison(AvecDossier):
-    def test_nettoyer_supprime_la_video_et_garde_l_audio(self):
-        d = self.creer()
-        for n in ("audio.m4a", "video.mkv", "segments.jsonl"):
-            (d / "travail" / n).write_text("x", encoding="utf-8")
-        self.assertEqual(nettoyer(d), ["video.mkv"])
-        for n in ("audio.m4a", "segments.jsonl"):
-            self.assertTrue((d / "travail" / n).exists(), n)
+class Livraison(AvecExport):
+    def avec_pdf(self, d):
+        """Le PDF tel que 7-creer-pdf.py l'aurait laissé."""
+        export, _ = self.exporter(d)
+        (donnees,) = export.glob(f"* - {TYPES['donnees'][0]}.json")
+        prefixe = donnees.name.removesuffix(f" - {TYPES['donnees'][0]}.json")
+        (export / f"{prefixe} - PDF transcrit.pdf").write_bytes(b"pdf")
+        lu = lire_json(donnees)
+        lu["fichiers"]["pdf"] = {"nom": f"{prefixe} - PDF transcrit.pdf", "protege": False}
+        ecrire_json(donnees, lu)
 
-    def test_livrer_copie_les_fichiers_finaux_sans_ecraser_ceux_d_un_autre(self):
-        d, final = self.creer(relecture_modele="Opus"), self.tmp / "final"
-        with self.assertRaises(SystemExit):
-            livrer(d, final)
-        self.assertFalse(final.exists())
-        for f in ("texte-redige.md", "resume.md", "images/1.png"):
-            (d / f).write_text("v1", encoding="utf-8")
-        cible = livrer(d, final)
+    def test_une_copie_sans_audio_sauf_complete(self):
+        d = self.cours(type="CM", numero="4")
+        self.avec_pdf(d)
+        cle = self.tmp / "clé"
+        livre, _ = self.exporter(d, cle)
+        self.assertEqual(livre, (cle / "CM 4").resolve())
+        noms = sorted(f.name.partition(" - ")[2] for f in livre.iterdir())
+        cles = ("texte", "corrections", "donnees", "pdf", "resume", "transcription")
+        self.assertEqual([n.rpartition(".")[0] for n in noms], sorted(TYPES[c][0] for c in cles))
+        self.exporter(d, cle, "--complet")
+        (audio,) = livre.glob("* - Audio du cours.m4a")
+        # Une copie, jamais un lien : la modifier ne touche pas au cours.
+        self.assertFalse(audio.samefile(d / "travail" / "audio.m4a"))
+
+    def test_le_numero_change_l_ancienne_copie_aussi(self):
+        d, cle = self.cours(type="CM", numero="4"), self.tmp / "clé"
+        self.avec_pdf(d)
+        self.exporter(d, cle)
+        self.exporter(d, cle, "--pdf-seul")
+        (cle / "à moi.pdf").write_bytes(b"x")
+        completer(d, {"numero": "5"})
+        self.pivot(d)
+        self.avec_pdf(d)
+        self.exporter(d, cle)
+        self.exporter(d, cle, "--pdf-seul")
         self.assertEqual(
-            sorted(f.relative_to(cible).as_posix() for f in cible.rglob("*") if f.is_file()),
-            ["images/1.png", "resume.md", "texte-redige.md"],
+            {f.name for f in cle.iterdir()}, {"CM 5", "à moi.pdf", "CM 5 Cours d'essai - PDF transcrit.pdf"}
         )
-        # Une nouvelle version remplace la précédente, avec le PDF fait entre-temps.
-        (d / "texte-redige.md").write_text("v2", encoding="utf-8")
-        (d / "document.pdf").write_text("pdf", encoding="utf-8")
-        self.assertEqual(livrer(d, final), cible)
-        self.assertEqual((cible / "texte-redige.md").read_text(encoding="utf-8"), "v2")
-        self.assertTrue((cible / "Cours d'essai.pdf").exists())
-        # Le PDF seul, à côté d'un fichier du même nom qui n'est pas à nous.
-        seul = self.tmp / "seul"
-        self.assertEqual(livrer(d, seul, pdf_seul=True), (seul / "Cours d'essai.pdf").resolve())
-        # Le nom change : l'ancienne copie est remplacée, un fichier d'une autre origine reste.
-        (seul / "à moi.pdf").write_text("x", encoding="utf-8")
-        infos = d / "travail" / "infos.json"
-        ecrire_json(infos, {**lire_json(infos), "numero": "4", "type": "CM"})
-        livrer(d, seul, pdf_seul=True)
-        livrer(d, final)
-        self.assertEqual({f.name for f in seul.iterdir()}, {"à moi.pdf", "CM 4 - Cours d'essai.pdf"})
-        self.assertEqual([f.name for f in cible.glob("*.pdf")], ["CM 4 - Cours d'essai.pdf"])
-        autre = self.tmp / "autre" / "CM 4 - Cours d'essai.pdf"
-        ecrire(autre, "à garder")
-        with self.assertRaises(SystemExit):
-            livrer(d, autre.parent, pdf_seul=True)
-        self.assertEqual(autre.read_text(encoding="utf-8"), "à garder")
-        # Même emplacement que le travail : refusé, rien n'est touché.
-        with self.assertRaises(SystemExit):
-            livrer(d, d.parent)
+        self.assertTrue(all(f.name.startswith("CM 5 ") for f in (cle / "CM 5").iterdir()))
 
-    def test_nom_du_pdf(self):
-        self.assertEqual(
-            nom_pdf(
-                {
-                    "titre": "Tube digestif : IPP / anti-H2 ?",
-                    "semestre": "3",
-                    "ue_numero": "2.11",
-                    "type": "CM",
-                    "numero": "4",
-                }
-            ),
-            "S3 - UE 2.11 - CM 4 - Tube digestif IPP anti-H2.pdf",
-        )
-        self.assertEqual(nom_pdf({"titre": "Une conférence", "type": "conférence"}), "Une conférence.pdf")
+    def test_deux_cours_de_meme_nom_au_meme_endroit_le_second_est_refuse(self):
+        un, deux = (self.cours(id=f"essai:{n}", type="CM", numero="4") for n in (1, 2))
+        cle = self.tmp / "clé"
+        for d in (un, deux):
+            self.avec_pdf(d)
+        for options in ((), ("--pdf-seul",)):
+            livre, _ = self.exporter(un, cle, *options)
+            avant = livre.stat().st_mtime_ns
+            with self.assertRaises(SystemExit) as e:
+                self.exporter(deux, cle, *options)
+            self.assertIn("existe déjà, pas pour ce cours", str(e.exception))
+            self.assertEqual(livre.stat().st_mtime_ns, avant)
+
+    def test_refus_avant_toute_copie(self):
+        d, cle = self.cours(exports={"racine": str(self.tmp / "Exports"), "pdf": "oui"}), self.tmp / "clé"
+        with self.assertRaises(SystemExit) as e:  # le PDF voulu n'est pas fait
+            self.exporter(d, cle)
+        self.assertIn("pas encore produit", str(e.exception))
+        self.avec_pdf(d)
+        ecrire_json(d / "travail" / "ecoute.json", {"notes": {"1": "x"}})
+        self.pivot(d)
+        with self.assertRaises(SystemExit) as e:  # ce que la personne a écrit n'est pas dans le texte
+            self.exporter(d, cle)
+        self.assertIn("reprendre", str(e.exception))
+        self.assertFalse(cle.exists())
