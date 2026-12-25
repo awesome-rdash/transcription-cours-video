@@ -7,6 +7,7 @@ import tempfile
 from datetime import datetime
 from pathlib import Path
 
+from cours.fiche_technique import ecrire_fiche
 from recuperation.youtube import est_youtube, youtube
 from socle.console import erreur
 from socle.fichiers import ecrire, ecrire_json
@@ -82,4 +83,5 @@ def importer_sous_titres(dossier, source, langue):
             "mots": sum(len(p["texte"].split()) for p in passages),
         },
     )
+    ecrire_fiche(dossier)
     return len(passages), origine

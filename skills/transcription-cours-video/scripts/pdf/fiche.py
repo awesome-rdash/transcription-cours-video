@@ -2,7 +2,8 @@
 
 from pathlib import Path
 
-from cours.corrections import maintenus
+from cours.corrections import maintenus, sources_citees
+from cours.personnes import auteurs_support, etiquette, intervenants, noms
 from cours.relecture import relecture_humaine
 from pdf.balises import enumerer, lien, texte
 from pdf.contenu import icone
@@ -18,6 +19,7 @@ def fiche(infos, transcription, credits, corrections):
     def releve(cle):
         return texte(transcription.get(cle))
 
+    orateurs, auteurs = intervenants(infos), auteurs_support(infos)
     est_relu, relue = bool(infos.get("relecture_humaine")), texte(relecture_humaine(infos))
     source = lien(infos.get("lien")) or texte(infos.get("fichier") and Path(infos["fichier"]).name)
     calcul = f"{transcription['calcul_s'] / 60:.0f} min" if transcription.get("calcul_s") else ""
@@ -31,8 +33,8 @@ def fiche(infos, transcription, credits, corrections):
             "Parties manquantes": enumerer(infos.get("manques"), " ; "),
         },
         "Droits": {
-            "Intervenant": info("intervenant"),
-            "Auteurs du support": enumerer(infos.get("auteurs_support"), ", "),
+            etiquette("Intervenant", "Intervenants", orateurs): texte(noms(orateurs)),
+            etiquette("Auteur du support", "Auteurs du support", auteurs): texte(noms(auteurs)),
             "Organisme": info("organisme"),
             "Partage": info("partage") or "usage personnel, ne pas diffuser",
         },
@@ -85,11 +87,7 @@ def alerte(infos, corrections):
 
 
 def sources(corrections):
-    """Chaque source une seule fois, même citée pour plusieurs points ou plusieurs pages."""
-    uniques = {}
-    for s in (s for c in corrections for s in c.get("sources") or []):
-        uniques[s["titre"]] = uniques.get(s["titre"]) or s.get("lien")
-    return "<br>".join(lien(url, titre) for titre, url in uniques.items())
+    return "<br>".join(lien(url, titre) for titre, url in sources_citees(corrections).items())
 
 
 def definitions(titre, lignes):

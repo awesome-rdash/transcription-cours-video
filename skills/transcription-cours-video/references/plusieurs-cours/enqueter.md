@@ -4,7 +4,7 @@ Le texte est rédigé, et Opus l'a relu en entier. Faire ce qui reste de 5a et t
 
 Dans cet ordre :
 
-1. `completer` avec `redaction_modele`, tel que le workflow le donne (vide : ne pas l'écrire, et le signaler), et `manques`. Un trou relevé dans la transcription n'est un manque que si l'on y parle ou si on ne peut pas le savoir : un silence, une pause ou un exercice n'en est pas un.
+1. `completer` avec `redaction_modele`, tel que le workflow le donne (vide : ne pas l'écrire, et le signaler), `intervenants` et `manques`. Un trou relevé dans la transcription n'est un manque que si l'on y parle ou si on ne peut pas le savoir : un silence, une pause ou un exercice n'en est pas un.
 2. `controler`, et corriger ce qu'il demande.
 3. Lire les `relectures` : ce qu'elles signalent sans l'avoir corrigé se traite ici, selon 5a et 5b.
 4. Sources externes, seulement si elles sont activées.

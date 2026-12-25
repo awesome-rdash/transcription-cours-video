@@ -123,6 +123,8 @@ class Documents(AvecTexte):
         )
         self.assertEqual(lire(titre="IEC", type="CM", semestre="3"), "S3 - IEC")
         self.assertEqual(lire(titre="IEC", intervenant="A", auteurs_support=["B", "C"]), "Support par : B, C\nIEC")
+        deux = [{"nom": "A", "statut": "Pr"}, {"nom": "B", "statut": "IDE"}]
+        self.assertEqual(lire(titre="IEC", intervenants=deux), "Support par : Pr A, B (IDE)\nIEC")
         self.assertEqual(lire(titre="Vidéo"), "Vidéo")
         self.assertNotIn("</style>", pied({"titre": 'x"</style>'}))
         self.assertEqual(lire(titre='x"</style>'), 'x"</style>')

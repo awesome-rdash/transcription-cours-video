@@ -5,8 +5,23 @@ import unittest
 from banc import AvecDossier, seg
 from cours import creation, registre
 from cours.parties import decouper
+from cours.personnes import intervenants, noms, personnes
 from redaction.lots import en_lots
 from socle.fichiers import ecrire_json, lire_json
+
+
+class Personnes(unittest.TestCase):
+    def test_plusieurs_personnes_avec_leur_statut(self):
+        duo = [{"nom": "Paul Durand", "statut": "Dr"}, {"nom": "Léa Petit", "statut": "IDE"}, {"nom": "A"}]
+        self.assertEqual(noms(intervenants({"intervenants": duo})), "Dr Paul Durand, Léa Petit (IDE), A")
+
+    def test_anciens_cours_encore_lus(self):
+        self.assertEqual(intervenants({"intervenant": "Dr Anne Martin"}), [{"nom": "Anne Martin", "statut": "Dr"}])
+        self.assertEqual(
+            personnes(["Pr. A", "Prune Dreyfus"]), [{"nom": "A", "statut": "Pr"}, {"nom": "Prune Dreyfus"}]
+        )
+        for vide in (None, "", [], [{"nom": ""}]):
+            self.assertEqual(personnes(vide), [], vide)
 
 
 class Decoupage(unittest.TestCase):

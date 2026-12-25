@@ -1,5 +1,6 @@
 """L'en-tête des fichiers produits : titre, intervenant, modèles, relecture."""
 
+from cours.personnes import etiquette, intervenants, noms
 from cours.relecture import relecture_humaine
 from socle.temps import hms
 
@@ -17,9 +18,10 @@ def entete(infos, transcription, nature):
     manques = infos.get("manques")
     if isinstance(manques, list):
         manques = " ; ".join(manques)
+    orateurs = intervenants(infos)
     lignes = {
         "Titre": infos.get("titre"),
-        "Intervenant": infos.get("intervenant"),
+        etiquette("Intervenant", "Intervenants", orateurs): noms(orateurs),
         "Date de la vidéo": infos.get("date_video"),
         "Durée": hms(infos["duree"]) if infos.get("duree") else None,
         "Parties manquantes": manques,

@@ -3,6 +3,7 @@
 from html import escape
 from pathlib import Path
 
+from cours.personnes import etiquette, intervenants, noms
 from pdf.contenu import integrer
 from socle.temps import date_fr, hms
 
@@ -18,8 +19,9 @@ def garde(infos):
 
     ue = reunir(" · ", f"UE {champ('ue_numero')}" if infos.get("ue_numero") else "", champ("ue_nom"))
     seance = reunir(" ", champ("type"), champ("numero"))
+    orateurs = intervenants(infos)
     faits = {
-        "Intervenant": champ("intervenant"),
+        etiquette("Intervenant", "Intervenants", orateurs): escape(noms(orateurs)),
         "Année universitaire": champ("annee_universitaire"),
         "Semestre": champ("semestre"),
         "Date de la vidéo": escape(date_fr(infos.get("date_video")) or ""),

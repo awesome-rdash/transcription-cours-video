@@ -47,7 +47,13 @@ class Reprise(AvecDossier):
     def verifier(self, d):
         s = lire_jsonl(d / "travail" / "segments.jsonl")
         self.assertEqual([(x["debut"], x["texte"]) for x in s], [(k * 10.0, f"t{k}") for k in range(12)])
-        self.assertEqual(lire_json(d / "travail" / "transcription.json")["etat"], "fini")
+        etat = lire_json(d / "travail" / "transcription.json")
+        self.assertEqual(etat["etat"], "fini")
+        self.assertRegex(etat["version_outil"], r"^\d+\.\d+\.\d+$")
+        # Une simple transcription a déjà ses métadonnées, sans rien annoncer d'une rédaction.
+        fiche = lire_json(d / "fiche-technique.json")
+        self.assertEqual(set(fiche), {"date", "outil", "cours", "transcription"})
+        self.assertEqual(fiche["cours"]["titre"], "Cours d'essai")
 
     def test_reprend_apres_une_coupure_au_milieu_d_une_ligne(self):
         d = self.creer()

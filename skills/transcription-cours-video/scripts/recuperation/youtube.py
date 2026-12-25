@@ -26,7 +26,7 @@ def lister_youtube(url):
             "date": date_iso(v.get("upload_date")),
             "duree": v.get("duration"),
             "lien": f"https://www.youtube.com/watch?v={v['id']}",
-            "intervenant": v.get("channel") or v.get("uploader"),
+            "intervenants": [{"nom": nom}] if (nom := v.get("channel") or v.get("uploader")) else [],
         }
         for v in infos.get("entries") or [infos]
     ]

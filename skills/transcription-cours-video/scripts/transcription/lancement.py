@@ -4,8 +4,10 @@ import time
 from datetime import datetime
 from pathlib import Path
 
+from cours.fiche_technique import ecrire_fiche
+from socle.chemins import SKILL
 from socle.console import erreur
-from socle.fichiers import ecrire_json, lire_jsonl
+from socle.fichiers import ecrire_json, lire_json, lire_jsonl
 from socle.temps import hms
 from transcription.audio import HZ, lire_audio
 from transcription.modele import charger_modele, materiel, options
@@ -73,6 +75,7 @@ def lancer(dossier, etat, appareil, reglages):
             break
         etat.update(
             etat="en cours",
+            version_outil=lire_json(SKILL / "credits.json")["version"],
             logiciel=f"faster-whisper {faster_whisper.__version__}",
             materiel=materiel(appareil),
             appareil=appareil,
@@ -88,3 +91,4 @@ def lancer(dossier, etat, appareil, reglages):
             print(f"Carte graphique abandonnée ({e}). Suite sur processeur.", flush=True)
             appareil = "cpu"
     terminer(segments, fiche, etat)
+    ecrire_fiche(dossier)

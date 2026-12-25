@@ -54,7 +54,7 @@ DETAILS = [
     ),
     (
         "",
-        ["texte-redige.md", "resume.md", "corrections.md"],
+        ["texte-redige.md", "resume.md", "corrections.md", "fiche-technique.json"],
         "La relecture est faite par Opus, dans un agent qui n'a pas rédigé. Le résumé est écrit après elle, "
         "puis relu par un autre agent. Aucun doute n'est tranché ici.",
     ),
@@ -204,6 +204,7 @@ ARBRE = [
     ("texte-redige.md", "texte rédigé, avec les images", True),
     ("resume.md", "liste à puces par partie", True),
     ("corrections.md", "corrections, doutes, écarts, décisions", False),
+    ("fiche-technique.json", "versions, dates, modèles, relectures, pour un autre programme", False),
     ("transcription-brute.md", "sortie de la reconnaissance vocale, jamais modifiée", False),
     ("images/", "une image par diapo", True),
     ("travail/", "données de reprise, audio (toujours gardé) et vidéo", False),

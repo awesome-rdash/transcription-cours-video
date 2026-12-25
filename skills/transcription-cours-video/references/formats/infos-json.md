@@ -3,11 +3,13 @@
 Ce que `0-suivre-cours.py creer` reçoit sur l'entrée standard, à l'étape 1 :
 
 ```
-{"titre": "", "lien": "", "date_video": "AAAA-MM-JJ", "intervenant": "", "auteurs_support": [], "organisme": "",
+{"titre": "", "lien": "", "date_video": "AAAA-MM-JJ", "intervenants": [{"nom": "", "statut": ""}], "auteurs_support": [{"nom": "", "statut": ""}], "organisme": "",
  "diplome": "", "annee_etude": "", "annee_universitaire": "", "semestre": "", "ue_numero": "", "ue_nom": "",
  "type": "CM, conférence, formation...", "numero": "", "ressource": "nom et version", "accord": "", "partage": "", "realise_par": "", "modele": "large-v3-turbo", "sources_externes": false, "ecoute_humaine": false, "pdf": false}
 ```
 
 `modele` : `"large-v3-turbo"` ou `"large-v3"`. `sources_externes` et `ecoute_humaine` : `true` ou `false`. `pdf` : `false`, `true` ou `"protégé"`. Omettre les champs vides. `fichier` remplace `lien` pour un fichier local. `0-suivre-cours.py completer <cours>` ajoute ou corrige ensuite.
+
+`intervenants` (qui parle) et `auteurs_support` (qui a fait les diapos) : des listes, même pour une seule personne. `nom` : prénom et nom, sans titre. `statut` : `"Dr"`, `"Pr"`, `"IDE"`, `"MCU-PH"`, `"cadre de santé"`..., tel que le support ou la personne le donne, omis s'il est inconnu, jamais deviné. Plusieurs statuts affichés : garder `Dr` ou `Pr`. `Dr` et `Pr` s'affichent devant le nom, le reste entre parenthèses. Un remplaçant est l'intervenant ; la personne nommée sur la diapo reste auteur du support. Les anciens cours ont `intervenant`, un simple texte : il est encore lu, `intervenants` le remplace.
 
 Champs remplis plus tard : `redaction_modele`, `redaction_effort`, `relecture_modele`, `resume_modele` et `manques` (`etapes/5-relire.md`), `relecture_humaine` (`etapes/6-trancher.md`).

@@ -21,8 +21,8 @@
    - **Fichiers finaux** : une copie du texte rédigé, avec ses images, du résumé, et du PDF s'il est voulu. C'est ce qu'on lit, range ou donne à une autre IA ; un dossier synchronisé convient. Le PDF peut y aller seul, si le texte rédigé doit rester avec les fichiers de travail.
 6. **Vidéo** : la garder ou la supprimer à la fin. L'audio est toujours gardé.
 7. **PDF** : en veut-il un, en plus des fichiers `.md` ? Si oui, protégé par un mot de passe ou non. Dire qu'il demandera de trancher les passages douteux. La page de réécoute (question 12) est proposée avec ou sans PDF.
-8. **Page de garde, seulement si PDF** : dans la même question, lister ce qui a été trouvé et ce qui manque.
-   - Toujours : intervenant, auteurs du support, organisme, nom de la personne qui réalise le document.
+8. **Informations du cours**, avec ou sans PDF, même pour une simple transcription : elles vont dans `fiche-technique.json`, et sur la page de garde s'il y a un PDF. Dans la même question, lister ce qui a été trouvé et ce qui manque.
+   - Toujours : intervenants, auteurs du support, organisme, nom de la personne qui réalise le document.
    - Pour un cours, aussi : diplôme, année, semestre, UE, type et numéro de séance. Ne citer que ce qui a un sens pour ce contenu : pas de semestre pour une conférence.
    - Une information inconnue reste vide, sa ligne disparaît ; ne jamais la deviner.
 9. **Adresse du flux**, seulement pour une plateforme avec compte : elle peut s'ouvrir sans connexion.

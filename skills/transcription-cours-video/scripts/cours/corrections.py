@@ -35,6 +35,14 @@ def ecarts_de_source(corrections):
     return [x for x in tranches_avec_source(corrections) if x.get("ecart_source")]
 
 
+def sources_citees(corrections):
+    """{titre: lien}, chaque source une seule fois, même citée pour plusieurs points ou plusieurs pages."""
+    uniques = {}
+    for s in (s for c in corrections for s in c.get("sources") or []):
+        uniques[s["titre"]] = uniques.get(s["titre"]) or s.get("lien")
+    return uniques
+
+
 def sources_a_comparer(corrections):
     """Ceux où personne n'a dit si la source change un fait."""
     return [x for x in tranches_avec_source(corrections) if x.get("ecart_source") is None]

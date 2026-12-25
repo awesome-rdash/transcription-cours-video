@@ -4,6 +4,7 @@ from datetime import datetime
 from pathlib import Path
 
 from cours.dossier import fiche_du_cours
+from cours.fiche_technique import actualiser_fiche
 from cours.registre import REGISTRE, identifiant, statut
 from socle.chemins import MAISON
 from socle.console import erreur
@@ -51,3 +52,4 @@ def creer(racine, infos):
 def completer(dossier, ajouts):
     fiche = fiche_du_cours(dossier)
     ecrire_json(fiche, {**lire_json(fiche), **ajouts})
+    actualiser_fiche(dossier)

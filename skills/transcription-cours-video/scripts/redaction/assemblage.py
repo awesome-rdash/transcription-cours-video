@@ -1,6 +1,7 @@
-"""L'assemblage des lots rédigés : texte-redige.md, resume.md et corrections.md."""
+"""L'assemblage des lots rédigés : texte-redige.md, resume.md, corrections.md et fiche-technique.json."""
 
 from cours.corrections import TYPES, a_lever, ecarts_de_source, maintenus
+from cours.fiche_technique import ecrire_fiche
 from redaction.entete import entete
 from redaction.marques import remplacer_marques
 from redaction.tableau import tableau_corrections
@@ -38,7 +39,7 @@ def legende(c, redige):
 
 
 def assembler(c):
-    """Réunit les lots rédigés en texte-redige.md, resume.md et corrections.md."""
+    """Réunit les lots rédigés, et note comment ils ont été produits."""
     manquants = [f.name for s in ("redige.md", "resume.md") for f in c.morceaux(s) if not f.exists()]
     if manquants or not c.lots:
         resume = " Le résumé s'écrit après la relecture (étape 5c)." if any("resume" in m for m in manquants) else ""
@@ -58,4 +59,5 @@ def assembler(c):
     }
     for nom, (nature, contenu) in documents.items():
         ecrire(c.dossier / nom, entete(c.infos, c.transcription, nature) + contenu)
-    print("Écrits :", ", ".join(documents))
+    ecrire_fiche(c.dossier)
+    print("Écrits :", ", ".join([*documents, "fiche-technique.json"]))

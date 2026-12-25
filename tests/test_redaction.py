@@ -2,7 +2,8 @@
 
 import json
 
-from banc import AvecTexte, muet
+from banc import SKILL, AvecTexte, muet
+from cours.creation import completer
 from cours.dossier import Cours
 from redaction.assemblage import assembler
 from redaction.controles.ensemble import controler
@@ -92,6 +93,42 @@ class Controles(AvecTexte):
                 lu = (d / nom).read_text(encoding="utf-8")
                 self.assertEqual(lu.count("- **Parties manquantes** : début coupé ; 00:30 inaudible\n"), attendu)
                 self.assertEqual(lu.count("Parties manquantes"), attendu)
+
+    def test_fiche_technique_sans_rien_de_prive(self):
+        s = {"titre": "HAS, 2023", "lien": "https://has.fr"}
+        points = [
+            {"t": 5, "type": "correction", "sources": [{"titre": "HAS, 2023"}]},
+            {"t": 6, "type": "doute", "decision": "doute maintenu", "sources": [s]},
+        ]
+        d = self.preparer(
+            "## Traitement\n\n{{diapo 1}}\n\nOn donne 5 mg, 2 fois.\n\n{{diapo 2}}",
+            "".join(json.dumps(p) + "\n" for p in points),
+            fichier="D:/chemin-prive/cours.mp4",
+            accord="aucun",
+            logo="D:/chemin-prive/logo.png",
+            ressource="",
+        )
+        muet(assembler, Cours(d))
+        fiche = lire_json(d / "fiche-technique.json")
+        self.assertEqual(fiche["outil"]["version"], lire_json(SKILL / "credits.json")["version"])
+        self.assertEqual(fiche["cours"]["fichier"], "cours.mp4")
+        self.assertFalse({"accord", "logo", "ressource"} & set(fiche["cours"]))
+        self.assertNotIn("chemin-prive", json.dumps(fiche))
+        self.assertEqual(fiche["transcription"], {"modele": "faux"})
+        self.assertEqual(fiche["redaction"], {"relecture_modele": "Opus"})
+        self.assertEqual(
+            fiche["verification"],
+            {"corrections": 1, "doutes": 1, "ecarts": 0, "doutes_maintenus": 1, "sources": [s]},
+        )
+
+    def test_une_information_corrigee_garde_la_version_du_texte(self):
+        d = self.preparer("## T\n\n{{diapo 1}}\n\nOn donne 5 mg, 2 fois.\n\n{{diapo 2}}")
+        muet(assembler, Cours(d))
+        fiche = d / "fiche-technique.json"
+        ecrire_json(fiche, {**lire_json(fiche), "date": "2026-01-01", "outil": {"version": "0.1.0"}})
+        completer(d, {"numero": "4"})
+        lue = lire_json(fiche)
+        self.assertEqual((lue["cours"]["numero"], lue["date"], lue["outil"]), ("4", "2026-01-01", {"version": "0.1.0"}))
 
     def test_un_lot_redige_n_est_jamais_ecrase(self):
         d = self.preparer("{{diapo 1}} {{diapo 2}}")
