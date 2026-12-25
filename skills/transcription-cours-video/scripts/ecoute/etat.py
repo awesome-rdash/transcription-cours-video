@@ -14,7 +14,7 @@ from texte_de_travail.marques_du_texte import MARQUE
 
 def lire_etat(c):
     vide = {"blocs": {}, "deplacements": [], "notes": {}, "ecoutees": [], "reponses": {}, "position": 0, "fini": False}
-    return {**vide, **lire_json(c.travail / "ecoute.json", {})}
+    return {**vide, **lire_json(c.chemins.ecoute, {})}
 
 
 def numero(point):
@@ -116,5 +116,5 @@ def enregistrer(c, recu):
         raise ValueError("Action inconnue.")
     if {"bloc", "deplacer", "annuler", "note", "diapo", "point"} & set(recu):
         etat["fini"] = False  # la personne reprend un cours qu'elle avait terminé
-    ecrire_json(c.travail / "ecoute.json", etat)
+    ecrire_json(c.chemins.ecoute, etat)
     return reponse

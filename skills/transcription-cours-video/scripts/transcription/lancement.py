@@ -2,8 +2,8 @@
 
 import time
 from datetime import datetime
-from pathlib import Path
 
+from dossier_du_cours.chemins_du_cours import chemins_du_cours
 from socle.chemins import SKILL
 from socle.console import erreur
 from socle.fichiers import ecrire_json, lire_json, lire_jsonl
@@ -56,8 +56,8 @@ def terminer(segments, fiche, etat):
 
 def lancer(dossier, etat, appareil, reglages):
     """Transcrit tout, ou la suite d'un cours coupé. Si la carte graphique échoue, continue sur processeur."""
-    travail = Path(dossier) / "travail"
-    segments, fiche = travail / "segments.jsonl", travail / "transcription.json"
+    chemins = chemins_du_cours(dossier)
+    segments, fiche = chemins.segments, chemins.transcription
     if etat.get("etat") == "fini":
         print("Transcription déjà terminée.")
         return

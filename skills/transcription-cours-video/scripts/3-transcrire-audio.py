@@ -6,12 +6,14 @@
 
 Options : --langue fr (détectée sinon), --mots "terme, nom propre, ...", --modele (sinon, celui du cours)
 Chaque passage est écrit dans travail/segments.jsonl dès qu'il est prêt.
+Avec des sous-titres importés à l'étape 1, « lancer » les prend, sans rien transcrire.
 Une seule transcription à la fois sur la machine : une autre attend son tour.
 """
 
 import argparse
-from pathlib import Path
 
+from dossier_du_cours.chemins_du_cours import chemins_du_cours
+from phase2a.transcription.segments_depuis_sous_titres import prendre_sous_titres
 from socle.chemins import MAISON
 from socle.fichiers import lire_json
 from socle.temps import en_secondes
@@ -34,12 +36,14 @@ def main():
     analyseur.add_argument("--moments", help="moments à réécouter, sinon tous les points à trancher")
     args = analyseur.parse_args()
 
+    if args.action == "lancer" and prendre_sous_titres(args.dossier):
+        return
     moments = [en_secondes(m) for m in (args.moments or "").split(",") if m.strip()]
     reglages = lire_json(MAISON / "reglages.json", {})
     appareil = args.appareil or reglages.get("appareil") or "cpu"
     with tour():
         # Une reprise garde les choix du premier lancement. Lu une fois son tour venu : l'état a pu changer.
-        etat = lire_json(Path(args.dossier) / "travail" / "transcription.json", {})
+        etat = lire_json(chemins_du_cours(args.dossier).transcription, {})
         etat["modele"] = etat.get("modele") or args.modele or modele_du_cours(args.dossier)
         etat["langue"] = etat.get("langue") or args.langue
         etat["mots_donnes"] = args.mots or etat.get("mots_donnes")

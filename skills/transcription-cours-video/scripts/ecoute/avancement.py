@@ -5,12 +5,13 @@ from functools import lru_cache
 from pathlib import Path
 
 from cours.corrections import a_lever
-from cours.dossier import Cours
 from cours.registre import REGISTRE
+from dossier_du_cours.chemins_du_cours import chemins_du_cours
 from ecoute.etat import lire_etat
 from ecoute.report import retours_a_integrer
 from socle.fichiers import lire_json
 from socle.temps import hms
+from texte_de_travail.contenu_du_cours import Cours
 
 A_ECOUTER, EN_COURS, A_REPRENDRE, FAIT = "a_ecouter", "en_cours", "a_reprendre", "fait"
 
@@ -35,17 +36,14 @@ def statut_ecoute(c, etat):
 
 def pret(dossier):
     """Relu par Opus, assemblé, et avec son audio."""
-    infos = lire_json(dossier / "travail" / "infos.json", {})
-    return bool(
-        infos.get("relecture_modele")
-        and (dossier / "pivot.json").exists()
-        and any((dossier / "travail").glob("audio.*"))
-    )
+    chemins = chemins_du_cours(dossier)
+    return bool(lire_json(chemins.fiche, {}).get("relecture_modele") and chemins.pivot.exists() and chemins.audios())
 
 
 def suivre(dossier):
     """Relu seulement si le cours a changé : la liste se recharge souvent, et le semestre entier est long à lire."""
-    fichiers = (dossier / n for n in ("travail/infos.json", "travail/ecoute.json", "pivot.json"))
+    c = chemins_du_cours(dossier)
+    fichiers = (c.fiche, c.ecoute, c.pivot)
     return lire_suivi(dossier, tuple(f.stat().st_mtime_ns if f.exists() else 0 for f in fichiers))
 
 

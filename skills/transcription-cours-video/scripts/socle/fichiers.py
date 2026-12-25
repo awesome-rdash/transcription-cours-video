@@ -14,11 +14,15 @@ def lire_json(chemin, defaut=None):
     return json.loads(chemin.read_text(encoding="utf-8-sig"))
 
 
+def nom_provisoire(chemin):
+    """Coupé : le nom d'un export peut être aussi long que Windows le permet."""
+    return chemin.with_name(chemin.name[:200] + ".tmp")
+
+
 def provisoire_de(chemin):
     """Où écrire avant de renommer. Un reste est retiré, jamais rouvert : ce peut être un lien vers l'audio."""
     chemin.parent.mkdir(parents=True, exist_ok=True)
-    # Coupé : le nom d'un export peut être aussi long que Windows le permet.
-    provisoire = chemin.with_name(chemin.name[:200] + ".tmp")
+    provisoire = nom_provisoire(chemin)
     provisoire.unlink(missing_ok=True)
     return provisoire
 
@@ -37,7 +41,10 @@ def renommer(provisoire, chemin):
 def ecrire(chemin, texte):
     """Écrit en entier ou pas du tout : une coupure ne laisse pas de fichier tronqué."""
     provisoire = provisoire_de(chemin := Path(chemin))
-    provisoire.write_text(texte, encoding="utf-8", newline="\n")
+    with open(provisoire, "w", encoding="utf-8", newline="\n") as f:
+        f.write(texte)
+        f.flush()
+        os.fsync(f.fileno())  # sinon une coupure de courant peut laisser le nom, sans le texte
     renommer(provisoire, chemin)
 
 

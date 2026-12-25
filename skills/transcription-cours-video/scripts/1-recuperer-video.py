@@ -16,8 +16,8 @@ L'adresse d'un flux peut s'ouvrir sans connexion : elle n'est ni écrite ni affi
 
 import argparse
 import json
-from pathlib import Path
 
+from dossier_du_cours.fiche_du_cours import lire_fiche
 from phase1.recuperation.supprimer_video import nettoyer
 from recuperation.flux import lire_adresse, recuperer
 from recuperation.liste import lister
@@ -39,14 +39,14 @@ def main():
     if args.action == "lister":
         print(json.dumps(lister(args.cible), ensure_ascii=False))
         return
-    est_un_cours = (Path(args.cible) / "travail" / "infos.json").exists()
-    if not est_un_cours or not (args.source or args.action in ("page", "nettoyer")):
-        erreur("indiquer un dossier créé par 0-suivre-cours.py, puis la source.")
+    lire_fiche(args.cible)  # refuse un dossier qui n'est pas un cours
+    if not (args.source or args.action in ("page", "nettoyer")):
+        erreur("indiquer la source, après le dossier du cours.")
     if args.action == "nettoyer":
         print("Supprimés :", ", ".join(nettoyer(args.cible)) or "rien")
     elif args.action == "sous-titres":
         n, origine = importer_sous_titres(args.cible, args.source, args.langue)
-        print(f"{n} passages importés, sous-titres {origine}.")
+        print(f"{n} passages importés, sous-titres {origine}. « lancer », à l'étape 3, les prend sans rien transcrire.")
     elif args.action == "page":
         recuperer_page(args.cible, args.debut, args.duree)
     else:

@@ -14,13 +14,13 @@ relancer « ouvrir », ou cliquer sur le cours dans la liste, reprend où la per
 
 import argparse
 
-from cours.dossier import Cours
 from ecoute.accueil import accueillir
 from ecoute.avancement import afficher
 from ecoute.raccourci import poser
 from ecoute.report import reprendre
 from ecoute.serveur import ouvrir
 from socle.console import erreur
+from texte_de_travail.contenu_du_cours import Cours
 
 
 def main():

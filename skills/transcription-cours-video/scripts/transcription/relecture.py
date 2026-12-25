@@ -1,9 +1,9 @@
 """Réécoute des points à trancher."""
 
 from cours.corrections import a_lever
-from cours.dossier import Cours
 from socle.console import erreur
 from socle.temps import hms
+from texte_de_travail.contenu_du_cours import Cours
 from transcription.audio import HZ, lire_audio
 from transcription.modele import charger_modele, modele_present, options
 from transcription.phrases import en_phrases

@@ -3,6 +3,8 @@
 import re
 from pathlib import Path
 
+from dossier_du_cours.chemins_du_cours import chemins_du_cours
+
 
 def est_youtube(source):
     return bool(re.match(r"https?://([\w-]+\.)*(youtube\.com|youtu\.be)/", source))
@@ -37,7 +39,7 @@ def telecharger_youtube(source, dossier, genre):
         "audio": "bestaudio[ext=m4a]/bestaudio",
         "video": "bestvideo[height<=1080][ext=mp4]/bestvideo[height<=1080]",
     }
-    modele = str(Path(dossier) / "travail" / f"{genre}.%(ext)s")
+    modele = str(chemins_du_cours(dossier).sources / f"{genre}.%(ext)s")
     ydl = youtube(format=formats[genre], outtmpl=modele, noplaylist=True)
     infos = ydl.extract_info(source, download=True)
     return Path(ydl.prepare_filename(infos)), infos.get("duration") or 0

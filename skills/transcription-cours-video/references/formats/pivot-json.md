@@ -82,7 +82,7 @@
 | Clé | Contenu |
 |---|---|
 | `audio`, `transcription`, `texte_des_documents` | l'enregistrement, ce que la machine a entendu (non corrigé), le texte tiré des documents donnés |
-| `video` | une liste : un cours peut avoir plusieurs vidéos |
+| `video`, `support`, `documents`, `sous_titres` | des listes : un cours peut avoir plusieurs vidéos ; les fichiers donnés pour ce cours, tels que reçus (support projeté, autres documents, sous-titres). Un cours d'avant leur conservation ne les a pas tous |
 | `image_de_l_organisme` | son logo |
 
 ## `diapos`
@@ -116,5 +116,5 @@ Un cours sans diapo est coupé en parties de dix minutes, sans image.
 
 ## Version : `1`, premier format
 
-- Une clé qui s'ajoute ne change pas `format` : ignorer une clé inconnue. Sont prévus : les fichiers d'origine (support, documents, sous-titres).
+- Une clé qui s'ajoute ne change pas `format` : ignorer une clé inconnue.
 - Une clé renommée, retirée, ou qui change de sens ajoute 1 à `format`. Refuser un numéro inconnu, et demander de relancer l'assemblage.

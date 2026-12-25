@@ -62,7 +62,7 @@ FIN
 - `extraits` dans l'ordre du cours. `fin` à `null` : jusqu'au bout. Les autres champs sont ceux de `references/formats/infos-json.md` ; droits, UE et choix de l'étape 0 sont repris de la première vidéo, sauf si on les donne.
 - Il crée `<dossier de travail>/cours-recomposes/<cours>/`, avec le texte, les diapos et l'audio d'un seul tenant. Les vidéos d'origine ne changent pas. Compter plus d'une minute par heure de cours : le lancer en tâche de fond, un cours après l'autre.
 - **Lire les phrases affichées** de part et d'autre de chaque coupure : celle « laissée » doit appartenir à l'autre cours, celle « gardée » à celui-ci. Sinon, relancer avec une autre minute : le même dossier est refait, tant que la rédaction n'a pas commencé.
-- Regarder la première planche, `travail/planche-01.png` : une diapo de l'autre cours a pu rester en tête. La retirer avec `null` (`2-extraire-diapos.py titrer`, `etapes/2-extraire-diapos.md`).
-- Support projeté et documents du **vrai** cours : `2-analyser-support.py remplacer` et `1-lire-documents.py`, sur le nouveau dossier (`etapes/2-extraire-diapos.md`).
+- Regarder la première planche, `sources/planche-01.png` : une diapo de l'autre cours a pu rester en tête. La retirer avec `null` (`2-extraire-diapos.py titrer`, `etapes/2-extraire-diapos.md`).
+- Support projeté du **vrai** cours : relancer `workflows/1-titrer-diapos.js` sur le nouveau dossier, avec ce support (`etapes/2-extraire-diapos.md`). Ses autres documents : `1-lire-documents.py`.
 
 La suite (étapes 4 à 8) se fait sur les cours recomposés et sur les vidéos conformes, jamais sur une vidéo répartie.

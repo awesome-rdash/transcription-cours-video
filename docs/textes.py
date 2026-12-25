@@ -12,7 +12,7 @@ PREPARER = (
         "IA": "regarde la source et pose toutes ses questions en un seul message.",
         "humain": "répond une fois : vidéos, droits, support, dossiers, PDF, modèle, niveau de relecture.",
     },
-    "0-installer-environnement.py, 0-suivre-cours.py",
+    "0-installer-environnement.py, 0-suivre-cours.py, 0-migrer-cours.py",
 )
 
 
@@ -30,17 +30,17 @@ LIVRER = (
 DETAILS = [
     (
         "Tu réponds aux questions. Rien n'est téléchargé avant.",
-        ["travail/infos.json"],
+        ["fiche.json"],
         "Les droits et le choix des vidéos n'ont pas de réponse par défaut : Claude ne les suppose jamais.",
     ),
     (
         "Tu te connectes toi-même à la plateforme si elle demande un compte.",
-        ["travail/audio.*", "travail/ressource.md"],
+        ["sources/ : audio, vidéo, documents reçus et leur texte"],
         "L'adresse d'un flux n'est écrite dans aucun fichier. Seul le lien de la page est gardé.",
     ),
     (
         "",
-        ["images/", "travail/diapos.json"],
+        ["images/", "sources/diapos.json"],
         "Une page du support qui diffère de la vidéo n'est pas prise d'office : l'intervenant a pu annoter sa diapo.",
     ),
     (
@@ -216,5 +216,7 @@ ARBRE = [
     ("images/", "une image par diapo", True),
     ("pivot.json", "ce que lisent les exports", False),
     ("exports.json", "ce que tu veux en sortie, et où c'est", False),
-    ("travail/", "données de reprise, textes en cours, audio (toujours gardé) et vidéo", False),
+    ("fiche.json", "titre, intervenants, droits, niveau de relecture", False),
+    ("sources/", "ce qui a été récupéré : audio (toujours gardé), vidéo, support, documents", False),
+    ("travail/", "données de reprise et textes en cours", False),
 ]

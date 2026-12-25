@@ -6,7 +6,7 @@
 
 Dans cet ordre. Passer à la suite seulement si ce qui précède ne répond pas au point :
 
-1. les documents donnés par la personne pour ce cours (`travail/ressource.md`) ;
+1. les documents donnés par la personne pour ce cours (`sources/ressource.md`) ;
 2. les `sources` de `~/.transcription-cours-video/reglages.json` dont `pour` correspond au contenu, les collèges d'enseignants en premier ;
 3. la liste du sujet :
    - **Médecine et soins** :
@@ -36,7 +36,7 @@ Ne se proposent même pas : forum, blog, site commercial, fiche d'étudiant, Wik
 
 ## Termes techniques
 
-La diapo ou un document vérifie déjà les termes qui y figurent. Chercher les autres, relevés par Opus à l'étape 5a : médicaments, molécules, maladies, examens et sigles du texte rédigé qui ne sont **ni sur une diapo, ni dans `travail/ressource.md`**. Vérifier que chacun existe, s'écrit ainsi et a un sens à cet endroit.
+La diapo ou un document vérifie déjà les termes qui y figurent. Chercher les autres, relevés par Opus à l'étape 5a : médicaments, molécules, maladies, examens et sigles du texte rédigé qui ne sont **ni sur une diapo, ni dans `sources/ressource.md`**. Vérifier que chacun existe, s'écrit ainsi et a un sens à cet endroit.
 
 - Terme trouvé, qui convient : ne rien noter.
 - Terme introuvable, ou très proche d'un autre qui conviendrait mieux : ajouter une ligne `doute` dans `NN.corrections.jsonl`, avec la source, et la marque `[⚠ à vérifier, <heure>]` dans le texte (`<regles>/2a-rediger-1-situer.md`). Exemple de `justification` : « introuvable dans la base publique des médicaments, qui connaît « … » ». Ne rien corriger d'office.

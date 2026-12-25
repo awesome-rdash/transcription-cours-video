@@ -3,7 +3,6 @@
 import json
 
 from banc import AvecTexte, muet
-from cours.dossier import Cours
 from phase3.markdown.ecrire_fichiers_markdown import fichiers_markdown
 from redaction.assemblage import assembler
 from redaction.controles.ensemble import controler
@@ -12,6 +11,7 @@ from redaction.controles.nombres import controler_nombres
 from redaction.controles.oral import controler_oral
 from redaction.lots import ecrire_lots
 from socle.fichiers import ecrire_json, lire_json
+from texte_de_travail.contenu_du_cours import Cours
 from texte_de_travail.profil_de_regles import profil_du_cours
 
 
@@ -97,7 +97,7 @@ class Controles(AvecTexte):
         self.assertIn("**Rédaction** : Sonnet\n", ecrits["texte"])
         self.assertIn("**Rédaction** : Opus\n", ecrits["resume"])
         # Modèle du résumé inconnu : aucun nom, surtout pas celui du texte.
-        infos = d / "travail" / "infos.json"
+        infos = d / "fiche.json"
         ecrire_json(infos, {**lire_json(infos), "resume_modele": None})
         self.assertNotIn("**Rédaction**", fichiers_markdown(self.pivot(d))["resume"])
 

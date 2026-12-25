@@ -3,6 +3,7 @@
 import re
 
 from socle.chemins import MAISON
+from socle.console import erreur
 from socle.fichiers import lire_json
 from socle.noms import couper
 
@@ -11,11 +12,22 @@ CHAMP = re.compile(r"\{(\w+)\}")
 CHAMP_COURT = 30
 
 
+def regles_avec_perimetre():
+    return [r for r in lire_json(MAISON / "reglages.json", {}).get("emplacements") or [] if r.get("perimetre")]
+
+
 def regle_du_perimetre(perimetre):
     """Un cours sans périmètre prend la seule règle qui existe : entre plusieurs, on ne devine pas."""
-    emplacements = lire_json(MAISON / "reglages.json", {}).get("emplacements") or []
-    regles = [r for r in emplacements if r.get("perimetre") and perimetre in (None, r["perimetre"])]
+    regles = [r for r in regles_avec_perimetre() if perimetre in (None, r["perimetre"])]
     return regles[0] if perimetre and regles or len(regles) == 1 else {}
+
+
+def perimetre_a_noter(donne):
+    """Pour la fiche d'un cours : celui que la personne a donné, sinon celui de la seule règle, sinon None."""
+    connus = sorted({r["perimetre"] for r in regles_avec_perimetre()})
+    if not donne and len(connus) > 1:
+        erreur(f"périmètre à demander à la personne : {', '.join(connus)}, ou un autre.")
+    return donne or next(iter(connus), None)
 
 
 def remplir(modele, infos, longueur=None):

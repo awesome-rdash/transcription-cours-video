@@ -25,7 +25,7 @@ const RETOUR = {
 const DOSSIER = `${cours}/travail/lots`
 const CHEMINS = `Les chemins references/… partent de ${skill}, dont tu ne modifies aucun fichier. <regles> est ${regles}.
 Images des diapos : les chemins images/… des lots partent de ${cours}.
-Support du cours, s'il existe : ${cours}/travail/ressource.md.`
+Support du cours, s'il existe : ${cours}/sources/ressource.md.`
 
 const rediger = n =>
   agent(

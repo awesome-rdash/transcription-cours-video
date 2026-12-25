@@ -3,10 +3,10 @@
 import json
 
 from banc import AvecTexte, muet
-from cours.dossier import Cours
 from phase3.markdown.ecrire_fichiers_markdown import fichiers_markdown
 from redaction.controles.ensemble import controler
 from socle.fichiers import ecrire_json
+from texte_de_travail.contenu_du_cours import Cours
 
 REDIGE = "{{diapo 1}}\n\nOn donne 5 mg, 2 fois.\n\n{{diapo 2}}"
 

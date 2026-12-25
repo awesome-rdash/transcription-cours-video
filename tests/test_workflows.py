@@ -284,6 +284,46 @@ class Workflows(unittest.TestCase):
         for present in ("aucun, ne livre pas", "Version : provisoire."):
             self.assertIn(present, consignes["exporter b"])
 
+    def test_titrer_un_agent_par_video(self):
+        rendu = {
+            "diapos": 9,
+            "titrees": 9,
+            "retirees": [],
+            "pages": [],
+            "captures": [],
+            "a_decider": [],
+            "signaler": [],
+        }
+        cours = [{"dossier": "D/a", "supports": ["X/s 1.pdf", "X/s2.pdf"]}, {"dossier": "D\\b", "supports": []}]
+        cours.append({"dossier": "D/c", "supports": []})
+        args = {"skill": "S", "py": "P", "cours": cours}
+        r, appels = self.jouer(
+            "1-titrer-diapos.js", args, {"titrer a": rendu, "titrer b": rendu, "titrer c": [None, None]}
+        )
+        # Une vidéo en panne est relancée une fois, puis n'arrête pas les autres.
+        self.assertEqual(sorted(a["label"] for a in appels), ["titrer a", "titrer b", "titrer c", "titrer c"])
+        self.assertEqual({(a["modele"], a["effort"]) for a in appels}, {("sonnet", "medium")})
+        self.assertEqual(([t["cours"] for t in r["titres"]], r["echecs"]), (["D/a", "D\\b"], ["D/c"]))
+        consignes = {a["label"]: a["consigne"] for a in appels}
+        self.assertIn("Support projeté : X/s 1.pdf ; X/s2.pdf.", consignes["titrer a"])
+        self.assertIn("Support projeté : aucun.", consignes["titrer b"])
+
+    def test_titrer_ne_lit_rien_de_la_phase_2(self):
+        r, appels = self.jouer(
+            "1-titrer-diapos.js", {"skill": "S", "py": "P", "cours": [{"dossier": "D/a", "supports": []}]}
+        )
+        nom = "references/agents-des-workflows/1-titrer-les-diapos.md"
+        self.assertIn(f"S/{nom}", appels[0]["consigne"])
+        for texte in (appels[0]["consigne"], (SKILL / nom).read_text(encoding="utf-8")):
+            for interdit in ("travail/", "<regles>", "transcription-brute", "etapes/", "segments"):
+                self.assertNotIn(interdit, texte)
+
+    def test_titrer_refuse_des_arguments_incomplets(self):
+        bon = {"skill": "S", "py": "P", "cours": [{"dossier": "D", "supports": []}]}
+        for faux in ({"py": ""}, {"skill": None}, {"cours": []}, {"cours": ["D"]}, {"cours": [{"dossier": "D"}]}):
+            with self.subTest(faux), self.assertRaisesRegex(ValueError, "args attendus"):
+                self.jouer("1-titrer-diapos.js", {**bon, **faux})
+
     def test_repartition_un_agent_par_groupe(self):
         def rendu(*cours):
             videos = [{"cours": c, "conforme": True, "morceaux": []} for c in cours]

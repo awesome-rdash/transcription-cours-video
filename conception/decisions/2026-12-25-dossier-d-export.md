@@ -24,4 +24,4 @@ Les fichiers à lire (`texte-redige.md`, `document.pdf`…) étaient mêlés aux
 
 ## Ce qui reste ouvert
 
-- Les fichiers d'origine (support, documents, sous-titres) ne sont pas encore gardés par la récupération : ils s'exporteront dès que le pivot les désignera.
+- Rien : les fichiers d'origine (support, documents, sous-titres) sont gardés, et exportés, depuis `2026-12-25-rangement-et-migration-des-cours.md`.

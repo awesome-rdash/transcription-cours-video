@@ -4,8 +4,8 @@ import os
 import platform
 from pathlib import Path
 
+from dossier_du_cours.fiche_du_cours import lire_fiche
 from socle.console import erreur
-from socle.fichiers import lire_json
 from socle.materiel import carte_nvidia
 
 MODELES = ["large-v3-turbo", "large-v3"]
@@ -31,7 +31,7 @@ def charger_nvidia():
 
 
 def modele_du_cours(dossier):
-    modele = lire_json(Path(dossier) / "travail" / "infos.json", {}).get("modele") or MODELES[0]
+    modele = lire_fiche(dossier).get("modele") or MODELES[0]
     if modele not in MODELES:
         erreur(f"modèle « {modele} » inconnu : {' ou '.join(MODELES)}.")
     return modele

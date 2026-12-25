@@ -26,7 +26,7 @@ python <skill>/scripts/0-installer-environnement.py verifier
 - `"pret": true` : `<py>` est la valeur de `python`. Tous les autres scripts se lancent avec `<py>`.
 - Sinon, ou si une carte NVIDIA est présente sans `bibliotheques_nvidia` : suivre `references/installation.md`.
 
-`<regles>` est le dossier des règles d'écriture et de relecture du cours : `<skill>/regles/<profil>`, où `<profil>` est le champ `profil` de son `travail/infos.json`, `cours-ifsi` s'il est absent. `0-suivre-cours.py creer`, `completer` et `montrer` l'affichent, avec le niveau de relecture et les exports voulus.
+`<regles>` est le dossier des règles d'écriture et de relecture du cours : `<skill>/regles/<profil>`, où `<profil>` est le champ `profil` de sa `fiche.json`, `cours-ifsi` s'il est absent. `0-suivre-cours.py creer`, `completer` et `montrer` l'affichent, avec le niveau de relecture et les exports voulus.
 
 Lire ensuite `references/formats/reglages-json.md` : ce que l'utilisateur a déjà donné et fait garder dans `~/.transcription-cours-video/reglages.json`, à ne pas redemander.
 
@@ -54,7 +54,7 @@ Elles valent à toutes les étapes, même si la personne est pressée. Le détai
 |---|---|---|
 | 0. Préparer : regarder la source, poser toutes les questions | `etapes/0-preparer.md` | `0-installer-environnement.py`, `0-suivre-cours.py`, `1-recuperer-video.py` |
 | 1. Récupérer : dossier du cours, audio, vidéo, documents | `etapes/1-recuperer.md` | `0-suivre-cours.py`, `1-recuperer-video.py`, `1-lire-documents.py` |
-| 2. Extraire les diapos | `etapes/2-extraire-diapos.md` | `2-extraire-diapos.py`, `2-analyser-support.py`, `5-controler-et-assembler.py` |
+| 2. Extraire les diapos | `etapes/2-extraire-diapos.md` | `2-extraire-diapos.py`, `2-analyser-support.py`, `5-controler-et-assembler.py`, `workflows/1-titrer-diapos.js` |
 | 3. Transcrire, puis vérifier que chaque vidéo contient le cours de son titre | `etapes/3-transcrire.md` | `3-transcrire-audio.py`, `0-suivre-cours.py`, `3-repartir-cours.py`, `workflows/repartition.js` |
 | 4. Corriger et rédiger, un lot à la fois (Sonnet) | `etapes/4-rediger.md` | `4-decouper-en-lots.py`, `workflows/texte.js`, `workflows/plusieurs-cours.js` |
 | 5. Relire et corriger (Opus, toujours), vérifier dans des sources au niveau 3, préparer les doutes, résumer | `etapes/5-relire.md` | `0-suivre-cours.py`, `5-controler-et-assembler.py`, `6-trancher-doutes.py`, `3-transcrire-audio.py`, `workflows/resume.js` |
@@ -64,5 +64,6 @@ Elles valent à toutes les étapes, même si la personne est pressée. Le détai
 | Rédiger et relire plusieurs cours en un lancement (étapes 4 et 5) | `references/plusieurs-cours.md` | `workflows/plusieurs-cours.js` |
 | Écouter plus tard ou sans Claude ; « reprends les cours écoutés » | `references/ecouter-sans-claude.md` | `6-ecouter-et-corriger.py`, `workflows/reprise.js`, `workflows/3-exporter-cours.js` |
 | Réécrire un cours déjà relu, pour un nouveau style ou de nouvelles consignes | `references/reecrire-un-cours.md` | `6-ecouter-et-corriger.py`, `0-suivre-cours.py`, puis ceux des étapes 5 à 8 |
+| Un script refuse un cours : « ancien rangement » ou « migration coupée » | `references/migrer-les-anciens-cours.md` | `0-migrer-cours.py` |
 
 Tous les chemins `etapes/…` et `references/…` partent de `<skill>`. Un fichier de `references/` se lit quand une étape y renvoie.

@@ -5,8 +5,9 @@ from functools import partial
 
 from banc import AvecDossier, seg
 from cours import creation, registre
-from cours.dossier import dossier_des_regles
 from cours.parties import decouper
+from dossier_du_cours.dossier_des_regles import dossier_des_regles
+from dossier_du_cours.fiche_du_cours import completer
 from dossier_du_cours.niveau_de_relecture import niveau_du_cours
 from mise_en_forme.personnes_du_cours import intervenants, noms, personnes
 from redaction.lots import en_lots
@@ -18,12 +19,8 @@ class Personnes(unittest.TestCase):
         duo = [{"nom": "Paul Durand", "statut": "Dr"}, {"nom": "Léa Petit", "statut": "IDE"}, {"nom": "A"}]
         self.assertEqual(noms(intervenants({"intervenants": duo})), "Dr Paul Durand, Léa Petit (IDE), A")
 
-    def test_anciens_cours_encore_lus(self):
-        self.assertEqual(intervenants({"intervenant": "Dr Anne Martin"}), [{"nom": "Anne Martin", "statut": "Dr"}])
-        self.assertEqual(
-            personnes(["Pr. A", "Prune Dreyfus"]), [{"nom": "A", "statut": "Pr"}, {"nom": "Prune Dreyfus"}]
-        )
-        for vide in (None, "", [], [{"nom": ""}]):
+    def test_personne(self):
+        for vide in (None, [], [{"nom": ""}]):
             self.assertEqual(personnes(vide), [], vide)
 
 
@@ -76,12 +73,12 @@ class Registre(AvecDossier):
 
     def test_profil_de_regles_par_defaut_ou_refuse_s_il_est_inconnu(self):
         d = self.creer()
-        infos = d / "travail" / "infos.json"
+        infos = d / "fiche.json"
         self.assertEqual(dossier_des_regles(lire_json(infos)).name, "cours-ifsi")
         avant = infos.read_bytes()
         for refus in (
             lambda: self.creer(id="essai:2", titre="Autre", profil="../scripts"),
-            lambda: creation.completer(d, {"profil": "inconnu"}),
+            lambda: completer(d, {"profil": "inconnu"}),
         ):
             with self.assertRaises(SystemExit) as e:
                 refus()
@@ -90,21 +87,22 @@ class Registre(AvecDossier):
 
     def test_niveau_de_relecture_1_a_3_et_3_par_defaut(self):
         d = self.creer()
-        self.assertEqual(lire_json(d / "travail" / "infos.json")["niveau"], 3)
-        self.assertEqual(niveau_du_cours({}), 3)  # cours d'avant les niveaux
+        self.assertEqual(lire_json(d / "fiche.json")["niveau"], 3)
+        with self.assertRaises(SystemExit):
+            niveau_du_cours({})
         for n in (1, 2, 3):
-            creation.completer(d, {"niveau": n})
-            self.assertEqual(lire_json(d / "travail" / "infos.json")["niveau"], n)
+            completer(d, {"niveau": n})
+            self.assertEqual(lire_json(d / "fiche.json")["niveau"], n)
         for faux in (0, 4, "3", 2.0, True, None):
             for refuse in (
                 partial(self.creer, id="essai:2", titre="Autre", niveau=faux),
-                partial(creation.completer, d, {"niveau": faux}),
+                partial(completer, d, {"niveau": faux}),
             ):
                 with self.subTest(faux), self.assertRaises(SystemExit) as e:
                     refuse()
                 self.assertIn("Niveaux possibles : 1, 2 ou 3", str(e.exception))
         self.assertEqual([x.name for x in self.tmp.iterdir()], [d.name])
-        self.assertEqual(lire_json(d / "travail" / "infos.json")["niveau"], 3)
+        self.assertEqual(lire_json(d / "fiche.json")["niveau"], 3)
 
     def test_identifiants(self):
         g = "01234567-89ab-cdef-0123-456789abcdef"

@@ -5,7 +5,7 @@ import re
 from unittest import mock
 
 from banc import AvecExport
-from cours.creation import completer
+from dossier_du_cours.fiche_du_cours import completer
 from phase3.dossier import lier_entrees_du_cours
 from phase3.dossier.nommer_fichiers_export import TYPES
 from socle.fichiers import copier, ecrire, ecrire_json, lire_json
@@ -25,13 +25,13 @@ class Export(AvecExport):
 class Contenu(Export):
     def test_seulement_des_noms_de_la_table_et_les_images(self):
         d = self.preparer(self.REDIGE, exports={"racine": str(self.tmp / "Exports")})
-        (d / "travail" / "audio.m4a").write_bytes(b"le son")
+        (d / "sources" / "audio.m4a").write_bytes(b"le son")
         for n in (1, 2):
-            (d / "travail" / f"video-{n}.mkv").write_bytes(b"l'image")
-        (d / "travail" / "ressource.md").write_text("texte", encoding="utf-8")
+            (d / "sources" / f"video-{n}.mkv").write_bytes(b"l'image")
+        (d / "sources" / "ressource.md").write_text("texte", encoding="utf-8")
         ecrire(d / "images" / "1.png", "x")
-        une, deux = lire_json(d / "travail" / "diapos.json")
-        ecrire_json(d / "travail" / "diapos.json", [{**une, "image": "images/1.png"}, deux])
+        une, deux = lire_json(d / "sources" / "diapos.json")
+        ecrire_json(d / "sources" / "diapos.json", [{**une, "image": "images/1.png"}, deux])
         pivot = self.pivot(d)
         export, _ = self.exporter(d)
         libelles = "|".join(re.escape(libelle) for libelle, _ in TYPES.values())
@@ -72,11 +72,11 @@ class Liens(Export):
     def test_l_audio_et_la_video_sont_le_meme_fichier(self):
         d = self.preparer(self.REDIGE, exports={"racine": str(self.tmp / "Exports")})
         for nom in ("audio.m4a", "video.mkv"):
-            (d / "travail" / nom).write_bytes(b"x")
+            (d / "sources" / nom).write_bytes(b"x")
         self.pivot(d)
         export, _ = self.exporter(d)
         for libelle, nom in ((AUDIO, "audio.m4a"), (VIDEO, "video.mkv")):
-            self.assertTrue(self.fichier(export, libelle).samefile(d / "travail" / nom), libelle)
+            self.assertTrue(self.fichier(export, libelle).samefile(d / "sources" / nom), libelle)
         # Le texte est une copie : le modifier dans l'export ne touche pas au cours.
         brute = self.fichier(export, TYPES["transcription"][0])
         self.assertFalse(brute.samefile(d / "transcription-brute.md"))
@@ -98,11 +98,11 @@ class Liens(Export):
     def test_disque_sans_lien_l_audio_est_copie_pas_la_video(self):
         d = self.preparer(self.REDIGE, exports={"racine": str(self.tmp / "Exports")})
         for nom in ("audio.m4a", "video.mkv"):
-            (d / "travail" / nom).write_bytes(b"x")
+            (d / "sources" / nom).write_bytes(b"x")
         self.pivot(d)
         with mock.patch.object(lier_entrees_du_cours, "lier", return_value=False):
             export, _ = self.exporter(d)
-            self.assertFalse(self.fichier(export, AUDIO).samefile(d / "travail" / "audio.m4a"))
+            self.assertFalse(self.fichier(export, AUDIO).samefile(d / "sources" / "audio.m4a"))
             self.assertEqual(list(export.glob(f"* - {VIDEO}.*")), [])
             (video,) = lire_json(self.fichier(export, DONNEES))["fichiers"]["video"]
             self.assertIn("ne permet pas de lien", video["absent"])
@@ -111,7 +111,7 @@ class Liens(Export):
 
     def test_l_audio_n_est_jamais_supprime(self):
         d = self.cours()
-        source = d / "travail" / "audio.m4a"
+        source = d / "sources" / "audio.m4a"
         export, _ = self.exporter(d)
         # Le titre change : l'ancien nom part, l'audio du cours reste.
         completer(d, {"titre": "Autre titre"})

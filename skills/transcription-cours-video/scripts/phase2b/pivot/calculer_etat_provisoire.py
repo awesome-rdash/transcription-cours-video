@@ -11,7 +11,7 @@ def raisons_du_provisoire(c, ouverts):
     raisons = []
     if ouverts:
         raisons.append(f"{ouverts} point{'s' if ouverts > 1 else ''} à trancher")
-    if ecoute_en_attente(c.travail):
+    if ecoute_en_attente(c.dossier):
         raisons.append("retours de la page d'écoute pas reportés")
     if c.infos.get("reecoute_a_faire"):
         raisons.append("passages douteux pas encore réécoutés")

@@ -2,6 +2,10 @@
 
 Lu seulement si l'outil Workflow manque ou est désactivé, ou si un workflow laisse des lots à finir. Une partie par workflow, avec les mêmes consignes. Donner aussi à chaque sous-agent les chemins complets de `<skill>` et de `<regles>` : ses consignes en partent.
 
+## Titrer les diapos (`workflows/1-titrer-diapos.js`)
+
+Le faire soi-même, un cours après l'autre, avec `references/agents-des-workflows/1-titrer-les-diapos.md` pour consigne. Ce qu'elle dit de mettre dans `a_decider` se demande à la personne.
+
 ## Repérer les cours (`workflows/repartition.js`)
 
 Un sous-agent (`model: "opus"`) par groupe, avec `<regles>/2a-reperer-les-cours.md` pour consigne et la liste des dossiers. Lui donner aussi `<py>`.
@@ -17,13 +21,13 @@ Un sous-agent (`model: "sonnet"`) par lot, trois à la fois au plus. Sa consigne
 5. `references/formats/texte-de-travail.md`
 6. `references/formats/corrections-jsonl.md`
 
-Donner à chaque sous-agent : le chemin du lot, les chemins complets de ces six fichiers, à lire en entier et dans l'ordre, la liste des grandes parties avec leurs diapos, les termes du cours, `travail/ressource.md`. Son texte revient dans les fichiers, pas dans la conversation.
+Donner à chaque sous-agent : le chemin du lot, les chemins complets de ces six fichiers, à lire en entier et dans l'ordre, la liste des grandes parties avec leurs diapos, les termes du cours, `sources/ressource.md`. Son texte revient dans les fichiers, pas dans la conversation.
 
 Sans sous-agent disponible : rédiger soi-même, un lot à la fois, avec la même consigne. Dans tous les cas, `redaction_modele` dit le modèle qui a vraiment rédigé (5a).
 
 ## Relire le texte (`workflows/texte.js`)
 
-Un sous-agent Opus (`model: "opus"`) qui n'a pas rédigé, un pour trois lots au plus. Lui donner les chemins de `NN.md`, `NN.redige.md`, `NN.corrections.jsonl`, des images, de `travail/ressource.md`, de `<regles>/2a-rediger-1-situer.md`, de `<regles>/2a-rediger-2-ecrire.md`, de `<regles>/2a-rediger-3-mettre-en-valeur.md`, de `<regles>/2a-rediger-4-se-relire.md`, de `references/formats/texte-de-travail.md`, de `references/formats/corrections-jsonl.md` et de `<regles>/2b-relire-le-texte.md`, qui est sa consigne.
+Un sous-agent Opus (`model: "opus"`) qui n'a pas rédigé, un pour trois lots au plus. Lui donner les chemins de `NN.md`, `NN.redige.md`, `NN.corrections.jsonl`, des images, de `sources/ressource.md`, de `<regles>/2a-rediger-1-situer.md`, de `<regles>/2a-rediger-2-ecrire.md`, de `<regles>/2a-rediger-3-mettre-en-valeur.md`, de `<regles>/2a-rediger-4-se-relire.md`, de `references/formats/texte-de-travail.md`, de `references/formats/corrections-jsonl.md` et de `<regles>/2b-relire-le-texte.md`, qui est sa consigne.
 
 Lui dire aussi si les sources externes sont activées (niveau 3, `etapes/5-relire.md`) : une partie de sa consigne en dépend.
 

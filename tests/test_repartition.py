@@ -4,7 +4,6 @@ import json
 
 from banc import AvecDossier, muet, seg
 from cours import creation, registre
-from cours.dossier import Cours
 from ecoute import avancement
 from redaction.lots import ecrire_lots
 from repartition.apercu import apercu
@@ -12,6 +11,7 @@ from repartition.composition import composer, montrer_coupures
 from repartition.confirmation import confirmer
 from repartition.recalage import garder, recaler_diapos
 from socle.fichiers import ecrire, ecrire_json, lire_json
+from texte_de_travail.contenu_du_cours import Cours
 
 
 def ecrire_son(fichier, secondes, hz):
@@ -65,12 +65,12 @@ class Repartition(AvecDossier):
         passages = [seg(i, i + 2, f"{nom}{i}") for i in range(0, 20, 2)]
         ecrire(t / "segments.jsonl", "".join(json.dumps(s) + "\n" for s in passages))
         ecrire_json(t / "transcription.json", {"etat": "fini", "modele": "faux", "duree_audio": 20, "calcul_s": 5})
-        ecrire_son(t / "audio.m4a", 20, hz)
+        ecrire_son(d / "sources" / "audio.m4a", 20, hz)
         if diapos:
             fiches = [{"n": n, "debut": 10 * n - 10, "titre": f"{nom} {n}", "image": f"images/{n}.png"} for n in (1, 2)]
             for f in fiches:
                 Image.new("RGB", (64, 36), "red").save(d / f["image"])
-            ecrire_json(t / "diapos.json", fiches)
+            ecrire_json(d / "sources" / "diapos.json", fiches)
         return d
 
     def composer(self, *extraits, titre="Réel", **infos):
@@ -84,10 +84,16 @@ class Repartition(AvecDossier):
 
     def test_un_cours_a_cheval_sur_deux_videos(self):
         a = self.video(
-            "a", ue_numero="2.1", numero="7", intervenant="Autre", partage="promotion", modele="large-v3", niveau=1
+            "a",
+            ue_numero="2.1",
+            numero="7",
+            intervenants=[{"nom": "Autre"}],
+            partage="promotion",
+            modele="large-v3",
+            niveau=1,
         )
         b = self.video("b", hz=48000, partage="usage personnel")
-        avant = {f: f.read_bytes() for v in (a, b) for f in v.rglob("*") if f.is_file() and f.name != "infos.json"}
+        avant = {f: f.read_bytes() for v in (a, b) for f in v.rglob("*") if f.is_file() and f.name != "fiche.json"}
         d, extraits = self.composer((a, "00:10", None), (b, 0, 10), numero="8")
         c = Cours(d)
         # Tout ce qui est dans les extraits, une seule fois, sur une seule ligne de temps.
@@ -98,12 +104,12 @@ class Repartition(AvecDossier):
             self.assertAlmostEqual(s["debut"], 2 * i, delta=0.1)
         self.assertEqual([(x["n"], x["titre"]) for x in c.diapos], [(1, "a 2"), (2, "b 1")])
         self.assertTrue(all((d / x["image"]).is_file() for x in c.diapos))
-        self.assertAlmostEqual(duree_du_son(d / "travail" / "audio.m4a"), 20, delta=0.2)
+        self.assertAlmostEqual(duree_du_son(d / "sources" / "audio.m4a"), 20, delta=0.2)
         self.assertEqual(c.infos["duree"], 20)
         # Ce qui décrit la vidéo est repris, pas ce qui peut être celui d'un autre cours.
         repris = [c.infos[k] for k in ("ue_numero", "numero", "modele", "niveau")]
         self.assertEqual(repris, ["2.1", "8", "large-v3", 1])
-        self.assertNotIn("intervenant", c.infos)
+        self.assertNotIn("intervenants", c.infos)
         self.assertEqual(c.infos["partage"], "promotion ; usage personnel")
         # Il dit d'où il vient.
         self.assertEqual([(e["id"], e["debut"]) for e in c.infos["extraits"]], [("essai:a", 10), ("essai:b", 0)])
@@ -121,13 +127,13 @@ class Repartition(AvecDossier):
     def test_relancer_corrige_la_coupure_dans_le_meme_dossier(self):
         a, b = self.video("a"), self.video("b")
         d, _ = self.composer((a, 0, None), (b, 0, 10))
-        self.assertEqual(lire_json(b / "travail" / "infos.json")["repartie_dans"], [Cours(d).infos["id"]])
+        self.assertEqual(lire_json(b / "fiche.json")["repartie_dans"], [Cours(d).infos["id"]])
         d2, _ = self.composer((a, 0, 10))
         self.assertEqual(d2, d)
         self.assertEqual(len(Cours(d).segments), 5)
         self.assertEqual(len(list((d / "images").glob("*.png"))), 1)
         # b n'y est plus : elle redevient une vidéo à part entière.
-        self.assertEqual(lire_json(b / "travail" / "infos.json")["repartie_dans"], [])
+        self.assertEqual(lire_json(b / "fiche.json")["repartie_dans"], [])
         ecrire(d / "travail" / "lots" / "01.redige.md", "x")
         self.assertIn("a commencé", self.refus(self.composer, (a, 0, None)))
         self.assertEqual(len(Cours(d).segments), 5)
@@ -141,7 +147,7 @@ class Repartition(AvecDossier):
         )
         self.assertEqual([len(s) for _, s in Cours(d).parties], [10, 5, 5])
         d, _ = self.composer((a, 0, None), titre="Sans")
-        self.assertFalse((d / "travail" / "diapos.json").exists())
+        self.assertFalse((d / "sources" / "diapos.json").exists())
 
     def test_demandes_refusees_sans_rien_creer(self):
         a = self.video("a")
@@ -167,7 +173,7 @@ class Repartition(AvecDossier):
         a, b = self.video("a"), self.video("b")
         ecrire_json(b / "travail" / "transcription.json", {"etat": "en cours"})
         self.refus(confirmer, [a, b])
-        self.assertNotIn("contenu_verifie", lire_json(a / "travail" / "infos.json"))
+        self.assertNotIn("contenu_verifie", lire_json(a / "fiche.json"))
 
     def test_une_video_repartie_est_faite_quand_ses_cours_le_sont(self):
         a = self.video("a")
@@ -197,7 +203,7 @@ class Repartition(AvecDossier):
 
     def test_apercu_sans_transcription_ni_diapos_extraites(self):
         d = creation.creer(self.tmp, {"titre": "V", "id": "essai:v", "duree": 700})[0]
-        ecrire_json(d / "travail" / "horodatages.json", {"diapos": [{"t": 310, "titre": "", "texte": "Les\nlipides"}]})
+        ecrire_json(d / "sources" / "horodatages.json", {"diapos": [{"t": 310, "titre": "", "texte": "Les\nlipides"}]})
         sortie = apercu(d)
         self.assertIn("PAS TRANSCRITE", sortie)
         self.assertIn("05:00 | Les lipides", sortie)

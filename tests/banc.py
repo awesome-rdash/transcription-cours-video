@@ -21,12 +21,12 @@ os.environ["TRANSCRIPTION_COURS_MAISON"] = MAISON.name
 sys.path.insert(0, str(SKILL / "scripts"))
 
 from cours import creation, registre  # noqa: E402
-from cours.dossier import Cours  # noqa: E402
 from pdf.document import composer  # noqa: E402
 from pivot_du_cours.lire_pivot import lire_pivot  # noqa: E402
 from redaction.assemblage import assembler  # noqa: E402
 from redaction.lots import ecrire_lots  # noqa: E402
 from socle.fichiers import ecrire, ecrire_json  # noqa: E402
+from texte_de_travail.contenu_du_cours import Cours  # noqa: E402
 
 
 def seg(debut, fin, texte="mot"):
@@ -64,7 +64,7 @@ class AvecTexte(AvecDossier):
         )
         ecrire_json(t / "transcription.json", {"etat": "fini", "modele": "faux"})
         ecrire_json(
-            t / "diapos.json",
+            d / "sources" / "diapos.json",
             [
                 {"n": 1, "debut": 0, "titre": "Dose", "image": None},
                 {"n": 2, "debut": 25, "titre": "Suite", "image": None},
@@ -93,7 +93,7 @@ class AvecExport(AvecTexte):
 
     def cours(self, **infos):
         d = self.preparer(self.REDIGE, **{"exports": {"racine": str(self.tmp / "Exports")}, **infos})
-        (d / "travail" / "audio.m4a").write_bytes(b"le son")
+        (d / "sources" / "audio.m4a").write_bytes(b"le son")
         self.pivot(d)
         return d
 

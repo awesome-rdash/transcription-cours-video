@@ -5,7 +5,7 @@
     3-repartir-cours.py composer  <dossier de travail>  < cours.json   réunit des extraits en un cours
 
 cours.json : {"titre": "", "extraits": [{"cours": "<dossier>", "debut": "1:31:50", "fin": null}], ...}
-fin à null : jusqu'au bout de la vidéo. Les autres champs sont ceux d'infos.json (numero, intervenants...).
+fin à null : jusqu'au bout de la vidéo. Les autres champs sont ceux de la fiche (numero, intervenants...).
 Composer ne modifie pas les vidéos d'origine. Le relancer corrige les coupures, avant la rédaction seulement.
 """
 

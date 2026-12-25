@@ -42,7 +42,7 @@ PERMIS = {
 
 # Les noms d'avant le lot I. Un paquet absent d'ici porte déjà son nom définitif, dans PERMIS.
 ANCIENS = {
-    "dossier_du_cours": "cours/creation.py cours/dossier.py cours/registre.py",
+    "dossier_du_cours": "cours/creation.py cours/registre.py",
     "texte_de_travail": "cours/corrections.py cours/lots.py cours/parties.py",
     "phase0": "environnement/",
     "phase1": "recuperation/ diapos/ 2-analyser-support.py 2-extraire-diapos.py",
@@ -72,22 +72,21 @@ CHAINES_INTERDITES = {
     "mise_en_forme": TRAVAIL,
 }
 
+# Le rangement d'un cours, et celui d'avant, que la migration est seule à lire.
+CONNAISSENT_LES_CHEMINS = {
+    "dossier_du_cours/chemins_du_cours.py",
+    "dossier_du_cours/ancien_rangement.py",
+}
+
 # Les exceptions : {lot qui la retire: [fautes]}.
 IMPORTS_FAUTIFS = {
-    "H": [
-        "cours/dossier.py importe cours/lots.py",
-        "cours/dossier.py importe cours/parties.py",
-    ],
+    # « verifier » compare le pivot à l'ancien texte. Part avec l'outil, quand il n'y a plus d'ancien cours.
+    "fin de la migration": ["0-migrer-cours.py importe phase2b/pivot/comparer_texte_d_avant.py"],
     "I": [
         "3-transcrire-audio.py importe transcription/relecture.py",
     ],
 }
-CHAINES_FAUTIVES = {
-    "H": [
-        "2-extraire-diapos.py contient '*.redige.md'",
-        "2-extraire-diapos.py contient 'lots'",
-    ],
-}
+CHAINES_FAUTIVES = {}
 NOMS_A_CHANGER = {
     "I": """
         assets/ecoute assets/pdf
@@ -106,7 +105,7 @@ NOMS_A_CHANGER = {
         scripts/6-ecouter-et-corriger.py scripts/6-trancher-doutes.py scripts/7-creer-pdf.py scripts/cours
         scripts/diapos scripts/ecoute scripts/environnement scripts/pdf scripts/recuperation
         scripts/redaction scripts/repartition scripts/transcription
-        scripts/cours/corrections.py scripts/cours/creation.py scripts/cours/dossier.py scripts/cours/lots.py
+        scripts/cours/corrections.py scripts/cours/creation.py scripts/cours/lots.py
         scripts/cours/parties.py scripts/cours/registre.py
         scripts/diapos/bandes.py scripts/diapos/calage.py scripts/diapos/detection.py scripts/diapos/doublons.py
         scripts/diapos/extraction.py scripts/diapos/titres.py scripts/diapos/video.py
@@ -159,7 +158,7 @@ def importes(arbre):
 
 
 def fichier(module):
-    """Le fichier du skill qui porte ce module, ou None. « cours.dossier.Cours » donne cours/dossier.py."""
+    """Le fichier du skill qui porte ce module, ou None. « cours.lots.joindre » donne cours/lots.py."""
     while module:
         if (chemin := module.replace(".", "/") + ".py") in ARBRES:
             return chemin
@@ -233,6 +232,19 @@ class Frontiere(AvecExceptions):
             if re.search(motif, c)
         ]
         self.comparer(fautes, CHAINES_FAUTIVES)
+
+    def test_un_seul_module_connait_les_chemins_d_un_cours(self):
+        noms = r"travail|(infos|fiche|exports|pivot|migration|diapos|horodatages|transcription|ecoute)\.json"
+        motif = rf"^({noms}|sources-consultees\.json|(segments|sous-titres)\.jsonl|(ressource|retours)\.md)$"
+        motif += r"|^(travail|sources)/\S*$"
+        fautes = [
+            f"{f} contient {c!r}"
+            for f, arbre in ARBRES.items()
+            if f not in CONNAISSENT_LES_CHEMINS
+            for c in chaines_du_code(arbre)
+            if re.search(motif, c)
+        ]
+        self.assertEqual(fautes, [], "demander le chemin à dossier_du_cours/chemins_du_cours.py")
 
     def test_aucune_regle_dans_le_moteur(self):
         # Hors de scripts/, restent exprès : la légende 🗣 et les réponses proposées de la page d'écoute, qui parlent du

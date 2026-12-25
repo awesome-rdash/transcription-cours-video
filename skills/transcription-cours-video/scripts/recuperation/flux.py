@@ -4,10 +4,11 @@ import re
 import sys
 from pathlib import Path
 
+from dossier_du_cours.chemins_du_cours import chemins_du_cours
+from dossier_du_cours.fiche_du_cours import completer
 from recuperation.presse_papiers import lire_presse_papiers
 from recuperation.youtube import est_youtube, telecharger_youtube
 from socle.console import erreur
-from socle.fichiers import ecrire_json, lire_json
 
 
 def lire_adresse(source):
@@ -74,7 +75,7 @@ def copier(source, dossier, genre, debut=0, duree=None, nom=None):
     options = {"reconnect": "1", "reconnect_streamed": "1"} if source.startswith("http") else {}
     with av.open(source, options=options) as entree:
         piste = choisir_piste(entree, genre)
-        sortie = Path(dossier) / "travail" / ((nom or genre) + extension(piste, genre))
+        sortie = chemins_du_cours(dossier).sources / ((nom or genre) + extension(piste, genre))
         partiel = sortie.with_name(f"partiel-{sortie.name}")
         origine = (entree.start_time or 0) / 1e6
         # Un saut dans un flux HLS peut tomber sur la fin du flux : lire depuis le début.
@@ -89,7 +90,7 @@ def copier(source, dossier, genre, debut=0, duree=None, nom=None):
 
 
 def recuperer(cours, nom, source, debut=0, duree=None):
-    """Met une piste dans travail/ (`nom` : audio, video, video-1...). Rend le nom du fichier."""
+    """Met une piste dans sources/ (`nom` : audio, video, video-1...). Rend le nom du fichier."""
     genre = nom.split("-")[0]
     try:
         if est_youtube(source):
@@ -105,7 +106,6 @@ def recuperer(cours, nom, source, debut=0, duree=None):
         message = str(e).replace(source, "<adresse masquée>") if "://" in source else str(e)
         erreur(f"{nom}, {type(e).__name__} : " + re.sub(r"https?://\S+", "<adresse masquée>", message))
     if genre == "audio":
-        infos = Path(cours) / "travail" / "infos.json"
-        ecrire_json(infos, {**lire_json(infos), "duree": round(fin)})
+        completer(cours, {"duree": round(fin)})
     print(f"{fichier.name} : {fichier.stat().st_size / 1e6:.0f} Mo, {fin / 60:.1f} min")
     return fichier.name

@@ -8,7 +8,7 @@ from mise_en_forme.personnes_du_cours import auteurs_support, intervenants
 from socle.chemins import SKILL
 from socle.fichiers import lire_json
 
-# Choisis un par un : infos.json contient aussi des chemins de la machine et l'état de l'autorisation.
+# Choisis un par un : la fiche contient aussi des chemins de la machine et l'état de l'autorisation.
 COURS = """id titre type numero date_video duree intervenants auteurs_support organisme diplome annee_etude
 annee_universitaire semestre ue_numero ue_nom ressource lien date_acces realise_par partage manques
 repartie_dans perimetre arborescence""".split()
@@ -35,7 +35,7 @@ def source_publique(source):
 
 def sources_consultees(c):
     """Fichier absent : la clé aussi, pour ne pas confondre « pas noté » et « aucune source ouverte »."""
-    consultees = lire_json(c.travail / "sources-consultees.json")
+    consultees = lire_json(c.chemins.sources_consultees)
     return {} if consultees is None else {"sources_consultees": [garder(s, SOURCE_CONSULTEE) for s in consultees]}
 
 

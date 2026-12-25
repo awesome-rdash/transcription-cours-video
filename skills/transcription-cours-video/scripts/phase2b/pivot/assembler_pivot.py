@@ -4,8 +4,8 @@ import re
 from pathlib import Path
 
 from cours.corrections import maintenus
-from cours.dossier import dossier_des_regles
 from cours.parties import diapo_au_moment
+from dossier_du_cours.dossier_des_regles import dossier_des_regles
 from phase2b.pivot.calculer_etat_provisoire import calculer_etat
 from phase2b.pivot.choisir_champs_publics import champs_publics, garder, source_publique
 from pivot_du_cours.lire_pivot import FORMAT
@@ -75,22 +75,25 @@ def copier_logo(c):
     logo = Path(c.infos["logo"]).expanduser() if c.infos.get("logo") else None
     if not logo or not logo.is_file():
         return None
-    copie = c.dossier / "images" / f"logo{logo.suffix}"
+    copie = c.chemins.images / f"logo{logo.suffix}"
     copie.write_bytes(logo.read_bytes())
-    return copie.relative_to(c.dossier).as_posix()
+    return c.chemins.relatif(copie)
 
 
 def fichiers_du_cours(c):
     """Les entrées du cours qui existent, par leur chemin depuis son dossier."""
 
-    def presents(*motifs):
-        return [f.relative_to(c.dossier).as_posix() for m in motifs for f in sorted(c.dossier.glob(m))]
+    def presents(fichiers):
+        return [c.chemins.relatif(f) for f in fichiers if f.exists()]
 
     fichiers = {
-        "audio": next(iter(presents("travail/audio.*")), None),
-        "video": presents("travail/video.*", "travail/video-*.*"),
-        "texte_des_documents": next(iter(presents("travail/ressource.md")), None),
-        "transcription": next(iter(presents("transcription-brute.md")), None),
+        "audio": next(iter(presents(c.chemins.audios())), None),
+        "video": presents(c.chemins.videos()),
+        "support": presents(sorted(c.chemins.support.glob("*"))),
+        "documents": presents(sorted(c.chemins.documents.glob("*"))),
+        "sous_titres": presents(c.chemins.sous_titres_origine()),
+        "texte_des_documents": next(iter(presents([c.chemins.ressource])), None),
+        "transcription": next(iter(presents([c.chemins.transcription_brute])), None),
         "image_de_l_organisme": copier_logo(c),
     }
     return garder(fichiers, fichiers)
@@ -137,7 +140,7 @@ def raison_de_ne_pas_l_ecrire(c):
 
 def ecrire_pivot(c):
     """Rend la raison de ne pas l'avoir écrit, ou None. L'ancien est alors retiré : il ne dit plus le texte actuel."""
-    chemin, raison = c.dossier / "pivot.json", raison_de_ne_pas_l_ecrire(c)
+    chemin, raison = c.chemins.pivot, raison_de_ne_pas_l_ecrire(c)
     if raison:
         chemin.unlink(missing_ok=True)
     else:

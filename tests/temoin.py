@@ -17,14 +17,13 @@ import tempfile
 from pathlib import Path
 
 from banc import muet
-from cours.dossier import Cours
 from ecoute.donnees import donnees
 from pdf.document import composer
 from phase3.dossier.ecrire_dossier_export import ecrire_dossier
 from pivot_du_cours.lire_pivot import lire_pivot
 from redaction.assemblage import assembler
 from redaction.controles.ensemble import controler
-from socle.fichiers import ecrire_json, lire_json
+from texte_de_travail.contenu_du_cours import Cours
 
 # Les noms de la comparaison ne suivent pas ceux des exports : une référence ancienne reste lisible.
 MARKDOWN = {
@@ -59,20 +58,12 @@ def produits(dossier, export):
     }
 
 
-def donner_niveau(copie):
-    """Celui que la migration donnera à un cours déjà rédigé, d'avant les niveaux. À retirer avec elle."""
-    fiche = copie / "travail" / "infos.json"
-    infos = lire_json(fiche)
-    ecrire_json(fiche, {"niveau": 3 if infos.get("ecoute_humaine") else 1, **infos})
-
-
 def ecrire(dossiers, sortie):
     for dossier in dossiers:
         cible = sortie / dossier.name
         cible.mkdir(parents=True)  # déjà là : refuser, pour ne pas écraser une référence
         with tempfile.TemporaryDirectory() as tmp:
             copie = shutil.copytree(dossier, Path(tmp) / "cours")
-            donner_niveau(copie)
             for nom, texte in produits(copie, Path(tmp) / "export").items():
                 (cible / nom).write_text(texte, encoding="utf-8", newline="\n")
         print(f"{dossier.name} : écrit")

@@ -38,7 +38,7 @@ def relever(c):
         a_voir += [f"{redige.name} : {x}" for x in oraux]
         a_voir += [f"{redige.name} : {x}" for x in controler_nombres(texte, source, corrections, c.diapos)]
     erreurs += controler_diapos(c, vues)
-    consultees = lire_json(c.travail / "sources-consultees.json", [])
+    consultees = lire_json(c.chemins.sources_consultees, [])
     erreurs += [f"sources-consultees.json : {x}" for x in controler_sources_consultees(consultees)]
     mots = compter_mots(c.segments)
     if mots and mots_redige / mots < (part := seuils["part_minimale_de_l_oral"]):

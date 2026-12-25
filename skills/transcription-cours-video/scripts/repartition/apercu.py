@@ -1,9 +1,9 @@
 """Ce que contient une vidéo, en quelques lignes : diapos et paroles par tranche de cinq minutes."""
 
-from cours.dossier import Cours
 from mise_en_forme.personnes_du_cours import intervenants, noms
 from socle.fichiers import lire_json
 from socle.temps import hms
+from texte_de_travail.contenu_du_cours import Cours
 
 TRANCHE = 300  # secondes
 DIAPOS = 5  # titres montrés par tranche : les premiers et les derniers
@@ -15,9 +15,9 @@ def court(texte, longueur):
 
 def diapos_connues(c):
     """[(début, titre)] : les diapos extraites, sinon les horodatages de la plateforme."""
-    extraites = lire_json(c.travail / "diapos.json")
+    extraites = lire_json(c.chemins.diapos)
     if extraites is None:
-        extraites = (lire_json(c.travail / "horodatages.json") or {}).get("diapos") or []
+        extraites = (lire_json(c.chemins.horodatages) or {}).get("diapos") or []
     trouvees = [(d.get("debut", d.get("t")), court(d.get("titre") or d.get("texte"), 50)) for d in extraites]
     return [(t, titre) for t, titre in trouvees if titre]
 

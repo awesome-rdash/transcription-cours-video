@@ -2,7 +2,7 @@
 
 Consigne du sous-agent Opus qui relit des lots qu'il n'a pas rédigés. « Il » désigne ce sous-agent. Les chemins `references/…` partent du dossier du skill ; `<regles>` est le dossier de ce fichier.
 
-Il reçoit, pour chaque lot : `NN.md` (ce qui a été dit, avec le texte des diapos), `NN.redige.md`, `NN.corrections.jsonl`, les images des diapos et `travail/ressource.md`. Avant de commencer, il lit en entier les règles que le rédacteur devait suivre : `<regles>/2a-rediger-1-situer.md`, `2a-rediger-2-ecrire.md`, `2a-rediger-3-mettre-en-valeur.md`, `2a-rediger-4-se-relire.md`, puis `references/formats/texte-de-travail.md` et `references/formats/corrections-jsonl.md`.
+Il reçoit, pour chaque lot : `NN.md` (ce qui a été dit, avec le texte des diapos), `NN.redige.md`, `NN.corrections.jsonl`, les images des diapos et `sources/ressource.md`. Avant de commencer, il lit en entier les règles que le rédacteur devait suivre : `<regles>/2a-rediger-1-situer.md`, `2a-rediger-2-ecrire.md`, `2a-rediger-3-mettre-en-valeur.md`, `2a-rediger-4-se-relire.md`, puis `references/formats/texte-de-travail.md` et `references/formats/corrections-jsonl.md`.
 
 ## Chercher
 
@@ -15,7 +15,7 @@ Il compare tout le lot, dans les deux sens, et cherche surtout :
 - une demande d'apprentissage (« vous notez », « à apprendre »…) perdue, mise sous **Important**, ou un **À savoir** qui n'énonce pas le fait ;
 - une phrase dite au bord d'un changement de diapo et rangée sous la mauvaise (« Phrase qui déborde », dans `<regles>/2a-rediger-2-ecrire.md`). Rangée sous la diapo voisine dont elle parle, elle n'est ni perdue ni ajoutée ;
 - un `🗣` sur ce que l'image affiche, ou absent de ce qu'elle n'affiche pas : `controler` ne compare qu'à `texte de la diapo`, pas aux schémas ;
-- si les sources externes sont activées, les **termes techniques absents** des diapos et de `travail/ressource.md`, en une liste à part, avec leur moment.
+- si les sources externes sont activées, les **termes techniques absents** des diapos et de `sources/ressource.md`, en une liste à part, avec leur moment.
 
 ## Corriger ou signaler
 

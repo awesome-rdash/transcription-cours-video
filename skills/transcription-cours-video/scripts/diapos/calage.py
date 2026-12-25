@@ -1,7 +1,6 @@
 """Passer de l'instant du cours à l'instant de la vidéo, et l'inverse."""
 
-from pathlib import Path
-
+from dossier_du_cours.chemins_du_cours import chemins_du_cours
 from socle.fichiers import lire_json
 
 
@@ -9,9 +8,9 @@ def lire_sources(dossier, video):
     """Vidéos et leur calage sur l'audio : [début dans le cours, début dans la vidéo, fin dans le cours]."""
     if video:
         return [{"fichier": video, "segments": [[0, 0, float("inf")]]}]
-    travail = Path(dossier) / "travail"
-    recues = (lire_json(travail / "horodatages.json") or {}).get("videos") or []
-    return [{**v, "fichier": travail / v["fichier"]} for v in recues]
+    chemins = chemins_du_cours(dossier)
+    recues = (lire_json(chemins.horodatages) or {}).get("videos") or []
+    return [{**v, "fichier": chemins.sources / v["fichier"]} for v in recues]
 
 
 def placer(t, sources):

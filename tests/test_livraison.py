@@ -1,7 +1,7 @@
 """Tests de la livraison : une copie du dossier d'export, ou du PDF seul, ailleurs."""
 
 from banc import AvecExport
-from cours.creation import completer
+from dossier_du_cours.fiche_du_cours import completer
 from phase3.dossier.nommer_fichiers_export import TYPES, nom_fichier
 from socle.fichiers import ecrire_json, lire_json
 
@@ -30,7 +30,7 @@ class Livraison(AvecExport):
         self.exporter(d, cle, "--complet")
         (audio,) = livre.glob("* - Audio du cours.m4a")
         # Une copie, jamais un lien : la modifier ne touche pas au cours.
-        self.assertFalse(audio.samefile(d / "travail" / "audio.m4a"))
+        self.assertFalse(audio.samefile(d / "sources" / "audio.m4a"))
 
     def test_le_numero_change_l_ancienne_copie_aussi(self):
         d, cle = self.cours(type="CM", numero="4"), self.tmp / "clé"

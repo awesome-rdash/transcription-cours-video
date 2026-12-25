@@ -1,11 +1,10 @@
 """Le fichier audio d'un cours."""
 
-from pathlib import Path
-
+from dossier_du_cours.chemins_du_cours import chemins_du_cours
 from socle.console import erreur
 
 
 def audio_du_cours(dossier):
-    if fichier := next(iter(sorted((Path(dossier) / "travail").glob("audio.*"))), None):
-        return fichier
-    erreur("pas d'audio dans travail/ : récupérer l'audio du cours, puis relancer.")
+    if audios := chemins_du_cours(dossier).audios():
+        return audios[0]
+    erreur("pas d'audio dans sources/ : récupérer l'audio du cours, puis relancer.")

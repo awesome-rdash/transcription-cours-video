@@ -12,13 +12,13 @@ from typing import NamedTuple
 from urllib.parse import unquote, urlsplit
 
 from cours.corrections import a_lever
-from cours.creation import prevoir_ecoute
-from cours.dossier import Cours
+from dossier_du_cours.fiche_du_cours import prevoir_ecoute
 from ecoute.donnees import donnees
 from ecoute.etat import enregistrer, lire_etat
 from socle.chemins import SKILL
 from socle.console import erreur
 from sources_du_cours.trouver_audio import audio_du_cours
+from texte_de_travail.contenu_du_cours import Cours
 
 # Seuls fichiers servis, lus au démarrage : une mise à jour ne change pas la moitié d'une page déjà lancée.
 FICHIERS = {f.name: f.read_bytes() for f in (SKILL / "assets" / "ecoute").iterdir()}

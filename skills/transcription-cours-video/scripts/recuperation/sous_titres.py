@@ -1,15 +1,17 @@
-"""Importer des sous-titres existants (VTT, SRT, YouTube) à la place d'une transcription."""
+"""Importer des sous-titres existants (VTT, SRT, YouTube) : la transcription les prendra tels quels."""
 
 import html
 import json
 import re
 import tempfile
-from datetime import datetime
 from pathlib import Path
 
+from dossier_du_cours.avancement_du_cours import transcription_commencee
+from dossier_du_cours.chemins_du_cours import chemins_du_cours
 from recuperation.youtube import est_youtube, youtube
 from socle.console import erreur
-from socle.fichiers import ecrire, ecrire_json
+from socle.fichiers import ecrire
+from sources_du_cours.garder_fichier_origine import garder_original
 
 
 def secondes(horodatage):
@@ -32,54 +34,50 @@ def lire_sous_titres(texte):
     return passages
 
 
-def sous_titres_youtube(url, langue):
-    """Le format json3 évite les lignes répétées des sous-titres automatiques."""
-    with tempfile.TemporaryDirectory() as tmp:
-        ydl = youtube(
-            skip_download=True,
-            writesubtitles=True,
-            writeautomaticsub=True,
-            noplaylist=True,
-            subtitleslangs=[langue],
-            subtitlesformat="json3",
-            outtmpl=f"{tmp}/st.%(ext)s",
-        )
-        infos = ydl.extract_info(url, download=True)
-        fichiers = list(Path(tmp).glob("*.json3"))
-        if not fichiers:
-            erreur(f"pas de sous-titres « {langue} » pour cette vidéo.")
-        evenements = json.loads(fichiers[0].read_text(encoding="utf-8"))["events"]
+def sous_titres_youtube(url, langue, tmp):
+    """Rend (fichier reçu, origine). Le format json3 évite les lignes répétées des sous-titres automatiques."""
+    ydl = youtube(
+        skip_download=True,
+        writesubtitles=True,
+        writeautomaticsub=True,
+        noplaylist=True,
+        subtitleslangs=[langue],
+        subtitlesformat="json3",
+        outtmpl=f"{tmp}/st.%(ext)s",
+    )
+    infos = ydl.extract_info(url, download=True)
+    fichiers = list(Path(tmp).glob("*.json3"))
+    if not fichiers:
+        erreur(f"pas de sous-titres « {langue} » pour cette vidéo.")
+    par_l_auteur = langue in (infos.get("subtitles") or {})
+    return fichiers[0], "fournis par l'auteur" if par_l_auteur else "automatiques de YouTube"
+
+
+def lire_json3(evenements):
     passages = []
     for e in evenements:
         contenu = " ".join("".join(s.get("utf8", "") for s in e.get("segs", [])).split())
         if contenu:
             t = e["tStartMs"] / 1000
             passages.append({"debut": t, "fin": t + e.get("dDurationMs", 0) / 1000, "texte": contenu})
-    par_l_auteur = langue in (infos.get("subtitles") or {})
-    return passages, "fournis par l'auteur" if par_l_auteur else "automatiques de YouTube"
+    return passages
 
 
 def importer_sous_titres(dossier, source, langue):
-    """Met des sous-titres à la place d'une transcription. Rend (nombre de passages, origine)."""
-    travail = Path(dossier) / "travail"
-    if (travail / "segments.jsonl").exists():
-        erreur("une transcription existe déjà dans ce dossier.")
-    if est_youtube(source):
-        passages, origine = sous_titres_youtube(source, langue)
-    else:
-        passages, origine = lire_sous_titres(Path(source).read_text(encoding="utf-8-sig")), "fournis avec la vidéo"
-    if not passages:
-        erreur("aucun passage lisible dans ces sous-titres.")
-    ecrire(travail / "segments.jsonl", "".join(json.dumps(p, ensure_ascii=False) + "\n" for p in passages))
-    ecrire_json(
-        travail / "transcription.json",
-        {
-            "etat": "fini",
-            "modele": f"sous-titres {origine}",
-            "langue": langue,
-            "duree_audio": passages[-1]["fin"],
-            "date": datetime.now().astimezone().isoformat(timespec="minutes"),
-            "mots": sum(len(p["texte"].split()) for p in passages),
-        },
-    )
+    """Rend (nombre de passages, origine). La première ligne écrite dit la langue et l'origine, les autres le texte."""
+    chemins = chemins_du_cours(dossier)
+    if transcription_commencee(dossier) or chemins.sous_titres.exists():
+        erreur("une transcription ou des sous-titres existent déjà dans ce dossier.")
+    with tempfile.TemporaryDirectory() as tmp:
+        if est_youtube(source):
+            recu, origine = sous_titres_youtube(source, langue, tmp)
+            passages = lire_json3(json.loads(recu.read_text(encoding="utf-8"))["events"])
+        else:
+            recu, origine = Path(source), "fournis avec la vidéo"
+            passages = lire_sous_titres(recu.read_text(encoding="utf-8-sig"))
+        if not passages:
+            erreur("aucun passage lisible dans ces sous-titres.")
+        garder_original(recu, chemins.sources, f"sous-titres-origine{recu.suffix}")
+    lignes = [{"langue": langue, "origine": origine}, *passages]
+    ecrire(chemins.sous_titres, "".join(json.dumps(x, ensure_ascii=False) + "\n" for x in lignes))
     return len(passages), origine

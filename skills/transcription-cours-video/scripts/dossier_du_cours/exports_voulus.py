@@ -1,23 +1,17 @@
 """exports.json : ce que la personne veut en sortie d'un cours, et où c'est (references/formats/exports-json.md)."""
 
-from pathlib import Path
-
 from dossier_du_cours.arborescence_du_cours import regle_du_perimetre
+from dossier_du_cours.chemins_du_cours import chemins_du_cours
 from socle.console import erreur
 from socle.fichiers import ecrire_json, lire_json
 
 
 def lire_exports(dossier):
-    if (exports := lire_json(Path(dossier) / "exports.json")) is not None:
-        return exports
-    # Un cours créé avant ce fichier a ses réponses dans ses informations.
-    infos = lire_json(Path(dossier) / "travail" / "infos.json", {})
-    anciens = {"pdf": "oui" if infos.get("pdf") is True else infos.get("pdf"), "livraisons": infos.get("livres")}
-    return {k: v for k, v in anciens.items() if v}
+    return lire_json(chemins_du_cours(dossier).exports, {})
 
 
 def noter_exports(dossier, /, **champs):
-    ecrire_json(Path(dossier) / "exports.json", {**lire_exports(dossier), **champs})
+    ecrire_json(chemins_du_cours(dossier).exports, {**lire_exports(dossier), **champs})
 
 
 def reponses_a_reprendre(dossier):

@@ -1,4 +1,4 @@
-"""Texte d'une ressource associée (PDF, PPTX, texte), page par page, dans travail/ressource.md.
+"""Texte des ressources associées (PDF, PPTX, texte), page par page, dans sources/ressource.md. Les garde à côté.
 
 1-lire-documents.py <cours> <fichier> [<fichier> ...]
 """

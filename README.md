@@ -11,6 +11,8 @@ Prévois deux emplacements, sur le même disque, en local, hors Google Drive ou 
 - **dossier de travail** : ce que les scripts écrivent, avec l'audio et la vidéo ;
 - **cours exportés** : ce que tu lis et ce que tu donnes, un dossier par cours. Texte, résumé, corrections, images, PDF s'il est voulu, audio et vidéo (qui n'y prennent aucune place en plus). Chaque nom dit tout : `IFSI - S3 - UE 2.11 Pharmacologie - CM 4 Médicaments du tube digestif - PDF transcrit.pdf`. Une racine courte, à la racine du disque par exemple, car Windows limite la longueur des chemins.
 
+Les cours transcrits avec une version d'avant ce rangement sont à migrer une fois : Claude te montre ce qui changera, garde une sauvegarde, et peut tout remettre comme avant.
+
 Tu peux aussi demander une copie ailleurs, sur une clé ou dans un dossier synchronisé, sans audio ni vidéo. Le PDF peut y aller seul.
 
 Pour un site ou un autre programme, « Données du cours » (`.json`) réunit tout le cours : informations, texte par diapo, points douteux et leurs sources, paroles horodatées, noms des autres fichiers.

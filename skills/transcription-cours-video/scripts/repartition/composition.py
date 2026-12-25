@@ -5,9 +5,11 @@ import json
 import shutil
 from pathlib import Path
 
-from cours.creation import completer, creer
-from cours.dossier import Cours
+from cours.creation import creer
+from dossier_du_cours.avancement_du_cours import redaction_commencee
+from dossier_du_cours.chemins_du_cours import chemins_du_cours
 from dossier_du_cours.exports_voulus import reponses_a_reprendre
+from dossier_du_cours.fiche_du_cours import completer, lire_fiche
 from repartition.recalage import parties_sans_diapo, recaler_diapos, recaler_segments
 from repartition.son import reunir
 from socle.console import erreur
@@ -17,6 +19,7 @@ from socle.temps import en_secondes, hms
 from sources_du_cours.nom_image_diapo import nom_image
 from sources_du_cours.planches_de_controle import planches
 from sources_du_cours.trouver_audio import audio_du_cours
+from texte_de_travail.contenu_du_cours import Cours
 
 # À part : une vidéo du même titre a déjà son dossier à côté.
 SOUS_DOSSIER = "cours-recomposes"
@@ -69,11 +72,12 @@ def informations(racine, donnees, videos):
 
 def vider(dossier):
     """Une relance repart de zéro, sauf si la rédaction a commencé : ses numéros de diapo ne vaudraient plus rien."""
-    if any((dossier / "travail" / "lots").glob("*.redige.md")):
+    if redaction_commencee(dossier):
         erreur(f"la rédaction de ce cours a commencé, la répartition ne change plus : {dossier}")
     # Écrite en dernier : sans elle, le cours ne peut pas passer à l'étape 4.
-    (dossier / "travail" / "transcription.json").unlink(missing_ok=True)
-    for image in (dossier / "images").glob("*.png"):
+    chemins = chemins_du_cours(dossier)
+    chemins.transcription.unlink(missing_ok=True)
+    for image in chemins.images.glob("*.png"):
         image.unlink()
 
 
@@ -86,7 +90,7 @@ def enregistrer_diapos(dossier, diapos):
             source, d["image"] = origine / d["image"], "images/" + nom_image(d)
             shutil.copyfile(source, dossier / d["image"])
         faites.append(d)
-    ecrire_json(dossier / "travail" / "diapos.json", faites)
+    ecrire_json(chemins_du_cours(dossier).diapos, faites)
     planches(dossier, faites)
 
 
@@ -110,7 +114,7 @@ def transcription_reunie(videos, segments, duree):
 def noter_dans_les_videos(ident, anciens, nouveaux):
     """Chaque vidéo sait dans quels cours elle est répartie."""
     for dossier in {*anciens, *nouveaux}:
-        fiche = Path(dossier) / "travail" / "infos.json"
+        fiche = chemins_du_cours(dossier).fiche
         if infos := lire_json(fiche):
             autres = [i for i in infos.get("repartie_dans") or [] if i != ident]
             ecrire_json(fiche, {**infos, "repartie_dans": autres + [ident] * (dossier in nouveaux)})
@@ -126,16 +130,16 @@ def composer(racine, demande):
     sons = [(audio_du_cours(c.dossier), debut, fin) for c, debut, fin in lus]
     dossier, _ = creer(Path(racine) / SOUS_DOSSIER, infos)
     vider(dossier)
-    travail = dossier / "travail"
-    anciens = [e["dossier"] for e in lire_json(travail / "infos.json").get("extraits") or []]
+    chemins = chemins_du_cours(dossier)
+    anciens = [e["dossier"] for e in lire_fiche(dossier).get("extraits") or []]
 
-    durees = reunir(sons, travail / "audio.m4a")
-    avec_diapos = any((c.travail / "diapos.json").exists() for c in videos)
+    durees = reunir(sons, chemins.sources / "audio.m4a")
+    avec_diapos = any(c.chemins.diapos.exists() for c in videos)
     segments, diapos, extraits, place = [], [], [], 0
     for (c, debut, _), duree in zip(lus, durees):
         fin = debut + duree
         gardes = recaler_segments(c.segments, debut, fin, place)
-        if (c.travail / "diapos.json").exists():
+        if c.chemins.diapos.exists():
             recalees = recaler_diapos(c.diapos, c.segments, debut, fin, place)
         else:
             recalees = parties_sans_diapo(gardes, place)
@@ -145,12 +149,12 @@ def composer(racine, demande):
         extraits.append({**origine, "dossier": str(c.dossier.resolve()), "debut": debut, "fin": round(fin, 2)})
         place += duree
 
-    ecrire(travail / "segments.jsonl", "".join(json.dumps(s, ensure_ascii=False) + "\n" for s in segments))
+    ecrire(chemins.segments, "".join(json.dumps(s, ensure_ascii=False) + "\n" for s in segments))
     if avec_diapos:
         enregistrer_diapos(dossier, diapos)
     completer(dossier, {**infos, "extraits": extraits, "duree": round(place), "contenu_verifie": True})
     noter_dans_les_videos(infos["id"], anciens, [e["dossier"] for e in extraits])
-    ecrire_json(travail / "transcription.json", transcription_reunie(videos, segments, place))
+    ecrire_json(chemins.transcription, transcription_reunie(videos, segments, place))
     return dossier, extraits
 
 

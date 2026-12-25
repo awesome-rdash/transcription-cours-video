@@ -1,24 +1,15 @@
 """Les personnes d'un cours : intervenants et auteurs du support, chacune avec son nom et son statut."""
 
-import re
-
 AVANT_LE_NOM = {"Dr", "Dre", "Pr", "Pre"}
 
 
-def personnes(valeur):
-    """[{"nom", "statut"}]. Les anciens cours ont un texte, « Dr Anne Martin » : le statut en est séparé."""
-    gens = []
-    for p in valeur if isinstance(valeur, list) else [valeur]:
-        if isinstance(p, str):
-            titre, nom = re.fullmatch(r"(?:(Dre?|Pre?)\.? )?(.*)", p.strip(), re.DOTALL).groups()
-            p = {"nom": nom, "statut": titre}
-        if p and p["nom"]:
-            gens.append({"nom": p["nom"], **({"statut": p["statut"]} if p.get("statut") else {})})
-    return gens
+def personnes(gens):
+    """[{"nom", "statut"}], sans les noms ni les statuts vides."""
+    return [{k: p[k] for k in ("nom", "statut") if p.get(k)} for p in gens or [] if p.get("nom")]
 
 
 def intervenants(infos):
-    return personnes(infos.get("intervenants") or infos.get("intervenant"))
+    return personnes(infos.get("intervenants"))
 
 
 def auteurs_support(infos):

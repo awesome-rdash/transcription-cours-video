@@ -1403,6 +1403,17 @@ Preuve : `tests/test_workflows.py` aux trois niveaux, et avec `deuxieme_lecture:
 
 Preuve : les témoins migrés donnent les mêmes sorties qu'avant ; test d'un cours créé au nouveau rangement ; test de la répartition, qui crée un cours recomposé. Tests de la migration, sur une copie du cours d'essai mise à l'ancien rangement : la simulation n'écrit rien ; une coupure au milieu se reprend ; `annuler` rend un dossier identique octet pour octet ; un fichier inconnu reste en place ; un ancien dossier est refusé par les autres scripts. Pour le workflow : dans `tests/test_workflows.py`, un agent par vidéo, arguments incomplets refusés, schéma de retour, aucun fichier de la phase 2 dans le prompt. **Essai réel** sur une copie d'une vidéo déjà titrée, avec et sans support : titres et choix comparés à ceux du cours fait à la main ; tokens et durée notés.
 
+**Fait, sauf la migration des vrais cours, à la demande de la personne.** Ce que la suite doit savoir :
+- **Essai réel de `1-titrer-diapos.js`**, sur deux copies de cours déjà titrés, sans leurs titres et avec deux intrus chacune (un doublon, une image unie), un cours avec support et l'autre sans : 47 titres sur 47 justes, les 4 intrus retirés, 2 vrais doublons de plus retirés, les 20 pages du support bien choisies, un trou dans les diapos signalé. 188 000 tokens et 54 secondes pour les deux. `sonnet`, `medium` suffit. L'essai n'avait ni annotation de l'intervenant, ni page différente de la capture : `a_decider` n'a pas servi.
+- **Essai de la migration à l'échelle**, sur une copie des 146 cours du registre où l'audio, la vidéo et les images étaient remplacés par de petits fichiers : 145 migrés et vérifiés, 1 arrêté (retours d'écoute pas reportés), puis tous annulés.
+- `titrer` redessine les planches quand il retire une diapo : un agent relancé lisait sinon les anciens numéros.
+- Les témoins migrés et leur nouvelle référence sont à côté des anciens, `cours-migres/` et `reference-lot-h/`.
+- Pourquoi et comment : `conception/decisions/2026-12-25-rangement-et-migration-des-cours.md`. Mode d'emploi : `references/migrer-les-anciens-cours.md`.
+- `cours/dossier.py` a disparu : `dossier_du_cours/{chemins_du_cours,fiche_du_cours,dossier_des_regles,avancement_du_cours}.py` et `texte_de_travail/contenu_du_cours.py`. Un test refuse un chemin de cours écrit hors de `chemins_du_cours.py`.
+- Avant l'étape 4 de la section 8 : reprendre les écoutes pas reportées avec l'ancienne version du skill, et noter `perimetre` dans les réglages, ou donner `--perimetre`.
+- Un pivot écrit avant la migration est à réassembler : le cours a changé après lui.
+- **Lot I** : renommer `infos-json.md` en `fiche-du-cours.md`. L'outil de migration cite les noms des scripts, anciens et nouveaux, dans `travaux_en_cours.py`. `0-migrer-cours.py` garde une exception dans `test_frontieres.py`, qui part avec lui.
+
 ### Lot I — Rangement et renommage
 Avant : fusionner `main` dans la branche si elle a avancé, refaire la référence du témoin.
 - `git mv` selon la section 3.3, fichier par fichier. Seuls les chemins et les imports changent. `cours/` disparaît. `references/plusieurs-cours/` devient `references/agents-des-workflows/`.

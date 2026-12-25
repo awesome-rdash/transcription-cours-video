@@ -15,7 +15,7 @@ Les chemins `references/…` partent du dossier du skill ; `<regles>` est le dos
 
 ## Situer
 
-Pour chaque diapo du lot, savoir ce qu'elle affiche : lire `texte de la diapo` s'il est là, sinon regarder l'image. Chercher dans `travail/ressource.md` les pages correspondantes (la ligne `support` du lot donne la page ; sinon recherche par mots, sans tout lire).
+Pour chaque diapo du lot, savoir ce qu'elle affiche : lire `texte de la diapo` s'il est là, sinon regarder l'image. Chercher dans `sources/ressource.md` les pages correspondantes (la ligne `support` du lot donne la page ; sinon recherche par mots, sans tout lire).
 
 ## Corriger la reconnaissance vocale
 

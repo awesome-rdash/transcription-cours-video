@@ -15,4 +15,4 @@
 | `livraisons` | chaque fichier ou dossier livré ailleurs : seul ce qui est dans cette liste peut être remplacé | `3-exporter-dossier.py` |
 
 - Les réponses se donnent sous la clé `exports` des informations du cours, à `0-suivre-cours.py creer` ou `completer`, qui les note ici. `null` efface un choix. Les questions : `references/questions-des-exports.md`.
-- `0-suivre-cours.py montrer <cours>` affiche ce fichier. Un cours créé avant lui a gardé ses réponses dans `travail/infos.json` (`pdf`, `livres`) : elles sont lues là tant que ce fichier n'existe pas.
+- `0-suivre-cours.py montrer <cours>` affiche ce fichier.

@@ -1,15 +1,15 @@
 """Donner leur titre aux diapos et retirer les images qui n'en sont pas."""
 
-from pathlib import Path
-
+from dossier_du_cours.chemins_du_cours import chemins_du_cours
 from socle.fichiers import ecrire_json, lire_json
 from sources_du_cours.nom_image_diapo import nom_image
+from sources_du_cours.planches_de_controle import planches
 
 
 def titrer(dossier, titres):
     """Donne les titres, retire les diapos dont le titre est null, et renumérote."""
-    dossier = Path(dossier)
-    diapos = lire_json(dossier / "travail" / "diapos.json")
+    chemins = chemins_du_cours(dossier)
+    dossier, diapos = chemins.dossier, lire_json(chemins.diapos)
     gardees = []
     for d in diapos:
         cle = str(d["n"])
@@ -27,5 +27,7 @@ def titrer(dossier, titres):
             nouveau = "images/" + nom_image(d)
             (dossier / d["image"]).replace(dossier / nouveau)
             d["image"] = nouveau
-    ecrire_json(dossier / "travail" / "diapos.json", gardees)
+    ecrire_json(chemins.diapos, gardees)
+    if len(gardees) < len(diapos):
+        planches(dossier, gardees)  # celles d'avant montrent les anciens numéros
     return gardees

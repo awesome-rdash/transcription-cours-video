@@ -1,12 +1,11 @@
 """Tirer de la vidéo une image par diapo, et l'enregistrer."""
 
-from pathlib import Path
-
 from diapos.bandes import sans_bandes
 from diapos.calage import dernier_visible, vers_cours
 from diapos.detection import detecter
 from diapos.doublons import dedoublonner, meme_diapo, meme_texte, titres_differents
 from diapos.video import lire_images, parcourir, vignette
+from dossier_du_cours.chemins_du_cours import chemins_du_cours
 from socle.console import erreur
 from socle.fichiers import ecrire_json
 from sources_du_cours.nom_image_diapo import nom_image
@@ -16,8 +15,8 @@ from sources_du_cours.planches_de_controle import planches
 def enregistrer(dossier, diapos, images):
     from PIL import Image
 
-    dossier = Path(dossier)
-    for ancienne in (dossier / "images").glob("*.png"):
+    chemins = chemins_du_cours(dossier)
+    for ancienne in chemins.images.glob("*.png"):
         ancienne.unlink()
     for n, (image, d) in enumerate(zip(images, diapos), 1):  # images d'abord : va au bout et ferme la vidéo
         d["n"], d["debut"] = n, round(d["debut"], 1)
@@ -26,8 +25,8 @@ def enregistrer(dossier, diapos, images):
             d["image"] = "images/" + nom_image(d)
             pil = sans_bandes(image.to_image())
             pil.thumbnail((1280, 1280), Image.LANCZOS)
-            pil.save(dossier / d["image"], optimize=True)
-    ecrire_json(dossier / "travail" / "diapos.json", diapos)
+            pil.save(chemins.dossier / d["image"], optimize=True)
+    ecrire_json(chemins.diapos, diapos)
     return planches(dossier, diapos)
 
 

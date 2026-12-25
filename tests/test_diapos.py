@@ -8,13 +8,13 @@ import unittest
 import numpy as np
 
 from banc import SKILL, AvecDossier, muet, seg
-from cours.dossier import Cours
 from diapos import bandes, calage, detection, doublons, extraction, titres, video
 from diapos.support import choix, remplacement
 from recuperation.flux import copier
 from redaction.lots import ecrire_lots
 from socle.fichiers import ecrire, ecrire_json, lire_json
 from socle.temps import hms
+from texte_de_travail.contenu_du_cours import Cours
 
 
 def diapo(*blocs, fond=245):
@@ -142,10 +142,10 @@ class Support(AvecDossier):
         for n, v in enumerate(vues, 1):
             (camera if v is None else self.capture(v)).save(d / "images" / f"{n}.png")
             fiche.append({"n": n, "debut": n * 10.0, "titre": None, "texte": None, "image": f"images/{n}.png"})
-        ecrire_json(d / "travail" / "diapos.json", fiche)
+        ecrire_json(d / "sources" / "diapos.json", fiche)
 
         def etat():
-            supports = [x.get("support") or {} for x in lire_json(d / "travail" / "diapos.json")]
+            supports = [x.get("support") or {} for x in lire_json(d / "sources" / "diapos.json")]
             return [(s.get("page"), s.get("pris")) for s in supports]
 
         def largeur(n):
@@ -242,14 +242,14 @@ class Video(AvecDossier):
             encoding="utf-8",
         )
         self.assertEqual(r.returncode, 0, r.stderr)
-        x = lire_json(d / "travail" / "diapos.json")
+        x = lire_json(d / "sources" / "diapos.json")
         self.assertEqual([(i["debut"], i["titre"], i["texte"]) for i in x], [(0, "Plan", "a b"), (20, "Suite", "c")])
 
     def test_video_decalee_par_le_montage(self):
         source, d = self.fabriquer(), self.creer()
         # Cours monté : 0-8 s du cours = 11-19 s de la vidéo, puis 8-15 s = 21-28 s ; rien après.
         ecrire_json(
-            d / "travail" / "horodatages.json",
+            d / "sources" / "horodatages.json",
             {
                 "videos": [{"fichier": str(source), "segments": [[0, 11, 8], [8, 21, 15]]}],
                 "diapos": [{"t": 0}, {"t": 8}, {"t": 20, "titre": "hors vidéo", "texte": "x"}],
@@ -262,7 +262,7 @@ class Video(AvecDossier):
             encoding="utf-8",
         )
         self.assertEqual(r.returncode, 0, r.stderr)
-        x = lire_json(d / "travail" / "diapos.json")
+        x = lire_json(d / "sources" / "diapos.json")
         self.assertEqual([(i["debut"], bool(i["image"])) for i in x], [(0, True), (8, True), (20, False)])
         for i, reference in zip(x, video.lire_images(calage.lire_sources(d, source), [18.3, 27.9])):
             montree = next(video.lire_images(calage.lire_sources(d, d / i["image"]), [0]))
@@ -275,5 +275,9 @@ class Video(AvecDossier):
             [{"debut": 0, "titre": None}, {"debut": 20, "titre": None}],
             video.lire_images(calage.lire_sources(d, source), [15, 25]),
         )
+        planche = d / "sources" / "planche-01.png"
+        avant = planche.read_bytes()
         self.assertEqual([x["n"] for x in titres.titrer(d, {"1": "A", "2": None})], [1])
         self.assertEqual(len(list((d / "images").iterdir())), 1)
+        # Une planche aux anciens numéros ferait donner le titre d'une diapo à sa voisine.
+        self.assertNotEqual(planche.read_bytes(), avant)

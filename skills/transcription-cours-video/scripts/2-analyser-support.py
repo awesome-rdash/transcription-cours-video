@@ -5,7 +5,8 @@
     2-analyser-support.py capture   <cours> 3 7                         remet la capture de la vidéo pour ces diapos
 
 Seules les pages identiques à la capture sont prises d'office. Une page qui diffère par endroits (annotation, chiffre
-changé, animation en cours, caméra dans un coin) est seulement proposée. Captures et pages restent dans travail/.
+changé, animation en cours, caméra dans un coin) est seulement proposée. Captures, pages et support restent dans
+sources/.
 """
 
 import argparse

@@ -3,7 +3,7 @@
 - Dire combien de points restent, et proposer la page de réécoute (6a) pour les trancher.
 - **La version définitive**, PDF ou non, ne se fait **qu'une fois chaque doute et chaque écart tranché par la personne qui la génère**, ou noté « doute maintenu » (`<regles>/2c-integrer-les-retours.md`), et ses retours reportés.
 - **Elle veut lire avant de trancher** : passer à l'étape 7. Tout ce qui est exporté est alors « provisoire », et le dit : dans les noms, dans les fichiers et sur chaque page du PDF. Chaque point ouvert y a un encadré **Écart** qui finit par « Pas de décision humaine prise. » : l'export l'écrit, jamais un agent dans un lot. Le proposer une fois, sans insister pour l'un ou l'autre.
-- **`reecoute_a_faire` à `true`** dans `travail/infos.json` : faire d'abord la seconde écoute (5b, `etapes/5-relire.md`).
+- **`reecoute_a_faire` à `true`** dans `fiche.json` : faire d'abord la seconde écoute (5b, `etapes/5-relire.md`).
 - **Niveau 1** : aucune écoute n'est attendue. Aucun point à trancher, aucune correction dite dans la conversation : passer à l'étape 7.
 - **Niveau 2 ou 3** : la version définitive attend aussi l'écoute de tout le cours. La personne ne veut finalement répondre qu'aux points : baisser le niveau à 1 (« Changer de niveau », `etapes/5-relire.md`), seulement si elle le dit.
 
@@ -49,7 +49,7 @@ La personne a tranché. Ses retours se reportent dans le texte et le résumé, l
 2. **Faire intégrer par Opus** : un seul sous-agent Opus (`model: "opus"`) pour tout le cours, car il cherche la même erreur dans tous les lots. Lui donner :
    - toute la sortie de `reprendre`, et les réponses ou corrections données dans la conversation, résumé compris ;
    - les diapos écoutées (`ecoutees`, dans `travail/ecoute.json`) ;
-   - le dossier `travail/lots/`, les images, `travail/ressource.md`, `realise_par`, et si les sources externes sont activées (niveau 3) ;
+   - le dossier `travail/lots/`, les images, `sources/ressource.md`, `realise_par`, et si les sources externes sont activées (niveau 3) ;
    - les chemins de `<regles>/2c-integrer-les-retours.md`, qui est sa consigne, de `references/formats/corrections-jsonl.md`, de `references/formats/texte-de-travail.md`, de `<regles>/2a-rediger-1-situer.md`, de `<regles>/2a-rediger-3-mettre-en-valeur.md` et de `<regles>/2b-ecrire-le-resume.md`.
 
    Il met le texte et le résumé en accord avec chaque retour, sans rien modifier d'autre, et rend la liste de ses modifications et des questions nouvelles. Sans Opus disponible : le faire soi-même, en suivant sa consigne.
@@ -76,4 +76,4 @@ La personne a tranché. Ses retours se reportent dans le texte et le résumé, l
 
 Si `large-v3` est absent, le script refuse : demander l'accord avant de le télécharger (3,1 Go). S'il échoue ou si la mémoire manque, le dire et en rester là.
 
-`relecture_humaine`, dans `infos.json`, est remplie par `reprendre` d'après les diapos écoutées : ne jamais l'écrire à la main. Trancher les doutes seulement ne compte pas comme une relecture. Un lot rédigé à nouveau après l'écoute : elle ne vaut plus. Suivre alors `references/reecrire-un-cours.md`.
+`relecture_humaine`, dans `fiche.json`, est remplie par `reprendre` d'après les diapos écoutées : ne jamais l'écrire à la main. Trancher les doutes seulement ne compte pas comme une relecture. Un lot rédigé à nouveau après l'écoute : elle ne vaut plus. Suivre alors `references/reecrire-un-cours.md`.

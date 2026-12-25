@@ -5,8 +5,8 @@
 
 import argparse
 
-from cours.dossier import Cours
 from redaction.lots import ecrire_lots
+from texte_de_travail.contenu_du_cours import Cours
 
 
 def main():

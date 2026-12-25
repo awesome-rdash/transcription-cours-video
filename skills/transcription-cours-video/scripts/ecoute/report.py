@@ -4,7 +4,6 @@ import difflib
 from datetime import datetime
 
 from cours.corrections import a_lever
-from cours.dossier import fiche_du_cours
 from ecoute.deplacement import lies
 from ecoute.etat import lire_etat, numero
 from mise_en_forme.mention_relecture_humaine import relecture_humaine
@@ -15,12 +14,10 @@ from socle.temps import hms
 from texte_de_travail.blocs_modifiables import morceaux, remplacer
 from texte_de_travail.marques_du_texte import MARQUE
 
-RETOURS = "retours.md"  # dans travail/ : ce que « reprendre » a affiché, pour une reprise coupée
-
 
 def retours_a_integrer(c):
     """Reportés par « reprendre », mais le texte n'a pas été assemblé depuis : la reprise a été coupée."""
-    retours, pivot = c.travail / RETOURS, c.dossier / "pivot.json"
+    retours, pivot = c.chemins.retours, c.chemins.pivot
     return retours.exists() and (not pivot.exists() or retours.stat().st_mtime > pivot.stat().st_mtime)
 
 
@@ -112,7 +109,7 @@ def bilan(reportes, conflits, notes, deplacements, pour_claude):
 
 
 def reprendre(c, par):
-    if not (c.travail / "ecoute.json").exists():
+    if not c.chemins.ecoute.exists():
         erreur("aucune écoute commencée pour ce cours.")
     etat = lire_etat(c)
     reportes, conflits = reporter(c, etat)
@@ -128,9 +125,9 @@ def reprendre(c, par):
     etat["notes"], etat["notes_reprises"] = {}, [*etat.get("notes_reprises", []), *pour_claude]
     etat["reponses"] = {}
     etat["reportes"] = [*etat.get("reportes", []), *reportes]
-    ecrire_json(c.travail / "ecoute.json", etat)
+    ecrire_json(c.chemins.ecoute, etat)
 
-    fiche, par = fiche_du_cours(c.dossier), par or c.infos.get("realise_par")
+    par = par or c.infos.get("realise_par")
     relecture = {
         "par": par,
         "date": datetime.now().astimezone().date().isoformat(),
@@ -140,12 +137,12 @@ def reprendre(c, par):
     }
     nouvelle = (c.infos.get("relecture_humaine") or {}).get("ecoutees", 0) != len(etat["ecoutees"])
     c.infos["relecture_humaine"] = relecture if etat["ecoutees"] else None
-    ecrire_json(fiche, c.infos)
+    ecrire_json(c.chemins.fiche, c.infos)
 
     retours = bilan(reportes, conflits, notes, deplacements, pour_claude)
     print(retours)
     if reportes or conflits or notes or pour_claude or nouvelle:
-        fichier = c.travail / RETOURS
+        fichier = c.chemins.retours  # garde ce qui vient d'être affiché, pour une reprise coupée
         deja = fichier.read_text(encoding="utf-8") if retours_a_integrer(c) else ""
         ecrire(fichier, f"{deja}# Retours du {relecture['date']}\n\n{retours}\n")
     print(f"Points encore à trancher : {len(a_lever(c))}")

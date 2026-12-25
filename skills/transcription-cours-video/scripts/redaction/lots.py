@@ -49,7 +49,7 @@ def ecrire_lots(c, mots_max):
         erreur("des lots sont déjà rédigés : un nouveau découpage les décalerait. Les déplacer d'abord.")
     refuser_contenu_non_verifie(c.infos)
     corps = "\n".join(f"## {titre_diapo(d)}\n\n" + "".join(f"{x}\n" for x in horodater(segs)) for d, segs in c.parties)
-    ecrire(c.dossier / "transcription-brute.md", entete(c.infos, c.transcription, "Transcription brute") + corps)
+    ecrire(c.chemins.transcription_brute, entete(c.infos, c.transcription, "Transcription brute") + corps)
     for f in c.lots:
         f.unlink()
     lots = en_lots(c.parties, mots_max)
@@ -57,5 +57,5 @@ def ecrire_lots(c, mots_max):
         lignes = [f"# Lot {n:02d} sur {len(lots):02d}", ""]
         for d, segs in lot:
             lignes += [*decrire_diapo(d), *horodater(segs), ""]
-        ecrire(c.travail / "lots" / f"{n:02d}.md", "\n".join(lignes))
+        ecrire(c.chemins.lots / f"{n:02d}.md", "\n".join(lignes))
     print(f"{len(lots)} lots, {len(c.parties)} diapos ou parties, {compter_mots(c.segments)} mots.")

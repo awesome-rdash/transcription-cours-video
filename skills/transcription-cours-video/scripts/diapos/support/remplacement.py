@@ -2,22 +2,24 @@
 
 import shutil
 import tempfile
-from pathlib import Path
 
 from diapos.support.appariement import apparier, au_format, reduite
 from diapos.support.choix import poser
 from diapos.support.comparaison import comparer
 from diapos.support.conversion import ouvrir_pages
+from dossier_du_cours.chemins_du_cours import chemins_du_cours
 from socle.console import erreur
 from socle.fichiers import ecrire_json, lire_json
 from socle.temps import hms
+from sources_du_cours.garder_fichier_origine import garder_support
 from sources_du_cours.planches_de_controle import planches
 
 LARGEUR = 1600
 
 
-def rattacher(dossier, d, page_du_support, note):
-    """Garde dans travail/ la capture et la page trouvée ; c'est encore la capture qui est montrée."""
+def rattacher(chemins, d, page_du_support, note):
+    """Garde dans sources/ la capture et la page trouvée ; c'est encore la capture qui est montrée."""
+    dossier = chemins.dossier
     nom, numero, page = page_du_support
     image = f"{hms(d['debut'], '-')}_{round(d['debut'] * 10)}.png"
     d["support"] = {
@@ -25,8 +27,8 @@ def rattacher(dossier, d, page_du_support, note):
         "page": numero,
         "note": round(note, 3),
         "pris": "capture",
-        "capture": f"travail/captures/{image}",
-        "image": f"travail/pages/{image}",
+        "capture": chemins.relatif(chemins.captures / image),
+        "image": chemins.relatif(chemins.pages / image),
     }
     shutil.copyfile(dossier / d["image"], dossier / d["support"]["capture"])
     rendu = page.render(scale=LARGEUR / max(page.get_width(), page.get_height())).to_pil().convert("RGB")
@@ -39,16 +41,16 @@ def remplacer(dossier, fichiers):
     """Rend (diapos avec image, planches de contrôle)."""
     from PIL import Image
 
-    dossier = Path(dossier)
-    fiche = dossier / "travail" / "diapos.json"
-    diapos = lire_json(fiche)
+    chemins = chemins_du_cours(dossier)
+    dossier, diapos = chemins.dossier, lire_json(chemins.diapos)
     avec = [d for d in diapos or [] if d.get("image")]
     if not avec:
         erreur("pas d'image de diapo : extraire d'abord les diapos de la vidéo, par « detecter » ou « horodatages ».")
-    for x in ("captures", "pages"):
-        (dossier / "travail" / x).mkdir(exist_ok=True)
+    for x in (chemins.captures, chemins.pages):
+        x.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         ouverts, pages = ouvrir_pages(fichiers, tmp)
+        noms = {f: garder_support(chemins, f) for f in dict.fromkeys(f for f, _, _ in pages)}
         # Tout est lisible : repartir des captures si un support était déjà en place.
         for d in avec:
             poser(dossier, d, "capture")
@@ -64,13 +66,14 @@ def remplacer(dossier, fichiers):
             if choix is None:
                 continue
             indice, note, sure = choix
-            rattacher(dossier, d, pages[indice], note)
+            fichier, numero, page = pages[indice]
+            rattacher(chemins, d, (noms[fichier], numero, page), note)
             if sure:
                 poser(dossier, d, "page")
         # Les pages d'abord : pypdfium2 ne ferme pas proprement un PDF dont une page est ouverte.
         for objet in [*(p for _, _, p in pages), *ouverts]:
             objet.close()
-    ecrire_json(fiche, diapos)
+    ecrire_json(chemins.diapos, diapos)
     planches(dossier, diapos)
     return avec, comparer(dossier, [d for d in avec if d.get("support")])
 
@@ -87,4 +90,4 @@ def annoncer(avec, faites):
             f"Capture gardée, aucune page ne correspond : {sans} (normal pour une caméra ; "
             "pour tout le cours : mauvais support, ou plusieurs diapos par page)"
         )
-    print("Planches de contrôle dans travail/ :", ", ".join(faites) or "aucune")
+    print("Planches de contrôle dans sources/ :", ", ".join(faites) or "aucune")

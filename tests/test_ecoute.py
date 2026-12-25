@@ -9,8 +9,7 @@ from http.client import HTTPConnection
 from unittest import mock
 
 from banc import SKILL, AvecTexte, muet
-from cours.creation import completer
-from cours.dossier import Cours
+from dossier_du_cours.fiche_du_cours import completer
 from ecoute import accueil, avancement, raccourci
 from ecoute.deplacement import coller, detacher
 from ecoute.donnees import donnees
@@ -23,6 +22,7 @@ from redaction.assemblage import assembler
 from redaction.decisions import lever
 from socle.fichiers import ecrire, lire_json
 from texte_de_travail.blocs_modifiables import morceaux, remplacer
+from texte_de_travail.contenu_du_cours import Cours
 
 
 class AvecCours(AvecTexte):
@@ -41,7 +41,7 @@ class AvecCours(AvecTexte):
     def setUp(self):
         super().setUp()
         self.d = self.preparer(self.REDIGE, json.dumps(self.DOUTE) + "\n", realise_par="Camille Exemple")
-        (self.d / "travail" / "audio.m4a").write_bytes(bytes(range(100)))
+        (self.d / "sources" / "audio.m4a").write_bytes(bytes(range(100)))
         self.lot = self.d / "travail" / "lots" / "01.redige.md"
 
     def marquer_le_doute(self):
@@ -271,8 +271,8 @@ class Ecoute(AvecCours):
             self.assertEqual((code, lu), (200, module.read_bytes()), module.name)
             self.assertEqual(entetes["Content-Type"], "text/javascript; charset=utf-8", module.name)
         for chemin in (
-            "/travail/infos.json",
-            "/images/../travail/infos.json",
+            "/fiche.json",
+            "/images/../fiche.json",
             "/%2e%2e/x",
             "/serveur.py",
             "/../pdf/document.css",
@@ -307,7 +307,7 @@ class Ecoute(AvecCours):
             self.assertEqual(niveau(), 3)
 
     def test_sans_audio(self):
-        (self.d / "travail" / "audio.m4a").unlink()
+        (self.d / "sources" / "audio.m4a").unlink()
         with self.assertRaises(SystemExit) as e:
             muet(ouvrir, self.cours(), False)
         self.assertIn("récupérer l'audio", str(e.exception))
@@ -365,14 +365,14 @@ class Accueil(AvecCours):
             "/cours/inconnu/",
             f"/cours/{self.ident}",
             "/cours/../x",
-            f"{page}travail/infos.json",
+            f"{page}fiche.json",
             "/donnees",
         ):
             self.assertEqual(self.demander(serveur, chemin)[0], 404, chemin)
         self.assertEqual(self.demander(serveur, "/cours/inconnu/enregistrer", {"fini": True})[0], 400)
 
     def test_seuls_les_cours_prets_sont_montres(self):
-        for fichier in ("pivot.json", "travail/audio.m4a"):
+        for fichier in ("pivot.json", "sources/audio.m4a"):
             garde = (self.d / fichier).read_bytes()
             (self.d / fichier).unlink()
             self.assertEqual(avancement.tous_les_cours(), [], fichier)
@@ -380,7 +380,7 @@ class Accueil(AvecCours):
         # Un cours illisible ne cache pas les autres.
         ecrire(self.lot, self.REDIGE)
         autre = self.tmp / "casse"
-        ecrire(autre / "travail" / "infos.json", "{")
+        ecrire(autre / "fiche.json", "{")
         registre = lire_json(avancement.REGISTRE)
         ecrire(avancement.REGISTRE, json.dumps({**registre, "x": {"dossier": str(autre)}}))
         suivis, sortie = muet(avancement.tous_les_cours)

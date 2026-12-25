@@ -13,6 +13,7 @@ import argparse
 import tempfile
 from pathlib import Path
 
+from dossier_du_cours.chemins_du_cours import chemins_du_cours
 from dossier_du_cours.exports_voulus import lire_exports, noter_exports, racine_des_exports
 from dossier_du_cours.refuser_pivot_perime import refuser_pivot_perime
 from pdf.document import composer
@@ -35,7 +36,7 @@ def main():
     args = analyseur.parse_args()
 
     dossier = Path(args.dossier).resolve()
-    pivot, voulus = lire_pivot(dossier / "pivot.json"), lire_exports(dossier)
+    pivot, voulus = lire_pivot(chemins_du_cours(dossier).pivot), lire_exports(dossier)
     refuser_pivot_perime(dossier)
     if args.definitif:
         refuser_provisoire(pivot)

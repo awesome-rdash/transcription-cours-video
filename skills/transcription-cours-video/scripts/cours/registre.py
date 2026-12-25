@@ -4,6 +4,7 @@ import hashlib
 import re
 from pathlib import Path
 
+from dossier_du_cours.chemins_du_cours import Chemins, chemins_du_cours
 from socle.chemins import MAISON
 from socle.fichiers import lire_json
 from socle.temps import hms
@@ -31,28 +32,27 @@ def identifiant(video):
 
 def informations(ident, registre):
     dossier = registre.get(ident, {}).get("dossier")
-    return lire_json(Path(dossier) / "travail" / "infos.json", {}) if dossier else {}
+    return lire_json(chemins_du_cours(dossier).fiche, {}) if dossier else {}
 
 
-def cours_tires(infos, registre):
+def cours_tires(infos, registre, lire=informations):
     """{identifiant: état} des cours faits d'extraits de cette vidéo, sans ceux dont le dossier a disparu."""
-    etats = {i: statut(i, registre) for i in infos.get("repartie_dans") or []}
+    etats = {i: statut(i, registre, lire) for i in infos.get("repartie_dans") or []}
     return {i: etat for i, etat in etats.items() if etat != "🔴"}
 
 
-def statut(ident, registre):
+def statut(ident, registre, lire=informations):
     """Lu sur le disque : fait quand son pivot est écrit, quels que soient les exports voulus.
 
     Une vidéo répartie n'est faite que quand tous les cours qui en sont tirés le sont.
+    `lire` : pour la migration, qui compare l'état d'un cours avant et après.
     """
-    dossier, infos = registre.get(ident, {}).get("dossier"), informations(ident, registre)
-    if tires := cours_tires(infos, registre):
+    infos = lire(ident, registre)
+    if tires := cours_tires(infos, registre, lire):
         return "✅" if set(tires.values()) == {"✅"} else "🟠"
-    if dossier and (Path(dossier) / "pivot.json").exists():
-        return "✅"
-    if dossier and (Path(dossier) / "travail" / "infos.json").exists():
-        return "🟠"
-    return "🔴"
+    if not infos:
+        return "🔴"
+    return "✅" if Chemins(registre[ident]["dossier"]).pivot.exists() else "🟠"
 
 
 def tableau(videos, registre):

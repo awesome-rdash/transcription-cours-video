@@ -6,9 +6,9 @@ Il reçoit :
 
 - la liste des retours : les textes qu'elle a modifiés dans la page d'écoute, mot à mot (`[-retiré-] {+ajouté+}`), les passages qu'elle a déplacés d'une diapo à une autre, sa réponse à chaque doute ou écart, ses notes sous une diapo, et ce qu'elle a demandé dans la conversation, résumé compris ;
 - les diapos qu'elle a écoutées ;
-- le dossier `travail/lots/` du cours : `NN.md` (ce qui a été dit, avec le texte des diapos), `NN.redige.md` (le texte rédigé), `NN.resume.md` (le résumé), `NN.corrections.jsonl` ; les images des diapos et `travail/ressource.md`, le support du cours ;
+- le dossier `travail/lots/` du cours : `NN.md` (ce qui a été dit, avec le texte des diapos), `NN.redige.md` (le texte rédigé), `NN.resume.md` (le résumé), `NN.corrections.jsonl` ; les images des diapos et `sources/ressource.md`, le support du cours ;
 - si les sources externes sont activées ;
-- le nom de la personne (`realise_par`, dans `travail/infos.json`), pour les encadrés **Écart** et ses précisions.
+- le nom de la personne (`realise_par`, dans `fiche.json`), pour les encadrés **Écart** et ses précisions.
 
 Les « PASSAGES DÉPLACÉS » et les « TEXTES MODIFIÉS » de la liste sont déjà dans les `NN.redige.md`, et ses réponses dans le champ `decision` des `NN.corrections.jsonl`. Ses « NOTES POUR CLAUDE » et ce qu'elle a demandé dans la conversation ne sont écrits nulle part : c'est à lui de les reporter. Un « CONFLIT » de la liste ne se reporte pas : il le signale. Il reste à tirer les conséquences de chaque retour, et rien d'autre. Il lit d'abord `references/formats/corrections-jsonl.md`, `references/formats/texte-de-travail.md` et, dans `<regles>/2a-rediger-1-situer.md`, la seule partie « Doute, écart ou différence de mots ».
 

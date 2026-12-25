@@ -1,8 +1,8 @@
-# Ajouter un champ à `infos.json`, aux réglages ou à `corrections.jsonl`
+# Ajouter un champ à `fiche.json`, aux réglages ou à `corrections.jsonl`
 
 Le format se décrit à un seul endroit : `<skill>/references/formats/`. Les étapes y renvoient.
 
-## `travail/infos.json` (un cours)
+## `fiche.json` (un cours)
 
 1. `references/formats/infos-json.md` : nom, valeurs possibles, qui le remplit (l'agent, un script) et quand.
 2. Le modèle donné à `0-suivre-cours.py creer`, dans ce même fichier, si l'agent le remplit à la création.
@@ -15,7 +15,7 @@ Le format se décrit à un seul endroit : `<skill>/references/formats/`. Les ét
 ## `exports.json` (ce que la personne veut en sortie)
 
 1. `references/formats/exports-json.md`, et la question dans `references/questions-des-exports.md`.
-2. Le script d'entrée de l'export, qui le lit par `scripts/dossier_du_cours/exports_voulus.py` et donne la valeur à `phase3/`. Ni `infos.json`, ni le pivot, ni un script des étapes 1 à 6 ne changent.
+2. Le script d'entrée de l'export, qui le lit par `scripts/dossier_du_cours/exports_voulus.py` et donne la valeur à `phase3/`. Ni `fiche.json`, ni le pivot, ni un script des étapes 1 à 6 ne changent.
 
 ## `~/.transcription-cours-video/reglages.json` (la personne)
 

@@ -9,8 +9,8 @@ import json
 import sys
 
 from cours.corrections import a_lever
-from cours.dossier import Cours
 from redaction.decisions import lever, lister_points
+from texte_de_travail.contenu_du_cours import Cours
 
 
 def main():

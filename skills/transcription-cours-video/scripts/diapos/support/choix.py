@@ -1,8 +1,8 @@
 """Montrer la page du support ou la capture de la vidéo."""
 
 import shutil
-from pathlib import Path
 
+from dossier_du_cours.chemins_du_cours import chemins_du_cours
 from socle.fichiers import ecrire_json, lire_json
 from sources_du_cours.planches_de_controle import planches
 
@@ -21,10 +21,9 @@ def poser(dossier, d, choix):
 
 def choisir(dossier, numeros, choix):
     """Montre la page ou la capture pour ces diapos. Rend celles qui ont changé."""
-    dossier = Path(dossier)
-    fiche = dossier / "travail" / "diapos.json"
-    diapos = lire_json(fiche)
-    changees = [d["n"] for d in diapos if d["n"] in numeros and poser(dossier, d, choix)]
-    ecrire_json(fiche, diapos)
+    chemins = chemins_du_cours(dossier)
+    diapos = lire_json(chemins.diapos)
+    changees = [d["n"] for d in diapos if d["n"] in numeros and poser(chemins.dossier, d, choix)]
+    ecrire_json(chemins.diapos, diapos)
     planches(dossier, diapos)
     return changees

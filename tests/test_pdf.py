@@ -4,15 +4,15 @@ import json
 import re
 
 from banc import RACINE, SKILL, AvecTexte
-from cours import creation
 from cours.corrections import a_lever
-from cours.dossier import Cours
+from dossier_du_cours.fiche_du_cours import completer
 from pdf.impression import paginer
 from pdf.pied import pied
 from pdf.protection import chiffrer
 from phase3.markdown.ecrire_fichiers_markdown import fichiers_markdown
 from redaction.decisions import lever
 from socle.fichiers import ecrire, ecrire_json, lire_json
+from texte_de_travail.contenu_du_cours import Cours
 
 
 class Documents(AvecTexte):
@@ -95,7 +95,7 @@ class Documents(AvecTexte):
             (r, "Relecture humaine partielle du texte rédigé, par Zoé & co, le 1er décembre 2026 : 1 diapo sur 2"),
             ({**r, "ecoutees": 2}, "Relecture humaine du texte rédigé, par Zoé & co, le 1er décembre 2026"),
         ):
-            creation.completer(d, {"relecture_humaine": relecture})
+            completer(d, {"relecture_humaine": relecture})
             page = self.page(d)
             # Notice, et bandeau de la fiche technique seulement si personne n'a relu.
             self.assertEqual(page.count(voulu.replace("&", "&amp;") + "."), 1 if relecture else 2)
@@ -136,11 +136,14 @@ class Documents(AvecTexte):
 
         cours_complet = {"organisme": "Fac", "ue_numero": "2.11", "semestre": "3", "type": "CM", "numero": "7"}
         self.assertEqual(
-            lire(titre="IEC", intervenant="Dr A", date_video="2024-11-18", **cours_complet),
+            lire(titre="IEC", intervenants=[{"nom": "A", "statut": "Dr"}], date_video="2024-11-18", **cours_complet),
             "Support par : Fac / Dr A / 2024\nS3 - UE 2.11 - CM 7 IEC",
         )
         self.assertEqual(lire(titre="IEC", type="CM", semestre="3"), "S3 - IEC")
-        self.assertEqual(lire(titre="IEC", intervenant="A", auteurs_support=["B", "C"]), "Support par : B, C\nIEC")
+        self.assertEqual(
+            lire(titre="IEC", intervenants=[{"nom": "A"}], auteurs_support=[{"nom": "B"}, {"nom": "C"}]),
+            "Support par : B, C\nIEC",
+        )
         deux = [{"nom": "A", "statut": "Pr"}, {"nom": "B", "statut": "IDE"}]
         self.assertEqual(lire(titre="IEC", intervenants=deux), "Support par : Pr A, B (IDE)\nIEC")
         self.assertEqual(lire(titre="Vidéo"), "Vidéo")
@@ -197,17 +200,17 @@ class Documents(AvecTexte):
 
         travail = d / "travail"
         ecrire(d / "images" / "a.png", "x")
-        fiche = lire_json(travail / "diapos.json")
+        fiche = lire_json(d / "sources" / "diapos.json")
         fiche[0].update(image="images/a.png", support={"pris": "page", "fichier": "s.pdf", "page": 1})
         fiche[1]["image"] = "images/a.png"
-        ecrire_json(travail / "diapos.json", fiche)
+        ecrire_json(d / "sources" / "diapos.json", fiche)
         ecrire_json(
             travail / "transcription.json",
             {"etat": "fini", "logiciel": "whisper 1", "modele": "turbo", "mots": 9, "calcul_s": 120},
         )
         points = [{"t": t, "type": "ecart", "origine": "5 mg", "decision": "garder l'oral"} for t in (5, 6)]
         ecrire(travail / "lots" / "01.corrections.jsonl", "".join(json.dumps(p) + "\n" for p in points))
-        creation.completer(d, {"relecture_modele": "Opus", "realise_par": "Camille Exemple"})
+        completer(d, {"relecture_modele": "Opus", "realise_par": "Camille Exemple"})
         page = re.sub(r"</?span[^>]*>", "", self.page(d))
         for present in (
             "2 diapos : 1 page du support et 1 capture de la vidéo.",
@@ -262,7 +265,7 @@ class Documents(AvecTexte):
             page = self.page(d)
             self.assertIn(f"<dt>Sources consultées</dt><dd>{dit}</dd><dt>Sources citées</dt><dd>aucune</dd>", page)
         # Baisser le niveau n'efface pas ce qui a été fait.
-        creation.completer(d, {"niveau": 1})
+        completer(d, {"niveau": 1})
         self.assertIn("Collège X, rien trouvé", self.page(d))
 
     def test_pdf_protege(self):

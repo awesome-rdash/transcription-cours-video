@@ -13,6 +13,7 @@ Avec une destination : ni audio ni vidéo, sauf --complet. --pdf-seul : le PDF, 
 import argparse
 from pathlib import Path
 
+from dossier_du_cours.chemins_du_cours import chemins_du_cours
 from dossier_du_cours.exports_voulus import lire_exports, noter_exports, racine_des_exports
 from dossier_du_cours.refuser_pivot_perime import refuser_pivot_perime
 from phase3.dossier.choisir_dossier_export import choisir_dossier
@@ -29,7 +30,7 @@ def exporter(dossier, pivot, voulus, copier_la_video):
     export = choisir_dossier(racine_des_exports(voulus, pivot["cours"]), pivot, voulus.get("dossier"))
     noter_exports(dossier, dossier=str(export))
     export.mkdir(parents=True, exist_ok=True)
-    pdf = pdf_a_jour(export, pivot["id"], dossier / "pivot.json")
+    pdf = pdf_a_jour(export, pivot["id"], chemins_du_cours(dossier).pivot)
     prefixe = prefixe_du_dossier(pivot["cours"], export)
     ecrire_dossier(dossier, pivot, export, prefixe, pdf, copier_la_video=copier_la_video)
     print("Exporté :", export)
@@ -37,7 +38,7 @@ def exporter(dossier, pivot, voulus, copier_la_video):
 
 def livrer_ailleurs(dossier, pivot, voulus, destination, pdf_seul, complet):
     export = Path(voulus.get("dossier") or dossier)
-    pdf = pdf_a_jour(export, pivot["id"], dossier / "pivot.json")
+    pdf = pdf_a_jour(export, pivot["id"], chemins_du_cours(dossier).pivot)
     if not pdf and (pdf_seul or voulus.get("pdf")):
         erreur("le PDF de ce cours n'est pas encore produit, ou n'est plus à jour : le créer d'abord.")
     cible, livraisons = choisir_cible(pivot, destination, voulus.get("livraisons", []), pdf_seul)
@@ -60,7 +61,7 @@ def main():
     args = analyseur.parse_args()
 
     dossier = Path(args.dossier).resolve()
-    pivot, voulus = lire_pivot(dossier / "pivot.json"), lire_exports(dossier)
+    pivot, voulus = lire_pivot(chemins_du_cours(dossier).pivot), lire_exports(dossier)
     refuser_pivot_perime(dossier)
     if args.definitif:
         refuser_provisoire(pivot)

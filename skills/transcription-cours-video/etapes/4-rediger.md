@@ -8,7 +8,7 @@
 
 écrit `transcription-brute.md` et des lots `travail/lots/NN.md` (diapos, texte de la diapo s'il est connu, passages horodatés).
 
-Pour garder le même plan partout, décider d'abord des grandes parties (`##`) à partir des titres de `travail/diapos.json`.
+Pour garder le même plan partout, décider d'abord des grandes parties (`##`) à partir des titres de `sources/diapos.json`.
 
 **La rédaction est faite par Sonnet**, un agent par lot, même s'il n'y en a qu'un. Chacun écrit `NN.redige.md` et `NN.corrections.jsonl`, où il marque ce qui lui paraît douteux. Il ne résume pas : le résumé s'écrit après la relecture, d'après le texte corrigé (5c, `etapes/5-relire.md`).
 

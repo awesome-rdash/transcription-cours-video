@@ -5,8 +5,10 @@ import zipfile
 from pathlib import Path
 from xml.etree import ElementTree
 
+from dossier_du_cours.chemins_du_cours import chemins_du_cours
 from socle.console import erreur
 from socle.fichiers import ecrire
+from sources_du_cours.garder_fichier_origine import garder_document
 
 A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
 
@@ -42,13 +44,16 @@ def pages(fichier):
 
 
 def lire_documents(cours, fichiers):
-    """Met le texte de tous les documents dans travail/ressource.md."""
+    """Met le texte de tous les documents dans sources/ressource.md, et les garde eux-mêmes à côté."""
+    chemins = chemins_du_cours(cours)
     sortie, vides = [], 0
     for f in map(Path, fichiers):
         for n, texte in enumerate(pages(f), 1):
             texte = "\n".join(ligne.strip() for ligne in texte.splitlines() if ligne.strip())
             vides += not texte
             sortie.append(f"## {f.name}, page {n}\n\n{texte or PAGE_VIDE}\n")
-    ecrire(Path(cours) / "travail" / "ressource.md", "\n".join(sortie))
+    for f in map(Path, fichiers):
+        garder_document(chemins, f)
+    ecrire(chemins.ressource, "\n".join(sortie))
     mots = sum(len(s.split()) for s in sortie)
-    print(f"travail/ressource.md : {len(sortie)} pages, dont {vides} sans texte, {mots} mots.")
+    print(f"sources/ressource.md : {len(sortie)} pages, dont {vides} sans texte, {mots} mots.")

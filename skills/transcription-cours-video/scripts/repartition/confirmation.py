@@ -1,10 +1,10 @@
 """Noter qu'une vidéo contient bien le cours que dit son titre."""
 
-from cours.creation import completer
-from cours.dossier import Cours
 from cours.registre import REGISTRE, cours_tires
+from dossier_du_cours.fiche_du_cours import completer
 from socle.console import erreur
 from socle.fichiers import lire_json
+from texte_de_travail.contenu_du_cours import Cours
 
 
 def confirmer(dossiers):

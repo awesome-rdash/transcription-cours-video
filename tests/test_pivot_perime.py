@@ -3,7 +3,7 @@
 import os
 
 from banc import AvecExport
-from cours.creation import completer
+from dossier_du_cours.fiche_du_cours import completer
 from dossier_du_cours.refuser_pivot_perime import refuser_pivot_perime
 from socle.fichiers import ecrire, ecrire_json, lire_json
 
@@ -20,12 +20,12 @@ class Fraicheur(AvecExport):
 
     def test_un_changement_du_cours_arrete_l_export(self):
         ecoute = self.d / "travail" / "ecoute.json"
-        lots, diapos = self.d / "travail" / "lots", self.d / "travail" / "diapos.json"
+        lots, diapos = self.d / "travail" / "lots", self.d / "sources" / "diapos.json"
         for nom, changer in (
             ("01.redige.md", lambda: ecrire(lots / "01.redige.md", self.REDIGE + " Et plus.")),
             ("01.resume.md", lambda: ecrire(lots / "01.resume.md", "- autre\n")),
             ("01.corrections.jsonl", lambda: ecrire(lots / "01.corrections.jsonl", "")),
-            ("infos.json", lambda: completer(self.d, {"titre": "Autre titre"})),
+            ("fiche.json", lambda: completer(self.d, {"titre": "Autre titre"})),
             ("diapos.json", lambda: ecrire_json(diapos, lire_json(diapos))),
             ("sources-consultees.json", lambda: ecrire_json(self.d / "travail" / "sources-consultees.json", [])),
             ("ecoute.json", lambda: ecrire_json(ecoute, {"notes": {"1": "x"}})),
@@ -49,7 +49,7 @@ class Fraicheur(AvecExport):
         for changer in (
             lambda: ecrire_json(travail / "ecoute.json", {"ecoutees": [1], "position": 30, "blocs": {}, "notes": {}}),
             lambda: completer(self.d, {"exports": {"pdf": "oui"}}),
-            lambda: completer(self.d, {"titre": lire_json(travail / "infos.json")["titre"]}),
+            lambda: completer(self.d, {"titre": lire_json(self.d / "fiche.json")["titre"]}),
             lambda: ecrire(travail / "retours.md", "x"),
             lambda: ecrire(travail / "lots" / "01.md", "x"),
         ):

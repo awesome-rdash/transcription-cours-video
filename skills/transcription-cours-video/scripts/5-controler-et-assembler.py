@@ -8,10 +8,10 @@
 import argparse
 import sys
 
-from cours.dossier import Cours
 from redaction.assemblage import assembler
 from redaction.controles.ensemble import controler
 from redaction.echantillon import echantillon
+from texte_de_travail.contenu_du_cours import Cours
 
 
 def main():

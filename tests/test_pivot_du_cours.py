@@ -4,12 +4,12 @@ import json
 import re
 
 from banc import SKILL, AvecTexte, muet
-from cours.creation import completer
-from cours.dossier import Cours
+from dossier_du_cours.fiche_du_cours import completer
 from phase2b.pivot.assembler_pivot import textes_par_diapo
 from pivot_du_cours.lire_pivot import FORMAT, lire_pivot
 from redaction.assemblage import assembler
 from socle.fichiers import ecrire_json, lire_json
+from texte_de_travail.contenu_du_cours import Cours
 
 REDIGE = "## Traitement\n\n{{diapo 1}}\n\nOn donne **5 mg**, 2 fois.\n\n{{diapo 2}}\n\n🗣 Attention à la suite%s."
 DOUTE = {"t": 30, "type": "doute", "sujet": "terme", "origine": "la suite"}
@@ -70,15 +70,24 @@ class AvecPivot(AvecTexte):
             flux="https://exemple.fr/master.m3u8",
         )
         t = d / "travail"
-        for f in (t / "audio.m4a", t / "video-1.mkv", t / "ressource.md", d / "images" / "1.png"):
+        for f in (
+            d / "sources" / "audio.m4a",
+            d / "sources" / "video-1.mkv",
+            d / "sources" / "ressource.md",
+            d / "sources" / "support" / "s.pdf",
+            d / "sources" / "documents" / "plan.docx",
+            d / "sources" / "sous-titres-origine.vtt",
+            d / "images" / "1.png",
+        ):
+            f.parent.mkdir(exist_ok=True)
             f.write_bytes(b"x")
         consultee = {"titre": "HAS, 2023", "origine": "liste du sujet", "points_cherches": 2, "points_trouves": 0}
         ecrire_json(t / "sources-consultees.json", [{**consultee, "ou": "D:/chemin-prive/college.pdf"}])
         champs = "version_outil date logiciel modele langue materiel appareil duree_audio calcul_s mots"
         ecrire_json(t / "transcription.json", {**dict.fromkeys(champs.split(), "x"), "mots_donnes": "x"})
-        une, deux = lire_json(t / "diapos.json")
-        support = {"fichier": "s.pdf", "page": 3, "pris": "page", "image": "travail/pages/1.png"}
-        ecrire_json(t / "diapos.json", [{**une, "image": "images/1.png", "support": support}, deux])
+        une, deux = lire_json(d / "sources" / "diapos.json")
+        support = {"fichier": "s.pdf", "page": 3, "pris": "page", "image": "sources/pages/1.png"}
+        ecrire_json(d / "sources" / "diapos.json", [{**une, "image": "images/1.png", "support": support}, deux])
         muet(assembler, Cours(d))
         return d
 
@@ -111,7 +120,7 @@ class Format(AvecPivot):
         self.assertEqual([v for _, v in tout if isinstance(v, str) and prive.search(v)], [])
         fichiers = lire_pivot(d / "pivot.json")["fichiers"]
         self.assertEqual((d / fichiers["image_de_l_organisme"]).read_bytes(), b"logo")
-        self.assertEqual((fichiers["audio"], fichiers["video"]), ("travail/audio.m4a", ["travail/video-1.mkv"]))
+        self.assertEqual((fichiers["audio"], fichiers["video"]), ("sources/audio.m4a", ["sources/video-1.mkv"]))
 
 
 class Etat(AvecPivot):
@@ -165,7 +174,7 @@ class Etat(AvecPivot):
 
     def test_sans_relecture_notee_ou_avec_une_erreur_aucun_pivot(self):
         d = self.assembler()
-        fiche, lot = d / "travail" / "infos.json", d / "travail" / "lots" / "01.redige.md"
+        fiche, lot = d / "fiche.json", d / "travail" / "lots" / "01.redige.md"
         infos, texte = lire_json(fiche), lot.read_text(encoding="utf-8")
         for change, attendu in (
             (lambda: ecrire_json(fiche, {**infos, "relecture_modele": None}), "relecture complète"),

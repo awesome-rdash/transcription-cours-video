@@ -2,7 +2,7 @@
 
 from functools import cache
 
-from cours.dossier import dossier_des_regles
+from dossier_du_cours.dossier_des_regles import dossier_des_regles
 from socle.fichiers import lire_json
 from texte_de_travail.marques_du_texte import ENCADRES_DU_MOTEUR, REPERE_ORAL
 
