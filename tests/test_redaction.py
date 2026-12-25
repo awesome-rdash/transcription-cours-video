@@ -10,6 +10,7 @@ from redaction.controles.longueurs import controler_longueurs
 from redaction.controles.nombres import controler_nombres
 from redaction.controles.oral import controler_oral
 from redaction.lots import ecrire_lots
+from socle.fichiers import ecrire_json, lire_json
 
 
 class Controles(AvecTexte):
@@ -38,6 +39,28 @@ class Controles(AvecTexte):
         with self.assertRaises(SystemExit) as e:
             muet(assembler, Cours(d))
         self.assertIn("01.resume.md. Le résumé s'écrit après la relecture (étape 5c).", str(e.exception))
+
+    def test_chaque_fichier_nomme_le_modele_qui_l_a_ecrit(self):
+        texte = "## Traitement\n\n{{diapo 1}}\n\nOn donne 5 mg, 2 fois.\n\n{{diapo 2}}"
+        d = self.preparer(texte, redaction_modele="Sonnet", resume_modele="Opus")
+        muet(assembler, Cours(d))
+        self.assertIn("**Rédaction** : Sonnet\n", (d / "texte-redige.md").read_text(encoding="utf-8"))
+        self.assertIn("**Rédaction** : Opus\n", (d / "resume.md").read_text(encoding="utf-8"))
+        # Modèle du résumé inconnu : aucun nom, surtout pas celui du texte.
+        infos = d / "travail" / "infos.json"
+        ecrire_json(infos, {**lire_json(infos), "resume_modele": None})
+        muet(assembler, Cours(d))
+        self.assertNotIn("**Rédaction**", (d / "resume.md").read_text(encoding="utf-8"))
+
+    def test_ce_qui_manque_est_dit_en_tete_du_texte_et_du_resume(self):
+        texte = "## Traitement\n\n{{diapo 1}}\n\nOn donne 5 mg, 2 fois.\n\n{{diapo 2}}"
+        for manques, attendu in ((["début coupé", "00:30 inaudible"], 1), ([], 0)):
+            d = self.preparer(texte, id=f"essai:{attendu}", manques=manques)
+            muet(assembler, Cours(d))
+            for nom in ("texte-redige.md", "resume.md"):
+                lu = (d / nom).read_text(encoding="utf-8")
+                self.assertEqual(lu.count("- **Parties manquantes** : début coupé ; 00:30 inaudible\n"), attendu)
+                self.assertEqual(lu.count("Parties manquantes"), attendu)
 
     def test_un_lot_redige_n_est_jamais_ecrase(self):
         d = self.preparer("{{diapo 1}} {{diapo 2}}")

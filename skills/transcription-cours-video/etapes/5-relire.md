@@ -10,6 +10,7 @@ Tout ce que la machine peut faire seule se fait ici, pour que la personne ne soi
 ```
 
 - `redaction_modele` : le modèle qui a rédigé. `redaction_effort` : seulement si l'utilisateur ou la session l'indique. `relecture_modele` : le modèle qui a fait la relecture complète, à remplir **une fois faite**, jamais avant. Tant qu'il est vide, les scripts refusent le PDF et la livraison.
+- `manques` : ce que le document ne contient pas, passage inaudible ou enregistrement coupé au début ou à la fin (« l'enregistrement s'arrête à 05:00, pendant la diapo 6 »). Affiché en tête du texte et du résumé, sinon le lecteur croirait le cours complet.
 - `controler` : corriger tout ce qui est « À CORRIGER » ; examiner « À REGARDER », où un nombre absent de la source peut être une invention. Il ne lit pas le résumé, qui n'existe pas encore.
 
 **Relecture complète par Opus, toujours.**
@@ -61,7 +62,7 @@ Mêmes règles pour `args` et l'attente qu'à l'étape 4 (`etapes/4-rediger.md`)
 
 1. **Écrire.** Lui donner les chemins de `NN.redige.md`, de `NN.corrections.jsonl` et de `references/ecrire-le-resume.md`, qui est sa consigne. Rien d'autre : ni le lot, ni les diapos. Il écrit `NN.resume.md`.
 2. **Relire**, par un sous-agent qui n'a pas écrit le résumé. Lui donner les chemins de `NN.redige.md`, `NN.resume.md`, `NN.corrections.jsonl`, de `references/ecrire-le-resume.md` et de `references/relire-le-resume.md`, qui est sa consigne. Il corrige le résumé là où il s'écarte du texte, et rend la liste de ses corrections.
-3. **Un passage du texte qu'il signale** : le vérifier sur le lot et la diapo. Faute de rédaction : la corriger dans le texte et le résumé. Doute ou écart de fond : l'ajouter à `NN.corrections.jsonl`, avec sa marque dans le texte et le résumé (`references/formats/corrections-jsonl.md`), puis refaire 5b pour ce seul point.
+3. **Un passage du texte qu'il signale** : le vérifier sur le lot et la diapo. Faute de rédaction : la corriger dans le texte et le résumé. Doute ou écart de fond : l'ajouter à `NN.corrections.jsonl`, avec sa marque dans le texte et le résumé (`references/formats/corrections-jsonl.md`), puis refaire 5b pour ce seul point. Passage fidèle au cours, que le relecteur trouve pourtant faux, dépassé ou contradictoire : ne rien changer, et le mettre dans le bilan (`etapes/8-livrer.md`), avec sa minute et la raison, en disant si elle vient d'une source ou des seules connaissances de l'IA.
 4. Noter `resume_modele`, le modèle qui a écrit le résumé, avec `0-suivre-cours.py completer`.
 
 La personne n'a pas à relire le résumé. Si elle le veut, elle lit `resume.md` et dit ses corrections dans la conversation : elles s'intègrent avec ses autres retours (6b, `etapes/6-trancher.md`).

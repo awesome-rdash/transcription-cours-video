@@ -1,6 +1,6 @@
 # Fichiers produits
 
-Dans le dossier de travail ; `livrer` copie `texte-redige.md`, `images/` et le PDF, sous son nom lisible, dans `<dossier final>/<cours>/`.
+Dans le dossier de travail ; `livrer` copie `texte-redige.md`, `images/`, `resume.md` et le PDF, sous son nom lisible, dans `<dossier final>/<cours>/`.
 
 ```
 <cours>/

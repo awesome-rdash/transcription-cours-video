@@ -201,7 +201,7 @@ CIRCULATION = [
 ARBRE = [
     ("document.pdf", "seulement si demandé", True),
     ("texte-redige.md", "texte rédigé, avec les images", True),
-    ("resume.md", "liste à puces par partie", False),
+    ("resume.md", "liste à puces par partie", True),
     ("corrections.md", "corrections, doutes, écarts, décisions", False),
     ("transcription-brute.md", "sortie de la reconnaissance vocale, jamais modifiée", False),
     ("images/", "une image par diapo", True),

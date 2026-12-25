@@ -26,7 +26,7 @@ class Livraison(AvecDossier):
         cible = livrer(d, final)
         self.assertEqual(
             sorted(f.relative_to(cible).as_posix() for f in cible.rglob("*") if f.is_file()),
-            ["images/1.png", "texte-redige.md"],
+            ["images/1.png", "resume.md", "texte-redige.md"],
         )
         # Une nouvelle version remplace la précédente, avec le PDF fait entre-temps.
         (d / "texte-redige.md").write_text("v2", encoding="utf-8")

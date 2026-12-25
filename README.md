@@ -9,7 +9,7 @@ Toutes les questions (vidéos à faire, droits, dossiers, PDF ou non…) sont po
 Prévois deux emplacements, qui peuvent être le même :
 
 - **fichiers de travail** : tout le dossier du cours, de préférence en local, hors Google Drive ou OneDrive ;
-- **fichiers finaux** : une copie du texte rédigé, avec ses images, et du PDF. Le PDF peut aussi y aller seul.
+- **fichiers finaux** : une copie du texte rédigé, avec ses images, du résumé et du PDF. Le PDF peut aussi y aller seul.
 
 Tu peux fixer une règle par type de contenu, par exemple « mes cours de la fac : toujours ici, dans le dossier du semestre et de l'UE ». Dis-le à Claude, il la garde dans tes réglages et ne repose plus la question.
 

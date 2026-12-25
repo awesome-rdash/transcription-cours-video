@@ -15,7 +15,7 @@ def copies_a_faire(dossier, infos, cible, pdf_seul):
     pdf = dossier / "document.pdf"
     if pdf_seul:
         return {pdf: cible}
-    copies = {dossier / "texte-redige.md": cible / "texte-redige.md"}
+    copies = {dossier / nom: cible / nom for nom in ("texte-redige.md", "resume.md")}
     if infos.get("pdf") or pdf.exists():
         copies[pdf] = cible / nom_pdf(infos)
     return copies

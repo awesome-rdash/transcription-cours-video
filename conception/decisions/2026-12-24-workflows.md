@@ -37,4 +37,4 @@ Dix minutes de cours, découpées exprès en quatre lots, script et dossier du c
 - Aucune mesure comparable sans workflow : le gain en tokens et en durée n'est pas chiffré.
 - Pas essayé : les autres modes d'autorisation (une demande peut mettre le workflow en pause), la reprise après une coupure, un cours entier.
 - Le modèle est celui que l'agent déclare. Rien d'autre ne le prouve.
-- Un essai avec un agent de génération qui suit `SKILL.md` du début à la fin, déjà dû pour la version 0.3.0.
+- Le lancement par l'agent de génération lui-même : à l'essai de bout en bout (`2026-12-25-essai-de-bout-en-bout.md`), l'agent était un sous-agent, qui n'a pas l'outil Workflow.

@@ -12,11 +12,17 @@ def entete(infos, transcription, nature):
 
     modele = ensemble(transcription.get("logiciel"), transcription.get("modele"))
     redaction = ensemble(infos.get("redaction_modele"), infos.get("redaction_effort"))
+    if nature == "Résumé":
+        redaction = infos.get("resume_modele")  # Inconnu : pas de ligne, plutôt que le modèle du texte.
+    manques = infos.get("manques")
+    if isinstance(manques, list):
+        manques = " ; ".join(manques)
     lignes = {
         "Titre": infos.get("titre"),
         "Intervenant": infos.get("intervenant"),
         "Date de la vidéo": infos.get("date_video"),
         "Durée": hms(infos["duree"]) if infos.get("duree") else None,
+        "Parties manquantes": manques,
         "Page de la vidéo": infos.get("lien"),
         "Transcription": ensemble((transcription.get("date") or "")[:10], modele, separateur=" · "),
         "Rédaction": redaction if nature != "Transcription brute" else None,

@@ -32,4 +32,4 @@ Quand on lui donne une liste de changements voulus par la personne qui a écout�
 Une liste, rien d'autre :
 
 - chaque correction : lot, puce d'avant, puce d'après, passage du texte qui la justifie ;
-- chaque passage du texte à soumettre à la personne : lot, passage, ce qui paraît douteux.
+- chaque passage du texte à soumettre à la personne : lot, passage, ce qui paraît douteux, et si la remarque vient du texte lui-même ou de ses propres connaissances, non vérifiées.

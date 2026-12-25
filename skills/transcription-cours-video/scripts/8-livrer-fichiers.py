@@ -1,6 +1,6 @@
 """Copie les fichiers finaux, puis supprime la vidéo si on ne la garde pas. L'audio est toujours gardé.
 
-8-livrer-fichiers.py livrer   <cours> <dossier final> [--pdf-seul]   texte rédigé, ses images et le PDF
+8-livrer-fichiers.py livrer   <cours> <dossier final> [--pdf-seul]   texte rédigé, ses images, résumé et PDF
 8-livrer-fichiers.py nettoyer <cours>                                supprime la vidéo
 """
 
