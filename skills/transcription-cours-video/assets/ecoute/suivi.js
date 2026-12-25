@@ -10,7 +10,7 @@ import { hms } from "./temps.js";
 
 let passage = null; // passage de la transcription qu'on entend
 
-const enEdition = () => document.activeElement?.matches("textarea, .point input");
+const enEdition = () => document.activeElement?.matches("textarea, [contenteditable=true], .point input");
 
 // Secondes vraiment entendues : sauter une diapo ne doit pas la marquer écoutée.
 let precedent = 0;

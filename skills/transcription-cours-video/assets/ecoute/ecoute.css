@@ -146,8 +146,8 @@ article h3 span { color: var(--doux); font-weight: 400; }
 
 /* Texte : on clique dessus pour le corriger */
 .bloc { margin-bottom: 10px; }
-.rendu { margin: 0 -10px; padding: 6px 10px; border: 1px dashed transparent; border-radius: 8px; cursor: text; }
-.rendu:hover, .rendu:focus-visible { border-color: var(--marque); }
+.rendu { margin: 0 -10px; padding: 0 11px; border-radius: 8px; cursor: text; }
+.rendu:hover, .rendu:focus-visible { outline: 1px dashed var(--marque); outline-offset: 3px; }
 .rendu > :first-child { margin-top: 0; }
 .rendu > :last-child { margin-bottom: 0; }
 .rendu p, .rendu ul, .rendu ol { margin: 0 0 10px; }
@@ -165,7 +165,10 @@ article h3 span { color: var(--doux); font-weight: 400; }
 .encadre.ecart { border-color: #a8326b; background: var(--ecart); }
 .encadre.question { border-color: #2e7d4f; background: var(--question); }
 .a-verifier { padding: 0 6px; border-color: var(--violet); background: var(--doute); font-size: .9em; }
-.edition textarea {
+/* On écrit dans la mise en forme même : les espaces tapés restent des espaces. */
+.rendu[contenteditable="true"] { white-space: pre-wrap; }
+.rendu:focus { outline: 2px solid var(--marque); outline-offset: 1px; background: var(--champ); }
+.paragraphe textarea {
   display: block;
   width: 100%;
   min-height: 90px;
@@ -176,16 +179,25 @@ article h3 span { color: var(--doux); font-weight: 400; }
   line-height: 1.6;
   resize: vertical;
 }
-.outils { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
-.outils button { padding: 3px 10px; font-size: .9rem; }
-.outils .principal { margin-left: auto; }
-.paragraphe { display: flex; align-items: flex-start; gap: 18px; }
-.paragraphe > .rendu, .edition { flex: 1; min-width: 0; }
-.fleches { display: flex; flex-direction: column; gap: 4px; padding-top: 4px; }
-.fleches button, .ajouter { padding: 1px 8px; font-size: .85rem; white-space: nowrap; }
-.ouvert .fleches { display: none; }
+/* Sous le texte, les outils prennent la place de « Ajouter » quand on écrit : rien ne bouge sous la souris. */
+.outils { display: grid; justify-items: start; margin: 4px 0 6px; }
+.outils > * { grid-area: 1 / 1; }
+.outils button { padding: 1px 8px; font-size: .85rem; line-height: 1.5; white-space: nowrap; }
+.mise-en-forme { display: flex; gap: 6px; width: 100%; visibility: hidden; }
+.mise-en-forme .principal { margin-left: auto; }
+.ouvert .outils { position: sticky; bottom: 8px; z-index: 2; }
+.ouvert .outils > button { visibility: hidden; }
+.ouvert .mise-en-forme { visibility: visible; }
+/* 10 px entre deux paragraphes ; une liste reste collée à la phrase qui l'annonce, et ses puces entre elles. */
+.paragraphes { padding: 7px 0; }
+.paragraphe + .paragraphe { margin-top: 10px; }
+.paragraphe + .paragraphe.puce { margin-top: 0; }
+.paragraphe:has(.encadre, table) + .paragraphe.puce { margin-top: 10px; }
+.rendu li > p, .rendu li > ul, .rendu li > ol { margin-bottom: 0; }
+.fleches { position: relative; z-index: 1; float: right; display: flex; gap: 4px; margin-left: 12px; }
+.fleches button { padding: 1px 8px; font-size: .85rem; line-height: 1.5; white-space: nowrap; }
+.ouvert .fleches { visibility: hidden; }
 .vide { margin: 0 0 8px; color: var(--doux); }
-.ajouter { margin: 4px 0 6px; }
 .note { margin-top: 10px; font-size: .93rem; color: var(--doux); }
 .note textarea { display: block; width: 100%; margin-top: 6px; padding: 8px 10px; border: 1px solid var(--trait); border-radius: 8px;
   background: var(--champ); color: var(--texte); resize: vertical; }
@@ -196,11 +208,12 @@ article h3 span { color: var(--doux); font-weight: 400; }
 /* Points à trancher */
 .point { margin-top: 14px; padding: 12px 14px; border-left: 4px solid var(--violet); border-radius: 6px; background: var(--doute); }
 .point.repondu { border-color: var(--ok); }
-.point p { margin: 0 0 8px; }
+.point p { margin: 0 0 6px; }
 .point .nature { display: flex; align-items: center; gap: 10px; font-weight: 600; }
-.point .titre { margin: 12px 0 4px; font-weight: 600; }
-.point ul { margin: 0 0 10px; padding: 0; list-style: none; }
-.point li { display: flex; gap: 8px; margin-bottom: 6px; }
+.point .titre { margin: 0; font-weight: 600; }
+.point ul { margin: 0 0 6px; padding: 0; list-style: none; }
+.point li { display: flex; gap: 8px; }
+.point li > :first-child { flex: none; width: 1.4em; text-align: center; }
 .point li span:last-child { min-width: 0; overflow-wrap: anywhere; }
 .point .sources { font-size: .9rem; }
 .choix { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }

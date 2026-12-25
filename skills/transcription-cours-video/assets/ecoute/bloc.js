@@ -6,16 +6,35 @@ import { attente, dire, envoyer, refuses } from "./enregistrement.js";
 import { creerParagraphe } from "./paragraphe.js";
 
 const NEUF = { separateur: "\n\n", texte: "", html: "" };
+document.execCommand("defaultParagraphSeparator", false, "p");
+
+function outil(nom, titre, action) {
+  const b = el("button", { type: "button", title: titre }, nom);
+  b.onmousedown = (e) => e.preventDefault(); // garde la sélection
+  b.onclick = action;
+  return b;
+}
 
 export function creerBloc(bloc, diapo) {
   let lignes = [];
   let verrou = false;
   let minuterie;
-  const corps = el("div");
+  let champ; // celui du paragraphe où l'on écrit
+  const corps = el("div", { className: "paragraphes" });
   const ajouter = el("button", { type: "button", className: "ajouter" }, "+ Ajouter un paragraphe");
   const retablir = el("button", { type: "button" });
+  const valider = outil("Terminé", "Fermer le paragraphe (Échap)", () => champ.zone.blur());
+  valider.className = "principal";
+  const miseEnForme = el(
+    "div",
+    { className: "mise-en-forme" },
+    outil("Gras", "Mettre la sélection en gras (Ctrl + B)", () => champ.gras()),
+    outil("🗣 Oral", "Ce qui suit n'est dit qu'à l'oral", () => champ.oral()),
+    outil("Inaudible", "Passage impossible à comprendre", () => champ.inaudible()),
+    valider,
+  );
   const modifie = el("div", { className: "modifie" }, "Modifié", retablir);
-  bloc.cadre = el("div", { className: "bloc" }, corps, ajouter, modifie);
+  bloc.cadre = el("div", { className: "bloc" }, corps, el("div", { className: "outils" }, ajouter, miseEnForme), modifie);
 
   const texte = () =>
     lignes.reduce((t, l) => (l.valeur() ? t + (t && l.separateur) + l.valeur() : t), "").trim();
@@ -25,9 +44,11 @@ export function creerBloc(bloc, diapo) {
       refermer();
     });
   const suivi = {
-    ouvrir: () => {
-      if (!verrou) bloc.cadre.classList.add("ouvert");
-      return !verrou;
+    ouvrir: (nouveau) => {
+      if (verrou) return false;
+      champ = nouveau;
+      bloc.cadre.classList.add("ouvert");
+      return true;
     },
     taper: () => {
       dire("…");
@@ -44,7 +65,9 @@ export function creerBloc(bloc, diapo) {
     const fin = bloc.paragraphes.length - 1;
     lignes = bloc.paragraphes.map((p, i) => {
       const fleches = [i ? null : fleche(bloc, diapo, -1, p.texte), i < fin ? null : fleche(bloc, diapo, 1, p.texte)];
-      return creerParagraphe(p, fleches.filter(Boolean), suivi);
+      const l = creerParagraphe(p, fleches.filter(Boolean), suivi);
+      l.ligne.classList.toggle("puce", /^([-*]|\d+\.) /.test(p.texte));
+      return l;
     });
     const vide = el("p", { className: "vide" }, "Rien n'est écrit pour cette diapo.");
     corps.replaceChildren(...(lignes.length ? lignes.map((l) => l.ligne) : [vide]));

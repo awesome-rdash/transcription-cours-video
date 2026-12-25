@@ -10,7 +10,9 @@ Un passage est rangé sous la diapo affichée quand il est dit. Or l'intervenant
 
 - **Le texte se corrige paragraphe par paragraphe**, une puce comptant pour un paragraphe. Un tableau, une question avec sa réponse, une liste numérotée ou une puce avec ses sous-puces restent entiers. Le bloc reste l'unité enregistrée et reportée : seul l'affichage est découpé (`ecoute/paragraphes.py`).
 - **« ↑ Diapo N » sur le premier paragraphe seulement, « ↓ Diapo N » sur le dernier seulement**, demandé par la personne. Le suivant récupère le bouton. L'ordre du cours est donc toujours gardé, et le bouton inverse remet le texte exactement comme avant. Deux premiers essais ont été écartés : déplacer la sélection du texte ouvert, qui semblait déplacer tout le bloc, et deux flèches par phrase, trop nombreuses.
-- **Une seule phrase** : la séparer d'abord par une ligne vide, elle devient un paragraphe.
+- **On écrit dans la mise en forme même** (version 0.9.0), sans `**` ni champ à part. Les fichiers restent en Markdown : `markdown.js` y reconvertit ce qui est affiché. Un paragraphe n'est modifiable ainsi que si cette conversion redonne exactement son texte ; sinon (tableau, `❗` devenu une icône), il s'ouvre en texte brut. Sur 2 494 paragraphes de vrais cours, 15 sont dans ce cas. Aucune bibliothèque d'édition n'a été ajoutée.
+- **Une liste est collée à la phrase qui l'annonce**, dans le texte comme dans les cartes de points à trancher, demandé par la personne.
+- **Une seule phrase** : la mettre d'abord dans son propre paragraphe, avec Entrée.
 - **« Ajouter un paragraphe »**, qui va tel quel dans le document.
 - **« Note pour Claude », une par diapo** : une précision ou une demande, que Claude traite en intégrant les retours. Une note en attente bloque le PDF, comme une correction.
 
