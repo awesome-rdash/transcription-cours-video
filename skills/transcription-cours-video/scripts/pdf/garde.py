@@ -7,7 +7,7 @@ from mise_en_forme.personnes_du_cours import etiquette, intervenants, noms
 from socle.temps import date_fr, hms
 
 
-def garde(infos, logo):
+def garde(infos, logo, provisoire=False):
     """Une information absente ne laisse ni ligne ni étiquette vide."""
 
     def champ(cle):
@@ -34,7 +34,7 @@ def garde(infos, logo):
     )
     etablissement = reunir("", image(logo), f"<div>{ecole}</div>" if ecole else "")
     return f"""<div class="garde">
-<div class="centre">
+<div class="centre">{'<div class="provisoire">Version provisoire</div>' if provisoire else ""}
 {f'<div class="ue">{ue}</div>' if ue else ""}
 <h1>{champ("titre")}</h1>
 {f'<div class="seance">{seance}</div>' if seance else ""}

@@ -9,7 +9,7 @@ def a_lever(c):
 
 
 def maintenus(corrections):
-    """Points présentés à la personne mais restés incertains : le PDF les signale par une icône."""
+    """Points présentés à la personne mais restés incertains : leur encadré Écart finit par « Doute maintenu »."""
     return [x for x in corrections if str(x.get("decision") or "").lower().startswith("doute maintenu")]
 
 
@@ -20,7 +20,7 @@ def tranches_avec_source(corrections):
 
 
 def ecarts_de_source(corrections):
-    """Ceux dont la source change un fait : le texte les signale par un encadré Écart."""
+    """Ceux dont la source change un fait : leur encadré Écart finit par ce qui est retenu."""
     return [x for x in tranches_avec_source(corrections) if x.get("ecart_source")]
 
 

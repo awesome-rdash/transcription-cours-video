@@ -2,7 +2,7 @@
 
 import re
 
-from cours.corrections import ecarts_de_source
+from cours.corrections import ecarts_de_source, maintenus
 from mise_en_forme.justification_des_points import justifier
 from texte_de_travail.marques_du_texte import DOUTE, ENCADRE_ECART, MARQUE
 
@@ -37,7 +37,7 @@ def controler_nombres(texte, source, corrections, diapos):
     titres = nombres(" ".join(d.get("titre") or "" for d in diapos))
     sans_marques = DOUTE.sub("", MARQUE.sub("", texte))
     # Un encadré Écart, et lui seul, peut reprendre les nombres de la source citée.
-    cites = nombres(" ".join(map(justifier, ecarts_de_source(corrections))))
+    cites = nombres(" ".join(map(justifier, ecarts_de_source(corrections) + maintenus(corrections))))
     ecarts = nombres(" ".join(ENCADRE_ECART.findall(sans_marques))) - cites
     if ajoutes := (nombres(ENCADRE_ECART.sub("", sans_marques)) | ecarts) - nombres(source) - justifies - titres:
         problemes.append(f"nombres absents de la source : {sorted(ajoutes)}")

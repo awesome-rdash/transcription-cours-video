@@ -133,6 +133,7 @@ class Etat(AvecPivot):
             ([], {"relecture_humaine": partielle}, []),
             ([DOUTE], ecoute, ["1 point à trancher", "écoute humaine prévue, pas faite"]),
             ([], {"relecture_modele": "aucune"}, []),
+            ([], {"reecoute_a_faire": True}, ["passages douteux pas encore réécoutés"]),
         ]
         for points, infos, raisons in cas:
             with self.subTest(points=points, infos=infos):
@@ -186,7 +187,9 @@ class Contenu(AvecPivot):
             {"t": 28, "type": "correction", "origine": "a", "correction": "b"},
         ]
         d = self.preparer(
-            REDIGE % ".\n\n**Doute** : la suite", "".join(json.dumps(p) + "\n" for p in points), relecture_humaine=RELU
+            REDIGE % ".\n\n**Écart** : mal entendu : **la suite**.\nDoute maintenu : inaudible",
+            "".join(json.dumps(p) + "\n" for p in points),
+            relecture_humaine=RELU,
         )
         muet(assembler, Cours(d))
         pivot = lire_pivot(d / "pivot.json")

@@ -8,7 +8,7 @@ from texte_de_travail.marques_du_texte import ENCADRES_DU_MOTEUR, REPERE_ORAL
 
 
 class Profil:
-    """Les règles du profil, et ce que le moteur y ajoute pour tous : Doute, Écart et 🗣."""
+    """Les règles du profil, et ce que le moteur y ajoute pour tous : Écart et 🗣."""
 
     def __init__(self, dossier):
         donnees = lire_json(dossier / "profil.json")

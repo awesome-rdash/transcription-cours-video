@@ -30,7 +30,7 @@ Il reçoit, pour chaque lot, `NN.redige.md` et `NN.corrections.jsonl`, la liste 
 ## Doutes
 
 - Un passage marqué `[⚠ à vérifier, mm:ss]` dans le texte ne va pas dans le résumé sans sa marque, recopiée telle quelle.
-- Un doute maintenu : **❓** au début de la puce. Il se reconnaît dans le texte à son encadré `**Doute** :`, et dans `NN.corrections.jsonl` à un champ `decision` qui commence par « doute maintenu ».
+- Un doute maintenu : **❓** au début de la puce. Il se reconnaît dans le texte à son encadré `**Écart** :`, dont la dernière ligne commence par « Doute maintenu : », et dans `NN.corrections.jsonl` à un champ `decision` qui commence par « doute maintenu ».
 - Un encadré `**Écart** :` ne va pas dans le résumé, et sa source non plus : la puce dit ce que dit le passage qui le précède.
 
 ## Ne rien ajouter, ne rien déformer

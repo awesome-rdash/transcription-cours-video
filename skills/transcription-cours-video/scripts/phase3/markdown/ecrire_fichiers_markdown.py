@@ -14,5 +14,6 @@ def fichiers_markdown(pivot):
         "resume": ("Résumé", pivot["resume"]),
     }
     return {
-        cle: entete(infos, pivot["transcription"], nature) + contenu for cle, (nature, contenu) in documents.items()
+        cle: entete(infos, pivot["transcription"], nature, pivot["etat"]["raisons"]) + contenu
+        for cle, (nature, contenu) in documents.items()
     }

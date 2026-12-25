@@ -2,15 +2,17 @@
 
 L'utilisateur peut aussi le demander plus tard : poser alors la question 8 de `references/questions.md`, puis faire l'étape 6 (`etapes/6-trancher.md`).
 
-Le script lit `pivot.json` seul. Il refuse s'il manque, si un point reste à trancher, ou si des textes ou des réponses de la page d'écoute n'étaient pas reportés à l'assemblage : lancer `reprendre` (6b, `etapes/6-trancher.md`), puis `assembler`. Un lot, une décision ou une information changés depuis l'assemblage n'y sont pas : relancer `assembler` d'abord.
+```
+<py> <skill>/scripts/7-creer-pdf.py <cours> --definitif      # sans --definitif : provisoire s'il reste quelque chose à faire
+```
 
-```
-<py> <skill>/scripts/7-creer-pdf.py <cours>
-```
+- **`--definitif`**, chaque fois que la personne veut la version finale. Le script refuse alors s'il reste un point à trancher, des retours pas reportés ou une écoute prévue et pas finie, et dit lesquels : revenir à `etapes/6-trancher.md`.
+- **Sans `--definitif`**, un cours qui n'est pas fini donne un PDF « (provisoire) ». Seulement si la personne le demande, en lui disant ce qui reste (`etat.raisons`, dans `pivot.json`). Le PDF définitif le remplacera.
+- **« le cours a changé depuis son assemblage »**, dans les deux cas : le script lit `pivot.json` seul, et un lot, une décision, une information ou un retour de la page d'écoute est plus récent. Des retours de la page : lancer `reprendre` (6b, `etapes/6-trancher.md`) et les intégrer. Puis relancer `assembler`. Écouter sans rien écrire n'arrête rien.
 
 Il range le PDF dans le dossier d'export du cours, avec les autres fichiers exportés (`references/formats/dossier-d-export.md`), et affiche ce dossier. L'ancien PDF est remplacé.
 
-Regarder les deux premières pages du PDF, une page avec un encadré, et la notice en dernière page. Elle dit comment le document a été fait et se remplit seule.
+Regarder les deux premières pages du PDF, une page avec un encadré, et la notice en dernière page. Elle dit comment le document a été fait et se remplit seule. Dans un PDF provisoire, vérifier que la page de garde, la fiche technique et le bas des pages le disent.
 
 **Mot de passe**, avec `"pdf": "protégé"` dans les exports voulus (ou `--proteger`) :
 

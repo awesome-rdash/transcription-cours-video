@@ -16,7 +16,7 @@ Doutes et écarts sont ensuite tranchés par la personne qui génère le documen
 
 La liste des sources réellement ouvertes et utiles à ce point :
 
-- `titre`, obligatoire : organisme, titre, année, écrit de la même façon chaque fois ;
+- `titre`, obligatoire : organisme, titre complet, année, écrit de la même façon chaque fois : un encadré `**Écart** :` le recopie ;
 - `page` (ou section) et `lien`, si on les a ;
 - `apport` : ce que cette source dit de ce point, en une phrase reformulée, la valeur ou la conduite en gras, 400 caractères au plus. Jamais un passage recopié. Il s'affiche avec la source, dans la page d'écoute et dans les corrections : ne pas le répéter dans `justification`. Les cours plus anciens ne l'ont pas : leur `justification` le dit.
 
@@ -29,7 +29,7 @@ La liste des sources réellement ouvertes et utiles à ce point :
 
 ## Le champ `ecart_source`
 
-Ajouté par qui intègre les décisions de la personne (`<regles>/2c-integrer-les-retours.md`), jamais avant : c'est sa réponse qui dit s'il reste un écart. Sur chaque doute ou écart qui a une `decision` et des `sources`, sauf doute maintenu :
+Ajouté par qui intègre les décisions de la personne (`<regles>/2c-integrer-les-retours.md`), jamais avant : c'est sa réponse qui dit s'il reste un écart. Sur chaque doute ou écart qui a une `decision` et des `sources`, sauf doute maintenu, qui a toujours son encadré :
 
 - `true` : une de ces sources contredit ce qui a été dit ou ce qui est retenu, ou y ajoute une condition ou une limite, **sur un fait ou une conduite** (dose, seuil, indication, chose à faire). Le texte le signale par un encadré `**Écart** :` (`references/formats/texte-de-travail.md`) ;
 - `false` : elles confirment ce qui a été dit et retenu, n'en diffèrent que par les mots, ou parlent d'un autre cas. Pas d'encadré : trop d'encadrés cacheraient les vrais écarts.

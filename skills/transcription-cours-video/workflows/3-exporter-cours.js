@@ -7,7 +7,7 @@ export const meta = {
 // Étapes 7 et 8 de chaque cours. Le contenu de `args` et la suite à donner au résultat : etapes/8-livrer.md.
 const { skill, regles, py, cours } = args ?? {}
 if (!skill || !regles || !py || !Array.isArray(cours) || !cours.length || !cours.every(c => c?.dossier)) {
-  throw new Error('args attendus : {skill, regles, py, cours: [{dossier, final, pdf_seul, demandes}, ...]}, en objet JSON et non en texte')
+  throw new Error('args attendus : {skill, regles, py, cours: [{dossier, final, pdf_seul, definitif, demandes}, ...]}, en objet JSON et non en texte')
 }
 
 const texte = { type: 'string' }
@@ -25,6 +25,7 @@ const exporter = async c => {
   const prompt = `Exporte le cours ${c.dossier}. Lis en entier ${skill}/references/plusieurs-cours/regles.md, puis ta consigne : ${skill}/references/plusieurs-cours/produire.md.
 <skill> est ${skill}. <regles> est ${regles}. <py> est ${py}.
 Dossier final : ${c.final || 'aucun, ne livre pas'}${c.pdf_seul ? ', avec --pdf-seul' : ''}.
+Version : ${c.definitif ? 'définitive' : 'provisoire'}.
 Demandes faites dans la conversation, déjà reportées, qui l'emportent sur travail/retours.md : ${c.demandes || 'aucune'}`
   const nom = c.dossier.split(/[\\/]/).filter(Boolean).pop()
   const options = { label: `exporter ${nom}`, phase: 'Exporter', model: 'sonnet', effort: 'high', schema: EXPORTE }

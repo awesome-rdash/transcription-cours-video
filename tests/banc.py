@@ -24,7 +24,6 @@ from cours import creation, registre  # noqa: E402
 from cours.dossier import Cours  # noqa: E402
 from pdf.document import composer  # noqa: E402
 from pivot_du_cours.lire_pivot import lire_pivot  # noqa: E402
-from pivot_du_cours.refuser_document_incomplet import refuser_points_ouverts, refuser_retours_en_attente  # noqa: E402
 from redaction.assemblage import assembler  # noqa: E402
 from redaction.lots import ecrire_lots  # noqa: E402
 from socle.fichiers import ecrire, ecrire_json  # noqa: E402
@@ -83,11 +82,8 @@ class AvecTexte(AvecDossier):
         return lire_pivot(d / "pivot.json")
 
     def page(self, d):
-        """Le HTML du PDF, avec les refus de l'étape 7, sans navigateur."""
-        pivot = self.pivot(d)
-        refuser_retours_en_attente(pivot)
-        refuser_points_ouverts(pivot)
-        return composer(pivot, d)
+        """Le HTML du PDF, sans navigateur."""
+        return composer(self.pivot(d), d)
 
 
 class AvecExport(AvecTexte):

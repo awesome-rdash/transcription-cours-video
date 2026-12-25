@@ -26,6 +26,7 @@ def composer(pivot, dossier):
     }
     encadres = {r["mot"]: r["genre"] for r in pivot["reperes"]}
     infos = {**pivot["cours"], **pivot["redaction"]}
+    provisoire = pivot["etat"]["version"] == "provisoire"
     logo = pivot["fichiers"].get("image_de_l_organisme")
     sections, sommaire = [], []
     for nom, titre in SECTIONS.items():
@@ -42,10 +43,10 @@ def composer(pivot, dossier):
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'">
 <title>{escape(infos["titre"])}</title>
-<style>{style}{pied(infos)}</style>
+<style>{style}{pied(infos, provisoire)}</style>
 </head>
 <body>
-{garde(infos, logo and dossier / logo)}
+{garde(infos, logo and dossier / logo, provisoire)}
 {fiche(infos, pivot, credits)}
 <section class="sommaire"><h2 class="section">Sommaire</h2><ul>{"".join(sommaire)}</ul></section>
 {"".join(sections)}

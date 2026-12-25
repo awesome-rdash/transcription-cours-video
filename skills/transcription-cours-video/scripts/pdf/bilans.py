@@ -24,7 +24,9 @@ def bilans(pivot, credits):
         + (f" Modèle : {modele}." if modele else ""),
         (f"Relecture complète par {insecable(relecture)}." if relecture != "aucune" else "Pas de relecture complète.")
         + (sources_citees if citees else ""),
-        bilan_doutes(points, verification["doutes_maintenus"], texte(infos.get("realise_par")))
+        bilan_doutes(
+            points, verification["doutes_maintenus"], pivot["etat"]["points_ouverts"], texte(infos.get("realise_par"))
+        )
         + f" {texte(relecture_humaine(infos))}.",
         f"PDF créé le {date_fr(datetime.now().date().isoformat())}, outil version {texte(credits['version'])}.",
     ]
@@ -52,11 +54,16 @@ def bilan_transcription(transcription):
     return f"{mots}{calcul}Logiciel : {texte(transcription['logiciel'])}, modèle {modele}."
 
 
-def bilan_doutes(points, gardes, juge):
+def bilan_doutes(points, gardes, ouverts, juge):
     if not points:
         return "Aucun point à trancher."
     par = f" par {juge}" if juge else ""
     if gardes == points:
         return f"{compter(points, 'point')}, présentés et gardés en doute {icone('doute')}."
-    reste = f", {compter(gardes, 'doute')} maintenu{'s' if gardes > 1 else ''} {icone('doute')}" if gardes else ""
-    return f"{compter(points - gardes, 'point')} tranché{'s' if points - gardes > 1 else ''}{par}{reste}."
+    tranches = points - gardes - ouverts
+    etats = [
+        f"{compter(tranches, 'point')} tranché{'s' if tranches > 1 else ''}{par}" if tranches else "",
+        f"{compter(gardes, 'doute')} maintenu{'s' if gardes > 1 else ''} {icone('doute')}" if gardes else "",
+        f"{compter(ouverts, 'point')} encore à trancher" if ouverts else "",
+    ]
+    return f"{', '.join(e for e in etats if e)}."

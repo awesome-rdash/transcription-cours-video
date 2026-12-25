@@ -1354,6 +1354,13 @@ Section 4.5 : `calculer_etat_provisoire.py` prend effet, `--definitif`, bandeau 
 
 Preuve : tests des états de la section 6 (les cinq cas, plus retours pas reportés et seconde écoute à faire), du refus de `--definitif`, du remplacement d'un PDF provisoire par le définitif dans le dossier d'export et dans une livraison. Le HTML d'un PDF provisoire a autant d'encadrés « Pas de décision humaine prise. » que de points ouverts ; celui d'un définitif n'en a aucun. Tests du contrôle : un encadré « Doute maintenu » de trop ou en moins, un encadré tranché de trop ou en moins, un `**Doute**`, un « Pas de décision humaine prise. » écrit dans un lot. **Écarts prévus du témoin, voulus** : la ligne de légende des Markdown et du PDF et la ligne de la notice, où « Doute » disparaît ; le texte des règles de mise en valeur. Rien d'autre : aucun cours témoin n'a d'encadré `**Doute**`. Un PDF provisoire est imprimé et regardé une fois.
 
+**Fait. Ce que la suite doit savoir :**
+- L'encadré d'un point ouvert est fait à un seul endroit, `phase3/markdown/encadrer_points_ouverts.py` : le PDF met en page ce même Markdown.
+- `cours/verrous.py` est coupé en deux : `dossier_du_cours/retours_en_attente.py` et `phase2a/lots/refuser_contenu_non_verifie.py`. `dossier_du_cours/refuser_pivot_perime.py` arrête un export si le cours a changé depuis l'assemblage.
+- `reecoute_a_faire` rend déjà un cours provisoire ; le lot G l'écrit.
+- Dans les anciens cours, sans `apport`, un encadré ouvert reprend toute la `justification` : 6 à 11 lignes.
+- La notice du PDF déborde sur une seconde page. C'était déjà le cas avant ce lot.
+
 ### Lot G — Niveaux, et un cours seul par workflow
 Section 6 : champ `niveau` à la place de `sources_externes` et d'`ecoute_humaine`, partout où la section 6 les relève ; question du niveau, qui nomme les sources ; table dans l'étape 2b ; `travail/sources-consultees.json`, écrit par l'agent qui vérifie, repris dans le pivot et dans la fiche du PDF ; `2c-ecouter-cours.py` qui monte le niveau à 2 ; `reecoute_a_faire`. `deuxieme_lecture` reste un argument à part. Jusqu'au lot H, un cours sans `niveau` prend 3. Décision datée.
 

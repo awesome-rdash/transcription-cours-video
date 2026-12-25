@@ -155,4 +155,6 @@ def reprendre(c, par):
     if conflits:
         print("Conflit : le texte a changé pendant l'écoute, ici ou à l'autre bout d'un passage déplacé.")
         print("Reporter à la main, avec son accord, les deux côtés d'un déplacement ensemble,")
-        print("puis retirer ce bloc de « blocs » dans travail/ecoute.json : il bloque le PDF et la livraison.")
+        print(
+            "puis retirer ce bloc de « blocs » dans travail/ecoute.json : tant qu'il y est, le cours reste provisoire."
+        )

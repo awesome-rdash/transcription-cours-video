@@ -161,7 +161,6 @@ article h3 span { color: var(--doux); font-weight: 400; }
 .encadre.important { border-color: #c77700; background: var(--important); }
 .encadre.savoir { border-color: #0f5c7a; background: var(--savoir); }
 .encadre.pas-savoir { border-color: #6b7884; background: var(--pas-savoir); }
-.encadre.doute { border-color: #6b3fa0; background: var(--doute); }
 .encadre.ecart { border-color: #a8326b; background: var(--ecart); }
 .encadre.question { border-color: #2e7d4f; background: var(--question); }
 .a-verifier { padding: 0 6px; border-color: var(--violet); background: var(--doute); font-size: .9em; }

@@ -14,7 +14,8 @@ def choisir_cible(pivot, destination, livraisons, pdf_seul):
     """Rend (cible, livraisons à noter avant de copier) : une livraison coupée peut être relancée."""
     cours, destination = pivot["cours"], Path(destination).expanduser().resolve()
     if pdf_seul:
-        cible = destination / nom_fichier(prefixe_abrege(cours, destination), "pdf", ".pdf")
+        provisoire = pivot["etat"]["version"] == "provisoire"
+        cible = destination / nom_fichier(prefixe_abrege(cours, destination), "pdf", ".pdf", provisoire=provisoire)
     else:
         cible = destination / dossiers_du_cours(cours)[-1]
         prefixe_abrege(cours, cible)  # refuse un chemin trop long avant de rien écrire
@@ -47,7 +48,7 @@ def livrer(source, pivot, cible, pdf, complet=False):
 
 
 def livrer_pdf(pdf, cible, livraisons):
-    """Le PDF seul remplace celui qui a été livré au même endroit sous un ancien nom."""
+    """Le PDF seul remplace celui qui a été livré au même endroit sous un ancien nom, « (provisoire) » compris."""
     try:
         copier(pdf, cible)
     except OSError as e:

@@ -20,13 +20,14 @@ def poser_fichiers(source, pivot, dossier, prefixe, pdf, entrees):
     anciens = fichiers_poses(dossier, pivot["id"])
     precedent = next(reversed(donnees_du_cours(dossier, pivot["id"]).values()), {"fichiers": {}})["fichiers"]
     version, fichiers = pivot["etat"]["version"], {}
+    provisoire = version == "provisoire"
     if pdf:
-        nom = nom_fichier(prefixe, "pdf", ".pdf")
+        nom = nom_fichier(prefixe, "pdf", ".pdf", provisoire=provisoire)
         if pdf[0] != dossier / nom:
             copier(pdf[0], dossier / nom)
         fichiers["pdf"] = {"nom": nom, "version": version, "protege": pdf[1]}
     for cle, contenu in fichiers_markdown(pivot).items():
-        nom = nom_fichier(prefixe, cle, ".md")
+        nom = nom_fichier(prefixe, cle, ".md", provisoire=provisoire)
         ecrire(dossier / nom, contenu)
         fichiers[cle] = {"nom": nom, "version": version}
     fichiers |= poser_entrees(source, pivot["fichiers"], dossier, prefixe, **entrees)

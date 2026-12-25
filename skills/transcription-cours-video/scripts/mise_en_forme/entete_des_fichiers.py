@@ -8,7 +8,9 @@ from socle.temps import hms
 FIN_ENTETE = "\n---\n\n"
 
 
-def entete(infos, transcription, nature):
+def entete(infos, transcription, nature, raisons=()):
+    """`raisons` : ce qui rend le cours encore provisoire."""
+
     def ensemble(*morceaux, separateur=" "):
         return separateur.join(m for m in morceaux if m)
 
@@ -23,6 +25,7 @@ def entete(infos, transcription, nature):
     videos = [f"[{titre}]({lien}), {m}" if lien else f"{titre}, {m}" for titre, lien, m in origines(infos)]
     lignes = {
         "Titre": infos.get("titre"),
+        "Version": raisons and f"provisoire ({' ; '.join(raisons)})",
         etiquette("Intervenant", "Intervenants", orateurs): noms(orateurs),
         "Date de la vidéo": infos.get("date_video"),
         "Durée": hms(infos["duree"]) if infos.get("duree") else None,

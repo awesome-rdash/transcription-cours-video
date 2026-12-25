@@ -63,12 +63,12 @@ DETAILS = [
     ),
     (
         "Dans une page, tu écoutes chaque passage douteux et tu cliques ta réponse, ou « impossible à savoir ». "
-        "Obligatoire seulement pour un PDF. Tu peux aussi y écouter tout le cours et corriger le texte, "
-        "et continuer un autre jour sans Claude, depuis un raccourci qui liste tes cours.",
+        "Obligatoire seulement pour une version définitive. Tu peux aussi y écouter tout le cours et corriger le "
+        "texte, et continuer un autre jour sans Claude, depuis un raccourci qui liste tes cours.",
         ["travail/ecoute.json", "pivot.json, avec tes décisions"],
         "Claude peut conseiller une réponse, mais ne décide jamais à ta place. "
         "Tes mots sont repris tels quels, la même erreur est corrigée là où elle revient, et rien d'autre ne change. "
-        "Pas de PDF tant que tes corrections ne sont pas reportées. "
+        "Tant qu'il reste un point ou une correction à reporter, le PDF est « provisoire », et le dit. "
         "Sans écoute du cours, les fichiers disent « Pas de relecture humaine ».",
     ),
     (

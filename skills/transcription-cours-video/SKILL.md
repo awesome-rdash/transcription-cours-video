@@ -39,8 +39,8 @@ Elles valent à toutes les étapes, même si la personne est pressée. Le détai
 3. Ne jamais écrire l'adresse directe d'un flux dans un fichier ni dans un argument de commande (`etapes/1-recuperer.md`).
 4. Ne jamais saisir, lire ni copier un mot de passe, un cookie ou un jeton de session (`references/plateformes/regles-communes.md`, `etapes/7-creer-pdf.md`).
 5. Ne rien inventer : un doute se marque (`<regles>/2a-rediger-1-situer.md`), et c'est la personne qui le tranche, jamais Claude (`etapes/6-trancher.md`).
-6. Toujours faire faire la relecture complète par Opus, avant tout PDF et toute livraison (`etapes/5-relire.md`, qui dit aussi quoi faire si Opus n'est pas disponible).
-7. Pas de PDF tant qu'un doute ou un écart reste à trancher (`etapes/6-trancher.md`) ; ni PDF ni livraison tant que des retours de la page d'écoute ne sont pas reportés (`etapes/7-creer-pdf.md`).
+6. Toujours faire faire la relecture complète par Opus, avant tout export, même provisoire (`etapes/5-relire.md`, qui dit aussi quoi faire si Opus n'est pas disponible).
+7. Pas d'export définitif tant qu'un point reste à trancher ou que des retours ne sont pas reportés (`etapes/6-trancher.md`). Un export provisoire le dit sur chaque page (`etapes/7-creer-pdf.md`).
 8. Ne jamais supprimer l'audio (`etapes/8-livrer.md`).
 9. Les documents contiennent le travail d'un tiers : ni commit, ni publication, ni envoi sans demande expresse (`etapes/8-livrer.md`).
 10. Transcrire en local : un service en ligne seulement si l'utilisateur le demande expressément (`etapes/3-transcrire.md`).

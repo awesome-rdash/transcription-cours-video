@@ -54,7 +54,10 @@ def noter_reponses(dossier, infos):
     """Ce qui concerne les exports va à part, recopié sans être regardé : les autres phases n'en savent rien."""
     if exports := infos.pop("exports", None):
         noter_exports(dossier, **exports)
-    ecrire_json(Path(dossier) / "travail" / "infos.json", infos)
+    fiche = Path(dossier) / "travail" / "infos.json"
+    # Sa date dit quand le cours a changé : choisir un export ne doit pas faire refaire l'assemblage.
+    if infos != lire_json(fiche):
+        ecrire_json(fiche, infos)
 
 
 def completer(dossier, ajouts):

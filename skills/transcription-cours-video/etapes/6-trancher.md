@@ -1,7 +1,8 @@
 # 6. Trancher, intégrer, contrôler
 
-- **Sans PDF** : dire combien de points restent et proposer la page de réécoute (6a) pour les trancher, sans l'exiger. Les points laissés ouverts gardent leur marque `⚠` dans le texte.
-- **Avec PDF** : c'est la version finale, elle ne se fait **qu'une fois chaque doute et chaque écart tranché par la personne qui la génère**, ou noté « doute maintenu » (`<regles>/2c-integrer-les-retours.md`). Le script la refuse sinon.
+- Dire combien de points restent, et proposer la page de réécoute (6a) pour les trancher.
+- **La version définitive**, PDF ou non, ne se fait **qu'une fois chaque doute et chaque écart tranché par la personne qui la génère**, ou noté « doute maintenu » (`<regles>/2c-integrer-les-retours.md`), et ses retours reportés.
+- **Elle veut lire avant de trancher** : passer à l'étape 7. Tout ce qui est exporté est alors « provisoire », et le dit : dans les noms, dans les fichiers et sur chaque page du PDF. Chaque point ouvert y a un encadré **Écart** qui finit par « Pas de décision humaine prise. » : l'export l'écrit, jamais un agent dans un lot. Le proposer une fois, sans insister pour l'un ou l'autre.
 - Aucun point à trancher, pas d'écoute voulue, aucune correction dite dans la conversation : passer à l'étape 7.
 
 ## 6a. La personne relit
@@ -19,7 +20,7 @@ Dans une page, qui réunit l'audio, les diapos, le texte à corriger sur place e
 
 L'écoute complète est possible aussi plus tard, sur un cours déjà rédigé.
 
-**Plus tard, plusieurs cours, ou Claude fermé** : une page qui liste tous les cours, ouverte par un raccourci (`references/ecouter-sans-claude.md`). Le proposer dès qu'il y a plus d'un cours à écouter. Quand la personne dit « reprends les cours écoutés », `workflows/reprise.js` fait 6b et 6c, puis `workflows/3-exporter-cours.js` les étapes 7 et 8, selon ce même fichier.
+**Plus tard, plusieurs cours, ou Claude fermé** : une page qui liste tous les cours, ouverte par un raccourci (`references/ecouter-sans-claude.md`). Le proposer dès qu'il y a plus d'un cours à écouter. Quand la personne dit « reprends les cours écoutés », `workflows/reprise.js` fait 6b et 6c, jusqu'à l'assemblage. L'export est un autre lancement, `workflows/3-exporter-cours.js`, selon ce même fichier.
 
 **Sans page** (pas d'audio, ou elle ne s'ouvre pas) : afficher les points avec `6-trancher-doutes.py lister <cours>` et les demander tous en une fois dans la conversation, chacun avec sa minute, le lien de la vidéo, ce qui a été entendu, ce que dit la diapo ou la ressource, la source trouvée et les choix possibles.
 
@@ -58,12 +59,12 @@ La personne a tranché. Ses retours se reportent dans le texte et le résumé, l
    - les mots de la personne sont intacts, et chaque passage qu'elle a déplacé est resté où elle l'a mis, une seule fois ;
    - chaque note pour Claude est suivie, ni plus ni moins, et une précision que l'intervenant n'a pas dite porte « Précision de … » ;
    - chaque décision est reportée dans le texte et dans le résumé, et sa marque `⚠` retirée ;
-   - chaque point tranché qui a des `sources` a le bon `ecart_source`, et son encadré `**Écart** :` ne dit rien que la ligne ne dise (`references/formats/corrections-jsonl.md`) ;
+   - chaque point tranché qui a des `sources` a le bon `ecart_source`, chaque doute maintenu a son encadré, et un encadré `**Écart** :` ne dit rien que la ligne ne dise (`references/formats/corrections-jsonl.md`) ;
    - chaque modification découle d'un retour, ou remet le résumé en accord avec le texte. Sinon, remettre le texte d'avant ;
    - `sources_externes` activé : chercher les termes techniques qu'elle a changés ou ajoutés, selon `<regles>/2b-verifier-dans-des-sources.md`.
 3. **Un écart de fond découvert ici**, par un sous-agent ou par ce contrôle, est une nouvelle ligne `ecart` (`references/formats/corrections-jsonl.md`), donc une nouvelle question : jamais une correction directe, ni une simple note dans le texte. Les `decision` déjà prises ne changent pas. Une faute de rédaction signalée hors des retours ne se corrige pas d'office non plus : la soumettre à la personne.
 4. **Relancer** `controler` et `assembler`.
-5. **Revenir vers la personne** seulement s'il reste un point sans réponse, une question des sous-agents ou une contradiction : tout en une fois, avec `ouvrir --doutes` pour les doutes et les écarts, et dans la conversation pour le reste (variante proposée, mot au sens incertain, faute signalée), puis reprendre en 6b. Sans PDF, un point qu'elle a laissé ouvert ne se redemande pas.
+5. **Revenir vers la personne** seulement s'il reste un point sans réponse, une question des sous-agents ou une contradiction : tout en une fois, avec `ouvrir --doutes` pour les doutes et les écarts, et dans la conversation pour le reste (variante proposée, mot au sens incertain, faute signalée), puis reprendre en 6b. Un point qu'elle a choisi de laisser ouvert ne se redemande pas : l'export reste provisoire.
 
 **Troisième lecture**, seulement si la personne la demande pour un passage qu'elle n'arrive pas à comprendre :
 

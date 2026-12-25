@@ -45,13 +45,13 @@ Les étapes et les workflows écrivent `<regles>` pour ce dossier (défini dans 
 | `2c-integrer-les-retours.md` | sous-agent Opus qui reporte les retours de la personne |
 | `profil.json` | encadrés, légendes et avertissements des documents, seuils des contrôles |
 
-Le reste du skill est le moteur : il vaut pour tous les profils. Le format du texte de travail, les encadrés Doute et Écart et la marque 🗣 en font partie. Aucun script ne contient un mot d'encadré d'un profil ni le nom d'une de ses consignes.
+Le reste du skill est le moteur : il vaut pour tous les profils. Le format du texte de travail, l'encadré Écart et la marque 🗣 en font partie. Aucun script ne contient un mot d'encadré d'un profil ni le nom d'une de ses consignes.
 
 Règles :
 
 - Un fichier donné à un sous-agent se suffit : le sous-agent ne voit pas `SKILL.md`. Un rôle, un fichier : jamais une consigne à plusieurs usages.
 - Un format de fichier se décrit dans `references/formats/`, nulle part ailleurs. Le script qui lit ce fichier suit ce texte.
-- Une règle dont l'oubli abîme le document (relecture complète, décisions de la personne) a aussi un refus dans un script : `phase2b/pivot/assembler_pivot.py` (pas de pivot sans relecture), `pivot_du_cours/refuser_document_incomplet.py` (PDF, livraison), `cours/verrous.py` (rédaction). Une consigne seule peut être sautée.
+- Une règle dont l'oubli abîme le document (relecture complète, décisions de la personne) a aussi un refus dans un script : `phase2b/pivot/assembler_pivot.py` (pas de pivot sans relecture), `phase2a/lots/refuser_contenu_non_verifie.py` (rédaction), `dossier_du_cours/refuser_pivot_perime.py` (tout export), `pivot_du_cours/refuser_provisoire.py` (export définitif). Une consigne seule peut être sautée.
 - Le texte des consignes a été réglé par l'expérience. Pour le changer, voir `recettes/modifier-une-consigne.md`.
 
 ## Scripts
@@ -61,7 +61,7 @@ scripts/
   N-verbe-objet.py   point d'entrée de l'étape N ; `3-exporter-dossier.py` porte déjà le numéro de sa phase (étapes 7 et 8)
   socle/             sans connaissance du métier
   cours/             le dossier d'un cours, lu par les domaines des étapes 1 à 6
-  dossier_du_cours/  les exports voulus d'un cours, et sa place dans son périmètre
+  dossier_du_cours/  les exports voulus d'un cours, sa place dans son périmètre, ce qui a changé depuis son assemblage
   sources_du_cours/  audio, images, planches de contrôle, horodatages, pour plusieurs étapes
   texte_de_travail/  marques et blocs du texte rédigé
   mise_en_forme/     présenter un texte, une personne, une origine, en HTML ou en Markdown
@@ -72,11 +72,12 @@ scripts/
   transcription/     étape 3 : reconnaissance vocale, reprise, relecture d'un passage
   repartition/       étape 3 : contenu réel de chaque vidéo, cours recomposés à partir d'extraits
   redaction/         étapes 4 à 6 : lots, contrôles, assemblage, décisions
+  phase2a/lots/      étape 4 : refus de rédiger une vidéo dont le contenu n'est pas vérifié
   phase2b/pivot/     étape 5 : pivot.json, ses champs publics, l'état provisoire ou définitif
-  pivot_du_cours/    lire pivot.json, refuser un format inconnu ou un document incomplet
+  pivot_du_cours/    lire pivot.json, refuser un format inconnu, ou un cours provisoire quand la version définitive est voulue
   ecoute/            étape 6 : page d'écoute, liste des cours, paragraphes déplacés, notes, report des corrections
   pdf/               étape 7 : HTML, notice, impression, mot de passe
-  phase3/markdown/   étapes 7 et 8 : le cours rédigé, le résumé, les corrections, en Markdown
+  phase3/markdown/   étapes 7 et 8 : le cours rédigé, l'encadré des points ouverts, le résumé, les corrections, en Markdown
   phase3/dossier/    étapes 7 et 8 : noms et place des exports, liens vers l'audio et la vidéo, livraison ailleurs
 ```
 
@@ -107,7 +108,7 @@ Les bibliothèques installées par le skill (`av`, `numpy`, `PIL`, `pypdfium2`, 
 | Quoi | Où |
 |---|---|
 | lire ou écrire un fichier, horodatage, nom de fichier sûr, message d'erreur | `socle/` |
-| ce qu'est un cours : dossier, parties, extraits de vidéos, lots, corrections, relecture humaine, refus, registre | `cours/` |
+| ce qu'est un cours : dossier, parties, extraits de vidéos, lots, corrections, relecture humaine, registre | `cours/` |
 | trouver l'audio, nommer une image de diapo, recaler des horodatages | `sources_du_cours/` |
 | une marque du texte rédigé, un encadré du moteur, le découpage en blocs, la lecture du profil | `texte_de_travail/` |
 | le rendu commun au PDF et à la page d'écoute, l'en-tête des `.md`, les noms des personnes, le titre d'une diapo, la justification d'un point | `mise_en_forme/` |
@@ -118,8 +119,11 @@ Les bibliothèques installées par le skill (`av`, `numpy`, `PIL`, `pypdfium2`, 
 | une donnée dont un export a besoin | `phase2b/pivot/assembler_pivot.py` et `references/formats/pivot-json.md` |
 | un contrôle du texte rédigé | `redaction/controles/`, un fichier par contrôle, inscrit dans `ensemble.py` |
 | une partie du PDF | `pdf/`, un fichier par partie |
+| l'encadré d'un point ouvert, ses lignes et sa place | `phase3/markdown/encadrer_points_ouverts.py`, seul : le PDF met en page le même Markdown |
+| pourquoi un cours est provisoire | `phase2b/pivot/calculer_etat_provisoire.py` ; les exports affichent ses `raisons` sans les juger |
+| une écriture qui change le cours après l'assemblage | elle doit rendre un lot, `infos.json` ou `ecoute.json` plus récent que `pivot.json`, et seulement alors : `dossier_du_cours/refuser_pivot_perime.py` |
 | la description des étapes, reprise par la notice du PDF et par `docs/` | `pdf/etapes.py` |
-| les mots des encadrés, leur sens, les légendes, les seuils des contrôles | `regles/<profil>/profil.json`, lu par `texte_de_travail/profil_de_regles.py` ; Doute et Écart : `texte_de_travail/marques_du_texte.py` |
+| les mots des encadrés, leur sens, les légendes, les seuils des contrôles | `regles/<profil>/profil.json`, lu par `texte_de_travail/profil_de_regles.py` ; Écart : `texte_de_travail/marques_du_texte.py` |
 | une plateforme | `recuperation/<plateforme>.py` et `references/plateformes/<plateforme>.md` |
 
 Un module fait 200 lignes au plus. Au-delà, il porte deux sujets : le couper.
@@ -145,7 +149,7 @@ assets/
 
 ## Tests
 
-`tests/test_<domaine>.py` par domaine testé (`environnement/` n'a pas le sien), `tests/banc.py` pour le banc d'essai que les tests partagent (chemin des scripts, dossier durable jetable, cours d'essai), `tests/test_depot.py` pour les règles de ce fichier : tailles, noms interdits, chemins cités dans les consignes, scripts cités dans `SKILL.md` et dans `pdf/etapes.py`, workflows cités par une étape et par leur voie de repli, profils complets, chargement de chaque point d'entrée. `tests/test_pivot_du_cours.py` compare le pivot à son format, et vérifie qu'il n'a rien de privé. Les exports ont un fichier de tests par sujet : `test_noms_des_exports.py`, `test_dossier_d_export.py`, `test_livraison.py`, `test_exports_voulus.py`.
+`tests/test_<domaine>.py` par domaine testé (`environnement/` n'a pas le sien), `tests/banc.py` pour le banc d'essai que les tests partagent (chemin des scripts, dossier durable jetable, cours d'essai), `tests/test_depot.py` pour les règles de ce fichier : tailles, noms interdits, chemins cités dans les consignes, scripts cités dans `SKILL.md` et dans `pdf/etapes.py`, workflows cités par une étape et par leur voie de repli, profils complets, chargement de chaque point d'entrée. `tests/test_pivot_du_cours.py` compare le pivot à son format, et vérifie qu'il n'a rien de privé. Les exports ont un fichier de tests par sujet : `test_noms_des_exports.py`, `test_dossier_d_export.py`, `test_livraison.py`, `test_exports_voulus.py`, `test_pivot_perime.py`, `test_points_ouverts.py`.
 
 `tests/test_frontieres.py` vérifie qui importe quoi et comment un fichier se nomme. Il applique déjà la règle visée par `conception/plans/2026-12-25-refactor-trois-phases.md` (sections 3.1 et 3.4), plus stricte que les couches ci-dessus : ce qui l'enfreint encore est dans ses listes d'exceptions, sous le lot qui le retire. Ne pas y ajouter un lien nouveau.
 

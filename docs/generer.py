@@ -33,6 +33,7 @@ from textes import (  # noqa: E402
 )
 
 from mise_en_forme.markdown_en_html import mettre_en_valeur  # noqa: E402
+from mise_en_forme.mention_sans_decision import SANS_DECISION  # noqa: E402
 from pdf.etapes import ETAPES  # noqa: E402
 from pdf.notice import a_savoir, qui_fait_quoi, reperes  # noqa: E402
 from phase2b.pivot.assembler_pivot import explications_du_profil  # noqa: E402
@@ -122,13 +123,18 @@ def doutes():
         for titre, texte, option in LECTURES
     )
     encadre = mettre_en_valeur(
-        "<p><strong>Doute</strong> : l'intervenant dit « antagoniste partiel », la diapo « agoniste partiel ». "
-        "Le cours ne permet pas de trancher.</p>",
+        "<p><strong>Écart</strong> : mal entendu : <strong>antagoniste partiel</strong>.\n"
+        "Diapo 14 : <strong>agoniste partiel</strong>.\nDoute maintenu : le passage est inaudible.</p>",
         PROFIL.encadres,
     )
     ecart = mettre_en_valeur(
-        "<p><strong>Écart</strong> : à l'oral, 5 mg.\nRéférentiel du collège, 2023, p. 12 : 10 mg.\n"
-        "Retenu par Camille : 5 mg, conforme à l'oral.</p>",
+        "<p><strong>Écart</strong> : à l'oral : <strong>5 mg</strong>.\nCollège des enseignants, Titre du référentiel, "
+        "2023, p. 12 : <strong>10 mg</strong>.\nRetenu par Camille : <strong>5 mg</strong>, conforme à l'oral.</p>",
+        PROFIL.encadres,
+    )
+    ouvert = mettre_en_valeur(
+        "<p><strong>Écart</strong> : à l'oral : <strong>acide folinique</strong>.\n"
+        f"Polycopié p. 3 : <strong>acide folique</strong>.\n{SANS_DECISION}</p>",
         PROFIL.encadres,
     )
     return f"""{tableau(["Ce qui se passe", "Exemple", "Ce que fait Claude", "Qui tranche"], cas)}
@@ -137,7 +143,9 @@ def doutes():
 <p>Le doute reste ? Tu peux le garder. Le PDF le montre alors dans un encadré :</p>
 <div class="papier">{encadre}</div>
 <p>Tu as tranché, mais une source externe dit autre chose sur un fait ? Le texte le montre aussi (exemple inventé) :</p>
-<div class="papier">{ecart}</div>"""
+<div class="papier">{ecart}</div>
+<p>Tu veux lire avant de trancher ? Demande une version provisoire. Chaque page le dit, et montre ce qui t'attend :</p>
+<div class="papier">{ouvert}</div>"""
 
 
 def page():

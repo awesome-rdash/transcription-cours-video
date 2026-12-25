@@ -223,7 +223,7 @@ class Workflows(unittest.TestCase):
 
         noms = {"a": "terminé", "b": "à trancher", "c": "mot de passe à taper", "d": "échec"}
         cours = [{"dossier": f"D/{n}"} for n in [*noms, "e"]]
-        cours[0] |= {"final": "F", "pdf_seul": True, "demandes": "retire la phrase"}
+        cours[0] |= {"final": "F", "pdf_seul": True, "definitif": True, "demandes": "retire la phrase"}
         reponses = {f"exporter {n}": rendu(etat) for n, etat in noms.items()} | {"exporter e": None}
         r, appels = self.jouer(
             "3-exporter-cours.js", {"skill": "S", "regles": "R", "py": "P", "cours": cours}, reponses
@@ -236,9 +236,15 @@ class Workflows(unittest.TestCase):
         self.assertEqual(sum(a["label"] == "exporter e" for a in appels), 2)
         self.assertEqual({(a["modele"], a["effort"]) for a in appels}, {("sonnet", "high")})
         consignes = {a["label"]: a["consigne"] for a in appels}
-        for present in ("Dossier final : F, avec --pdf-seul.", "retire la phrase", "<regles> est R."):
+        for present in (
+            "Dossier final : F, avec --pdf-seul.",
+            "Version : définitive.",
+            "retire la phrase",
+            "<regles> est R.",
+        ):
             self.assertIn(present, consignes["exporter a"])
-        self.assertIn("aucun, ne livre pas", consignes["exporter b"])
+        for present in ("aucun, ne livre pas", "Version : provisoire."):
+            self.assertIn(present, consignes["exporter b"])
 
     def test_repartition_un_agent_par_groupe(self):
         def rendu(*cours):

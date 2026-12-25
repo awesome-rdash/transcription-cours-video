@@ -19,10 +19,9 @@ Les fichiers à lire (`texte-redige.md`, `document.pdf`…) étaient mêlés aux
 
 ## Ce qui a été écarté
 
-- Lire encore `travail/ecoute.json` au moment du PDF, comme avant : l'export ne lit que l'état noté à l'assemblage. Une correction écrite dans la page après l'assemblage n'arrête donc plus le PDF. L'étape 7 dit de relancer l'assemblage.
+- Lire dans l'export le contenu de `travail/` : le document ne se fait que d'après `pivot.json`. Les scripts d'entrée vérifient seulement que rien n'est plus récent que lui, sinon une correction écrite dans la page d'écoute manquerait sans rien dire (`2026-12-25-export-provisoire.md`).
 - Vider les dossiers laissés vides quand un cours change d'UE : sans gravité, et supprimer un dossier est un risque.
 
 ## Ce qui reste ouvert
 
 - Les fichiers d'origine (support, documents, sous-titres) ne sont pas encore gardés par la récupération : ils s'exporteront dès que le pivot les désignera.
-- Le PDF et les Markdown provisoires.

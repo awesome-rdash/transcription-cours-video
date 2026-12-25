@@ -65,24 +65,37 @@ def fiche(infos, pivot, credits):
             "Ça vous aide ? Faites un don": lien(credits.get("don")),
         },
     }
+    etat = pivot["etat"]
+    rouge = "" if est_relu else alerte(infos, verification, etat["points_ouverts"])
     return f"""<section class="fiche"><h2 class="section">Fiche technique</h2>
-{"" if est_relu else alerte(infos, verification)}
+{bandeau_provisoire(etat["raisons"])}{rouge}
 <div class="blocs">{"".join(definitions(titre, lignes) for titre, lignes in blocs.items())}</div>
 <p class="avertissement">{texte(credits["avertissement"])}</p></section>"""
 
 
-def alerte(infos, verification):
+def bandeau_provisoire(raisons):
+    if not raisons:
+        return ""
+    return f'<div class="provisoire"><b>Version provisoire</b> : {texte(" ; ".join(raisons))}.</div>'
+
+
+def alerte(infos, verification, ouverts):
     """Le bandeau rouge d'un texte que personne n'a relu."""
-    tranches = verification["doutes"] + verification["ecarts"]
+    points = verification["doutes"] + verification["ecarts"]
     juge = texte(infos.get("realise_par")) or "la personne qui a réalisé ce document"
     restants = verification["doutes_maintenus"]
     issue = f"tous tranchés par {juge}"
     if restants:
-        issue = f"tranchés par {juge}, sauf {restants} doute(s) maintenu(s) et signalé(s) par {icone('doute')}"
+        issue = (
+            f"tranchés par {juge}, sauf {restants} doute(s) maintenu(s) et signalé(s) par {icone('ecart')} dans le "
+            f"texte, {icone('doute')} dans le résumé"
+        )
+    if ouverts:
+        issue = f"dont {ouverts} que personne n'a encore tranché(s), signalé(s) par {icone('ecart')} dans le texte"
     return f"""<div class="alerte">Texte produit par une IA à partir de l'enregistrement, non relu par l'intervenant.
 <b>{texte(relecture_humaine(infos))}.</b>
 {verification["corrections"]} correction(s) de la transcription.
-{tranches} incertitude(s) ou écart(s), {issue} : voir la fin du document.</div>"""
+{points} incertitude(s) ou écart(s), {issue} : voir la fin du document.</div>"""
 
 
 def sources(verification):

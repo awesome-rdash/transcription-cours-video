@@ -14,6 +14,8 @@ Tout ce qui se lit, s'imprime ou se donne à un autre programme. Écrit par `3-e
 
 `<périmètre> - <arborescence, formes longues> - <type>.<extension>`, dans des dossiers aux formes courtes (`cours.perimetre` et `cours.arborescence`, `references/formats/pivot-json.md`). Plusieurs fichiers d'un même type : un numéro suit le type (« Support de cours 2 »).
 
+**« (provisoire) »** suit le type tant que le cours n'est pas définitif (`etat.version`), pour les fichiers qui changent quand la personne tranche : `pdf`, `texte`, `corrections`, `resume`. « … - PDF transcrit (provisoire).pdf » laisse sa place à « … - PDF transcrit.pdf » au premier export définitif, ici comme dans une livraison. Ces fichiers disent aussi leur version au début, et le PDF sur chaque page. Dans le PDF et dans `texte`, chaque point ouvert a un encadré **Écart** qui finit par « Pas de décision humaine prise. ».
+
 | Clé | Type, dans le nom | Contenu |
 |---|---|---|
 | `donnees` | Données du cours (`.json`) | tout le cours en données, et les noms des autres fichiers |
@@ -41,7 +43,7 @@ Un programme ne devine aucun nom : il cherche le seul fichier qui finit par ` - 
              "images": "images/", "image_de_l_organisme": "images/logo.png"}
 ```
 
-- `version` : `etat.version` au moment de l'export. `absent` : pourquoi le fichier n'est pas là. `support`, `documents`, `sous_titres` et `video` sont des listes.
+- `version` : `etat.version` au moment de l'export, `provisoire` ou `definitif`. `absent` : pourquoi le fichier n'est pas là. `support`, `documents`, `sous_titres` et `video` sont des listes.
 - Les chemins `diapos[].image` partent de ce dossier.
 - `a_retirer` : d'anciens fichiers qu'un programme tenait ouverts, retirés au prochain export.
 
@@ -50,6 +52,7 @@ Un programme ne devine aucun nom : il cherche le seul fichier qui finit par ` - 
 - **L'audio et la vidéo sont des liens physiques** : le même fichier que dans le dossier du cours, sous un second nom. Les modifier ici les modifie là-bas. Supprimer ce dossier ne les supprime pas. Disque qui ne le permet pas (autre disque, clé, partage réseau) : l'audio est copié, la vidéo est notée `absent`, sauf avec `--copier-la-video`.
 - **Un nom qui change** (titre, UE ou numéro corrigé) : les anciens fichiers sont retirés, et le dossier renommé. Seuls ceux que « Données du cours » liste peuvent l'être : un fichier posé là par la personne reste. L'audio n'est retiré que si un autre vient d'être posé.
 - Un PDF plus ancien que `pivot.json` est retiré : il ne dit plus la même chose.
+- Un cours changé depuis son assemblage (lot, information, retour de la page d'écoute) ne s'exporte pas : relancer l'assemblage.
 - Deux cours qui donnent le même dossier : le second reçoit « (2) ».
 
 ## Longueur des chemins

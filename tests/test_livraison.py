@@ -2,7 +2,7 @@
 
 from banc import AvecExport
 from cours.creation import completer
-from phase3.dossier.nommer_fichiers_export import TYPES
+from phase3.dossier.nommer_fichiers_export import TYPES, nom_fichier
 from socle.fichiers import ecrire_json, lire_json
 
 
@@ -12,9 +12,10 @@ class Livraison(AvecExport):
         export, _ = self.exporter(d)
         (donnees,) = export.glob(f"* - {TYPES['donnees'][0]}.json")
         prefixe = donnees.name.removesuffix(f" - {TYPES['donnees'][0]}.json")
-        (export / f"{prefixe} - PDF transcrit.pdf").write_bytes(b"pdf")
         lu = lire_json(donnees)
-        lu["fichiers"]["pdf"] = {"nom": f"{prefixe} - PDF transcrit.pdf", "protege": False}
+        nom = nom_fichier(prefixe, "pdf", ".pdf", provisoire=lu["etat"]["version"] == "provisoire")
+        (export / nom).write_bytes(b"pdf")
+        lu["fichiers"]["pdf"] = {"nom": nom, "protege": False}
         ecrire_json(donnees, lu)
 
     def test_une_copie_sans_audio_sauf_complete(self):
@@ -67,8 +68,27 @@ class Livraison(AvecExport):
         self.assertIn("pas encore produit", str(e.exception))
         self.avec_pdf(d)
         ecrire_json(d / "travail" / "ecoute.json", {"notes": {"1": "x"}})
-        self.pivot(d)
         with self.assertRaises(SystemExit) as e:  # ce que la personne a écrit n'est pas dans le texte
             self.exporter(d, cle)
         self.assertIn("reprendre", str(e.exception))
+        self.pivot(d)
+        self.avec_pdf(d)
+        with self.assertRaises(SystemExit) as e:  # la personne veut la version finale
+            self.exporter(d, cle, "--definitif")
+        self.assertIn("retours de la page d'écoute pas reportés", str(e.exception))
         self.assertFalse(cle.exists())
+        livre, _ = self.exporter(d, cle)  # provisoire : son nom le dit
+        self.assertEqual(len(list(livre.glob("*(provisoire)*"))), 4)
+
+    def test_le_definitif_remplace_le_provisoire(self):
+        d, cle = self.cours(), self.tmp / "clé"
+        for attente, fin in (({"1": "x"}, " (provisoire)"), ({}, "")):
+            ecrire_json(d / "travail" / "ecoute.json", {"notes": attente})
+            self.pivot(d)
+            self.avec_pdf(d)
+            for options in ((), ("--pdf-seul",)):
+                self.exporter(d, cle, *options)
+            for dossier in (cle, cle / "Cours d'essai", self.exporter(d)[0]):
+                pdfs = [f.name for f in dossier.glob("*.pdf")]
+                self.assertEqual(pdfs, [f"Cours d'essai - PDF transcrit{fin}.pdf"], dossier)
+                self.assertEqual(len(list(dossier.glob("*(provisoire).md"))), 3 if fin and dossier != cle else 0)

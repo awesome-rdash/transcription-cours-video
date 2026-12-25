@@ -16,7 +16,7 @@ from socle.fichiers import ecrire, ecrire_json, lire_json
 
 
 class Documents(AvecTexte):
-    def test_pas_de_pdf_tant_qu_un_doute_reste(self):
+    def test_le_pdf_est_provisoire_tant_qu_un_point_reste(self):
         corr = "".join(
             json.dumps(x) + "\n"
             for x in [
@@ -26,9 +26,14 @@ class Documents(AvecTexte):
             ]
         )
         d = self.preparer("{{diapo 1}}\n\n5 mg, 2 fois.\n\n{{diapo 2}}\n\nSuite [⚠ à vérifier, 00:30].", corr)
-        with self.assertRaises(SystemExit) as e:
-            self.page(d)
-        self.assertIn("2 doute(s) ou écart(s)", str(e.exception))
+        page = self.page(d)
+        self.assertIn('<div class="centre"><div class="provisoire">Version provisoire</div>', page)
+        bandeau = '<div class="provisoire"><b>Version provisoire</b> : 2 points à trancher.</div><div class="alerte">'
+        self.assertIn(bandeau, page)
+        self.assertIn(r"Version provisoire \2d  Cours d\27 essai", page)  # le bas de chaque page
+        self.assertIn("dont 2 que personne n'a encore tranché(s)", page)
+        self.assertIn("2 points encore à trancher.", page)
+        self.assertEqual(page.count("Pas de décision humaine prise."), 2)
         with self.assertRaises(SystemExit):
             lever(Cours(d), {"1": "ok", "9": "?"})
         self.assertEqual([x["t"] for x in a_lever(Cours(d))], [5, 30])
@@ -42,6 +47,8 @@ class Documents(AvecTexte):
         page = self.page(d)
         self.assertIn("2 incertitude(s)", page)
         self.assertIn("la suite » confirmé", page)
+        for absent in ("rovisoire</", "Version provisoire", "Pas de décision humaine", "encore à trancher"):
+            self.assertNotIn(absent, page)
 
     def test_pdf_sans_les_champs_facultatifs(self):
         d = self.preparer("## Traitement\n\n{{diapo 1}}\n\n5 mg <b>\n\n{{diapo 2}}")
@@ -158,13 +165,18 @@ class Documents(AvecTexte):
         with self.assertRaises(SystemExit):
             self.page(d)
         lots = d / "travail" / "lots"
-        ecrire(lots / "01.redige.md", redige.replace("5 mg", "🗣 **Doute** : 5 mg"))
+        ecrire(
+            lots / "01.redige.md",
+            f"{redige}\n\n**Écart** : à l'oral : **5 mg**.\nDoute maintenu : la diapo dit autre chose.\n",
+        )
         ecrire(lots / "01.resume.md", "- ❓ 5 mg\n")
         page = self.page(d)
-        self.assertRegex(page, r'<p class="encadre doute"><svg.*?</svg>🗣 <strong>Doute</strong> : 5 mg')
+        self.assertRegex(
+            page, r'<p class="encadre ecart"><svg.*?</svg><strong>Écart</strong> : .*?<br>Doute maintenu :'
+        )
         self.assertRegex(page, r"<li><svg.*?</svg> 5 mg")
         self.assertIn("sauf 1 doute(s) maintenu(s)", page)
-        self.assertIn("Encadré Doute", page)
+        self.assertIn("Encadré Écart", page)
 
     def test_ecart_avec_une_source_signale_dans_le_pdf(self):
         point = {"t": 5, "type": "ecart", "origine": "5 mg", "decision": "garder l'oral", "ecart_source": True}

@@ -30,7 +30,7 @@
 | Clé | Contenu |
 |---|---|
 | `version` | `provisoire` ou `definitif`. Calculé, jamais choisi |
-| `raisons` | pourquoi `provisoire` : des phrases courtes, à afficher telles quelles. Points à trancher, retours de la page d'écoute pas reportés, écoute humaine prévue mais pas faite, ou partielle. Vide si `definitif` |
+| `raisons` | pourquoi `provisoire` : des phrases courtes, à afficher telles quelles. Points à trancher, retours de la page d'écoute pas reportés, passages douteux pas encore réécoutés, écoute humaine prévue mais pas faite, ou partielle. Vide si `definitif` |
 | `assemble_le` | date et heure de l'assemblage |
 | `relecture_ia` | le modèle qui a relu tout le texte ; `aucune` si cette relecture n'a pas pu se faire |
 | `relecture_humaine` | `par` (absent ou `null` si le nom est inconnu), `date`, `ecoutees` sur `total`, `unite` (`diapo` ou `partie`) ; `null` si personne n'a relu |
@@ -74,7 +74,7 @@
 | Clé | Contenu |
 |---|---|
 | `repere_oral`, `gras` | `signe` (🗣) et `sens` ; ce que veut dire le gras |
-| `legendes` | une phrase par sorte de marque, à n'afficher que si elle sert : `oral` (le cours a des images), `valeur` (il y a du gras), `doute` (un doute maintenu), `ecart` (un encadré Écart) |
+| `legendes` | une phrase par sorte de marque, à n'afficher que si elle sert : `oral` (le cours a des images), `valeur` (il y a du gras), `doute` (un doute maintenu, dans le texte ou le résumé), `ecart` (un encadré Écart) |
 | `a_savoir` | avertissements pour le lecteur. `{corrections}` y est à remplacer par le titre donné à la liste des corrections |
 
 ## `fichiers`, ceux qui existent
@@ -98,7 +98,7 @@ Un cours sans diapo est coupé en parties de dix minutes, sans image.
 | `points` | les doutes et les écarts de cette diapo |
 | `paroles` | ce que la machine a entendu : une liste de `[début, fin, texte]` |
 
-**Lire `texte`.** 🗣 : la suite du paragraphe ou de la puce n'est dite qu'à l'oral. `[⚠ à vérifier, mm:ss]`, ou `h:mm:ss` après une heure : un doute ouvert, à ce moment. Une grande partie qui s'ouvre sans changer de diapo y reste, en titre `##`. Une liste n'a pas toujours de ligne vide avant elle. Dans un encadré Écart, chaque ligne se lit seule ; dans un encadré Question, **Réponse** ouvre la seconde ligne. Dans `resume`, ❓ marque un doute maintenu et ❗ ce sur quoi l'intervenant insiste.
+**Lire `texte`.** 🗣 : la suite du paragraphe ou de la puce n'est dite qu'à l'oral. `[⚠ à vérifier, mm:ss]`, ou `h:mm:ss` après une heure : un doute ouvert, à ce moment. Une grande partie qui s'ouvre sans changer de diapo y reste, en titre `##`. Une liste n'a pas toujours de ligne vide avant elle. Dans un encadré Écart, chaque ligne se lit seule, et la dernière dit ce qui est retenu ou « Doute maintenu : ». Un point ouvert n'a pas d'encadré ici : l'export l'ajoute d'après `points`, un autre programme l'affiche à sa façon ; dans un encadré Question, **Réponse** ouvre la seconde ligne. Dans `resume`, ❓ marque un doute maintenu et ❗ ce sur quoi l'intervenant insiste.
 
 ## `points` et `corrections`
 
@@ -112,7 +112,7 @@ Un cours sans diapo est coupé en parties de dix minutes, sans image.
 | `recommandation` | la réponse conseillée, qui ne tranche rien. Dans `points` seulement |
 | `decision` | ce que la personne a décidé, ou `null` |
 | `sources` | les sources ouvertes pour ce point : `titre`, et si on les a `page`, `lien`, et `apport`, ce qu'elle en dit en une phrase. Sans `apport`, montrer `justification` |
-| `ecart_source` | `true` si une source change un fait : le texte a alors un encadré Écart. `null` si personne ne l'a dit. Dans `corrections` seulement |
+| `ecart_source` | `true` si une source change un fait : le texte a alors un encadré Écart, comme pour un doute maintenu. `null` si personne ne l'a dit. Dans `corrections` seulement |
 
 ## Version : `1`, premier format
 

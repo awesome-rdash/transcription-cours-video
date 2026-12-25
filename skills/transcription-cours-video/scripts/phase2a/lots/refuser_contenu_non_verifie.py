@@ -1,15 +1,8 @@
-"""Ce qui bloque : un contenu pas vérifié avant la rédaction, des retours d'écoute pas reportés avant le PDF."""
-
-from pathlib import Path
+"""Refus avant la rédaction : une vidéo dont personne n'a vérifié le contenu."""
 
 from cours.registre import REGISTRE, cours_tires
 from socle.console import erreur
 from socle.fichiers import lire_json
-
-
-def ecoute_en_attente(travail):
-    etat = lire_json(Path(travail) / "ecoute.json", {})
-    return bool(etat.get("blocs") or etat.get("reponses") or etat.get("notes"))
 
 
 def refuser_contenu_non_verifie(infos):

@@ -18,7 +18,6 @@ from ecoute.paragraphes import paragraphes
 from ecoute.report import reprendre
 from ecoute.serveur import creer_serveur, ouvrir
 from mise_en_forme.mention_relecture_humaine import relecture_humaine
-from pivot_du_cours.refuser_document_incomplet import refuser_retours_en_attente
 from redaction.assemblage import assembler
 from redaction.decisions import lever
 from socle.fichiers import ecrire, lire_json
@@ -190,10 +189,10 @@ class Ecoute(AvecCours):
         self.assertEqual(len(lire_etat(self.cours())["deplacements"]), 1)
 
     def test_note_pour_claude(self):
+        self.marquer_le_doute()
         enregistrer(self.cours(), {"note": 2, "texte": " Ajouter : voir le TD 3.\r\n"})
         self.assertEqual([d["note"] for d in donnees(self.cours())["diapos"]], ["", "Ajouter : voir le TD 3."])
-        with self.assertRaises(SystemExit):  # une note en attente manquerait au PDF
-            self.page(self.d)
+        self.assertEqual(self.pivot(self.d)["etat"]["raisons"][1:], ["retours de la page d'écoute pas reportés"])
         _, sortie = muet(reprendre, self.cours(), None)
         self.assertIn("NOTES POUR CLAUDE : 1\n\n[00:25] diapo 2\nAjouter : voir le TD 3.", sortie)
         self.assertIn("voir le TD 3", (self.d / "travail" / "retours.md").read_text(encoding="utf-8"))
@@ -202,14 +201,11 @@ class Ecoute(AvecCours):
         enregistrer(self.cours(), {"note": 1, "texte": " "})
         self.assertEqual(lire_etat(self.cours())["notes"], {})
 
-    def test_ni_pdf_ni_livraison_tant_que_l_ecoute_n_est_pas_reportee(self):
+    def test_provisoire_tant_que_l_ecoute_n_est_pas_reportee(self):
         self.marquer_le_doute()
         une, deux = donnees(self.cours())["diapos"]
         enregistrer(self.cours(), {"point": deux["points"][0]["id"], "reponse": "confirmé"})
-        for refus in (lambda: self.page(self.d), lambda: refuser_retours_en_attente(self.pivot(self.d))):
-            with self.assertRaises(SystemExit) as e:
-                refus()
-            self.assertIn("reprendre", str(e.exception))
+        self.assertIn("retours de la page d&#x27;écoute pas reportés", self.page(self.d))
         muet(reprendre, self.cours(), None)
         ecrire(self.lot, self.REDIGE)
         page = self.page(self.d)

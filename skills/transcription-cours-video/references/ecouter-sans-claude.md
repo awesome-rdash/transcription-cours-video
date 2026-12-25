@@ -34,6 +34,6 @@ Pour ouvrir la même page depuis Claude : `6-ecouter-et-corriger.py accueil`, en
 
 ## Le résultat
 
-- `prets` : enchaîner tout de suite avec `workflows/3-exporter-cours.js`, selon `etapes/8-livrer.md`, avec les mêmes `demandes`.
-- `a_voir_avec_la_personne` : lui donner les `questions`, toutes ensemble. Les points restants sont dans la liste, sous « Points seulement ». Puis relancer pour ce cours. Il ne reste que des points, et pas de PDF voulu : ils peuvent rester ouverts, exporter ce cours avec les autres.
+- `prets` : enchaîner tout de suite avec `workflows/3-exporter-cours.js`, selon `etapes/8-livrer.md`, avec `definitif: true` et les mêmes `demandes`.
+- `a_voir_avec_la_personne` : lui donner les `questions`, toutes ensemble. Les points restants sont dans la liste, sous « Points seulement ». Puis relancer pour ce cours. Elle préfère le lire avant de répondre : l'exporter avec `definitif: false`, seulement si elle le demande.
 - `echecs`, avec leur `raison` : relancer une fois. Rien de ce qu'elle a écrit n'est perdu : `travail/retours.md` garde ce qui est reporté et pas encore intégré.

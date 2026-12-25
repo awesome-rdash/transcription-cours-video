@@ -35,11 +35,11 @@ class Controles(AvecTexte):
 
     def test_encadre_ecart_quand_la_source_change_un_fait(self):
         redige = "{{diapo 1}}\n\nOn donne 5 mg, 2 fois.\n\n%s{{diapo 2}}"
-        encadre = "**Écart** : à l'oral, 5 mg.\nHAS, 2023, p. 12 : 10 mg. Retenu : 5 mg.\n\n"
+        encadre = "**Écart** : à l'oral : **5 mg**.\nHAS, Titre, 2023, p. 12 : **10 mg**.\nRetenu : **5 mg**.\n\n"
         point = {"t": 5, "type": "ecart", "origine": "5 mg", "decision": "garder l'oral"}
         point |= {"justification": "HAS : 10 mg.", "sources": [{"titre": "HAS, Titre, 2023", "page": "p. 12"}]}
         change = {**point, "ecart_source": True}
-        faute, oubli = "encadré(s) **Écart**", "source citée sans « ecart_source »"
+        faute, oubli = "fini(s) par ce qui est retenu", "source citée sans « ecart_source »"
         for texte, ligne, attendu in (
             (encadre, change, None),
             ("", change, faute),
@@ -48,6 +48,9 @@ class Controles(AvecTexte):
             ("", point, oubli),  # cours fait avant ce champ : signalé, sans bloquer
             ("", {**point, "decision": None}, None),
             ("", {**point, "sources": []}, None),
+            (encadre + encadre, change, faute),
+            (encadre.replace("Retenu : **5 mg**", "Pas de décision humaine prise"), change, faute),
+            (encadre.replace("Titre, ", ""), change, "titre complet de la source absent"),
             (encadre.replace("10 mg", "50 mg"), change, "absents de la source : ['50']"),
             (encadre + "On donne 10 mg.\n\n", change, "absents de la source : ['10']"),
         ):
@@ -57,12 +60,26 @@ class Controles(AvecTexte):
                 self.assertEqual(ok, attendu != faute, sortie)
                 self.assertIn(attendu or "À REGARDER : 0", sortie)
 
-    def test_un_doute_maintenu_n_a_pas_d_encadre_ecart(self):
+    def test_un_doute_maintenu_a_un_encadre_ecart_qui_le_dit(self):
         point = {"t": 5, "type": "doute", "origine": "5 mg", "decision": "doute maintenu : inaudible"}
-        point |= {"sources": [{"titre": "HAS"}], "ecart_source": True}
-        redige = "{{diapo 1}}\n\n**Doute** : 5 mg, 2 fois.\n\n{{diapo 2}}"
-        ok, sortie = muet(controler, Cours(self.preparer(redige, json.dumps(point) + "\n")))
-        self.assertTrue(ok, sortie)
+        point |= {"sources": [{"titre": "HAS", "apport": "10 mg."}], "ecart_source": True}
+        encadre = "**Écart** : mal entendu : **5 mg**.\nHAS : **10 mg**.\nDoute maintenu : inaudible.\n\n"
+        un_de_trop = "1 encadré(s) **Écart** fini(s) par « Doute maintenu : » pour 0"
+        for n, (texte, ligne, attendu) in enumerate(
+            (
+                (encadre, point, None),
+                ("", point, "0 encadré(s) **Écart** fini(s) par « Doute maintenu : » pour 1"),
+                (encadre, {**point, "decision": "garder l'oral", "ecart_source": False}, un_de_trop),
+                (encadre.replace("Doute maintenu", "Retenu"), point, "1 encadré(s) **Écart** fini(s) par ce qui"),
+                ("**Doute** : 5 mg.\n\n", point, "écrire un encadré **Écart**"),
+                (encadre + "**Écart** : 5 mg.\nPas de décision humaine prise.\n\n", point, "les retirer du lot"),
+            )
+        ):
+            with self.subTest(texte=texte, ligne=ligne):
+                redige = f"{{{{diapo 1}}}}\n\n5 mg, 2 fois.\n\n{texte}{{{{diapo 2}}}}"
+                ok, sortie = muet(controler, Cours(self.preparer(redige, json.dumps(ligne) + "\n", id=f"essai:{n}")))
+                self.assertEqual(ok, attendu is None, sortie)
+                self.assertIn(attendu or "À REGARDER : 0", sortie)
 
     def test_le_resume_s_ecrit_apres_la_relecture(self):
         d = self.preparer("## Traitement\n\n{{diapo 1}}\n\nOn donne 5 mg, 2 fois.\n\n{{diapo 2}}")

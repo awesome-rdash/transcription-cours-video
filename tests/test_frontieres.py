@@ -46,8 +46,7 @@ ANCIENS = {
     "texte_de_travail": "cours/corrections.py cours/lots.py cours/parties.py",
     "phase0": "environnement/",
     "phase1": "recuperation/ diapos/ 2-analyser-support.py 2-extraire-diapos.py",
-    "phase2a": "transcription/ repartition/ redaction/ cours/verrous.py "
-    "3-transcrire-audio.py 3-repartir-cours.py 4-decouper-en-lots.py",
+    "phase2a": "transcription/ repartition/ redaction/ 3-transcrire-audio.py 3-repartir-cours.py 4-decouper-en-lots.py",
     "phase2b": "transcription/relecture.py redaction/controles/ redaction/assemblage.py redaction/echantillon.py "
     "5-controler-et-assembler.py",
     "phase2c": "ecoute/ redaction/decisions.py 6-ecouter-et-corriger.py 6-trancher-doutes.py",
@@ -90,9 +89,6 @@ CHAINES_FAUTIVES = {
     ],
 }
 NOMS_A_CHANGER = {
-    "F": """
-        scripts/cours/verrous.py
-    """.split(),
     "I": """
         assets/ecoute assets/pdf
         assets/ecoute/accueil.css assets/ecoute/accueil.html assets/ecoute/accueil.js assets/ecoute/avancement.js

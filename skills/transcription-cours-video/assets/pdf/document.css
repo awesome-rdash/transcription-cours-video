@@ -60,6 +60,7 @@ section h2.section {
   font-weight: 600;
   color: #10302b;
 }
+.garde .provisoire { margin-bottom: 5mm; font-size: 14pt; font-weight: 600; color: #ffd98a; }
 .garde h1 { margin: 0; font-size: 38pt; line-height: 1.1; overflow-wrap: break-word; }
 .garde .seance { margin-top: 5mm; font-size: 14pt; color: #aebbd6; }
 .garde .bas { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
@@ -87,6 +88,7 @@ section h2.section {
 .bloc dl { margin: 0; font-size: 9pt; line-height: 1.4; }
 .bloc dt { margin-top: .8mm; font-size: 8pt; color: #51606f; }
 .bloc dd { margin: 0; overflow-wrap: anywhere; }
+.fiche .provisoire { margin-bottom: 3mm; padding: 3mm 4mm; border-radius: 3mm; background: #fdf3dc; font-size: 9.5pt; }
 .alerte { padding: 3mm 4mm; border-radius: 3mm; background: #fdecea; font-size: 9.5pt; }
 .avertissement { margin-top: 3mm; font-size: 8.5pt; line-height: 1.4; color: #51606f; }
 
@@ -139,7 +141,6 @@ tr { break-inside: avoid; }
 .contenu .important { border-color: #c77700; background: #fdf3dc; }
 .contenu .savoir { border-color: #0f5c7a; background: #e8f3f7; }
 .contenu .pas-savoir { border-color: #6b7884; background: #eef0f2; }
-.contenu .doute { border-color: #6b3fa0; background: #f3ecfa; }
 .contenu .ecart { border-color: #a8326b; background: #fbeaf2; }
 .contenu .question { border-color: #2e7d4f; background: #e9f5ee; }
 

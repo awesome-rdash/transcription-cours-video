@@ -13,15 +13,26 @@ Dans `travail/lots/`, un fichier par lot. Les scripts et la page d'écoute lisen
 
 Un paragraphe qui commence par l'un des mots prévus, écrit exactement ainsi, devient dans le PDF un encadré avec son icône. Il tient en un paragraphe, sans puces.
 
-Aux mots de `<regles>/2a-rediger-3-mettre-en-valeur.md` s'ajoutent ces deux-ci :
+Aux mots de `<regles>/2a-rediger-3-mettre-en-valeur.md` s'ajoute `**Écart** :`, sans `🗣`. Il compare, pour un point que la personne a vu, ce qui a été entendu à ce que disent la diapo et les sources. **Jamais au premier jet**, où un doute se marque `[⚠ à vérifier, mm:ss]` : il s'écrit quand on intègre ses décisions, juste après le passage. Des lignes qui se suivent, sans ligne vide, 50 mots au plus sans compter les titres :
 
-- `**Doute** :` un point resté incertain et important pour la pratique. Dire ce qui a été dit, ce que montre la diapo, ce que dit la source si elle a été cherchée (`<regles>/2b-verifier-dans-des-sources.md`), et que le cours ne tranche pas. Un encadré par décision « doute maintenu » de `NN.corrections.jsonl`, ni plus ni moins : le contrôle les compte. Jamais au premier jet, où un doute se marque `[⚠ à vérifier, mm:ss]` ;
-- `**Écart** :` un point que la personne a tranché, alors qu'une source dit autre chose sur un fait ou une conduite. Jamais au premier jet : il s'écrit quand on intègre ses décisions. Juste après le passage, sans `🗣`, en 50 mots au plus, trois lignes qui se suivent, sans ligne vide : ce qui a été dit, ce que dit la source (organisme, année, page), ce qui est retenu et par qui. Exemple plus bas. Deux sources : une ligne chacune. Ne pas dire qui a raison. Un encadré par ligne `ecart_source` vraie de `NN.corrections.jsonl`, ni plus ni moins : le contrôle les compte.
+1. ce qui a été entendu : « à l'oral : », ou « mal entendu : » si le doute est maintenu ;
+2. une ligne pour la diapo, si elle dit autre chose, puis une par source : son **titre complet**, copié du champ `titre`, sa page, ce qu'elle dit. « HAS, 2023 » ne suffit pas : cet organisme publie beaucoup de documents la même année ;
+3. la fin, l'une des deux :
+   - ce qui est retenu et par qui, si le point est tranché et qu'une source change un fait ou une conduite ;
+   - « Doute maintenu : » et la raison, si le point est resté incertain et compte pour la pratique.
 
-Un encadré **Écart** :
+Sur chaque ligne, la **valeur qui diffère en gras** : dose, durée, seuil, terme ou négation, quelques mots, jamais la phrase entière. Ne pas dire qui a raison.
 
 ```
-**Écart** : à l'oral, 5 mg.
-HAS, 2023, p. 12 : 10 mg.
-Retenu par Camille Exemple : 5 mg, conforme à l'oral.
+**Écart** : à l'oral : **5 mg**.
+HAS, Titre complet de la recommandation, 2023, p. 12 : **10 mg**.
+Retenu par Camille Exemple : **5 mg**, conforme à l'oral.
 ```
+
+```
+**Écart** : mal entendu : **antagoniste partiel**.
+Diapo 14 : **agoniste partiel**.
+Doute maintenu : le passage est inaudible.
+```
+
+Le contrôle les compte d'après `NN.corrections.jsonl`, ni plus ni moins : un encadré « Doute maintenu : » par décision « doute maintenu », un encadré de l'autre sorte par ligne `ecart_source` vraie. « Pas de décision humaine prise. » ne s'écrit jamais dans un lot : c'est la fin de l'encadré qu'un export provisoire ajoute seul pour chaque point ouvert.

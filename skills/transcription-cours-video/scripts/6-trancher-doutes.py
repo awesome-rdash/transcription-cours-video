@@ -1,4 +1,4 @@
-"""Doutes et écarts que la personne doit trancher avant le PDF.
+"""Doutes et écarts que la personne doit trancher avant une version définitive.
 
 6-trancher-doutes.py lister <cours>                              points numérotés
 6-trancher-doutes.py noter  <cours> < {"1": "décision", ...}     note ses décisions
