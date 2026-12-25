@@ -24,7 +24,8 @@ tests/            un fichier de tests par domaine
 |---|---|---|
 | `SKILL.md` | but, « ne jamais modifier le skill », démarrer, règles jamais négociables, tableau étape, fichier, scripts | l'agent, toujours |
 | `etapes/N-nom.md` | le déroulé d'une étape : commandes, ordre, ce qu'on dit à la personne | l'agent, à l'étape N |
-| `references/questions.md`, `installation.md`, `reecrire-un-cours.md`, `sources-externes.md`, `plusieurs-cours.md`, `ecouter-sans-claude.md` | un sujet annexe | l'agent, sur renvoi |
+| `references/questions.md`, `installation.md`, `reecrire-un-cours.md`, `sources-externes.md`, `repartir-les-cours.md`, `plusieurs-cours.md`, `ecouter-sans-claude.md` | un sujet annexe | l'agent, sur renvoi |
+| `references/reperer-les-cours.md` | consigne du sous-agent Opus qui compare les vidéos d'un enseignement à leur titre, sans rien écrire | le sous-agent |
 | `references/redaction/` | consigne du sous-agent Sonnet qui rédige un lot, à lire en entier, dans l'ordre | le sous-agent |
 | `references/relecture-complete.md` | consigne du sous-agent Opus qui relit le texte et corrige les fautes de rédaction | le sous-agent |
 | `references/ecrire-le-resume.md` | consigne du sous-agent Opus qui écrit le résumé | le sous-agent |
@@ -52,6 +53,7 @@ scripts/
   recuperation/      étape 1 : audio, vidéo, sous-titres, documents
   diapos/            étape 2 : détection, images, support projeté
   transcription/     étape 3 : reconnaissance vocale, reprise, relecture d'un passage
+  repartition/       étape 3 : contenu réel de chaque vidéo, cours recomposés à partir d'extraits
   redaction/         étapes 4 à 6 : lots, contrôles, assemblage, décisions
   ecoute/            étape 6 : page d'écoute, liste des cours, report des corrections
   pdf/               étape 7 : HTML, notice, impression, mot de passe
@@ -84,7 +86,7 @@ Les bibliothèques installées par le skill (`av`, `numpy`, `PIL`, `pypdfium2`, 
 | Quoi | Où |
 |---|---|
 | lire ou écrire un fichier, horodatage, nom de fichier sûr, message d'erreur | `socle/` |
-| ce qu'est un cours : dossier, parties, lots, corrections, relecture humaine, refus avant PDF, registre | `cours/` |
+| ce qu'est un cours : dossier, parties, extraits de vidéos, lots, corrections, relecture humaine, refus, registre | `cours/` |
 | un contrôle du texte rédigé | `redaction/controles/`, un fichier par contrôle, inscrit dans `ensemble.py` |
 | une partie du PDF | `pdf/`, un fichier par partie |
 | la description des étapes et des repères, reprise par la notice du PDF et par `docs/` | `pdf/etapes.py`, `pdf/reperes.py` |
@@ -94,7 +96,7 @@ Un module fait 200 lignes au plus. Au-delà, il porte deux sujets : le couper.
 
 ## Workflows
 
-Un fichier `.js` par résultat produit : `texte.js` (rédaction, puis relecture complète), `resume.js` (écriture, puis relecture), `plusieurs-cours.js` (étapes 4 et 5 de plusieurs cours, qui lance les deux premiers), `reprise.js` (étapes 6b à 8 des cours écoutés). L'agent les lance par `scriptPath`, depuis l'étape qui les cite : un dossier `workflows/` de plugin ne serait pas trouvé quand le skill est installé par un lien.
+Un fichier `.js` par résultat produit : `repartition.js` (fin de l'étape 3, les cours réels à proposer), `texte.js` (rédaction, puis relecture complète), `resume.js` (écriture, puis relecture), `plusieurs-cours.js` (étapes 4 et 5 de plusieurs cours, qui lance les deux premiers), `reprise.js` (étapes 6b à 8 des cours écoutés). L'agent les lance par `scriptPath`, depuis l'étape qui les cite : un dossier `workflows/` de plugin ne serait pas trouvé quand le skill est installé par un lien.
 
 - Le script dit qui fait quoi, avec quel modèle et dans quel ordre. Ce que fait chaque agent reste dans `references/` : le script donne le chemin, il ne recopie rien.
 - Il commence par `export const meta`, sans rien avant. Il n'a ni fichiers, ni shell, ni `import` : l'agent principal lui passe tout dans `args`, et le résultat dit les lots à refaire.

@@ -17,8 +17,12 @@ ETAPES = [
     ),
     (
         "Transcrire",
-        {"ordinateur": "écrit tout ce qui est dit, par reconnaissance vocale, sans rien envoyer en ligne."},
-        "3-transcrire-audio.py",
+        {
+            "ordinateur": "écrit tout ce qui est dit, par reconnaissance vocale, sans rien envoyer en ligne.",
+            "IA": "compare le contenu de chaque vidéo à son titre.",
+            "humain": "décide de la répartition, si un cours est mal titré ou à cheval sur deux vidéos.",
+        },
+        "3-transcrire-audio.py, 3-repartir-cours.py",
     ),
     (
         "Rédiger",

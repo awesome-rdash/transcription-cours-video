@@ -53,7 +53,7 @@ Elles valent à toutes les étapes, même si la personne est pressée. Le détai
 | 0. Préparer : regarder la source, poser toutes les questions | `etapes/0-preparer.md` | `0-installer-environnement.py`, `0-suivre-cours.py`, `1-recuperer-video.py` |
 | 1. Récupérer : dossier du cours, audio, vidéo, documents | `etapes/1-recuperer.md` | `0-suivre-cours.py`, `1-recuperer-video.py`, `1-lire-documents.py` |
 | 2. Extraire les diapos | `etapes/2-extraire-diapos.md` | `2-extraire-diapos.py`, `2-analyser-support.py`, `5-controler-et-assembler.py` |
-| 3. Transcrire | `etapes/3-transcrire.md` | `3-transcrire-audio.py`, `0-suivre-cours.py` |
+| 3. Transcrire, puis vérifier que chaque vidéo contient le cours de son titre | `etapes/3-transcrire.md` | `3-transcrire-audio.py`, `0-suivre-cours.py`, `3-repartir-cours.py`, `workflows/repartition.js` |
 | 4. Corriger et rédiger, un lot à la fois (Sonnet) | `etapes/4-rediger.md` | `4-decouper-en-lots.py`, `workflows/texte.js`, `workflows/plusieurs-cours.js` |
 | 5. Relire et corriger (Opus, toujours), vérifier dans des sources si c'est activé, préparer les doutes, résumer | `etapes/5-relire.md` | `0-suivre-cours.py`, `5-controler-et-assembler.py`, `6-trancher-doutes.py`, `3-transcrire-audio.py`, `workflows/resume.js` |
 | 6. Trancher (la personne), intégrer ses retours, contrôler | `etapes/6-trancher.md` | `6-ecouter-et-corriger.py`, `6-trancher-doutes.py`, `5-controler-et-assembler.py`, `3-transcrire-audio.py`, `workflows/reprise.js` |

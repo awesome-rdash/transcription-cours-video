@@ -3,6 +3,7 @@
 from pathlib import Path
 
 from cours.corrections import maintenus
+from cours.extraits import origines
 from cours.relecture import relecture_humaine
 from pdf.balises import enumerer, lien, texte
 from pdf.contenu import icone
@@ -19,11 +20,13 @@ def fiche(infos, transcription, credits, corrections):
         return texte(transcription.get(cle))
 
     source = lien(infos.get("lien")) or texte(infos.get("fichier") and Path(infos["fichier"]).name)
+    videos = "<br>".join(f"{lien(url, titre)}, {minutes}" for titre, url, minutes in origines(infos))
     calcul = f"{transcription['calcul_s'] / 60:.0f} min" if transcription.get("calcul_s") else ""
     volume = f"{transcription['mots']} mots" if transcription.get("mots") else ""
     blocs = {
         "Source": {
             "Vidéo récupérée depuis": source,
+            "Vidéos d'origine": videos,
             "Par": info("realise_par"),
             "Accès le": texte(date_fr(infos.get("date_acces"))),
             "Ressource associée": info("ressource"),

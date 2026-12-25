@@ -32,10 +32,25 @@ def identifiant(video):
     raise ValueError(f"ni id, ni lien, ni fichier : {video.get('titre')}")
 
 
-def statut(ident, registre):
-    """Lu sur le disque : fait seulement si tous les fichiers voulus sont encore là."""
+def informations(ident, registre):
     dossier = registre.get(ident, {}).get("dossier")
-    infos = lire_json(Path(dossier) / "travail" / "infos.json", {}) if dossier else {}
+    return lire_json(Path(dossier) / "travail" / "infos.json", {}) if dossier else {}
+
+
+def cours_tires(infos, registre):
+    """{identifiant: état} des cours faits d'extraits de cette vidéo, sans ceux dont le dossier a disparu."""
+    etats = {i: statut(i, registre) for i in infos.get("repartie_dans") or []}
+    return {i: etat for i, etat in etats.items() if etat != "🔴"}
+
+
+def statut(ident, registre):
+    """Lu sur le disque : fait seulement si tous les fichiers voulus sont encore là.
+
+    Une vidéo répartie n'est faite que quand tous les cours qui en sont tirés le sont.
+    """
+    dossier, infos = registre.get(ident, {}).get("dossier"), informations(ident, registre)
+    if tires := cours_tires(infos, registre):
+        return "✅" if set(tires.values()) == {"✅"} else "🟠"
     voulus = FICHIERS + (["document.pdf"] if infos.get("pdf") else [])
     if dossier and all((Path(dossier) / f).exists() for f in voulus):
         return "✅"
@@ -49,6 +64,8 @@ def tableau(videos, registre):
     for n, v in enumerate(videos, 1):
         titre = (v.get("titre") or "sans titre").replace("|", "\\|").replace("[", "(").replace("]", ")")
         titre = f"[{titre}]({v['lien']})" if v.get("lien") else titre
+        if tires := cours_tires(informations(identifiant(v), registre), registre):
+            titre += " → cours réels : " + ", ".join(registre[i]["titre"].replace("|", "\\|") for i in tires)
         duree = hms(v["duree"]) if v.get("duree") else "?"
         etat = statut(identifiant(v), registre)
         lignes.append(f"| {etat} | {n} | {titre} | {v.get('date') or '?'} | {duree} |")

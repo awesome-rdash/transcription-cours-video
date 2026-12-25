@@ -15,3 +15,9 @@ Le modèle est celui choisi à la question 10 de `references/questions.md`. Une 
 ```
 
 Après une coupure, relancer la même commande : elle repart du dernier passage écrit. Ne pas modifier `travail/segments.jsonl`.
+
+## Vérifier le contenu
+
+Toujours, une fois la transcription finie, ou les sous-titres importés : le titre affiché peut être celui d'un autre cours, et un cours peut être à cheval sur deux vidéos. Suivre `references/repartir-les-cours.md`. Pour plusieurs vidéos, attendre que toutes celles du même enseignement soient transcrites : un seul workflow, `workflows/repartition.js`, les compare.
+
+`4-decouper-en-lots.py` refuse une vidéo dont le contenu n'a pas été vérifié ici.

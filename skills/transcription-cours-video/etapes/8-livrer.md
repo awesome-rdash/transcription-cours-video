@@ -12,7 +12,7 @@ Copier les fichiers finaux, avec ou sans PDF, sauf si les deux emplacements sont
 - Emplacements identiques et PDF fait : `livrer <cours> <cours> --pdf-seul` pose la copie bien nommée à côté de `document.pdf`.
 - PDF protégé : rappeler que le texte rédigé et le résumé copiés à côté se lisent sans mot de passe, et proposer `--pdf-seul`.
 
-Puis, si l'utilisateur a choisi de ne pas garder la vidéo : `8-livrer-fichiers.py nettoyer <cours>`. Il ne touche pas à l'audio, à ne jamais supprimer.
+Puis, si l'utilisateur a choisi de ne pas garder la vidéo : `8-livrer-fichiers.py nettoyer <cours>`. Il ne touche pas à l'audio, à ne jamais supprimer. Pour un cours recomposé (`references/repartir-les-cours.md`), la vidéo est dans les dossiers d'origine : le lancer sur chacun d'eux, une fois livrés tous les cours qui en sont tirés. Ces dossiers restent en place, sinon leurs vidéos ne sont plus reconnues comme faites.
 
 **Bilan** : les deux emplacements, les fichiers, la relecture humaine (absente, partielle ou complète), le nombre de corrections, les décisions prises, les doutes maintenus, les points vérifiés dans une source et ceux où rien n'a été trouvé, les passages fidèles au cours mais signalés comme discutables (5c, `etapes/5-relire.md`), ce qui manque ou n'a pas pu être vérifié.
 

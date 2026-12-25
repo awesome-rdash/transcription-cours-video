@@ -10,7 +10,7 @@ Lire `travail/infos.json` et `travail/transcription.json`, et regarder `travail/
 2. `travail/ecoute.json` contient des `blocs` ou des `reponses` : `impossible`, « écoute à reprendre d'abord ».
 3. `relecture_modele` rempli, `texte-redige.md` et `resume.md` présents : `déjà fini`. Ne toucher à rien.
 4. Un `NN.redige.md` existe : `à faire`, sans relancer le découpage, qui décalerait les textes.
-5. Sinon : `à faire`, et lancer `<py> <skill>/scripts/4-decouper-en-lots.py <cours>`.
+5. Sinon : `à faire`, et lancer `<py> <skill>/scripts/4-decouper-en-lots.py <cours>`. S'il refuse (contenu pas vérifié, vidéo répartie) : `impossible`, avec son message. Ne pas lancer `3-repartir-cours.py` : la répartition se décide avec la personne.
 
 ## Ce qu'il faut rendre, si le cours est à faire
 

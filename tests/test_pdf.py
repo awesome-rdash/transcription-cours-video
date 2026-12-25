@@ -54,6 +54,18 @@ class Documents(AvecTexte):
         self.assertNotIn("<dt>Mode</dt>", page)
         self.assertIn("<dt>Sources consultées</dt><dd>aucune</dd>", page)
 
+    def test_pdf_d_un_cours_recompose(self):
+        extraits = [
+            {"titre": "Un <autre>", "lien": "https://exemple.fr/1", "debut": 5400, "fin": 6000},
+            {"titre": "Deux", "debut": 0, "fin": 60},
+        ]
+        page, _ = muet(page_html, self.preparer("{{diapo 1}}\n\n5 mg\n\n{{diapo 2}}", extraits=extraits))
+        self.assertIn(
+            '<a href="https://exemple.fr/1">Un &lt;autre&gt;</a>, de 1:30:00 à 1:40:00, ici à partir de 00:00'
+            "<br>Deux, de 00:00 à 01:00, ici à partir de 10:00",
+            page,
+        )
+
     def test_pdf_avec_les_champs(self):
         d = self.preparer(
             "{{diapo 1}}\n\n{{diapo 2}}",
