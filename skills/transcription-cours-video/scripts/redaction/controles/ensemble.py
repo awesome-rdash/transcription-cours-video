@@ -9,11 +9,14 @@ from redaction.controles.nombres import controler_nombres
 from redaction.controles.oral import controler_oral
 from socle.fichiers import lire_jsonl
 from texte_de_travail.marques_du_texte import MARQUE
+from texte_de_travail.profil_de_regles import profil_du_cours
 
 
 def controler(c):
     """Erreurs à corriger, puis points à regarder (un nombre écrit autrement n'est pas une faute)."""
     erreurs, a_voir = [], []
+    profil = profil_du_cours(c.infos)
+    seuils = profil.seuils
     vues, mots_redige = [], 0
     for lot, redige, corr in zip(c.lots, c.morceaux("redige.md"), c.morceaux("corrections.jsonl")):
         if not redige.exists():
@@ -26,13 +29,16 @@ def controler(c):
         erreurs += [f"{redige.name} : {x}" for x in controler_ecarts(texte, corrections)]
         a_voir += [f"{redige.name} : {x}" for x in controler_comparaisons(corrections)]
         source = lot.read_text(encoding="utf-8")
-        a_voir += [f"{redige.name} : {x}" for x in controler_longueurs(texte)]
-        a_voir += [f"{redige.name} : {x}" for x in controler_oral(texte, c.diapos)]
+        a_voir += [f"{redige.name} : {x}" for x in controler_longueurs(texte, seuils["mots_par_paragraphe"])]
+        oraux = controler_oral(texte, c.diapos, profil.dits_par_nature, seuils["oral_sur_la_diapo"])
+        a_voir += [f"{redige.name} : {x}" for x in oraux]
         a_voir += [f"{redige.name} : {x}" for x in controler_nombres(texte, source, corrections, c.diapos)]
     erreurs += controler_diapos(c, vues)
     mots = compter_mots(c.segments)
-    if mots and mots_redige / mots < 0.25:
-        a_voir.append("texte rédigé très court : moins d'un quart de l'oral, des informations ont pu être perdues")
+    if mots and mots_redige / mots < (part := seuils["part_minimale_de_l_oral"]):
+        a_voir.append(
+            f"texte rédigé très court : moins de {100 * part:.0f} % de l'oral, des informations ont pu être perdues"
+        )
     print(f"{mots} mots dits, {mots_redige} mots rédigés ({100 * mots_redige / max(mots, 1):.0f} %).")
     for titre, liste in (("À CORRIGER", erreurs), ("À REGARDER", a_voir)):
         print(f"\n{titre} : {len(liste)}")

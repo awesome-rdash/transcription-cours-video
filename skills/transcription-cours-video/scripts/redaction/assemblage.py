@@ -6,29 +6,18 @@ from mise_en_forme.entete_des_fichiers import entete
 from redaction.tableau import tableau_corrections
 from socle.console import erreur
 from socle.fichiers import ecrire
-from texte_de_travail.marques_du_texte import remplacer_marques
-
-LEGENDE_ORAL = (
-    "🗣 : la suite du paragraphe ou de la puce n'est dite qu'à l'oral. Sans marque : figure aussi sur la diapo."
-)
-LEGENDE_VALEUR = (
-    "Gras et encadrés Attention ou Important : mise en valeur faite à la rédaction. "
-    "À savoir, Pas à savoir : dit par l'intervenant."
-)
-LEGENDE_DOUTE = "Encadré Doute, ou ❓ dans le résumé : point resté incertain, à vérifier avant de s'en servir."
-LEGENDE_ECART = (
-    "Encadré Écart : ne vient pas du cours. Compare l'oral à une source consultée, et dit ce qui a été retenu."
-)
+from texte_de_travail.marques_du_texte import LEGENDE_DOUTE, LEGENDE_ECART, remplacer_marques
+from texte_de_travail.profil_de_regles import profil_du_cours
 
 
 def legende(c, redige):
     """Explique seulement les marques qui servent dans ce texte."""
-    lignes = []
+    lignes, legendes = [], profil_du_cours(c.infos).legendes
     # Sans image de diapo, la distinction oral / diapo n'a pas de sens.
     if any(d.get("image") for d in c.diapos):
-        lignes.append(LEGENDE_ORAL)
+        lignes.append(legendes["oral"])
     if "**" in redige:
-        lignes.append(LEGENDE_VALEUR)
+        lignes.append(legendes["valeur"])
     if a_lever(c):
         lignes.append("⚠ : à vérifier dans la vidéo.")
     if maintenus(c.corrections()):

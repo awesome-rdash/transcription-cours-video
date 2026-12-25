@@ -4,7 +4,7 @@
 
 - Pas de « je », « vous », « on vous », ni de tournure parlée. « Ce ne sont pas des bonbons » : retiré. « Moi, je déconseille le sel de potassium » : « Le sel de potassium est déconseillé. »
 - L'impersonnel ne change ni la modalité ni la force. Garder « peut », « un peu », « juste », « risque de », « le plus souvent » ; un conseil reste un conseil. « Moi j'évite, ça peut faire un peu chuter la tension » : « À éviter de préférence : risque de légère baisse de la tension », pas « Interdit : fait chuter la tension ».
-- Anecdotes, exemples et conseils au patient utiles : gardés, reformulés sans « je ». Remarques sans information (« classez-le comme ça dans votre tête », « que vous connaissez », « petit plus ») : retirées. Une demande d'apprentissage n'en est pas une, voir **À savoir** dans `references/redaction/3-mettre-en-valeur.md`.
+- Anecdotes, exemples et conseils au patient utiles : gardés, reformulés sans « je ». Remarques sans information (« classez-le comme ça dans votre tête », « que vous connaissez », « petit plus ») : retirées. Une demande d'apprentissage n'en est pas une, voir **À savoir** dans `<regles>/2a-rediger-3-mettre-en-valeur.md`.
 - Présentation de l'intervenant : nom et fonction en une ligne.
 
 **Retirer** : hésitations, faux départs, répétitions, tics, logistique (micro, pause, appel, dates d'examen ; mais garder ce qui dit *quoi* apprendre).
@@ -13,7 +13,7 @@
 
 **Ne rien ajouter** : ni définition, ni complément, ni lien logique que l'intervenant n'a pas fait. Une explication qui manque reste manquante.
 
-Forme :
+Forme, avec les marques décrites dans `references/formats/texte-de-travail.md` :
 
 ```
 ## Nom de la grande partie
@@ -27,11 +27,8 @@ La L-DOPA traverse la barrière hémato-encéphalique, contrairement à la dopam
 🗣 **À savoir** : le changement de comportement comme signe d'alerte.
 ```
 
-- `{{diapo N}}` seul sur sa ligne pour **chaque** diapo du lot, dans l'ordre : le script y met le titre, l'horodatage et l'image. Rien dessous si l'intervenant n'en dit rien.
 - **Phrase qui déborde** : l'intervenant change souvent de diapo avant d'avoir fini, ou annonce la suivante avant de l'afficher. Une phrase dite juste avant ou juste après le changement se range sous la diapo dont elle parle : à la fin de la diapo d'avant si elle en termine l'idée, au début de celle d'après si elle l'annonce. Seulement entre deux diapos voisines du même lot, et si ce qu'elles montrent le rend évident ; sinon, la laisser sous la diapo où elle a été dite. Elle ne s'écrit qu'une fois, sa marque `[⚠ à vérifier, mm:ss]` garde son heure, et son `🗣` dépend de la diapo où elle est rangée.
-- `🗣` se place juste avant ce qui n'est **pas** sur la diapo et vaut jusqu'à la fin du paragraphe ou de la puce. Mettre donc ce que la diapo montre avant, le reste après, et couper en deux si besoin. Vérifier sur l'image : un schéma porte souvent des mots absents de `texte de la diapo`. Dans une liste, vérifier puce par puce. Sans diapo du tout, ne pas mettre de marque.
 - Ce qui n'est que sur l'image n'a pas à être recopié ; un mot suffit si le texte serait incompréhensible sans elle.
-- `##` : grandes parties données au départ. Reprendre exactement le même titre quand une partie continue d'un lot à l'autre, le script retire le doublon. Pas de `#` ni de `###`.
 - Une liste garde le sens de sa phrase d'introduction : « une attention particulière à… » ne devient pas « l'arrêté impose… ». Cette phrase ne dit que ce qui vaut pour **chaque** puce ; ce qui ne concerne qu'un élément va dans la sienne.
 - « Déjà », « d'abord », « après » servent souvent à énumérer : n'en faire un ordre ou une condition de temps que si l'intervenant parle bien de temps.
 - **Aérer** : une idée par paragraphe, environ 2 phrases, 50 mots au plus. Au-delà, couper (ligne vide) ou passer en puces. Aérer, c'est couper, jamais condenser : aucune nuance ni condition ne part pour tenir la longueur.

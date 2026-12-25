@@ -9,9 +9,9 @@ export const meta = {
 }
 
 // Étapes 6b à 8 de chaque cours. Le contenu de `args` et la suite à donner au résultat : references/ecouter-sans-claude.md.
-const { skill, py, cours } = args ?? {}
-if (!skill || !py || !Array.isArray(cours) || !cours.length || !cours.every(c => c?.dossier)) {
-  throw new Error('args attendus : {skill, py, cours: [{dossier, final, pdf_seul, demandes}, ...]}, en objet JSON et non en texte')
+const { skill, regles, py, cours } = args ?? {}
+if (!skill || !regles || !py || !Array.isArray(cours) || !cours.length || !cours.every(c => c?.dossier)) {
+  throw new Error('args attendus : {skill, regles, py, cours: [{dossier, final, pdf_seul, demandes}, ...]}, en objet JSON et non en texte')
 }
 
 const textes = { type: 'array', items: { type: 'string' } }
@@ -34,7 +34,7 @@ const nom = c => c.split(/[\\/]/).filter(Boolean).pop()
 
 const faire = async (phase, consigne, { dossier }, schema, model, effort, suite) => {
   const prompt = `${phase} : le cours ${dossier}. Lis en entier ${skill}/references/plusieurs-cours/regles.md, puis ta consigne : ${skill}/references/plusieurs-cours/${consigne}.
-<skill> est ${skill}. <py> est ${py}.
+<skill> est ${skill}. <regles> est ${regles}. <py> est ${py}.
 ${suite}`
   const options = { label: `${phase.toLowerCase()} ${nom(dossier)}`, phase, model, effort, schema }
   const essai = () => agent(prompt, options).catch(() => null)

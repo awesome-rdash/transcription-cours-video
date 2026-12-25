@@ -8,9 +8,9 @@ export const meta = {
 }
 
 // Étapes 4 et 5a. Le contenu de `args` et la suite à donner au résultat : etapes/4-rediger.md.
-const { skill, cours, lots, parties, termes = '', sources_externes = false, deja_rediges = [] } = args ?? {}
-if (!skill || !cours || !Array.isArray(lots) || !lots.length || !parties) {
-  throw new Error('args attendus : {skill, cours, lots: ["01", ...], parties, ...}, en objet JSON et non en texte')
+const { skill, regles, cours, lots, parties, termes = '', sources_externes = false, deja_rediges = [] } = args ?? {}
+if (!skill || !regles || !cours || !Array.isArray(lots) || !lots.length || !parties) {
+  throw new Error('args attendus : {skill, regles, cours, lots: ["01", ...], parties, ...}, en objet JSON et non en texte')
 }
 
 const RETOUR = {
@@ -22,13 +22,13 @@ const RETOUR = {
   required: ['modele', 'rapport'],
 }
 const DOSSIER = `${cours}/travail/lots`
-const CHEMINS = `Les chemins references/… partent de ${skill}, dont tu ne modifies aucun fichier.
+const CHEMINS = `Les chemins references/… partent de ${skill}, dont tu ne modifies aucun fichier. <regles> est ${regles}.
 Images des diapos : les chemins images/… des lots partent de ${cours}.
 Support du cours, s'il existe : ${cours}/travail/ressource.md.`
 
 const rediger = n =>
   agent(
-    `Rédige le lot ${DOSSIER}/${n}.md. Ta consigne commence dans ${skill}/references/redaction/1-situer-et-corriger.md, qui dit quels fichiers lire ensuite, en entier et dans l'ordre.
+    `Rédige le lot ${DOSSIER}/${n}.md. Ta consigne commence dans ${regles}/2a-rediger-1-situer.md, qui dit quels fichiers lire ensuite, en entier et dans l'ordre.
 ${CHEMINS}
 Grandes parties (##) du cours. Reprends chaque titre tel quel, sans « : diapos … », qui dit seulement où il se place :
 ${parties}
@@ -39,7 +39,7 @@ Termes du cours : ${termes || 'aucun donné'}
 
 const relire = groupe =>
   agent(
-    `Relis les lots ${groupe.join(', ')} de ${DOSSIER}, que tu n'as pas rédigés. Ta consigne : ${skill}/references/relecture-complete.md, à lire en entier d'abord.
+    `Relis les lots ${groupe.join(', ')} de ${DOSSIER}, que tu n'as pas rédigés. Ta consigne : ${regles}/2b-relire-le-texte.md, à lire en entier d'abord.
 ${CHEMINS}
 sources_externes est ${sources_externes ? 'activé' : 'désactivé'}.
 D'autres agents travaillent sur les autres lots : ne modifie que les fichiers des tiens.`,

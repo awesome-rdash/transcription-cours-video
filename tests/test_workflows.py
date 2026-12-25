@@ -41,7 +41,7 @@ executer(source, args, enfant).then(resultat => console.log(JSON.stringify({ res
   process.exit(1)
 })
 """
-COURS = {"skill": "S", "cours": "C", "parties": "## Une partie"}
+COURS = {"skill": "S", "regles": "R", "cours": "C", "parties": "## Une partie"}
 
 
 @unittest.skipUnless(shutil.which("node"), "Node absent")
@@ -96,6 +96,18 @@ class Workflows(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "args attendus"):
                     self.jouer(nom, args)
 
+    def test_sans_les_regles_rien_ne_part(self):
+        groupes = [{"nom": "a", "cours": ["D/a"]}]
+        for nom, args in (
+            ("repartition.js", {"py": "P", "groupes": groupes}),
+            ("texte.js", {"cours": "C", "parties": "## Une partie", "lots": ["01"]}),
+            ("resume.js", {"cours": "C", "lots": ["01"]}),
+            ("plusieurs-cours.js", {"py": "P", "cours": ["D/a"]}),
+            ("reprise.js", {"py": "P", "cours": [{"dossier": "D/a"}]}),
+        ):
+            with self.subTest(nom), self.assertRaisesRegex(ValueError, "args attendus : {skill, regles, "):
+                self.jouer(nom, {"skill": "S", **args})
+
     PREPARE = {
         "etat": "à faire",
         "raison": "",
@@ -117,7 +129,7 @@ class Workflows(unittest.TestCase):
         }
 
     def plusieurs(self, cours, reponses):
-        return self.jouer("plusieurs-cours.js", {"skill": "S", "py": "P", "cours": cours}, reponses)
+        return self.jouer("plusieurs-cours.js", {"skill": "S", "regles": "R", "py": "P", "cours": cours}, reponses)
 
     def test_plusieurs_cours_du_decoupage_a_l_assemblage(self):
         r, appels = self.plusieurs(["D/a"], self.agents("a"))
@@ -143,6 +155,9 @@ class Workflows(unittest.TestCase):
         }
         self.assertEqual(r, {"prets": [pret], "deja_finis": [], "echecs": []})
         self.assertIn("12:00-12:40", appels[4]["consigne"])
+        # Chaque agent sait où sont les règles, ceux des workflows lancés par celui-ci compris.
+        for a in appels:
+            self.assertIn("<regles> est R.", a["consigne"], a["label"])
 
     def test_plusieurs_cours_un_echec_n_arrete_pas_les_autres(self):
         reponses = {
@@ -177,7 +192,7 @@ class Workflows(unittest.TestCase):
             "contrôler a": controle,
             "produire a": {"pdf": "a.pdf", "livre": "F/a", "signaler": []},
         }
-        args = {"skill": "S", "py": "P", "cours": [{"dossier": "D/a", **cours}]}
+        args = {"skill": "S", "regles": "R", "py": "P", "cours": [{"dossier": "D/a", **cours}]}
         r, appels = self.jouer("reprise.js", args, reponses)
         return r, [(a["label"], a["modele"]) for a in appels], appels[-1]["consigne"]
 
@@ -204,7 +219,7 @@ class Workflows(unittest.TestCase):
 
         groupes = [{"nom": n, "cours": [f"D/{n}1", f"D/{n}2"]} for n in "abc"]
         reponses = {"repérer a": rendu("D\\a1", "D/a2"), "repérer b": None, "repérer c": rendu("D/c1")}
-        r, appels = self.jouer("repartition.js", {"skill": "S", "py": "P", "groupes": groupes}, reponses)
+        r, appels = self.jouer("repartition.js", {"skill": "S", "regles": "R", "py": "P", "groupes": groupes}, reponses)
         # Un groupe en panne est relancé une fois, puis n'arrête pas les autres.
         self.assertEqual(sorted(a["label"] for a in appels), ["repérer a", "repérer b", "repérer b", "repérer c"])
         self.assertEqual({(a["modele"], a["effort"]) for a in appels}, {("opus", "medium")})
@@ -212,3 +227,4 @@ class Workflows(unittest.TestCase):
         # Une vidéo dont l'agent ne dit rien ne passe pas inaperçue.
         self.assertEqual([(g["nom"], g["oubliees"]) for g in r["groupes"]], [("a", []), ("c", ["D/c2"])])
         self.assertIn("D/a1\nD/a2", appels[0]["consigne"])
+        self.assertIn("R/2a-reperer-les-cours.md", appels[0]["consigne"])

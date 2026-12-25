@@ -6,9 +6,6 @@ from redaction.controles.longueurs import en_blocs
 from socle.noms import slug
 from texte_de_travail.marques_du_texte import MARQUE
 
-# Ici 🗣 porte sur ce que l'intervenant demande ou répond, pas sur les mots, qui peuvent être sur la diapo.
-DIT_PAR_NATURE = re.compile(r"\s*\*\*(?:À savoir|Pas à savoir|Question)\*\*")
-
 
 def mots_pleins(texte):
     """Mots qui portent le sens, sans accent ni pluriel : ceux de 4 lettres ou plus, les nombres, « pas » et « non »."""
@@ -16,8 +13,11 @@ def mots_pleins(texte):
     return {m.rstrip("sx") for m in mots if len(m) > 3 or m.isdigit() or m in ("pas", "non")}
 
 
-def controler_oral(texte, diapos, seuil=0.6):
+def controler_oral(texte, diapos, dits_par_nature, seuil):
     """Passages 🗣 dont la plupart des mots sont sur la diapo : la marque est sans doute de trop."""
+    # Dans ces encadrés, 🗣 porte sur ce que l'intervenant demande ou répond, pas sur les mots, qui peuvent être sur
+    # la diapo.
+    par_nature = re.compile(rf"\s*\*\*(?:{'|'.join(map(re.escape, dits_par_nature))})\*\*")
     textes = {d["n"]: mots_pleins(d.get("texte") or "") for d in diapos}
     _, *suite = MARQUE.split(texte)
     problemes = []
@@ -25,6 +25,6 @@ def controler_oral(texte, diapos, seuil=0.6):
         for bloc in en_blocs(partie):
             _, _, oral = bloc.partition("🗣")
             mots = mots_pleins(oral)
-            if mots and not DIT_PAR_NATURE.match(oral) and len(mots & textes.get(n, set())) >= seuil * len(mots):
+            if mots and not par_nature.match(oral) and len(mots & textes.get(n, set())) >= seuil * len(mots):
                 problemes.append(f"diapo {n}, 🗣 sur un texte qui semble affiché : {' '.join(oral.split()[:6])}…")
     return problemes

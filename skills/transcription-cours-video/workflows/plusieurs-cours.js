@@ -9,9 +9,9 @@ export const meta = {
 }
 
 // Étapes 4 et 5 de chaque cours. Le contenu de `args` et la suite à donner au résultat : references/plusieurs-cours.md.
-const { skill, py, cours, deuxieme_lecture = true } = args ?? {}
-if (!skill || !py || !Array.isArray(cours) || !cours.length || !cours.every(c => typeof c === 'string')) {
-  throw new Error('args attendus : {skill, py, cours: ["<dossier du cours>", ...]}, en objet JSON et non en texte')
+const { skill, regles, py, cours, deuxieme_lecture = true } = args ?? {}
+if (!skill || !regles || !py || !Array.isArray(cours) || !cours.length || !cours.every(c => typeof c === 'string')) {
+  throw new Error('args attendus : {skill, regles, py, cours: ["<dossier du cours>", ...]}, en objet JSON et non en texte')
 }
 
 const textes = { type: 'array', items: { type: 'string' } }
@@ -39,7 +39,7 @@ const nom = c => c.split(/[\\/]/).filter(Boolean).pop()
 // Un agent sans réponse est relancé une fois ; ensuite, le cours s'arrête là et les autres continuent.
 const faire = async (phase, consigne, c, schema, suite = '') => {
   const prompt = `${phase} : le cours ${c}. Lis en entier ${skill}/references/plusieurs-cours/regles.md, puis ta consigne : ${skill}/references/plusieurs-cours/${consigne}.
-<skill> est ${skill}. <py> est ${py}.
+<skill> est ${skill}. <regles> est ${regles}. <py> est ${py}.
 ${suite}`
   const options = { label: `${phase.toLowerCase()} ${nom(c)}`, phase, model: 'sonnet', effort: 'high', schema }
   const essai = () => agent(prompt, options).catch(() => null)
@@ -54,7 +54,7 @@ const rediger = async (c, p) => {
   let deja_rediges = p.rediges
   for (let essai = 0; essai < 2 && lots.length; essai++) {
     const { parties, termes, sources_externes } = p
-    const envoi = { skill, cours: c, lots, parties, termes, sources_externes, deja_rediges }
+    const envoi = { skill, regles, cours: c, lots, parties, termes, sources_externes, deja_rediges }
     const r = await workflow({ scriptPath: `${skill}/workflows/texte.js` }, envoi)
     for (const cle in bilan) bilan[cle].push(...r[cle])
     lots = [...r.a_rediger, ...r.a_relire].sort()
@@ -68,7 +68,7 @@ const resumer = async (c, p) => {
   const bilan = { resume_modeles: [], relectures: [] }
   let lots = p.lots.filter(n => !p.resumes.includes(n))
   for (let essai = 0; essai < 2 && lots.length; essai++) {
-    const r = await workflow({ scriptPath: `${skill}/workflows/resume.js` }, { skill, cours: c, lots })
+    const r = await workflow({ scriptPath: `${skill}/workflows/resume.js` }, { skill, regles, cours: c, lots })
     for (const cle in bilan) bilan[cle].push(...r[cle])
     lots = [...r.a_ecrire, ...r.a_relire].sort()
   }

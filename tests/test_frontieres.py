@@ -5,6 +5,7 @@ fait échouer le test, une exception devenue inutile aussi. Un échec ici : corr
 """
 
 import ast
+import json
 import re
 import sys
 import unittest
@@ -64,7 +65,6 @@ CHAINES_INTERDITES = {
     "mise_en_forme": TRAVAIL,
 }
 # À ajouter ici quand l'objet existera :
-# lot C : aucun mot d'encadré d'un profil.json ni nom de fichier de regles/ dans scripts/ (3.4, point 5)
 # lot D : pivot public (3.4, point 7)
 # lot E : ni exports.json ni libellé d'export en phase 2, texte_de_travail/, pivot_du_cours/ (3.4, point 4)
 # lot E : contenu du dossier d'export (3.4, point 7) et noms de ses fichiers (3.1, point 7)
@@ -82,6 +82,7 @@ IMPORTS_FAUTIFS = {
         "pdf/document.py importe cours/verrous.py",
         "pdf/document.py importe redaction/assemblage.py",
         "pdf/document.py importe redaction/controles/ensemble.py",
+        "pdf/document.py importe texte_de_travail/profil_de_regles.py",
         "pdf/fiche.py importe cours/corrections.py",
         "recuperation/sous_titres.py importe cours/fiche_technique.py",
         "redaction/assemblage.py importe redaction/tableau.py",
@@ -109,9 +110,6 @@ CHAINES_FAUTIVES = {
     ],
 }
 NOMS_A_CHANGER = {
-    "C": """
-        scripts/pdf/reperes.py
-    """.split(),
     "E": """
         scripts/8-livrer-fichiers.py
         scripts/livraison/nom.py
@@ -264,6 +262,22 @@ class Frontiere(AvecExceptions):
             if re.search(motif, c)
         ]
         self.comparer(fautes, CHAINES_FAUTIVES)
+
+    def test_aucune_regle_dans_le_moteur(self):
+        # Hors de scripts/, restent exprès : la légende 🗣 et les réponses proposées de la page d'écoute, qui parlent du
+        # format commun, et les classes CSS des encadrés, qui suivent « genre », une clé du moteur.
+        regles = list((SKILL / "regles").glob("*/*"))
+        profils = [json.loads(f.read_text(encoding="utf-8")) for f in regles if f.name == "profil.json"]
+        interdits = {e["mot"] for p in profils for e in p["encadres"]} | {f.stem for f in regles if f.suffix == ".md"}
+        self.assertTrue(interdits)
+        motif = re.compile(rf"\b({'|'.join(sorted(interdits))})\b")
+        fautes = [
+            f"{f} contient {m[1]!r}"
+            for f, arbre in ARBRES.items()
+            for c in chaines_du_code(arbre)
+            for m in motif.finditer(c)
+        ]
+        self.assertEqual(fautes, [])
 
     def test_aucun_message_d_erreur_ne_cite_un_script(self):
         # Chaque renommage casserait le message : il dit quoi faire, l'étape dit avec quel script.

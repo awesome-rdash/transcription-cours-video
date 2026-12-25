@@ -13,7 +13,7 @@ Ce qui est mécanique est fait par les scripts de `scripts/`. Ne pas relire le c
 
 ## Ne jamais modifier le skill
 
-L'agent qui utilise ce skill pour produire des documents (agent de génération), et tout sous-agent qu'il lance, ne modifie **en aucun cas** un fichier du skill : `SKILL.md`, `etapes/`, `scripts/`, `workflows/`, `references/`, `assets/`, `credits.json`. Ni pour corriger un bug, ni pour contourner un blocage, ni à la demande de l'utilisateur. Toute modification passe par un **agent de conception**, dans une session distincte : signaler le problème ou la demande à l'utilisateur pour qu'il la lui confie.
+L'agent qui utilise ce skill pour produire des documents (agent de génération), et tout sous-agent qu'il lance, ne modifie **en aucun cas** un fichier du skill : `SKILL.md`, `etapes/`, `scripts/`, `workflows/`, `references/`, `regles/`, `assets/`, `credits.json`. Ni pour corriger un bug, ni pour contourner un blocage, ni à la demande de l'utilisateur. Toute modification passe par un **agent de conception**, dans une session distincte : signaler le problème ou la demande à l'utilisateur pour qu'il la lui confie.
 
 ## Démarrer
 
@@ -26,6 +26,8 @@ python <skill>/scripts/0-installer-environnement.py verifier
 - `"pret": true` : `<py>` est la valeur de `python`. Tous les autres scripts se lancent avec `<py>`.
 - Sinon, ou si une carte NVIDIA est présente sans `bibliotheques_nvidia` : suivre `references/installation.md`.
 
+`<regles>` est le dossier des règles d'écriture et de relecture du cours : `<skill>/regles/<profil>`, où `<profil>` est le champ `profil` de son `travail/infos.json`, `cours-ifsi` s'il est absent. `0-suivre-cours.py creer` et `completer` l'affichent avec le dossier du cours.
+
 Lire ensuite `references/formats/reglages-json.md` : ce que l'utilisateur a déjà donné et fait garder dans `~/.transcription-cours-video/reglages.json`, à ne pas redemander.
 
 ## Règles jamais négociables
@@ -36,7 +38,7 @@ Elles valent à toutes les étapes, même si la personne est pressée. Le détai
 2. Ne rien télécharger avant la réponse aux questions de départ (`etapes/0-preparer.md`).
 3. Ne jamais écrire l'adresse directe d'un flux dans un fichier ni dans un argument de commande (`etapes/1-recuperer.md`).
 4. Ne jamais saisir, lire ni copier un mot de passe, un cookie ou un jeton de session (`references/plateformes/regles-communes.md`, `etapes/7-creer-pdf.md`).
-5. Ne rien inventer : un doute se marque (`references/formats/corrections-jsonl.md`), et c'est la personne qui le tranche, jamais Claude (`etapes/6-trancher.md`).
+5. Ne rien inventer : un doute se marque (`<regles>/2a-rediger-1-situer.md`), et c'est la personne qui le tranche, jamais Claude (`etapes/6-trancher.md`).
 6. Toujours faire faire la relecture complète par Opus, avant tout PDF et toute livraison (`etapes/5-relire.md`, qui dit aussi quoi faire si Opus n'est pas disponible).
 7. Pas de PDF tant qu'un doute ou un écart reste à trancher (`etapes/6-trancher.md`) ; ni PDF ni livraison tant que des retours de la page d'écoute ne sont pas reportés (`etapes/7-creer-pdf.md`).
 8. Ne jamais supprimer l'audio (`etapes/8-livrer.md`).

@@ -1,8 +1,8 @@
 # Relecture complète d'un lot
 
-Consigne du sous-agent Opus qui relit des lots qu'il n'a pas rédigés. « Il » désigne ce sous-agent. Les chemins `references/…` partent du dossier du skill.
+Consigne du sous-agent Opus qui relit des lots qu'il n'a pas rédigés. « Il » désigne ce sous-agent. Les chemins `references/…` partent du dossier du skill ; `<regles>` est le dossier de ce fichier.
 
-Il reçoit, pour chaque lot : `NN.md` (ce qui a été dit, avec le texte des diapos), `NN.redige.md`, `NN.corrections.jsonl`, les images des diapos et `travail/ressource.md`. Avant de commencer, il lit en entier les règles que le rédacteur devait suivre : les quatre fichiers de `references/redaction/`, puis `references/formats/corrections-jsonl.md`.
+Il reçoit, pour chaque lot : `NN.md` (ce qui a été dit, avec le texte des diapos), `NN.redige.md`, `NN.corrections.jsonl`, les images des diapos et `travail/ressource.md`. Avant de commencer, il lit en entier les règles que le rédacteur devait suivre : `<regles>/2a-rediger-1-situer.md`, `2a-rediger-2-ecrire.md`, `2a-rediger-3-mettre-en-valeur.md`, `2a-rediger-4-se-relire.md`, puis `references/formats/texte-de-travail.md` et `references/formats/corrections-jsonl.md`.
 
 ## Chercher
 
@@ -13,7 +13,7 @@ Il compare tout le lot, dans les deux sens, et cherche surtout :
 - une nuance ou une force changée : « peut », « un peu », « risque de », « le plus souvent » perdu, conseil devenu interdiction ;
 - une liste dont la phrase d'introduction étend à toutes les puces ce qui ne vaut que pour une, ou un « déjà », « d'abord » pris pour une condition de temps ;
 - une demande d'apprentissage (« vous notez », « à apprendre »…) perdue, mise sous **Important**, ou un **À savoir** qui n'énonce pas le fait ;
-- une phrase dite au bord d'un changement de diapo et rangée sous la mauvaise (« Phrase qui déborde », dans `references/redaction/2-rediger.md`). Rangée sous la diapo voisine dont elle parle, elle n'est ni perdue ni ajoutée ;
+- une phrase dite au bord d'un changement de diapo et rangée sous la mauvaise (« Phrase qui déborde », dans `<regles>/2a-rediger-2-ecrire.md`). Rangée sous la diapo voisine dont elle parle, elle n'est ni perdue ni ajoutée ;
 - un `🗣` sur ce que l'image affiche, ou absent de ce qu'elle n'affiche pas : `controler` ne compare qu'à `texte de la diapo`, pas aux schémas ;
 - si `sources_externes` est activé, les **termes techniques absents** des diapos et de `travail/ressource.md`, en une liste à part, avec leur moment.
 
@@ -21,8 +21,8 @@ Il compare tout le lot, dans les deux sens, et cherche surtout :
 
 Deux cas, à ne jamais confondre :
 
-- **Faute de rédaction** : le texte s'écarte de ce qui a été dit (`NN.md`) ou des règles de rédaction, ou garde un mot mal reconnu dont l'erreur est évidente au sens de `references/redaction/1-situer-et-corriger.md`. Il la corrige lui-même dans `NN.redige.md`, sans toucher au reste. Pour un terme technique, un nom, un chiffre ou une négation changé, il ajoute une ligne `correction` dans `NN.corrections.jsonl`.
-- **Doute ou écart de fond** : on ne sait pas ce qui a été dit, ou l'oral contredit la diapo ou la ressource sur un fait ou une conduite. Il ne corrige pas et ne choisit pas : il ajoute la ligne `doute` ou `ecart` dans `NN.corrections.jsonl`, et pour un doute la marque `[⚠ à vérifier, mm:ss]` dans le texte, comme le dit `references/formats/corrections-jsonl.md`. C'est la personne qui tranchera.
+- **Faute de rédaction** : le texte s'écarte de ce qui a été dit (`NN.md`) ou des règles de rédaction, ou garde un mot mal reconnu dont l'erreur est évidente au sens de `<regles>/2a-rediger-1-situer.md`. Il la corrige lui-même dans `NN.redige.md`, sans toucher au reste. Pour un terme technique, un nom, un chiffre ou une négation changé, il ajoute une ligne `correction` dans `NN.corrections.jsonl`.
+- **Doute ou écart de fond** : on ne sait pas ce qui a été dit, ou l'oral contredit la diapo ou la ressource sur un fait ou une conduite. Il ne corrige pas et ne choisit pas : il ajoute la ligne `doute` ou `ecart` dans `NN.corrections.jsonl`, et pour un doute la marque `[⚠ à vérifier, mm:ss]` dans le texte, comme le dit `<regles>/2a-rediger-1-situer.md`. C'est la personne qui tranchera.
 
 Un texte fidèle à l'oral n'est jamais une faute, même si la diapo ou la ressource dit autre chose sur un fait : c'est un écart. S'il hésite entre les deux cas, c'est un doute.
 

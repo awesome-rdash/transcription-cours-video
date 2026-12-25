@@ -4,20 +4,20 @@ Le titre affiché sur la plateforme peut être celui d'un autre cours, et un cou
 
 ## 1. Regarder
 
-**Une vidéo seule** : `<py> <skill>/scripts/3-repartir-cours.py apercu <cours>`. Comparer au titre, avec `references/reperer-les-cours.md`. Elle est conforme : passer au point 3, sans question.
+**Une vidéo seule** : `<py> <skill>/scripts/3-repartir-cours.py apercu <cours>`. Comparer au titre, avec `<regles>/2a-reperer-les-cours.md`. Elle est conforme : passer au point 3, sans question.
 
 **Plusieurs vidéos** : un groupe par UE ou par enseignement, avec **toutes** ses vidéos transcrites, même celles que la personne n'a pas demandées : le morceau manquant est souvent dans la voisine. Une vidéo pas encore transcrite n'y entre pas.
 
 ```
 Workflow({scriptPath: "<skill>/workflows/repartition.js", args: {
-  "skill": "<skill>", "py": "<py>",
+  "skill": "<skill>", "regles": "<regles>", "py": "<py>",
   "groupes": [{"nom": "UE 2.1", "cours": ["<cours>", "<autre cours>"]}]
 }})
 ```
 
 - Chemins complets, avec des `/`. `args` est un objet JSON, pas un texte. Il tourne en tâche de fond, sans rien modifier.
 - `echecs` et `oubliees` : relancer une fois avec ces seuls groupes.
-- Sans l'outil Workflow : un sous-agent (`model: "opus"`) par groupe, avec `references/reperer-les-cours.md` pour consigne et la liste des dossiers.
+- Sans l'outil Workflow : `references/travailler-sans-workflow.md`.
 
 ## 2. Montrer et demander
 

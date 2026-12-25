@@ -1,0 +1,22 @@
+{
+  "nom": "Cours IFSI ou faculté",
+  "encadres": [
+    {"mot": "Attention", "genre": "attention", "sens": "<b>Attention</b> : mise en garde."},
+    {"mot": "Important", "genre": "important", "sens": "<b>Important</b> : point qui compte, choisi à la rédaction."},
+    {"mot": "À savoir", "genre": "savoir", "sens": "<b>À savoir</b> : l'intervenant l'a demandé lui-même.", "dit_par_nature": true},
+    {"mot": "À retenir", "genre": "savoir", "ancien": true},
+    {"mot": "Pas à savoir", "genre": "pas-savoir", "sens": "<b>Pas à savoir</b> : l'intervenant l'a dit lui-même.", "dit_par_nature": true},
+    {"mot": "Question", "genre": "question", "sens": "<b>Question</b> d'un participant et réponse.", "dit_par_nature": true, "apres_ecart": true}
+  ],
+  "gras": "Gras : mise en valeur faite à la rédaction.",
+  "legendes": {
+    "oral": "🗣 : la suite du paragraphe ou de la puce n'est dite qu'à l'oral. Sans marque : figure aussi sur la diapo.",
+    "valeur": "Gras et encadrés Attention ou Important : mise en valeur faite à la rédaction. À savoir, Pas à savoir : dit par l'intervenant."
+  },
+  "a_savoir": [
+    "L'audio et la vidéo ne sont pas envoyés à l'IA. Le texte et les images des diapos sont lus par Claude, donc envoyés à Anthropic.",
+    "Une erreur peut rester. En cas de doute, l'enregistrement et la diapo font foi, pas ce texte.",
+    "L'intervenant n'a pas relu ce document. Chaque correction est listée, avec sa minute, dans « {corrections} »."
+  ],
+  "seuils": {"mots_par_paragraphe": 60, "part_minimale_de_l_oral": 0.25, "oral_sur_la_diapo": 0.6}
+}

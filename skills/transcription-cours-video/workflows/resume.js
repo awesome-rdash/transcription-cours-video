@@ -8,9 +8,9 @@ export const meta = {
 }
 
 // Étape 5c. Le contenu de `args` et la suite à donner au résultat : etapes/5-relire.md.
-const { skill, cours, lots } = args ?? {}
-if (!skill || !cours || !Array.isArray(lots) || !lots.length) {
-  throw new Error('args attendus : {skill, cours, lots: ["01", ...]}, en objet JSON et non en texte')
+const { skill, regles, cours, lots } = args ?? {}
+if (!skill || !regles || !cours || !Array.isArray(lots) || !lots.length) {
+  throw new Error('args attendus : {skill, regles, cours, lots: ["01", ...]}, en objet JSON et non en texte')
 }
 
 const RETOUR = {
@@ -24,8 +24,8 @@ const RETOUR = {
 
 const lancer = (verbe, phase, consigne, groupe) =>
   agent(
-    `${verbe} des lots ${groupe.join(', ')}, dans ${cours}/travail/lots. Ta consigne : ${skill}/references/${consigne}, à lire en entier d'abord.
-Les chemins references/… partent de ${skill}, dont tu ne modifies aucun fichier.
+    `${verbe} des lots ${groupe.join(', ')}, dans ${cours}/travail/lots. Ta consigne : ${consigne}, à lire en entier d'abord.
+Les chemins references/… partent de ${skill}, dont tu ne modifies aucun fichier. <regles> est ${regles}.
 D'autres agents travaillent sur les autres lots : ne modifie que les fichiers des tiens.`,
     { label: `${phase.toLowerCase()} ${groupe.join(', ')}`, phase, model: 'opus', effort: 'medium', schema: RETOUR },
   ).catch(() => null)
@@ -35,9 +35,9 @@ for (let i = 0; i < lots.length; i += 3) groupes.push(lots.slice(i, i + 3))
 
 const resultats = await pipeline(
   groupes,
-  groupe => lancer('Écris le résumé', 'Écrire', 'ecrire-le-resume.md', groupe),
+  groupe => lancer('Écris le résumé', 'Écrire', `${regles}/2b-ecrire-le-resume.md`, groupe),
   async (ecrit, groupe) => {
-    const relu = ecrit && (await lancer("Relis le résumé, que tu n'as pas écrit,", 'Relire', 'relire-le-resume.md', groupe))
+    const relu = ecrit && (await lancer("Relis le résumé, que tu n'as pas écrit,", 'Relire', `${regles}/2b-relire-le-resume.md`, groupe))
     return { groupe, ecrit, relu }
   },
 )

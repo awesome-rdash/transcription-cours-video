@@ -8,7 +8,7 @@ def en_blocs(texte):
     return re.split(r"\n\s*\n|\n(?=\s*(?:[-*]|\d+\.) )", texte)
 
 
-def controler_longueurs(texte, limite=60):
+def controler_longueurs(texte, limite):
     """Paragraphes et puces trop longs pour être lus d'un coup d'œil."""
     longs = [b.split() for b in en_blocs(texte) if not b.lstrip().startswith("|") and len(b.split()) > limite]
     if not longs:

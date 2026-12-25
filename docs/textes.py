@@ -92,7 +92,7 @@ GROUPES = [
 ]
 
 
-# Exemple inventé, dans la forme demandée par references/redaction/.
+# Exemple inventé, dans la forme demandée par regles/cours-ifsi/.
 REDIGE = [
     "Le <strong>syndrome de Lyell</strong> est une réaction cutanée <strong>rare et grave</strong>, "
     "le plus souvent due à un médicament.",

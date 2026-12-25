@@ -67,7 +67,7 @@ class Markdown(unittest.TestCase):
             "**Question** : pourquoi ?\n**Réponse** : parce que.",
             "Voir [la HAS](https://www.has-sante.fr).",
         ]
-        c = SimpleNamespace(dossier=Path())
+        c = SimpleNamespace(dossier=Path(), infos={})
         self.assertEqual(self.convertir(*(en_html(c, t) for t in textes)), textes)
 
     def test_ce_que_le_navigateur_ecrit(self):

@@ -23,7 +23,7 @@ SOUS_DOSSIER = "cours-recomposes"
 # Repris de la première vidéo. Titre, numéro, intervenant et support, non : ils peuvent être ceux d'un autre cours.
 REPRIS = (
     "realise_par organisme logo diplome annee_etude annee_universitaire semestre ue_numero ue_nom type date_video "
-    "date_acces modele sources_externes ecoute_humaine pdf"
+    "date_acces modele sources_externes ecoute_humaine pdf profil"
 ).split()
 
 

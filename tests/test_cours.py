@@ -4,6 +4,7 @@ import unittest
 
 from banc import AvecDossier, seg
 from cours import creation, registre
+from cours.dossier import dossier_des_regles
 from cours.parties import decouper
 from mise_en_forme.personnes_du_cours import intervenants, noms, personnes
 from redaction.lots import en_lots
@@ -78,6 +79,20 @@ class Registre(AvecDossier):
         d = self.creer()
         self.assertEqual(creation.creer(self.tmp, {"titre": "Autre nom", "id": "essai:1"}), (d, False))
         self.assertNotEqual(creation.creer(self.tmp, {"titre": "Cours d'essai", "id": "essai:2"})[0], d)
+
+    def test_profil_de_regles_par_defaut_ou_refuse_s_il_est_inconnu(self):
+        d = self.creer()
+        infos = d / "travail" / "infos.json"
+        self.assertEqual(dossier_des_regles(lire_json(infos)).name, "cours-ifsi")
+        avant = infos.read_bytes()
+        for refus in (
+            lambda: self.creer(id="essai:2", titre="Autre", profil="../scripts"),
+            lambda: creation.completer(d, {"profil": "inconnu"}),
+        ):
+            with self.assertRaises(SystemExit) as e:
+                refus()
+            self.assertIn("Profils possibles : cours-ifsi", str(e.exception))
+        self.assertEqual((infos.read_bytes(), [x.name for x in self.tmp.iterdir()]), (avant, [d.name]))
 
     def test_identifiants(self):
         g = "01234567-89ab-cdef-0123-456789abcdef"

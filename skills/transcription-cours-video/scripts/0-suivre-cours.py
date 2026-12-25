@@ -10,6 +10,7 @@ import json
 import sys
 
 from cours.creation import completer, creer
+from cours.dossier import dossier_des_regles, fiche_du_cours
 from cours.registre import REGISTRE, tableau
 from socle.console import erreur
 from socle.fichiers import lire_json
@@ -20,6 +21,10 @@ def lire_entree():
         return json.load(sys.stdin)
     except json.JSONDecodeError as e:
         erreur(f"JSON attendu sur l'entrée standard ({e}).")
+
+
+def afficher_regles(dossier):
+    print(f"<regles> : {dossier_des_regles(lire_json(fiche_du_cours(dossier))).as_posix()}")
 
 
 def main():
@@ -35,9 +40,11 @@ def main():
     elif args.action == "creer":
         dossier, nouveau = creer(args.dossier, lire_entree())
         print(f"{'Créé' if nouveau else 'Déjà commencé ou fait, dossier repris'} : {dossier}")
+        afficher_regles(dossier)
     else:
         completer(args.dossier, lire_entree())
         print("Informations mises à jour.")
+        afficher_regles(args.dossier)
 
 
 if __name__ == "__main__":

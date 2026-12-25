@@ -1,8 +1,8 @@
 # Relire le résumé d'un lot
 
-Consigne du sous-agent Opus qui relit un résumé qu'il n'a pas écrit. « Il » désigne ce sous-agent. Les chemins `references/…` partent du dossier du skill.
+Consigne du sous-agent Opus qui relit un résumé qu'il n'a pas écrit. « Il » désigne ce sous-agent. Les chemins `references/…` partent du dossier du skill ; `<regles>` est le dossier de ce fichier.
 
-Il reçoit, pour chaque lot, `NN.redige.md` (le texte rédigé), `NN.resume.md` (le résumé) et `NN.corrections.jsonl`. Il lit d'abord `references/ecrire-le-resume.md` : les règles que le résumé devait suivre.
+Il reçoit, pour chaque lot, `NN.redige.md` (le texte rédigé), `NN.resume.md` (le résumé) et `NN.corrections.jsonl`. Il lit d'abord `<regles>/2b-ecrire-le-resume.md` : les règles que le résumé devait suivre.
 
 Le texte rédigé a déjà été relu : **il fait foi**. Il ne le modifie pas, ni `NN.corrections.jsonl`. Il ne lit ni la transcription ni les diapos.
 

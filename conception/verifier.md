@@ -31,7 +31,7 @@ Les tests tournent sans réseau ni modèle. `tests/test_depot.py` et `tests/test
 | notice du PDF, icône, crédits, aide d'un script | `<py> docs/generer.py`, puis commiter `docs/index.html`. Un test signale une page périmée. |
 | mise en page du PDF | `<py> <skill>/scripts/7-creer-pdf.py <cours d'essai>`, regarder les deux premières pages, une page avec un encadré, la notice. |
 | page d'écoute | `<py> <skill>/scripts/6-ecouter-et-corriger.py ouvrir <cours d'essai>` : lecture, correction d'un bloc, réponse à un doute, « J'ai fini », puis `reprendre`. Puis `accueil`, avec `TRANSCRIPTION_COURS_MAISON` sur un dossier d'essai qui a son `registre.json` : ouvrir un cours, couper le serveur, relancer, retrouver l'avancement. |
-| consigne (`SKILL.md`, `etapes/`, `references/`) | relire le fichier seul, comme l'agent qui ne connaît rien d'autre. Si elle va à un sous-agent, vérifier qu'elle se suffit. |
+| consigne (`SKILL.md`, `etapes/`, `references/`, `regles/`) | relire le fichier seul, comme l'agent qui ne connaît rien d'autre. Si elle va à un sous-agent, vérifier qu'elle se suffit. |
 | workflow (`workflows/`) | `tests/test_workflows.py` le joue avec de faux agents (il demande Node). Puis le lancer pour de vrai sur une copie d'un cours d'essai, découpée en petits lots (`4-decouper-en-lots.py --mots 400`). |
 | comportement visible par l'utilisateur | `README.md`. |
 

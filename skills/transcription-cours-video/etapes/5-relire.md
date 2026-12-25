@@ -17,23 +17,17 @@ Tout ce que la machine peut faire seule se fait ici, pour que la personne ne soi
 **Relecture complète par Opus, toujours.**
 
 - **Avec le workflow de l'étape 4** : elle est déjà faite pour tous les lots absents d'`a_relire`. Lire ce que chaque relecteur a rendu (`relectures`). Le `controler` ci-dessus passe après elle : une fois suffit.
-- **Sinon** : la faire faire maintenant, comme suit.
+- **Sinon** : la faire faire maintenant, selon « Relire le texte » dans `references/travailler-sans-workflow.md`, qui dit aussi quoi faire si Opus n'est pas disponible.
 
-Un sous-agent Opus (`model: "opus"`) qui n'a pas rédigé, un pour trois lots au plus. Lui donner les chemins de `NN.md`, `NN.redige.md`, `NN.corrections.jsonl`, des images, de `travail/ressource.md`, des quatre fichiers de `references/redaction/`, de `references/formats/corrections-jsonl.md` et de `references/relecture-complete.md`, qui est sa consigne.
+Si deux relecteurs ont noté le même écart, n'en garder qu'une ligne (`<regles>/2a-rediger-1-situer.md`).
 
-Lui dire aussi si `sources_externes` est activé : une partie de sa consigne en dépend.
-
-Il corrige lui-même les fautes de rédaction, ajoute les doutes et les écarts dans `NN.corrections.jsonl`, et rend la liste de ce qu'il a fait. Il ne tranche rien : un doute de fond attend la personne (`etapes/6-trancher.md`). Après son passage, relancer `controler` ; si deux relecteurs ont noté le même écart, n'en garder qu'une ligne (`references/formats/corrections-jsonl.md`).
-
-Sans Opus disponible, ou sans sous-agent qui n'a pas rédigé : écrire `"relecture_modele": "aucune"`, le dire dans le bilan, et vérifier au moins les dix passages au hasard de `5-controler-et-assembler.py echantillon <cours>`.
-
-Ne garder comme doute ou écart que ce qui change un fait ou une conduite : une nuance de mots suit la diapo sans question (`references/formats/corrections-jsonl.md`).
+Ne garder comme doute ou écart que ce qui change un fait ou une conduite : une nuance de mots suit la diapo sans question (`<regles>/2a-rediger-1-situer.md`).
 
 ## 5b. Enquêter
 
 Dans cet ordre, car une source peut ajouter des doutes, qu'il faut alors réécouter aussi :
 
-1. **Sources externes**, seulement si `sources_externes` est activé : suivre `references/sources-externes.md` pour les doutes, les écarts et les termes absents relevés par Opus.
+1. **Sources externes**, seulement si `sources_externes` est activé : suivre `<regles>/2b-verifier-dans-des-sources.md` pour les doutes, les écarts et les termes absents relevés par Opus.
 2. **Deuxième lecture** de tous les points ouverts, si l'audio est là :
 
    ```
@@ -51,24 +45,22 @@ Pas de troisième lecture d'office : elle est lente et ne tranche rien (voir la 
 
 Le résumé s'écrit maintenant, d'après le texte relu : plus tôt, il reprendrait les fautes que la relecture vient de corriger. Deux agents Opus distincts, un pour trois lots au plus chacun.
 
-**Avec l'outil Workflow**, s'il est disponible, pour les points 1 et 2 :
+**Avec l'outil Workflow**, s'il est disponible, pour les points 1 (écrire) et 2 (relire) :
 
 ```
-Workflow({scriptPath: "<skill>/workflows/resume.js", args: {"skill": "<skill>", "cours": "<cours>", "lots": ["01", "02"]}})
+Workflow({scriptPath: "<skill>/workflows/resume.js", args: {"skill": "<skill>", "regles": "<regles>", "cours": "<cours>", "lots": ["01", "02"]}})
 ```
 
 Mêmes règles pour `args` et l'attente qu'à l'étape 4 (`etapes/4-rediger.md`). `a_ecrire` et `a_relire` : relancer une fois avec ces seuls lots, puis finir avec des sous-agents s'il en reste. `relectures` : la liste rendue par chaque relecteur, à traiter au point 3. `resume_modeles` : pour le point 4.
 
-**Sans lui**, deux sous-agents (`model: "opus"`) :
+**Sans lui** : selon « Résumer » dans `references/travailler-sans-workflow.md`.
 
-1. **Écrire.** Lui donner les chemins de `NN.redige.md`, de `NN.corrections.jsonl` et de `references/ecrire-le-resume.md`, qui est sa consigne. Rien d'autre : ni le lot, ni les diapos. Il écrit `NN.resume.md`.
-2. **Relire**, par un sous-agent qui n'a pas écrit le résumé. Lui donner les chemins de `NN.redige.md`, `NN.resume.md`, `NN.corrections.jsonl`, de `references/ecrire-le-resume.md` et de `references/relire-le-resume.md`, qui est sa consigne. Il corrige le résumé là où il s'écarte du texte, et rend la liste de ses corrections.
-3. **Un passage du texte qu'il signale** : le vérifier sur le lot et la diapo. Faute de rédaction : la corriger dans le texte et le résumé. Doute ou écart de fond : l'ajouter à `NN.corrections.jsonl`, avec sa marque dans le texte et le résumé (`references/formats/corrections-jsonl.md`), puis refaire 5b pour ce seul point. Passage fidèle au cours, que le relecteur trouve pourtant faux, dépassé ou contradictoire : ne rien changer, et le mettre dans le bilan (`etapes/8-livrer.md`), avec sa minute et la raison, en disant si elle vient d'une source ou des seules connaissances de l'IA.
+Puis, dans les deux cas :
+
+3. **Un passage du texte que le relecteur signale** : le vérifier sur le lot et la diapo. Faute de rédaction : la corriger dans le texte et le résumé. Doute ou écart de fond : l'ajouter à `NN.corrections.jsonl`, avec sa marque dans le texte et le résumé (`<regles>/2a-rediger-1-situer.md`, `references/formats/corrections-jsonl.md`), puis refaire 5b pour ce seul point. Passage fidèle au cours, que le relecteur trouve pourtant faux, dépassé ou contradictoire : ne rien changer, et le mettre dans le bilan (`etapes/8-livrer.md`), avec sa minute et la raison, en disant si elle vient d'une source ou des seules connaissances de l'IA.
 4. Noter `resume_modele`, le modèle qui a écrit le résumé, avec `0-suivre-cours.py completer`.
 
 La personne n'a pas à relire le résumé. Si elle le veut, elle lit `resume.md` et dit ses corrections dans la conversation : elles s'intègrent avec ses autres retours (6b, `etapes/6-trancher.md`).
-
-Sans Opus disponible : un sous-agent Sonnet écrit le résumé, un autre sous-agent, qui ne l'a pas écrit, le relit, avec les mêmes consignes. Sans sous-agent du tout : l'écrire, puis comparer soi-même chaque puce au texte, et dire dans le bilan que le résumé n'a pas eu de relecteur distinct.
 
 Relancer `controler`, puis assembler :
 

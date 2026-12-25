@@ -1306,6 +1306,12 @@ Preuve : témoin identique ; exceptions du lot retirées.
 
 Preuve : témoin identique. Les prompts des agents ne diffèrent que par les chemins (comparer la sortie de `tests/test_workflows.py`). Essai avec de vrais agents : un lot d'un cours témoin, rédigé puis relu avec la branche comme `<skill>` ; réussi si les deux agents trouvent et suivent leurs consignes.
 
+**Faits (lots 0, B et C), et ce que la suite doit savoir :**
+- **Lot 0** : la mesure de départ des workflows n'est pas faite. Elle est due avant le lot G. Aucun vrai cours n'est recomposé ni sans image : le témoin a une copie dont les images ont été retirées, et la répartition n'est couverte que par les tests.
+- **Lot C** : `pdf/document.py` importe `texte_de_travail/profil_de_regles.py`, exception à retirer au lot E, quand le pivot donnera les repères. Les encadrés Doute et Écart sont décrits dans `references/formats/texte-de-travail.md`, et non plus dans la règle de mise en valeur : la section 4.5 et le lot F s'y appliquent.
+- **Essai réel du lot C** (un lot de 11 diapos, Sonnet puis Opus). Au premier essai, le rédacteur a sauté `2a-rediger-4-se-relire.md`, désigné par « les quatre `2a-rediger-*.md` ». Chaque fichier à lire est maintenant nommé, et le second essai les a tous lus. Règle pour la suite : une consigne d'agent nomme ses fichiers, jamais par un motif.
+- **Règles à éclaircir, déjà floues avant ce refactor** (signalées par le relecteur, non changées ici) : un chiffre dit autrement que sur la diapo est-il un `ecart` ou un `doute` ? 🗣 devant **À savoir** quand la diapo montre le fait : l'exception n'est écrite que dans `controles/oral.py`.
+
 ### Lot D — Le pivot
 - Créer `pivot_du_cours/lire_pivot.py` (lire, numéro de format, refus d'un format inconnu) et `references/formats/pivot-json.md`.
 - Créer `phase2b/pivot/` : `assembler_pivot.py` écrit `pivot.json` en plus des fichiers actuels ; `choisir_champs_publics.py` reprend `cours/fiche_technique.py` ; `calculer_etat_provisoire.py` calcule l'état, encore sans effet. `redaction/assemblage.py` les appelle.

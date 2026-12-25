@@ -32,7 +32,7 @@
 10. **Modèle de transcription**, `large-v3-turbo` par défaut :
     - **`large-v3-turbo`** : plus rapide, avec un risque d'erreurs. Dire que chaque passage douteux aura une deuxième lecture automatique ;
     - **`large-v3`** : meilleur sur certains termes médicaux, mais à l'essai il a sauté des passages et en a inventé un ; environ 7 fois plus lent sur une carte de 2 Go. Il demande une carte graphique, de préférence avec plus de 2 Go de mémoire. Sans elle, le calcul se fait sur le processeur : le dire.
-11. **Sources externes**, non par défaut : chercher aussi les doutes, les écarts et les termes techniques absents des diapos dans des sources fiables ? Conseillé si la personne écoute le cours (question 12). Citer celles qui serviraient, dans l'ordre de `references/sources-externes.md`.
+11. **Sources externes**, non par défaut : chercher aussi les doutes, les écarts et les termes techniques absents des diapos dans des sources fiables ? Conseillé si la personne écoute le cours (question 12). Citer celles qui serviraient, dans l'ordre de `<regles>/2b-verifier-dans-des-sources.md`.
     - Aucune ne couvre le sujet : proposer l'organisme qui fait autorité, le texte officiel ou le manuel de référence.
     - Une source que la personne ajoute ou approuve se garde dans les `sources` des réglages.
     - Dire que les termes cherchés partent sur internet, jamais le nom de l'intervenant ni le texte du cours.

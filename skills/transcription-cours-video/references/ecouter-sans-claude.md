@@ -25,12 +25,12 @@ Pour ouvrir la même page depuis Claude : `6-ecouter-et-corriger.py accueil`, en
 3. Lancer, dix cours au plus :
 
    ```
-   Workflow({scriptPath: "<skill>/workflows/reprise.js", args: {"skill": "<skill>", "py": "<py>", "cours": [
+   Workflow({scriptPath: "<skill>/workflows/reprise.js", args: {"skill": "<skill>", "regles": "<regles>", "py": "<py>", "cours": [
      {"dossier": "<cours>", "final": "<dossier final>", "pdf_seul": false, "demandes": ""}
    ]}})
    ```
 
-   Il fait 6b, 6c, puis le PDF et la livraison (étapes 7 et 8) des cours où plus rien n'est à trancher. `demandes` : ses mots exacts. Sans l'outil Workflow : ces étapes, un cours après l'autre.
+   Il fait 6b, 6c, puis le PDF et la livraison (étapes 7 et 8) des cours où plus rien n'est à trancher. `demandes` : ses mots exacts. Sans l'outil Workflow : `references/travailler-sans-workflow.md`.
 
 ## Le résultat
 

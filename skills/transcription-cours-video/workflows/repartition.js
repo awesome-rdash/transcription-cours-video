@@ -5,9 +5,9 @@ export const meta = {
 }
 
 // Fin de l'étape 3. Le contenu de `args` et la suite à donner au résultat : references/repartir-les-cours.md.
-const { skill, py, groupes } = args ?? {}
-if (!skill || !py || !Array.isArray(groupes) || !groupes.length || !groupes.every(g => g?.nom && g.cours?.length)) {
-  throw new Error('args attendus : {skill, py, groupes: [{nom, cours: ["<dossier>", ...]}, ...]}, en objet JSON et non en texte')
+const { skill, regles, py, groupes } = args ?? {}
+if (!skill || !regles || !py || !Array.isArray(groupes) || !groupes.length || !groupes.every(g => g?.nom && g.cours?.length)) {
+  throw new Error('args attendus : {skill, regles, py, groupes: [{nom, cours: ["<dossier>", ...]}, ...]}, en objet JSON et non en texte')
 }
 
 const liste = items => ({ type: 'array', items })
@@ -30,7 +30,7 @@ const REPERAGE = objet({
 })
 
 const reperer = async g => {
-  const prompt = `Repérer : les vidéos du groupe « ${g.nom} ». Lis en entier ta consigne : ${skill}/references/reperer-les-cours.md.
+  const prompt = `Repérer : les vidéos du groupe « ${g.nom} ». Lis en entier ta consigne : ${regles}/2a-reperer-les-cours.md.
 <skill> est ${skill}. <py> est ${py}.
 Vidéos, une par ligne :
 ${g.cours.join('\n')}`

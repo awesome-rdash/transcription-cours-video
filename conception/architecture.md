@@ -9,6 +9,7 @@ Pour l'agent de conception. `<skill>` est `skills/transcription-cours-video/`.
   SKILL.md        sommaire lu à chaque usage : but, règles jamais négociables, tableau des étapes
   etapes/         une étape = un fichier, lu au moment de la faire
   references/     lu seulement quand une étape y renvoie
+  regles/         un dossier par profil : ce qu'est un bon texte, et comment on le relit
   scripts/        ce qui est mécanique
   workflows/      enchaînements d'agents, lancés par l'outil Workflow
   assets/         style, icônes, page d'écoute
@@ -24,16 +25,27 @@ tests/            un fichier de tests par domaine
 |---|---|---|
 | `SKILL.md` | but, « ne jamais modifier le skill », démarrer, règles jamais négociables, tableau étape, fichier, scripts | l'agent, toujours |
 | `etapes/N-nom.md` | le déroulé d'une étape : commandes, ordre, ce qu'on dit à la personne | l'agent, à l'étape N |
-| `references/questions.md`, `installation.md`, `reecrire-un-cours.md`, `sources-externes.md`, `repartir-les-cours.md`, `plusieurs-cours.md`, `ecouter-sans-claude.md` | un sujet annexe | l'agent, sur renvoi |
-| `references/reperer-les-cours.md` | consigne du sous-agent Opus qui compare les vidéos d'un enseignement à leur titre, sans rien écrire | le sous-agent |
-| `references/redaction/` | consigne du sous-agent Sonnet qui rédige un lot, à lire en entier, dans l'ordre | le sous-agent |
-| `references/relecture-complete.md` | consigne du sous-agent Opus qui relit le texte et corrige les fautes de rédaction | le sous-agent |
-| `references/ecrire-le-resume.md` | consigne du sous-agent Opus qui écrit le résumé | le sous-agent |
-| `references/relire-le-resume.md` | consigne du sous-agent Opus qui relit le résumé | le sous-agent |
-| `references/integrer-les-retours.md` | consigne du sous-agent Opus qui reporte les retours de la personne | le sous-agent |
+| `references/questions.md`, `installation.md`, `reecrire-un-cours.md`, `repartir-les-cours.md`, `plusieurs-cours.md`, `ecouter-sans-claude.md` | un sujet annexe | l'agent, sur renvoi |
 | `references/plusieurs-cours/` | une consigne par rôle de `plusieurs-cours.js` et de `reprise.js`, et `regles.md`, lue par tous ces rôles. Elles renvoient aux fichiers d'étape sans les recopier | le sous-agent |
+| `references/travailler-sans-workflow.md` | ce que chaque workflow fait, avec des sous-agents lancés à la main | l'agent, si l'outil Workflow manque |
 | `references/plateformes/` | une plateforme par fichier | l'agent, selon la source |
-| `references/formats/` | contrats de données : `reglages.json`, `infos.json`, `corrections.jsonl`, dossier du cours | l'agent, le concepteur, et les sous-agents pour `corrections-jsonl.md` |
+| `references/formats/` | contrats de données : `reglages.json`, `infos.json`, `corrections.jsonl`, texte de travail (marques et encadrés), dossier du cours | l'agent, le concepteur, et les sous-agents pour `corrections-jsonl.md` et `texte-de-travail.md` |
+
+### Les règles d'écriture : `regles/<profil>/`
+
+Les étapes et les workflows écrivent `<regles>` pour ce dossier (défini dans `SKILL.md`). Le champ `profil` d'`infos.json` le choisit, `cours-ifsi` par défaut. Chaque profil a un fichier par rôle et un `profil.json` : un test le vérifie.
+
+| Fichier | Rôle |
+|---|---|
+| `2a-reperer-les-cours.md` | sous-agent Opus qui compare les vidéos d'un enseignement à leur titre, sans rien écrire |
+| `2a-rediger-1-situer.md` à `2a-rediger-4-se-relire.md` | sous-agent Sonnet qui rédige un lot, à lire en entier, dans l'ordre |
+| `2b-relire-le-texte.md` | sous-agent Opus qui relit le texte et corrige les fautes de rédaction |
+| `2b-verifier-dans-des-sources.md` | qui vérifie les doutes et les termes dans des sources |
+| `2b-ecrire-le-resume.md`, `2b-relire-le-resume.md` | sous-agents Opus qui écrivent, puis relisent le résumé |
+| `2c-integrer-les-retours.md` | sous-agent Opus qui reporte les retours de la personne |
+| `profil.json` | encadrés, légendes et avertissements des documents, seuils des contrôles |
+
+Le reste du skill est le moteur : il vaut pour tous les profils. Le format du texte de travail, les encadrés Doute et Écart et la marque 🗣 en font partie. Aucun script ne contient un mot d'encadré d'un profil ni le nom d'une de ses consignes.
 
 Règles :
 
@@ -92,11 +104,12 @@ Les bibliothèques installées par le skill (`av`, `numpy`, `PIL`, `pypdfium2`, 
 | lire ou écrire un fichier, horodatage, nom de fichier sûr, message d'erreur | `socle/` |
 | ce qu'est un cours : dossier, parties, extraits de vidéos, lots, corrections, relecture humaine, refus, registre | `cours/` |
 | trouver l'audio, nommer une image de diapo, recaler des horodatages | `sources_du_cours/` |
-| une marque du texte rédigé, son découpage en blocs | `texte_de_travail/` |
+| une marque du texte rédigé, un encadré du moteur, le découpage en blocs, la lecture du profil | `texte_de_travail/` |
 | le rendu commun au PDF et à la page d'écoute, l'en-tête des `.md`, les noms des personnes | `mise_en_forme/` |
 | un contrôle du texte rédigé | `redaction/controles/`, un fichier par contrôle, inscrit dans `ensemble.py` |
 | une partie du PDF | `pdf/`, un fichier par partie |
-| la description des étapes et des repères, reprise par la notice du PDF et par `docs/` | `pdf/etapes.py`, `pdf/reperes.py` ; les mots qui ouvrent un encadré : `mise_en_forme/mots_des_encadres.py` |
+| la description des étapes, reprise par la notice du PDF et par `docs/` | `pdf/etapes.py` |
+| les mots des encadrés, leur sens, les légendes, les seuils des contrôles | `regles/<profil>/profil.json`, lu par `texte_de_travail/profil_de_regles.py` ; Doute et Écart : `texte_de_travail/marques_du_texte.py` |
 | une plateforme | `recuperation/<plateforme>.py` et `references/plateformes/<plateforme>.md` |
 
 Un module fait 200 lignes au plus. Au-delà, il porte deux sujets : le couper.
@@ -105,24 +118,24 @@ Un module fait 200 lignes au plus. Au-delà, il porte deux sujets : le couper.
 
 Un fichier `.js` par résultat produit : `repartition.js` (fin de l'étape 3, les cours réels à proposer), `texte.js` (rédaction, puis relecture complète), `resume.js` (écriture, puis relecture), `plusieurs-cours.js` (étapes 4 et 5 de plusieurs cours, qui lance les deux premiers), `reprise.js` (étapes 6b à 8 des cours écoutés). L'agent les lance par `scriptPath`, depuis l'étape qui les cite : un dossier `workflows/` de plugin ne serait pas trouvé quand le skill est installé par un lien.
 
-- Le script dit qui fait quoi, avec quel modèle et dans quel ordre. Ce que fait chaque agent reste dans `references/` : le script donne le chemin, il ne recopie rien.
+- Le script dit qui fait quoi, avec quel modèle et dans quel ordre. Ce que fait chaque agent reste dans `regles/` ou `references/` : le script donne le chemin, il ne recopie rien.
 - Il commence par `export const meta`, sans rien avant. Il n'a ni fichiers, ni shell, ni `import` : l'agent principal lui passe tout dans `args`, et le résultat dit les lots à refaire.
 - Il ne peut rien demander à la personne : une étape où elle décide n'est jamais dans un workflow, et `reprise.js` s'arrête dès qu'une question reste.
 - Il fixe le modèle et l'effort de chaque agent. Un workflow lancé par un autre ne peut pas en lancer à son tour.
-- L'outil peut manquer ou être désactivé : l'étape garde toujours une voie avec des sous-agents.
+- L'outil peut manquer ou être désactivé : chaque workflow a sa voie de repli, écrite dans `references/travailler-sans-workflow.md` et nulle part ailleurs.
 
 ## Assets
 
 ```
 assets/
-  icones/    un fichier .svg par encadré
+  icones/    un fichier .svg par encadré, au nom de son `genre`
   pdf/       document.css
   ecoute/    page d'un cours (ecoute.html, ecoute.css, modules JavaScript) et liste des cours (accueil.*)
 ```
 
 ## Tests
 
-`tests/test_<domaine>.py` par domaine testé (`environnement/` n'a pas le sien), `tests/banc.py` pour le banc d'essai que les tests partagent (chemin des scripts, dossier durable jetable, cours d'essai), `tests/test_depot.py` pour les règles de ce fichier : tailles, noms interdits, chemins cités dans les consignes, scripts cités dans `SKILL.md` et dans `pdf/etapes.py`, workflows cités par une étape, chargement de chaque point d'entrée.
+`tests/test_<domaine>.py` par domaine testé (`environnement/` n'a pas le sien), `tests/banc.py` pour le banc d'essai que les tests partagent (chemin des scripts, dossier durable jetable, cours d'essai), `tests/test_depot.py` pour les règles de ce fichier : tailles, noms interdits, chemins cités dans les consignes, scripts cités dans `SKILL.md` et dans `pdf/etapes.py`, workflows cités par une étape et par leur voie de repli, profils complets, chargement de chaque point d'entrée.
 
 `tests/test_frontieres.py` vérifie qui importe quoi et comment un fichier se nomme. Il applique déjà la règle visée par `conception/plans/2026-12-25-refactor-trois-phases.md` (sections 3.1 et 3.4), plus stricte que les couches ci-dessus : ce qui l'enfreint encore est dans ses listes d'exceptions, sous le lot qui le retire. Ne pas y ajouter un lien nouveau.
 

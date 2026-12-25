@@ -3,7 +3,7 @@
 from datetime import datetime
 from pathlib import Path
 
-from cours.dossier import fiche_du_cours
+from cours.dossier import dossier_des_regles, fiche_du_cours
 from cours.fiche_technique import actualiser_fiche
 from cours.registre import REGISTRE, identifiant, statut
 from socle.chemins import MAISON
@@ -29,6 +29,7 @@ def creer(racine, infos):
         erreur("il manque au moins « titre » dans les informations.")
     reglages = lire_json(MAISON / "reglages.json", {})
     infos = {**{k: reglages[k] for k in REPRIS if reglages.get(k)}, **infos}
+    dossier_des_regles(infos)  # refuse un profil inconnu avant de créer quoi que ce soit
     infos["id"] = identifiant(infos)
     registre = lire_json(REGISTRE, {})
     if statut(infos["id"], registre) != "🔴":
@@ -51,5 +52,7 @@ def creer(racine, infos):
 
 def completer(dossier, ajouts):
     fiche = fiche_du_cours(dossier)
-    ecrire_json(fiche, {**lire_json(fiche), **ajouts})
+    infos = {**lire_json(fiche), **ajouts}
+    dossier_des_regles(infos)
+    ecrire_json(fiche, infos)
     actualiser_fiche(dossier)

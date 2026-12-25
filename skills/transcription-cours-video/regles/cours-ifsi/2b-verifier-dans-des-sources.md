@@ -39,7 +39,7 @@ Ne se proposent même pas : forum, blog, site commercial, fiche d'étudiant, Wik
 La diapo ou un document vérifie déjà les termes qui y figurent. Chercher les autres, relevés par Opus à l'étape 5a : médicaments, molécules, maladies, examens et sigles du texte rédigé qui ne sont **ni sur une diapo, ni dans `travail/ressource.md`**. Vérifier que chacun existe, s'écrit ainsi et a un sens à cet endroit.
 
 - Terme trouvé, qui convient : ne rien noter.
-- Terme introuvable, ou très proche d'un autre qui conviendrait mieux : ajouter une ligne `doute` dans `NN.corrections.jsonl`, avec la source, et la marque `[⚠ à vérifier, <heure>]` dans le texte (`references/formats/corrections-jsonl.md`). Exemple de `justification` : « introuvable dans la base publique des médicaments, qui connaît « … » ». Ne rien corriger d'office.
+- Terme introuvable, ou très proche d'un autre qui conviendrait mieux : ajouter une ligne `doute` dans `NN.corrections.jsonl`, avec la source, et la marque `[⚠ à vérifier, <heure>]` dans le texte (`<regles>/2a-rediger-1-situer.md`). Exemple de `justification` : « introuvable dans la base publique des médicaments, qui connaît « … » ». Ne rien corriger d'office.
 - Un terme réel peut quand même être le mauvais : seule l'écoute dit ce qui a été prononcé. Ne pas écrire qu'un terme est « confirmé » parce qu'il existe.
 
 ## Noter
@@ -54,4 +54,4 @@ Les sources s'affichent avec le point, et leur liste sur la fiche technique, en 
 
 Rien de fiable trouvé : ajouter à `justification` « Aucune source fiable trouvée. » C'est un résultat, à dire à la personne tel quel.
 
-Ne remplir ni `decision` ni `ecart_source`, et ne rien ajouter au texte rédigé ni au résumé. Une source n'entre dans le texte qu'après la décision de la personne, dans un encadré `**Doute** :` ou `**Écart** :` (`references/integrer-les-retours.md`). Dire donc dans `justification` la valeur ou la conduite exacte que donne la source : l'encadré la reprend.
+Ne remplir ni `decision` ni `ecart_source`, et ne rien ajouter au texte rédigé ni au résumé. Une source n'entre dans le texte qu'après la décision de la personne, dans un encadré `**Doute** :` ou `**Écart** :` (`<regles>/2c-integrer-les-retours.md`). Dire donc dans `justification` la valeur ou la conduite exacte que donne la source : l'encadré la reprend.

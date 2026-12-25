@@ -5,6 +5,7 @@ from pathlib import Path
 
 from cours.lots import joindre
 from cours.parties import decouper
+from socle.chemins import SKILL
 from socle.console import erreur
 from socle.fichiers import lire_json, lire_jsonl
 
@@ -14,6 +15,15 @@ def fiche_du_cours(dossier):
     if not fiche.exists():
         erreur(f"{dossier} n'est pas un dossier de cours.")
     return fiche
+
+
+def dossier_des_regles(infos):
+    """regles/<profil>/, choisi par le champ « profil » des informations du cours."""
+    regles, nom = SKILL / "regles", infos.get("profil") or "cours-ifsi"
+    connus = sorted(d.name for d in regles.iterdir() if d.is_dir())
+    if nom not in connus:
+        erreur(f"profil de règles inconnu : « {nom} ». Profils possibles : {', '.join(connus)}.")
+    return regles / nom
 
 
 class Cours:

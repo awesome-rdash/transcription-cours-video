@@ -1,6 +1,6 @@
 # Traiter plusieurs cours
 
-Pour deux cours ou plus, avec l'outil Workflow. Un seul lancement fait les étapes 4 et 5 de chaque cours, de la rédaction au texte assemblé, et ne revient qu'à la fin. Ses agents ont leurs consignes dans `references/plusieurs-cours/`, à ne pas lire ici. Sans cet outil : un cours après l'autre, selon `etapes/4-rediger.md` et `etapes/5-relire.md`.
+Pour deux cours ou plus, avec l'outil Workflow. Un seul lancement fait les étapes 4 et 5 de chaque cours, de la rédaction au texte assemblé, et ne revient qu'à la fin. Ses agents ont leurs consignes dans `references/plusieurs-cours/`, à ne pas lire ici. Sans cet outil : `references/travailler-sans-workflow.md`.
 
 ## Avant
 
@@ -13,7 +13,7 @@ Pour deux cours ou plus, avec l'outil Workflow. Un seul lancement fait les étap
 
 ```
 Workflow({scriptPath: "<skill>/workflows/plusieurs-cours.js", args: {
-  "skill": "<skill>", "py": "<py>",
+  "skill": "<skill>", "regles": "<regles>", "py": "<py>",
   "cours": ["<cours>", "<autre cours>"],
   "deuxieme_lecture": true
 }})

@@ -2,8 +2,9 @@
 
 <python de l'environnement du skill> docs/generer.py
 
-Les étapes, les repères et les avertissements viennent de la notice du PDF (scripts/pdf/), l'usage des scripts
-de leur docstring. Le reste est dans textes.py. Un test vérifie que index.html est à jour.
+Les étapes viennent de la notice du PDF (scripts/pdf/), les repères et les avertissements du profil de règles
+(regles/cours-ifsi/profil.json), l'usage des scripts de leur docstring. Le reste est dans textes.py.
+Un test vérifie que index.html est à jour.
 """
 
 import ast
@@ -32,11 +33,12 @@ from textes import (  # noqa: E402
 )
 
 from mise_en_forme.markdown_en_html import mettre_en_valeur  # noqa: E402
-from mise_en_forme.mots_des_encadres import ENCADRES  # noqa: E402
 from pdf.etapes import ETAPES  # noqa: E402
-from pdf.notice import qui_fait_quoi, reperes  # noqa: E402
-from pdf.reperes import A_SAVOIR, REPERE_ORAL, REPERES  # noqa: E402
+from pdf.notice import a_savoir, qui_fait_quoi, reperes  # noqa: E402
 from socle.fichiers import lire_json  # noqa: E402
+from texte_de_travail.profil_de_regles import profil_du_cours  # noqa: E402
+
+PROFIL = profil_du_cours({})  # celui par défaut
 
 
 def usage(nom):
@@ -89,7 +91,7 @@ def etape(n, titre, roles, scripts):
 
 
 def exemple():
-    paragraphes = mettre_en_valeur("".join(f"<p>{p}</p>" for p in REDIGE), ENCADRES)
+    paragraphes = mettre_en_valeur("".join(f"<p>{p}</p>" for p in REDIGE), PROFIL.encadres)
     return f"""<div class="grille deux">
 <div class="carte"><h3>1. Ce qui est dit</h3>
 <p class="entendu">[1:49:45] Alors euh le <mark>syndrome de l'aïeul</mark>, c'est, c'est rare hein, mais alors là,
@@ -100,7 +102,7 @@ fièvre plus bulles sous traitement, urgence.</p></div>
 <p><mark>l'aïeul</mark> se prononce presque comme <b>Lyell</b>, et la diapo le confirme : l'erreur est évidente,
 elle est corrigée et notée.</p></div>
 <div class="papier"><h3>3. Ce que tu lis</h3>{paragraphes}</div>
-<div class="papier"><h3>4. Dans le résumé</h3><p>• {mettre_en_valeur(RESUME, ENCADRES)}</p>
+<div class="papier"><h3>4. Dans le résumé</h3><p>• {mettre_en_valeur(RESUME, PROFIL.encadres)}</p>
 <h3>Et dans les corrections</h3><p>1:49:45 · « syndrome de l'aïeul » devient « syndrome de Lyell » · diapo 112</p></div>
 </div>"""
 
@@ -120,12 +122,12 @@ def doutes():
     encadre = mettre_en_valeur(
         "<p><strong>Doute</strong> : l'intervenant dit « antagoniste partiel », la diapo « agoniste partiel ». "
         "Le cours ne permet pas de trancher.</p>",
-        ENCADRES,
+        PROFIL.encadres,
     )
     ecart = mettre_en_valeur(
         "<p><strong>Écart</strong> : à l'oral, 5 mg.\nRéférentiel du collège, 2023, p. 12 : 10 mg.\n"
         "Retenu par Camille : 5 mg, conforme à l'oral.</p>",
-        ENCADRES,
+        PROFIL.encadres,
     )
     return f"""{tableau(["Ce qui se passe", "Exemple", "Ce que fait Claude", "Qui tranche"], cas)}
 <h3>Ce qui précède ta réponse</h3><ol class="lectures">{lectures}</ol>
@@ -167,9 +169,9 @@ def page():
             "Lire le PDF",
             "Ses parties, dans l'ordre, puis les repères que sa notice explique.",
             f'<ol class="pages">{"".join(f"<li><b>{t}</b>{d}</li>" for t, d in PARTIES_PDF)}</ol>'
-            f'<h3>Les repères</h3><div class="reperes">{reperes([*REPERES, REPERE_ORAL])}</div>'
+            f'<h3>Les repères</h3><div class="reperes">{reperes(PROFIL)}</div>'
             "<h3>Ce que la notice rappelle à chaque lecteur</h3>"
-            f"<ul>{''.join(f'<li>{point}</li>' for point in A_SAVOIR)}</ul>",
+            f"<ul>{a_savoir(PROFIL)}</ul>",
         ),
         (
             "donnees",

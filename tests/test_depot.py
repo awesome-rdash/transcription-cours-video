@@ -47,6 +47,10 @@ class Architecture(unittest.TestCase):
     """Les règles de conception/architecture.md. Un échec ici : corriger le rangement, pas le test."""
 
     SCRIPTS = SKILL / "scripts"
+    PROFILS = list((SKILL / "regles").iterdir())
+    # Ce que les étapes et les workflows demandent à tout profil.
+    ROLES = """2a-reperer-les-cours 2a-rediger-1-situer 2b-relire-le-texte 2b-verifier-dans-des-sources
+    2b-ecrire-le-resume 2b-relire-le-resume 2c-integrer-les-retours""".split()
     INTERDITS = {"commun", "utils", "outils", "divers", "helpers"}
     # Lignes au plus, par sorte de fichier.
     ENTREE, MODULE, CONSIGNE, SOMMAIRE = 80, 200, 120, 100
@@ -118,7 +122,10 @@ class Architecture(unittest.TestCase):
     def test_consignes_chemins_cites_et_fichiers_atteints(self):
         def cites(f):
             texte = f.read_text(encoding="utf-8")
-            return set(re.findall(r"\b((?:etapes|references|assets|scripts|workflows)/[\w./-]*\w)", texte))
+            chemins = set(re.findall(r"\b((?:etapes|references|assets|scripts|workflows)/[\w./-]*\w)", texte))
+            # <regles> dans une consigne, ${regles} dans un workflow : le fichier doit être dans chaque profil.
+            regles = re.findall(r"(?:<regles>|\$\{regles\})/([\w.-]+\.\w+)", texte)
+            return chemins | {f"regles/{p.name}/{r}" for p in self.PROFILS for r in regles}
 
         consignes = {f.relative_to(SKILL).as_posix(): f for f in SKILL.rglob("*.md")}
         manquants = [f"{nom} cite {c}" for nom, f in consignes.items() for c in cites(f) if not (SKILL / c).exists()]
@@ -134,6 +141,25 @@ class Architecture(unittest.TestCase):
                 a_lire += [n for n in dans if n not in atteints]
                 atteints |= set(dans)
         self.assertEqual(sorted(set(consignes) - atteints), [], "consignes que SKILL.md ne permet pas d'atteindre")
+
+    def test_chaque_profil_a_un_fichier_par_role_et_un_profil_json_complet(self):
+        self.assertTrue(self.PROFILS)
+        for p in self.PROFILS:
+            with self.subTest(p.name):
+                self.assertEqual([r for r in self.ROLES if not (p / f"{r}.md").is_file()], [])
+                profil = json.loads((p / "profil.json").read_text(encoding="utf-8"))
+                self.assertEqual(set(profil), {"nom", "encadres", "gras", "legendes", "a_savoir", "seuils"})
+                self.assertEqual(set(profil["legendes"]), {"oral", "valeur"})
+                seuils = {"mots_par_paragraphe", "part_minimale_de_l_oral", "oral_sur_la_diapo"}
+                self.assertEqual(set(profil["seuils"]), seuils)
+                for e in profil["encadres"]:
+                    self.assertTrue(e["mot"] and (e.get("ancien") or e["sens"]), e)
+                    self.assertTrue((SKILL / "assets" / "icones" / f"{e['genre']}.svg").is_file(), e)
+
+    def test_chaque_workflow_a_sa_voie_de_repli(self):
+        repli = (SKILL / "references" / "travailler-sans-workflow.md").read_text(encoding="utf-8")
+        workflows = [f"workflows/{f.name}" for f in (SKILL / "workflows").glob("*.js")]
+        self.assertEqual([w for w in workflows if w not in repli], [])
 
     def test_chaque_script_numerote_est_cite(self):
         scripts = {f.name for f in self.SCRIPTS.glob("[0-9]-*.py")}

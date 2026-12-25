@@ -12,6 +12,7 @@ from redaction.controles.nombres import controler_nombres
 from redaction.controles.oral import controler_oral
 from redaction.lots import ecrire_lots
 from socle.fichiers import ecrire_json, lire_json
+from texte_de_travail.profil_de_regles import profil_du_cours
 
 
 class Controles(AvecTexte):
@@ -137,8 +138,8 @@ class Controles(AvecTexte):
 
     def test_paragraphes_trop_longs_signales(self):
         long = "mot " * 61
-        self.assertEqual(controler_longueurs("court\n\n- " + "a " * 40 + "\n    - " + "b " * 40), [])
-        self.assertIn("1 paragraphe(s)", controler_longueurs(f"court\n\n{long}")[0])
+        self.assertEqual(controler_longueurs("court\n\n- " + "a " * 40 + "\n    - " + "b " * 40, 60), [])
+        self.assertIn("1 paragraphe(s)", controler_longueurs(f"court\n\n{long}", 60)[0])
 
     def test_nom_et_page_du_support_ne_sont_pas_des_nombres_du_cours(self):
         source = "## diapo 1 · 00:00 · Dose\nsupport : cours-2024.pdf, page 37\n[00:00] On donne 5 mg."
@@ -150,7 +151,7 @@ class Controles(AvecTexte):
             "{{diapo 1}}\n\nEffets :\n\n- 🗣 Hypotension\n- 🗣 Toux sèche, surtout nocturne et tenace\n\n"
             "🗣 **À savoir** : effets indésirables.\n\n{{diapo 2}}\n\n🗣 Hypotension."
         )
-        problemes = controler_oral(texte, fiche)
+        problemes = controler_oral(texte, fiche, profil_du_cours({}).dits_par_nature, 0.6)
         self.assertEqual(len(problemes), 1)
         self.assertIn("diapo 1", problemes[0])
         self.assertIn("Hypotension", problemes[0])
