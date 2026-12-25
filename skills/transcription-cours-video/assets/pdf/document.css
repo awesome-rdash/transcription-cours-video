@@ -87,7 +87,7 @@ section h2.section {
 .bloc dl { margin: 0; font-size: 9pt; line-height: 1.4; }
 .bloc dt { margin-top: .8mm; font-size: 8pt; color: #51606f; }
 .bloc dd { margin: 0; overflow-wrap: anywhere; }
-.alerte { padding: 3mm 4mm; border-radius: 3mm; background: #e6f8f4; font-size: 9.5pt; }
+.alerte { padding: 3mm 4mm; border-radius: 3mm; background: #fdecea; font-size: 9.5pt; }
 .avertissement { margin-top: 3mm; font-size: 8.5pt; line-height: 1.4; color: #51606f; }
 
 /* Sommaire */

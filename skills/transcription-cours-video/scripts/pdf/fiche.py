@@ -18,6 +18,7 @@ def fiche(infos, transcription, credits, corrections):
     def releve(cle):
         return texte(transcription.get(cle))
 
+    est_relu, relue = bool(infos.get("relecture_humaine")), texte(relecture_humaine(infos))
     source = lien(infos.get("lien")) or texte(infos.get("fichier") and Path(infos["fichier"]).name)
     calcul = f"{transcription['calcul_s'] / 60:.0f} min" if transcription.get("calcul_s") else ""
     volume = f"{transcription['mots']} mots" if transcription.get("mots") else ""
@@ -44,11 +45,12 @@ def fiche(infos, transcription, credits, corrections):
             "Faite le": texte(date_fr(transcription.get("date"))),
             "Volume": volume,
         },
-        "Rédaction et résumé": {
+        "Rédaction, résumé et relecture": {
             "Modèle d'IA": info("redaction_modele"),
             "Niveau d'effort": info("redaction_effort"),
             "Relecture par l'IA": info("relecture_modele"),
             "Résumé écrit par": info("resume_modele"),
+            "Relecture humaine": relue.removeprefix("Relecture humaine ") if est_relu else "aucune",
         },
         "Vérification des doutes": {"Sources consultées": sources(corrections) or "aucune"},
         "Outil": {
@@ -61,12 +63,13 @@ def fiche(infos, transcription, credits, corrections):
         },
     }
     return f"""<section class="fiche"><h2 class="section">Fiche technique</h2>
-{alerte(infos, corrections)}
+{"" if est_relu else alerte(infos, corrections)}
 <div class="blocs">{"".join(definitions(titre, lignes) for titre, lignes in blocs.items())}</div>
 <p class="avertissement">{texte(credits["avertissement"])}</p></section>"""
 
 
 def alerte(infos, corrections):
+    """Le bandeau rouge d'un texte que personne n'a relu."""
     types = [c.get("type") for c in corrections]
     corrigees = types.count("correction")
     tranchees = types.count("doute") + types.count("ecart")

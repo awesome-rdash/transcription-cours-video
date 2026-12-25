@@ -79,8 +79,11 @@ class Documents(AvecTexte):
         ):
             creation.completer(d, {"relecture_humaine": relecture})
             page, _ = muet(page_html, d)
-            # Fiche technique et notice.
-            self.assertEqual(page.count(voulu.replace("&", "&amp;") + "."), 2)
+            # Notice, et bandeau de la fiche technique seulement si personne n'a relu.
+            self.assertEqual(page.count(voulu.replace("&", "&amp;") + "."), 1 if relecture else 2)
+            self.assertEqual(page.count('class="alerte"'), 0 if relecture else 1)
+            bloc = voulu.removeprefix("Relecture humaine ").replace("&", "&amp;") if relecture else "aucune"
+            self.assertIn(f"<dt>Relecture humaine</dt><dd>{bloc}</dd>", page)
             for nom in ("texte-redige.md", "resume.md", "corrections.md"):
                 self.assertIn(f"- **Relecture** : {voulu}\n", (d / nom).read_text(encoding="utf-8"))
         self.assertNotIn("Pas de relecture humaine", page)
