@@ -1,7 +1,6 @@
 """Tests du rangement en trois phases : ce qu'un fichier du skill importe ou cite, et comment il se nomme.
 
-Une faute connue est rangée sous le lot du plan 2026-12-25-refactor-trois-phases.md qui la retire. Une faute nouvelle
-fait échouer le test, une exception devenue inutile aussi. Un échec ici : corriger le rangement, pas le test.
+Un échec ici : corriger le rangement, pas le test. Une seule exception, celle de la migration des anciens cours.
 """
 
 import ast
@@ -40,22 +39,6 @@ PERMIS = {
     "phase3": {"socle", "pivot_du_cours", "mise_en_forme"},
 }
 
-# Les noms d'avant le lot I. Un paquet absent d'ici porte déjà son nom définitif, dans PERMIS.
-ANCIENS = {
-    "dossier_du_cours": "cours/creation.py cours/registre.py",
-    "texte_de_travail": "cours/corrections.py cours/lots.py cours/parties.py",
-    "phase0": "environnement/",
-    "phase1": "recuperation/ diapos/ 2-analyser-support.py 2-extraire-diapos.py",
-    "phase2a": "transcription/ repartition/ redaction/ 3-transcrire-audio.py 3-repartir-cours.py 4-decouper-en-lots.py",
-    "phase2b": "transcription/relecture.py redaction/controles/ redaction/assemblage.py redaction/echantillon.py "
-    "5-controler-et-assembler.py",
-    "phase2c": "ecoute/ redaction/decisions.py 6-ecouter-et-corriger.py 6-trancher-doutes.py",
-    "phase3": "pdf/ 7-creer-pdf.py",
-}
-# Un paquet définitif, « phase2a/ », ou un script d'entrée définitif, « 2a-… ».
-DEBUTS = [(debut, p) for p in PERMIS for debut in (f"{p}/", p.removeprefix("phase") + "-")]
-DEBUTS += [(debut, p) for p, debuts in ANCIENS.items() for debut in debuts.split()]
-
 # Les libellés d'export ne sont écrits que dans la phase 3 : en ajouter un ne touche à aucune autre.
 LIBELLES = "|".join(re.escape(libelle) for libelle, _ in TYPES.values())
 EXPORTS = rf"exports\.json|{LIBELLES}"
@@ -78,74 +61,17 @@ CONNAISSENT_LES_CHEMINS = {
     "dossier_du_cours/ancien_rangement.py",
 }
 
-# Les exceptions : {lot qui la retire: [fautes]}.
-IMPORTS_FAUTIFS = {
-    # « verifier » compare le pivot à l'ancien texte. Part avec l'outil, quand il n'y a plus d'ancien cours.
-    "fin de la migration": ["0-migrer-cours.py importe phase2b/pivot/comparer_texte_d_avant.py"],
-    "I": [
-        "3-transcrire-audio.py importe transcription/relecture.py",
-    ],
-}
-CHAINES_FAUTIVES = {}
-NOMS_A_CHANGER = {
-    "I": """
-        assets/ecoute assets/pdf
-        assets/ecoute/accueil.css assets/ecoute/accueil.html assets/ecoute/accueil.js assets/ecoute/avancement.js
-        assets/ecoute/blancs.js assets/ecoute/bloc.js assets/ecoute/champ.js assets/ecoute/depart.js
-        assets/ecoute/deplacement.js assets/ecoute/diapo.js assets/ecoute/dom.js assets/ecoute/ecoute.css
-        assets/ecoute/ecoute.html assets/ecoute/ecoute.js assets/ecoute/enregistrement.js assets/ecoute/etat.js
-        assets/ecoute/fin.js assets/ecoute/lecteur.js assets/ecoute/liste.js assets/ecoute/markdown.js
-        assets/ecoute/note.js assets/ecoute/paragraphe.js assets/ecoute/point.js assets/ecoute/reperes.js
-        assets/ecoute/suivi.js assets/ecoute/temps.js
-        assets/pdf/document.css
-        etapes/2-extraire-diapos.md etapes/4-rediger.md etapes/5-relire.md etapes/6-trancher.md
-        etapes/7-creer-pdf.md etapes/8-livrer.md
-        scripts/2-analyser-support.py scripts/2-extraire-diapos.py scripts/3-repartir-cours.py
-        scripts/3-transcrire-audio.py scripts/4-decouper-en-lots.py scripts/5-controler-et-assembler.py
-        scripts/6-ecouter-et-corriger.py scripts/6-trancher-doutes.py scripts/7-creer-pdf.py scripts/cours
-        scripts/diapos scripts/ecoute scripts/environnement scripts/pdf scripts/recuperation
-        scripts/redaction scripts/repartition scripts/transcription
-        scripts/cours/corrections.py scripts/cours/creation.py scripts/cours/lots.py
-        scripts/cours/parties.py scripts/cours/registre.py
-        scripts/diapos/bandes.py scripts/diapos/calage.py scripts/diapos/detection.py scripts/diapos/doublons.py
-        scripts/diapos/extraction.py scripts/diapos/titres.py scripts/diapos/video.py
-        scripts/diapos/support/appariement.py scripts/diapos/support/choix.py scripts/diapos/support/comparaison.py
-        scripts/diapos/support/conversion.py scripts/diapos/support/remplacement.py
-        scripts/ecoute/accueil.py scripts/ecoute/avancement.py scripts/ecoute/deplacement.py
-        scripts/ecoute/donnees.py scripts/ecoute/etat.py scripts/ecoute/paragraphes.py scripts/ecoute/raccourci.py
-        scripts/ecoute/rendu.py scripts/ecoute/report.py scripts/ecoute/serveur.py
-        scripts/environnement/etat.py scripts/environnement/installation.py
-        scripts/pdf/balises.py scripts/pdf/bilans.py scripts/pdf/document.py scripts/pdf/etapes.py
-        scripts/pdf/fiche.py scripts/pdf/garde.py scripts/pdf/impression.py scripts/pdf/notice.py
-        scripts/pdf/pied.py scripts/pdf/protection.py scripts/pdf/sections.py
-        scripts/recuperation/documents.py scripts/recuperation/flux.py scripts/recuperation/liste.py
-        scripts/recuperation/panopto.py scripts/recuperation/youtube.py
-        scripts/redaction/assemblage.py scripts/redaction/decisions.py scripts/redaction/echantillon.py
-        scripts/redaction/lots.py
-        scripts/redaction/controles/diapos.py scripts/redaction/controles/doutes.py
-        scripts/redaction/controles/ecarts.py scripts/redaction/controles/ensemble.py
-        scripts/redaction/controles/longueurs.py scripts/redaction/controles/nombres.py
-        scripts/redaction/controles/oral.py
-        scripts/repartition/apercu.py scripts/repartition/composition.py scripts/repartition/confirmation.py
-        scripts/repartition/recalage.py scripts/repartition/son.py
-        scripts/socle/chemins.py scripts/socle/console.py scripts/socle/fichiers.py scripts/socle/materiel.py
-        scripts/socle/noms.py scripts/socle/temps.py
-        scripts/transcription/audio.py scripts/transcription/essai.py scripts/transcription/lancement.py
-        scripts/transcription/modele.py scripts/transcription/phrases.py scripts/transcription/relecture.py
-        scripts/transcription/reprise.py scripts/transcription/tour.py
-        workflows/plusieurs-cours.js workflows/repartition.js workflows/reprise.js workflows/resume.js
-        workflows/texte.js
-    """.split(),
-}
-DOUBLONS = {"I": ["etat.py", "lots.py"]}
+# « verifier » compare le pivot à l'ancien texte. Part avec l'outil, quand il n'y a plus d'ancien cours.
+IMPORT_DE_LA_MIGRATION = ["0-migrer-cours.py importe phase2b/pivot/comparer_texte_d_avant.py"]
 
 
 def phase(chemin):
-    """Le paquet définitif d'un fichier : la ligne la plus précise l'emporte."""
-    rangs = [(len(debut), p) for debut, p in DEBUTS if chemin.startswith(debut)]
-    if not rangs:
+    """Le paquet d'un fichier : son premier dossier, ou le numéro d'un script d'entrée."""
+    dossier, _, reste = chemin.partition("/")
+    paquet = dossier if reste else "phase" + chemin.partition("-")[0]
+    if paquet not in PERMIS:
         raise AssertionError(f"{chemin} : aucune phase, le ranger dans un paquet de PERMIS")
-    return max(rangs)[1]
+    return paquet
 
 
 def importes(arbre):
@@ -158,7 +84,7 @@ def importes(arbre):
 
 
 def fichier(module):
-    """Le fichier du skill qui porte ce module, ou None. « cours.lots.joindre » donne cours/lots.py."""
+    """Le fichier du skill qui porte ce module, ou None. « socle.x.fonction » donne socle/x.py."""
     while module:
         if (chemin := module.replace(".", "/") + ".py") in ARBRES:
             return chemin
@@ -176,18 +102,10 @@ def chaines_du_code(arbre):
     return (Counter(chaines(arbre)) - Counter(docstrings)).keys()
 
 
-class AvecExceptions(unittest.TestCase):
+class Frontiere(unittest.TestCase):
+    """Qui importe quoi, d'après PERMIS, et ce qu'une phase ne cite pas."""
+
     maxDiff = None
-
-    def comparer(self, fautes, exceptions):
-        prevues = {faute: lot for lot, liste in exceptions.items() for faute in liste}
-        self.assertEqual(sorted(set(fautes) - set(prevues)), [], "fautes nouvelles")
-        inutiles = [f"lot {lot} : {faute}" for faute, lot in prevues.items() if faute not in fautes]
-        self.assertEqual(inutiles, [], "exceptions devenues inutiles, à retirer de la liste")
-
-
-class Frontiere(AvecExceptions):
-    """Section 3.4 du plan."""
 
     def test_imports_permis_a_chaque_phase(self):
         fautes = []
@@ -197,7 +115,7 @@ class Frontiere(AvecExceptions):
                 permis |= {"dossier_du_cours"}
             vers = {fichier(m) for m in importes(arbre)} - {None}
             fautes += [f"{f} importe {v}" for v in vers if phase(v) not in permis]
-        self.comparer(fautes, IMPORTS_FAUTIFS)
+        self.assertEqual(sorted(fautes), IMPORT_DE_LA_MIGRATION)
 
     def test_imports_interdits_partout(self):
         fautes = []
@@ -231,7 +149,7 @@ class Frontiere(AvecExceptions):
             for c in chaines_du_code(arbre)
             if re.search(motif, c)
         ]
-        self.comparer(fautes, CHAINES_FAUTIVES)
+        self.assertEqual(fautes, [])
 
     def test_un_seul_module_connait_les_chemins_d_un_cours(self):
         noms = r"travail|(infos|fiche|exports|pivot|migration|diapos|horodatages|transcription|ecoute)\.json"
@@ -276,8 +194,10 @@ class Frontiere(AvecExceptions):
         self.assertEqual(fautes, [])
 
 
-class Convention(AvecExceptions):
-    """Section 3.1 du plan."""
+class Convention(unittest.TestCase):
+    """Comment un fichier se nomme."""
+
+    maxDiff = None
 
     def test_noms_des_fichiers(self):
         def fautifs(motif, forme):
@@ -289,8 +209,6 @@ class Convention(AvecExceptions):
 
         numero = r"(0|1|2a|2b|2c|3)-"
         fautes = fautifs("scripts/*.py", numero + r"[a-z]+(-[a-z]+)+\.py$")
-        # « 3-transcrire-audio.py » a la bonne forme, mais son 3 est celui de l'ancienne étape.
-        fautes += [f"scripts/{f}" for f in ARBRES if re.match(numero, f) and phase(f) != "phase" + f.split("-")[0]]
         fautes += [
             f"scripts/{d.name}" for d in SCRIPTS.iterdir() if d.is_dir() and d.name not in {*PERMIS, "__pycache__"}
         ]
@@ -302,7 +220,7 @@ class Convention(AvecExceptions):
         # Au moins deux mots, sauf une icône : son nom est la clé « genre » d'un encadré, une donnée.
         fautes += [f"scripts/{f}" for f in ARBRES if "/" in f and "_" not in f.rpartition("/")[2]]
         fautes += [f for f in fautifs("assets/*/*", r".*-") if not f.startswith("assets/icones/")]
-        self.comparer(fautes, NOMS_A_CHANGER)
+        self.assertEqual(fautes, [])
 
     def test_aucun_nom_en_double(self):
         assets = [f.name for f in (SKILL / "assets").rglob("*") if f.is_file()]
@@ -312,7 +230,7 @@ class Convention(AvecExceptions):
             for nom, fois in Counter(noms).items()
             if fois > 1
         ]
-        self.comparer(fautes, DOUBLONS)
+        self.assertEqual(fautes, [])
 
 
 if __name__ == "__main__":

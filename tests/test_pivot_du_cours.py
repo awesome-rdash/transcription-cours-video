@@ -5,10 +5,9 @@ import re
 
 from banc import SKILL, AvecTexte, muet
 from dossier_du_cours.fiche_du_cours import completer
-from phase2b.pivot.assembler_pivot import textes_par_diapo
+from phase2b.pivot.assembler_pivot import assembler, textes_par_diapo
 from pivot_du_cours.lire_pivot import FORMAT, lire_pivot
-from redaction.assemblage import assembler
-from socle.fichiers import ecrire_json, lire_json
+from socle.fichiers_de_donnees import ecrire_json, lire_json
 from texte_de_travail.contenu_du_cours import Cours
 
 REDIGE = "## Traitement\n\n{{diapo 1}}\n\nOn donne **5 mg**, 2 fois.\n\n{{diapo 2}}\n\n🗣 Attention à la suite%s."

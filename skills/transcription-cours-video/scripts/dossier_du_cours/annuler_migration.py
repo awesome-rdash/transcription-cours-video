@@ -7,7 +7,7 @@ from dossier_du_cours.chemins_du_cours import Chemins
 from dossier_du_cours.faire_operations import Refus, defaire, remettre
 from dossier_du_cours.journal_de_migration import changements, garde, inventaire, lire_journal
 from dossier_du_cours.nettoyer_anciens_produits import remettre_anciens_produits
-from socle.fichiers import nom_provisoire, provisoire_de, renommer
+from socle.fichiers_de_donnees import nom_provisoire, provisoire_de, renommer
 
 
 def mettre_a_l_abri(dossier, journal, chemins):

@@ -10,14 +10,14 @@ import argparse
 import json
 import sys
 
-from cours.creation import creer
-from cours.registre import REGISTRE, tableau
+from dossier_du_cours.creer_cours import creer
 from dossier_du_cours.dossier_des_regles import dossier_des_regles
 from dossier_du_cours.exports_voulus import lire_exports
 from dossier_du_cours.fiche_du_cours import completer, lire_fiche
 from dossier_du_cours.niveau_de_relecture import niveau_du_cours
-from socle.console import erreur
-from socle.fichiers import lire_json
+from dossier_du_cours.registre_des_cours import REGISTRE, tableau
+from socle.console_du_script import erreur
+from socle.fichiers_de_donnees import lire_json
 
 
 def lire_entree():
@@ -55,7 +55,7 @@ def main():
         perime = completer(args.dossier, lire_entree())
         print("Informations mises à jour.")
         if perime:
-            print("pivot.json ne les a pas encore : relancer 5-controler-et-assembler.py assembler, puis les exports.")
+            print("pivot.json ne les a pas encore : relancer 2b-assembler-pivot.py, puis les exports.")
         afficher_cours(args.dossier)
 
 

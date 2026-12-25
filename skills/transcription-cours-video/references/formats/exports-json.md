@@ -11,7 +11,7 @@
 |---|---|---|
 | `pdf` | `"oui"` ou `"protégé"` (la personne tape un mot de passe) ; absent, pas de PDF | les réponses de la personne |
 | `racine` | où ranger ses cours exportés ; absente, la clé `exports` de la règle d'`emplacements` (`references/formats/reglages-json.md`) | les réponses de la personne |
-| `dossier` | le dossier d'export de ce cours, repris à l'export suivant et renommé si le numéro ou l'UE change | `3-exporter-dossier.py`, `7-creer-pdf.py` |
+| `dossier` | le dossier d'export de ce cours, repris à l'export suivant et renommé si le numéro ou l'UE change | `3-exporter-dossier.py`, `3-exporter-pdf.py` |
 | `livraisons` | chaque fichier ou dossier livré ailleurs : seul ce qui est dans cette liste peut être remplacé | `3-exporter-dossier.py` |
 
 - Les réponses se donnent sous la clé `exports` des informations du cours, à `0-suivre-cours.py creer` ou `completer`, qui les note ici. `null` efface un choix. Les questions : `references/questions-des-exports.md`.

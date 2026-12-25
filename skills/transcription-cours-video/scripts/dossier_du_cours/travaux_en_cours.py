@@ -5,7 +5,7 @@ import os
 import re
 import subprocess
 
-from socle.console import erreur
+from socle.console_du_script import erreur
 
 # Tous ceux qui durent, et la migration elle-même, sous leurs noms d'avant et d'après leur renommage.
 SCRIPTS = re.compile(

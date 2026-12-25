@@ -1,6 +1,6 @@
 # Le dossier d'export d'un cours
 
-Tout ce qui se lit, s'imprime ou se donne à un autre programme. Écrit par `3-exporter-dossier.py` et `7-creer-pdf.py`, à partir de `pivot.json` et des fichiers qu'il désigne. Il se refait à tout moment : une correction faite ici est perdue au prochain export, et ne change pas le PDF. Corriger par la page d'écoute ou en le demandant à Claude.
+Tout ce qui se lit, s'imprime ou se donne à un autre programme. Écrit par `3-exporter-dossier.py` et `3-exporter-pdf.py`, à partir de `pivot.json` et des fichiers qu'il désigne. Il se refait à tout moment : une correction faite ici est perdue au prochain export, et ne change pas le PDF. Corriger par la page d'écoute ou en le demandant à Claude.
 
 ```
 <racine des exports>/IFSI/S3/UE 2.11/CM 4/

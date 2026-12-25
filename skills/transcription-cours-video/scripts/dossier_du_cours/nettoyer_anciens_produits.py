@@ -8,7 +8,7 @@ from dossier_du_cours.ancien_rangement import PRODUITS
 from dossier_du_cours.chemins_du_cours import Chemins
 from dossier_du_cours.faire_operations import Refus
 from dossier_du_cours.journal_de_migration import garde, lire_journal, memes
-from socle.fichiers import ecrire_json, provisoire_de, renommer
+from socle.fichiers_de_donnees import ecrire_json, provisoire_de, renommer
 
 
 def changer_de_place(source, cible):

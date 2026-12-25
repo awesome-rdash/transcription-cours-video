@@ -1,6 +1,6 @@
-"""Le niveau de relecture choisi pour un cours. Les passes de chaque niveau sont dans etapes/5-relire.md."""
+"""Le niveau de relecture d'un cours. Les passes de chaque niveau sont dans etapes/2b-mener-la-relecture.md."""
 
-from socle.console import erreur
+from socle.console_du_script import erreur
 
 NIVEAU_D_OFFICE = 3  # celui d'un cours créé sans réponse à cette question
 

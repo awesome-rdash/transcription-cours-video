@@ -18,12 +18,12 @@ import argparse
 import json
 
 from dossier_du_cours.fiche_du_cours import lire_fiche
+from phase1.recuperation.lire_page_panopto import recuperer_page
+from phase1.recuperation.lire_sous_titres import importer_sous_titres
+from phase1.recuperation.lister_videos import lister
+from phase1.recuperation.recuperer_piste import lire_adresse, recuperer
 from phase1.recuperation.supprimer_video import nettoyer
-from recuperation.flux import lire_adresse, recuperer
-from recuperation.liste import lister
-from recuperation.panopto import recuperer_page
-from recuperation.sous_titres import importer_sous_titres
-from socle.console import erreur
+from socle.console_du_script import erreur
 
 
 def main():
@@ -46,7 +46,7 @@ def main():
         print("Supprimés :", ", ".join(nettoyer(args.cible)) or "rien")
     elif args.action == "sous-titres":
         n, origine = importer_sous_titres(args.cible, args.source, args.langue)
-        print(f"{n} passages importés, sous-titres {origine}. « lancer », à l'étape 3, les prend sans rien transcrire.")
+        print(f"{n} passages importés, sous-titres {origine}. La transcription les prendra tels quels.")
     elif args.action == "page":
         recuperer_page(args.cible, args.debut, args.duree)
     else:

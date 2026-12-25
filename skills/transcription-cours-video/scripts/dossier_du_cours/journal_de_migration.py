@@ -9,8 +9,8 @@ import os
 from pathlib import Path, PurePosixPath
 
 from dossier_du_cours.chemins_du_cours import Chemins
-from socle.console import erreur
-from socle.fichiers import lire_json, nom_provisoire
+from socle.console_du_script import erreur
+from socle.fichiers_de_donnees import lire_json, nom_provisoire
 
 
 def inventaire(dossier):

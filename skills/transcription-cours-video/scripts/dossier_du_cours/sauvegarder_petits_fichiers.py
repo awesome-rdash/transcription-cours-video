@@ -10,9 +10,9 @@ from datetime import datetime
 from pathlib import Path
 
 from dossier_du_cours.journal_de_migration import memes
-from socle.chemins import MAISON
-from socle.fichiers import ecrire_json
-from socle.noms import slug
+from socle.chemins_du_skill import MAISON
+from socle.fichiers_de_donnees import ecrire_json
+from socle.nom_de_fichier_sur import slug
 
 ETATS = "etats-avant.json"
 

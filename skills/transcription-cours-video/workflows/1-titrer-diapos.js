@@ -4,7 +4,7 @@ export const meta = {
   phases: [{ title: 'Titrer', detail: 'un agent par vidéo', model: 'sonnet' }],
 }
 
-// Avant la rédaction. Le contenu de `args` et la suite à donner au résultat : etapes/2-extraire-diapos.md.
+// Avant la rédaction. Le contenu de `args` et la suite à donner au résultat : etapes/1-extraire-les-diapos.md.
 const { skill, py, cours } = args ?? {}
 if (!skill || !py || !Array.isArray(cours) || !cours.length || !cours.every(c => c?.dossier && Array.isArray(c.supports))) {
   throw new Error('args attendus : {skill, py, cours: [{dossier, supports: ["<fichier>", ...]}, ...]}, en objet JSON et non en texte ; supports vide s’il n’y en a pas')

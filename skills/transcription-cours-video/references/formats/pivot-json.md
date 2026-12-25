@@ -2,7 +2,7 @@
 
 À la racine du dossier du cours. Un seul fichier JSON porte tout ce qu'il faut pour montrer un cours ailleurs, sur un site par exemple : informations, texte diapo par diapo, résumé, paroles horodatées, points douteux, corrections. Un programme qui le lit n'a besoin d'aucun fichier Python du skill, ni d'aucun autre fichier du cours que ceux qu'il désigne (images, audio).
 
-**Qui l'écrit** : `5-controler-et-assembler.py assembler`, qui le refait en entier à chaque fois. Ne jamais le modifier à la main. Après une information, un lot ou une décision changés, relancer l'assemblage. Il n'est pas écrit, et l'ancien est retiré, tant que la relecture complète par l'IA n'est pas notée ou que le contrôle trouve quelque chose « À CORRIGER ».
+**Qui l'écrit** : `2b-assembler-pivot.py`, qui le refait en entier à chaque fois. Ne jamais le modifier à la main. Après une information, un lot ou une décision changés, relancer l'assemblage. Il n'est pas écrit, et l'ancien est retiré, tant que la relecture complète par l'IA n'est pas notée ou que le contrôle trouve quelque chose « À CORRIGER ».
 
 **Conventions**
 

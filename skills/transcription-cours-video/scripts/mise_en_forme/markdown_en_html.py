@@ -4,7 +4,7 @@ import base64
 import mimetypes
 import re
 
-from socle.chemins import SKILL
+from socle.chemins_du_skill import SKILL
 
 ASSETS = SKILL / "assets" / "icones"
 

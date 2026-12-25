@@ -3,7 +3,7 @@
 from pathlib import Path
 
 from phase3.dossier.nommer_fichiers_export import nom_fichier
-from socle.fichiers import copier, lier
+from socle.fichiers_de_donnees import copier, lier
 
 LOURDS = ("audio", "video")
 AVEC_NOM_D_ORIGINE = ("support", "documents", "sous_titres")

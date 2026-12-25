@@ -1,8 +1,8 @@
 """Ce qu'un export d'avant a posé dans un dossier, lu dans ses « Données du cours »."""
 
 from phase3.dossier.nommer_fichiers_export import nom_fichier
-from socle.console import erreur
-from socle.fichiers import lire_json
+from socle.console_du_script import erreur
+from socle.fichiers_de_donnees import lire_json
 
 
 def donnees_du_cours(dossier, ident):

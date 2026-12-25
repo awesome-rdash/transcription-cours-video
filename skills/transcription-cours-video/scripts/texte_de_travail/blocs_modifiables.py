@@ -2,7 +2,7 @@
 
 import re
 
-from socle.console import erreur
+from socle.console_du_script import erreur
 from texte_de_travail.marques_du_texte import MARQUE
 
 FIXES = re.compile(r"(^## .+$|\{\{diapo \d+\}\})", re.M)  # ce que la page montre sans laisser le modifier

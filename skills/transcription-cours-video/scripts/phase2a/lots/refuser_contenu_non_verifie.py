@@ -1,8 +1,8 @@
 """Refus avant la rédaction : une vidéo dont personne n'a vérifié le contenu."""
 
-from cours.registre import REGISTRE, cours_tires
-from socle.console import erreur
-from socle.fichiers import lire_json
+from dossier_du_cours.registre_des_cours import REGISTRE, cours_tires
+from socle.console_du_script import erreur
+from socle.fichiers_de_donnees import lire_json
 
 
 def refuser_contenu_non_verifie(infos):
@@ -14,5 +14,5 @@ def refuser_contenu_non_verifie(infos):
     if not infos.get("contenu_verifie"):
         erreur(
             "contenu de la vidéo pas vérifié, son titre peut être celui d'un autre cours : "
-            "suivre « Vérifier le contenu » à l'étape 3."
+            "suivre etapes/2a-repartir-les-videos.md."
         )

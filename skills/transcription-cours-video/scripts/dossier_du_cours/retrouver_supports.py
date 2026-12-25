@@ -5,7 +5,7 @@ import unicodedata
 from pathlib import Path
 
 from dossier_du_cours.ancien_rangement import DIAPOS, RESSOURCE
-from socle.fichiers import lire_json
+from socle.fichiers_de_donnees import lire_json
 
 
 def meme_nom(nom):

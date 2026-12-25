@@ -1,7 +1,7 @@
 """Planches de contrôle : les diapos numérotées, à lire pour donner les titres."""
 
 from dossier_du_cours.chemins_du_cours import chemins_du_cours
-from socle.temps import hms
+from socle.horodatages_affiches import hms
 
 
 def planches(dossier, diapos):

@@ -1,8 +1,8 @@
 """Les textes de la documentation : ce que generer.py met en page, hors notice du PDF et aide des scripts."""
 
 # generer.py ouvre le chemin des scripts du skill avant d'importer ce fichier.
-from pdf.sections import SECTIONS
 from phase3.dossier.nommer_fichiers_export import TYPES
+from phase3.pdf.sections_du_pdf import SECTIONS
 
 # Étapes du dossier etapes/ que la notice ne cite pas : elles ne concernent pas le lecteur du PDF.
 PREPARER = (
@@ -26,7 +26,7 @@ LIVRER = (
 )
 
 
-# Par étape, de 0 à 8 : (ton intervention, ce qui est produit, ce qui protège le contenu).
+# Par étape, dans l'ordre : (ton intervention, ce qui est produit, ce qui protège le contenu).
 DETAILS = [
     (
         "Tu réponds aux questions. Rien n'est téléchargé avant.",

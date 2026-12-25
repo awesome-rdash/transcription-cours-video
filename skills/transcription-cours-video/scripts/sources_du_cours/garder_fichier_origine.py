@@ -3,7 +3,7 @@
 import filecmp
 from pathlib import Path
 
-from socle.fichiers import copier, lier
+from socle.fichiers_de_donnees import copier, lier
 
 
 def deja_la(fichier, dossier):

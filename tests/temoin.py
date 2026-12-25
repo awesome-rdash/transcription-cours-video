@@ -17,12 +17,12 @@ import tempfile
 from pathlib import Path
 
 from banc import muet
-from ecoute.donnees import donnees
-from pdf.document import composer
+from phase2b.controles.controler_lots_rediges import controler
+from phase2b.pivot.assembler_pivot import assembler
+from phase2c.ecoute.donnees_page_ecoute import donnees
 from phase3.dossier.ecrire_dossier_export import ecrire_dossier
+from phase3.pdf.composer_document_html import composer
 from pivot_du_cours.lire_pivot import lire_pivot
-from redaction.assemblage import assembler
-from redaction.controles.ensemble import controler
 from texte_de_travail.contenu_du_cours import Cours
 
 # Les noms de la comparaison ne suivent pas ceux des exports : une référence ancienne reste lisible.

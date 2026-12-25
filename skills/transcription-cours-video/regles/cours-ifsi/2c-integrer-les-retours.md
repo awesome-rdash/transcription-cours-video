@@ -25,7 +25,7 @@ Les « PASSAGES DÉPLACÉS » et les « TEXTES MODIFIÉS » de la liste sont dé
 - Sa formule est ambiguë, surtout dans un **À savoir** : garder ses mots, et proposer une variante dans la liste rendue.
 - Elle a déplacé un passage : elle a jugé qu'il parle de l'autre diapo. Il reste là où elle l'a mis, même s'il a été dit sous la première. Il apparaît aussi dans les « TEXTES MODIFIÉS », retiré d'un côté et ajouté de l'autre : ce n'est ni une perte ni un ajout. Vérifier seulement ce qui dépend de sa place :
   - `🗣` : le mettre ou le retirer selon ce que montre la nouvelle diapo (`references/formats/texte-de-travail.md`) ;
-  - les deux blocs sont dans deux lots (`03:4`, `04:2` : le lot est avant les deux-points) : passer de l'un à l'autre `NN.corrections.jsonl`, sans les changer, les lignes qui portent sur ce passage. Sinon, `controler` ne retrouve plus ses doutes et ses écarts ;
+  - les deux blocs sont dans deux lots (`03:4`, `04:2` : le lot est avant les deux-points) : passer de l'un à l'autre `NN.corrections.jsonl`, sans les changer, les lignes qui portent sur ce passage. Sinon, `2b-controler-lots.py controler` ne retrouve plus ses doutes et ses écarts ;
   - il a changé de grande partie (`##`) ou de lot : la puce du résumé qui en parle suit, si elle ne parle que de lui.
 - Elle a laissé une note sous une diapo, ou une demande dans la conversation :
   - une demande (corriger, reformuler, déplacer, retirer) : faire exactement cela, là où elle le dit ;

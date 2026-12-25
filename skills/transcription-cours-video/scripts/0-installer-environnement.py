@@ -8,8 +8,8 @@ import argparse
 import json
 import sys
 
-from environnement.etat import etat
-from environnement.installation import installer
+from phase0.etat_environnement import etat
+from phase0.installer_environnement import installer
 
 
 def main():

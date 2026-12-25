@@ -8,7 +8,7 @@ from dossier_du_cours.convertir_fiche import REMPLACEES, en_personnes, niveau_d_
 from dossier_du_cours.faire_operations import Refus
 from dossier_du_cours.journal_de_migration import changements, garde, lire_journal, place_apres
 from dossier_du_cours.sauvegarder_petits_fichiers import ETATS
-from socle.fichiers import lire_json
+from socle.fichiers_de_donnees import lire_json
 
 TEXTE = "texte-redige.md"
 

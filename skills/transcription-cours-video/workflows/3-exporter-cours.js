@@ -4,7 +4,7 @@ export const meta = {
   phases: [{ title: 'Exporter', detail: 'un agent par cours', model: 'sonnet' }],
 }
 
-// Étapes 7 et 8 de chaque cours. Le contenu de `args` et la suite à donner au résultat : etapes/8-livrer.md.
+// PDF, dossier d'export et livraison de chaque cours. Le contenu de `args` et la suite à donner au résultat : etapes/3-exporter-le-cours.md.
 const { skill, regles, py, cours } = args ?? {}
 if (!skill || !regles || !py || !Array.isArray(cours) || !cours.length || !cours.every(c => c?.dossier)) {
   throw new Error('args attendus : {skill, regles, py, cours: [{dossier, final, pdf_seul, definitif, demandes}, ...]}, en objet JSON et non en texte')
@@ -22,7 +22,7 @@ const properties = {
 const EXPORTE = { type: 'object', properties, required: Object.keys(properties) }
 
 const exporter = async c => {
-  const prompt = `Exporte le cours ${c.dossier}. Lis en entier ${skill}/references/plusieurs-cours/regles.md, puis ta consigne : ${skill}/references/plusieurs-cours/produire.md.
+  const prompt = `Exporte le cours ${c.dossier}. Lis en entier ${skill}/references/agents-des-workflows/regles-de-chaque-agent.md, puis ta consigne : ${skill}/references/agents-des-workflows/3-exporter-un-cours.md.
 <skill> est ${skill}. <regles> est ${regles}. <py> est ${py}.
 Dossier final : ${c.final || 'aucun, ne livre pas'}${c.pdf_seul ? ', avec --pdf-seul' : ''}.
 Version : ${c.definitif ? 'définitive' : 'provisoire'}.

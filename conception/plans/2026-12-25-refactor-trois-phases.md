@@ -1424,6 +1424,15 @@ Avant : fusionner `main` dans la branche si elle a avancé, refaire la référen
 
 Preuve : témoin identique, aux noms de scripts de la notice près ; `git grep` de chaque ancien nom ne trouve que `conception/decisions/` et ce plan ; la page d'écoute s'ouvre et enregistre une correction (essai à la main, avec `tests/banc.py`).
 
+**Fait.** Ce que la suite doit savoir :
+- **À la fusion, le raccourci du Bureau casse** : il vise `6-ecouter-et-corriger.py`. Fermer d'abord toute page « Écoute des cours » ouverte, car l'ancienne version garde le port 47811. Puis lancer une fois `2c-ecouter-cours.py raccourci`, qui remplace le raccourci sous le même nom. `references/ecouter-sans-claude.md` le dit aussi.
+- **Dans le dossier de travail de la personne**, `ifsi/s3/ecoute.py` casse aussi : il lance `6-ecouter-et-corriger.py` (ligne 12) et cherche `travail/infos.json` (ligne 25), que la migration remplace par `fiche.json`. `2c-ecouter-cours.py accueil` sert la même liste : lui demander si elle garde ce script. Le site importe neuf anciens modules dans `tools/exporter.py` : il doit lire le dossier d'export avant la fusion.
+- **« Un cours seul par workflow » n'est pas fait** : il attend une mesure. `references/plusieurs-cours.md` reste donc, et les étapes gardent leurs procédures.
+- Hors de la table : `phase2a/transcription/choix_du_premier_lancement.py`, partagé par `2a-transcrire-audio.py` et `2b-reecouter-passages.py` pour ne pas recopier les choix d'une reprise. `redaction/assemblage.py` est fondu dans `phase2b/pivot/assembler_pivot.py`.
+- Deux étapes peuvent avoir le même numéro. Les consignes citent une étape par son fichier, et une partie par son titre. La notice du PDF garde ses rangs, de 1 à 7 ; `docs/` affiche le numéro de la phase.
+- `tests/` : un fichier par paquet, ou par dossier d'une phase, 228 tests comme avant. La migration garde les deux siens, pour partir avec l'outil, et les noms des exports le leur. `test_frontieres.py` n'a plus qu'une exception, celle de la migration.
+- **Lot J** : `conception/architecture.md` a ses chemins et ses couches à jour, mais n'est pas récrit avec la table 3.4. Aucune décision datée n'a été écrite pour ce lot, et la version n'a pas changé.
+
 ### Lot J — Clôture
 Version 0.12.0 (`.claude-plugin/plugin.json`, `credits.json`). `conception/architecture.md` récrit avec la table 3.4. Recettes de la section 7. Décisions datées : trois phases et pivot, profils, noms du dossier d'export, migration des cours. `docs/generer.py` relancé. Ce plan marqué intégré.
 

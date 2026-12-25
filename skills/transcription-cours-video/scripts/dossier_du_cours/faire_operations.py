@@ -10,7 +10,7 @@ import time
 from pathlib import Path
 
 from dossier_du_cours.journal_de_migration import garde, memes
-from socle.fichiers import copier, ecrire, lier, nom_provisoire, provisoire_de, renommer
+from socle.fichiers_de_donnees import copier, ecrire, lier, nom_provisoire, provisoire_de, renommer
 
 
 class Refus(Exception):

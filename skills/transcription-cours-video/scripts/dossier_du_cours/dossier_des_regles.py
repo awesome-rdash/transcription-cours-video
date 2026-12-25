@@ -1,7 +1,7 @@
 """regles/<profil>/, choisi par le champ « profil » de la fiche d'un cours."""
 
-from socle.chemins import SKILL
-from socle.console import erreur
+from socle.chemins_du_skill import SKILL
+from socle.console_du_script import erreur
 
 
 def dossier_des_regles(infos):

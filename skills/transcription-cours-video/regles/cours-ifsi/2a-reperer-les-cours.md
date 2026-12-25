@@ -12,7 +12,7 @@ Proposer seulement. **N'écrire aucun fichier, ne lancer que `apercu`**, ne rien
 
 ## Chercher
 
-1. `<py> <skill>/scripts/3-repartir-cours.py apercu <dossiers>` : par tranche de cinq minutes, les titres des diapos et la première phrase dite. Une longue liste se demande en plusieurs fois, dix vidéos à la fois.
+1. `<py> <skill>/scripts/2a-repartir-cours.py apercu <dossiers>` : par tranche de cinq minutes, les titres des diapos et la première phrase dite. Une longue liste se demande en plusieurs fois, dix vidéos à la fois.
 2. Pour chaque vidéo : son début est-il un début (diapo de titre, présentation, plan) ? Le sujet reste-t-il celui du titre ? La fin est-elle une fin (conclusion, QCM, remerciements) ?
 3. Une vidéo qui commence ou finit en pleine explication a sa suite ailleurs. La chercher dans les autres : même diapo des deux côtés, numérotation qui se suit (3.3 puis 3.4), phrase coupée puis reprise, dates proches. Le titre n'aide pas.
 4. Trouver la minute exacte de chaque changement de cours, dans `sources/diapos.json` (`debut`, en secondes) et les lignes voisines de `travail/segments.jsonl`. Lire seulement autour du changement, pas le fichier entier.

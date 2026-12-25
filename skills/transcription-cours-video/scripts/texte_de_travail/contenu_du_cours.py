@@ -2,11 +2,11 @@
 
 import re
 
-from cours.lots import joindre
-from cours.parties import decouper
 from dossier_du_cours.chemins_du_cours import chemins_du_cours
 from dossier_du_cours.fiche_du_cours import lire_fiche
-from socle.fichiers import lire_json, lire_jsonl
+from socle.fichiers_de_donnees import lire_json, lire_jsonl
+from texte_de_travail.joindre_lots import joindre
+from texte_de_travail.passages_par_diapo import decouper
 
 
 class Cours:

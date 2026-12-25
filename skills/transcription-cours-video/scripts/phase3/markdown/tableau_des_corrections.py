@@ -1,7 +1,7 @@
 """Le tableau de ce qui a été corrigé, tranché, ou reste ouvert."""
 
 from mise_en_forme.justification_des_points import justifier
-from socle.temps import hms
+from socle.horodatages_affiches import hms
 
 TITRES = {"correction": "Corrections", "doute": "Incertitudes", "ecart": "Écarts avec la ressource"}
 

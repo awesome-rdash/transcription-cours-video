@@ -2,11 +2,11 @@
 
 from pathlib import Path
 
-from cours.corrections import maintenus, sources_citees
 from dossier_du_cours.arborescence_du_cours import place_du_cours
 from mise_en_forme.personnes_du_cours import auteurs_support, intervenants
-from socle.chemins import SKILL
-from socle.fichiers import lire_json
+from socle.chemins_du_skill import SKILL
+from socle.fichiers_de_donnees import lire_json
+from texte_de_travail.corrections_jsonl import maintenus, sources_citees
 
 # Choisis un par un : la fiche contient aussi des chemins de la machine et l'état de l'autorisation.
 COURS = """id titre type numero date_video duree intervenants auteurs_support organisme diplome annee_etude

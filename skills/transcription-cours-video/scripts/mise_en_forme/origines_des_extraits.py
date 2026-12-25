@@ -1,6 +1,6 @@
 """Les extraits de vidéos dont un cours est fait : d'où vient chaque morceau."""
 
-from socle.temps import hms
+from socle.horodatages_affiches import hms
 
 
 def origines(infos):

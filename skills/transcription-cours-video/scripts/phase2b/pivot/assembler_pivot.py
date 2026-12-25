@@ -3,15 +3,16 @@
 import re
 from pathlib import Path
 
-from cours.corrections import maintenus
-from cours.parties import diapo_au_moment
 from dossier_du_cours.dossier_des_regles import dossier_des_regles
+from phase2b.controles.controler_lots_rediges import relever
 from phase2b.pivot.calculer_etat_provisoire import calculer_etat
 from phase2b.pivot.choisir_champs_publics import champs_publics, garder, source_publique
 from pivot_du_cours.lire_pivot import FORMAT
-from redaction.controles.ensemble import relever
-from socle.fichiers import ecrire_json
+from socle.console_du_script import erreur
+from socle.fichiers_de_donnees import ecrire_json
+from texte_de_travail.corrections_jsonl import TYPES, maintenus
 from texte_de_travail.marques_du_texte import LEGENDE_DOUTE, LEGENDE_ECART, MARQUE
+from texte_de_travail.passages_par_diapo import diapo_au_moment
 from texte_de_travail.profil_de_regles import profil_du_cours
 
 # Une marque de diapo, avec les titres de partie qui la précèdent.
@@ -131,7 +132,7 @@ def pivot(c):
 
 def raison_de_ne_pas_l_ecrire(c):
     if not c.infos.get("relecture_modele"):
-        return "relecture complète par Opus pas notée (« relecture_modele », étape 5a)"
+        return "relecture complète par Opus pas notée (« relecture_modele »)"
     _, erreurs, _ = relever(c)
     if erreurs:
         return f"{len(erreurs)} point(s) à corriger, que le contrôle liste"
@@ -146,3 +147,17 @@ def ecrire_pivot(c):
     else:
         ecrire_json(chemin, pivot(c))
     return raison
+
+
+def assembler(c):
+    """Vérifie que rien ne manque, puis réunit les lots rédigés."""
+    manquants = [f.name for s in ("redige.md", "resume.md") for f in c.morceaux(s) if not f.exists()]
+    if manquants or not c.lots:
+        resume = " Le résumé s'écrit après la relecture complète." if any("resume" in m for m in manquants) else ""
+        erreur("il manque : " + (", ".join(manquants) or "les lots") + "." + resume)
+    for x in c.corrections():
+        if x.get("type") not in TYPES:
+            erreur(f"type de correction inconnu : {x}")
+    if raison := ecrire_pivot(c):
+        erreur(f"pivot.json pas écrit : {raison}. Corriger, puis relancer l'assemblage.")
+    print("Écrit : pivot.json.")

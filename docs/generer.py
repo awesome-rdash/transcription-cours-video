@@ -2,7 +2,7 @@
 
 <python de l'environnement du skill> docs/generer.py
 
-Les étapes viennent de la notice du PDF (scripts/pdf/), les repères et les avertissements du profil de règles
+Les étapes viennent de la notice du PDF (scripts/phase3/pdf/), les repères et les avertissements du profil de règles
 (regles/cours-ifsi/profil.json), l'usage des scripts de leur docstring. Le reste est dans textes.py.
 Un test vérifie que index.html est à jour.
 """
@@ -34,10 +34,10 @@ from textes import (  # noqa: E402
 
 from mise_en_forme.markdown_en_html import mettre_en_valeur  # noqa: E402
 from mise_en_forme.mention_sans_decision import SANS_DECISION  # noqa: E402
-from pdf.etapes import ETAPES  # noqa: E402
-from pdf.notice import a_savoir, qui_fait_quoi, reperes  # noqa: E402
 from phase2b.pivot.assembler_pivot import explications_du_profil  # noqa: E402
-from socle.fichiers import lire_json  # noqa: E402
+from phase3.pdf.etapes_du_skill import ETAPES  # noqa: E402
+from phase3.pdf.notice_du_pdf import a_savoir, qui_fait_quoi, reperes  # noqa: E402
+from socle.fichiers_de_donnees import lire_json  # noqa: E402
 from texte_de_travail.profil_de_regles import profil_du_cours  # noqa: E402
 
 PROFIL = profil_du_cours({})  # celui par défaut
@@ -50,7 +50,7 @@ def usage(nom):
     blocs = []  # [appel ou None, texte]
     for ligne in ast.get_docstring(ast.parse(script.read_text(encoding="utf-8"))).splitlines():
         nue = ligne.strip()
-        if re.match(r"(python )?\d-[\w-]+\.py ", nue):
+        if re.match(r"(python )?\d[abc]?-[\w-]+\.py ", nue):
             # L'explication suit le dernier grand espace, sauf s'il aligne des arguments : <cours>, [--option].
             m = re.match(r"(.*\S) {2,}([^\s<\[].*)", nue)
             blocs.append([re.sub(" +", " ", m[1] if m else nue), m[2] if m else ""])
@@ -80,12 +80,13 @@ def etapes():
 
 def etape(n, titre, roles, scripts):
     toi, produit, garde = DETAILS[n]
+    phase = scripts.partition("-")[0]
     # La notice ne dit pas au lecteur du PDF qu'il a fallu un feu vert ou un mot de passe.
     acteurs = [*roles, *(["humain"] if toi and "humain" not in roles else [])]
     qui = "".join(f'<span class="{a}">{"toi" if a == "humain" else a}</span>' for a in acteurs)
     fichiers = "<br>".join(f"<code>{escape(p)}</code>" for p in produit)
-    return f"""<a class="etape" href="#etape-{n}"><b>{n}</b><span>{titre}</span><small>{qui}</small></a>
-<div class="fiche carte" id="voir-etape-{n}"{" hidden" if n else ""}><h2>{n}. {titre}</h2>
+    return f"""<a class="etape" href="#etape-{n}"><b>{phase}</b><span>{titre}</span><small>{qui}</small></a>
+<div class="fiche carte" id="voir-etape-{n}"{" hidden" if n else ""}><h2>{phase}. {titre}</h2>
 <div class="roles">{qui_fait_quoi(roles)}</div>
 {f'<p class="toi"><b>Toi :</b> {toi}</p>' if toi else ""}
 <h3>Ce qui est produit</h3><p>{fichiers}</p>

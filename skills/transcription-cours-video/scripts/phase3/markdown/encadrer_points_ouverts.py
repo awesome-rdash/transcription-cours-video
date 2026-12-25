@@ -8,7 +8,7 @@ from html import escape
 from urllib.parse import quote
 
 from mise_en_forme.mention_sans_decision import SANS_DECISION
-from socle.temps import hms
+from socle.horodatages_affiches import hms
 
 MOTS_EN_GRAS = 8  # au-delà, le gras ne montre plus la valeur qui diffère
 DEBUTS = {"ecart": "à l'oral", "doute": "mal entendu"}

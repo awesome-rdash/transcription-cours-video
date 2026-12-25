@@ -60,7 +60,7 @@ class Workflows(unittest.TestCase):
         return sortie["resultat"], sortie["appels"]
 
     def test_texte_un_redacteur_par_lot_un_relecteur_pour_trois(self):
-        r, appels = self.jouer("texte.js", {**COURS, "lots": ["01", "02", "03", "04"]})
+        r, appels = self.jouer("2-rediger-lots.js", {**COURS, "lots": ["01", "02", "03", "04"]})
         self.assertEqual(
             sorted((a["label"], a["modele"]) for a in appels),
             [
@@ -73,31 +73,31 @@ class Workflows(unittest.TestCase):
 
     def test_texte_dit_les_lots_a_refaire(self):
         pannes = {"rédiger 02": None, "relire 04": None}
-        r, _ = self.jouer("texte.js", {**COURS, "lots": ["01", "02", "03", "04"]}, pannes)
+        r, _ = self.jouer("2-rediger-lots.js", {**COURS, "lots": ["01", "02", "03", "04"]}, pannes)
         self.assertEqual((r["a_rediger"], r["a_relire"]), (["02"], ["04"]))
         self.assertEqual(r["relectures"][0]["lots"], ["01", "03"])
 
     def test_texte_une_relecture_sans_opus_ne_compte_pas(self):
-        r, _ = self.jouer("texte.js", {**COURS, "lots": ["01"]}, {"relire 01": "claude-sonnet"})
+        r, _ = self.jouer("2-rediger-lots.js", {**COURS, "lots": ["01"]}, {"relire 01": "claude-sonnet"})
         self.assertEqual(r["a_relire"], ["01"])
 
     def test_texte_ne_redige_pas_deux_fois(self):
-        r, appels = self.jouer("texte.js", {**COURS, "lots": ["01", "02"], "deja_rediges": ["01"]})
+        r, appels = self.jouer("2-rediger-lots.js", {**COURS, "lots": ["01", "02"], "deja_rediges": ["01"]})
         self.assertEqual([a["label"] for a in appels], ["rédiger 02", "relire 01, 02"])
         self.assertEqual(r["a_relire"], [])
 
     def test_resume_relu_par_un_autre_agent(self):
-        r, appels = self.jouer("resume.js", {**COURS, "lots": ["01", "02", "03", "04"]}, {"écrire 04": None})
+        r, appels = self.jouer("2b-resumer-lots.js", {**COURS, "lots": ["01", "02", "03", "04"]}, {"écrire 04": None})
         self.assertEqual(sorted(a["label"] for a in appels), ["relire 01, 02, 03", "écrire 01, 02, 03", "écrire 04"])
         self.assertEqual((r["a_ecrire"], r["a_relire"]), (["04"], []))
 
     def test_args_incomplets_refuses(self):
         for nom in (
-            "repartition.js",
-            "texte.js",
-            "resume.js",
-            "plusieurs-cours.js",
-            "reprise.js",
+            "2a-repartir-cours.js",
+            "2-rediger-lots.js",
+            "2b-resumer-lots.js",
+            "2-produire-texte-du-cours.js",
+            "2c-reprendre-cours.js",
             "3-exporter-cours.js",
         ):
             for args in (json.dumps({**COURS, "lots": ["01"]}), {**COURS, "lots": []}):
@@ -107,11 +107,11 @@ class Workflows(unittest.TestCase):
     def test_sans_les_regles_rien_ne_part(self):
         groupes = [{"nom": "a", "cours": ["D/a"]}]
         for nom, args in (
-            ("repartition.js", {"py": "P", "groupes": groupes}),
-            ("texte.js", {"cours": "C", "parties": "## Une partie", "lots": ["01"]}),
-            ("resume.js", {"cours": "C", "lots": ["01"]}),
-            ("plusieurs-cours.js", {"py": "P", "cours": ["D/a"]}),
-            ("reprise.js", {"py": "P", "cours": [{"dossier": "D/a"}]}),
+            ("2a-repartir-cours.js", {"py": "P", "groupes": groupes}),
+            ("2-rediger-lots.js", {"cours": "C", "parties": "## Une partie", "lots": ["01"]}),
+            ("2b-resumer-lots.js", {"cours": "C", "lots": ["01"]}),
+            ("2-produire-texte-du-cours.js", {"py": "P", "cours": ["D/a"]}),
+            ("2c-reprendre-cours.js", {"py": "P", "cours": [{"dossier": "D/a"}]}),
             ("3-exporter-cours.js", {"py": "P", "cours": [{"dossier": "D/a"}]}),
         ):
             with self.subTest(nom), self.assertRaisesRegex(ValueError, "args attendus : {skill, regles, "):
@@ -139,7 +139,7 @@ class Workflows(unittest.TestCase):
 
     def plusieurs(self, cours, reponses, **args):
         args = {"skill": "S", "regles": "R", "py": "P", "cours": cours, **args}
-        return self.jouer("plusieurs-cours.js", args, reponses)
+        return self.jouer("2-produire-texte-du-cours.js", args, reponses)
 
     def test_plusieurs_cours_du_decoupage_a_l_assemblage(self):
         r, appels = self.plusieurs(["D/a"], self.agents("a"))
@@ -184,7 +184,7 @@ class Workflows(unittest.TestCase):
                     self.assertEqual(list(dites), ["relire 01, 02", "enquêter a"])
                     for texte in dites.values():
                         self.assertIn(f"Sources externes : {'activées' if niveau == 3 else 'désactivées'}.", texte)
-                    self.assertEqual("ne lance pas 3-transcrire-audio.py" in dites["enquêter a"], not lecture)
+                    self.assertEqual("ne lance pas 2b-reecouter-passages.py" in dites["enquêter a"], not lecture)
         # Relecture par Opus, enquête et résumé relu sont dus à tous les niveaux.
         self.assertEqual(suites, suites[:1] * 6)
 
@@ -203,7 +203,7 @@ class Workflows(unittest.TestCase):
             with self.subTest(niveau), self.assertRaisesRegex(ValueError, "niveau attendu : 1, 2 ou 3"):
                 self.plusieurs(["D/a"], {}, niveau=niveau)
             with self.subTest(niveau), self.assertRaisesRegex(ValueError, "niveau attendu : 1, 2 ou 3"):
-                self.jouer("texte.js", {**COURS, "lots": ["01"], "niveau": niveau})
+                self.jouer("2-rediger-lots.js", {**COURS, "lots": ["01"], "niveau": niveau})
 
     def test_plusieurs_cours_un_echec_n_arrete_pas_les_autres(self):
         reponses = {
@@ -238,7 +238,7 @@ class Workflows(unittest.TestCase):
             "contrôler a": controle,
         }
         args = {"skill": "S", "regles": "R", "py": "P", "cours": [{"dossier": "D/a", **cours}]}
-        r, appels = self.jouer("reprise.js", args, reponses)
+        r, appels = self.jouer("2c-reprendre-cours.js", args, reponses)
         # Quoi qu'il arrive, la reprise s'arrête au contrôle : exporter est un autre workflow.
         self.assertEqual([(a["label"], a["modele"]) for a in appels], [("intégrer a", "opus"), ("contrôler a", "opus")])
         return r, appels[-1]["consigne"]
@@ -331,7 +331,9 @@ class Workflows(unittest.TestCase):
 
         groupes = [{"nom": n, "cours": [f"D/{n}1", f"D/{n}2"]} for n in "abc"]
         reponses = {"repérer a": rendu("D\\a1", "D/a2"), "repérer b": None, "repérer c": rendu("D/c1")}
-        r, appels = self.jouer("repartition.js", {"skill": "S", "regles": "R", "py": "P", "groupes": groupes}, reponses)
+        r, appels = self.jouer(
+            "2a-repartir-cours.js", {"skill": "S", "regles": "R", "py": "P", "groupes": groupes}, reponses
+        )
         # Un groupe en panne est relancé une fois, puis n'arrête pas les autres.
         self.assertEqual(sorted(a["label"] for a in appels), ["repérer a", "repérer b", "repérer b", "repérer c"])
         self.assertEqual({(a["modele"], a["effort"]) for a in appels}, {("opus", "medium")})

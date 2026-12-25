@@ -2,7 +2,7 @@
 
 from dossier_du_cours.chemins_du_cours import chemins_du_cours
 from dossier_du_cours.retours_en_attente import ecoute_en_attente
-from socle.console import erreur
+from socle.console_du_script import erreur
 
 
 def refuser_pivot_perime(dossier):

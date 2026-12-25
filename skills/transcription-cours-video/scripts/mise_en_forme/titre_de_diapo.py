@@ -1,6 +1,6 @@
 """Le titre d'une diapo dans un fichier : son numéro, son titre, son moment."""
 
-from socle.temps import hms
+from socle.horodatages_affiches import hms
 
 
 def titre_diapo(d):

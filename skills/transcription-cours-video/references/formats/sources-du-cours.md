@@ -1,6 +1,6 @@
 # Les sources d'un cours : `sources/`
 
-Tout ce qui a été récupéré pour ce cours. Écrit aux étapes 1 et 2, lu ensuite. Une nouvelle plateforme est prise en charge quand elle écrit ces fichiers.
+Tout ce qui a été récupéré pour ce cours. Écrit pendant l'étape 1, lu ensuite. Une nouvelle plateforme est prise en charge quand elle écrit ces fichiers.
 
 | Fichier | Contenu |
 |---|---|

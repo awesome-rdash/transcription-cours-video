@@ -18,7 +18,7 @@ Sans cours nommé, tous ceux du registre. Pour n'en migrer que quelques-uns, ou 
 
 - **« plusieurs périmètres »** : demander à la personne celui de ces cours, puis `--perimetre`. Un cours qui a déjà le sien le garde.
 - **« retours d'écoute pas reportés »** : les reprendre d'abord, avec la version du skill qui a servi à écouter.
-- **Support pas retrouvé** : l'outil ne devine pas. Demander le fichier à la personne, puis le donner à `2-analyser-support.py remplacer` seulement si ses images doivent être refaites ; sinon, le laisser absent.
+- **Support pas retrouvé** : l'outil ne devine pas. Demander le fichier à la personne, puis le donner à `1-analyser-support.py remplacer` seulement si ses images doivent être refaites ; sinon, le laisser absent.
 
 ## Revenir en arrière
 

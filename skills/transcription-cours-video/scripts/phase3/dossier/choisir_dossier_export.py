@@ -6,7 +6,7 @@ from pathlib import Path
 
 from phase3.dossier.lire_donnees_exportees import donnees_du_cours
 from phase3.dossier.nommer_fichiers_export import dossiers_du_cours
-from socle.console import erreur
+from socle.console_du_script import erreur
 
 
 def choisir_dossier(racine, pivot, note=None):

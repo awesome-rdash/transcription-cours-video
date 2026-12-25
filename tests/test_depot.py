@@ -62,7 +62,7 @@ class Architecture(unittest.TestCase):
         return [f for f in self.SCRIPTS.rglob("*.py") if f.name != "__init__.py"]
 
     def couche(self, f):
-        """socle, cours, le nom du domaine, ou « entree » pour un script numéroté."""
+        """Le nom du paquet, ou « entree » pour un script numéroté."""
         relatif = f.relative_to(self.SCRIPTS)
         return relatif.parts[0] if len(relatif.parts) > 1 else "entree"
 
@@ -114,8 +114,8 @@ class Architecture(unittest.TestCase):
         self.assertEqual(fautes, [])
 
     def test_chaque_point_d_entree_se_charge(self):
-        # Les autres tests appellent les domaines : sans celui-ci, un import cassé dans un script passerait.
-        for f in sorted(self.SCRIPTS.glob("[0-9]-*.py")):
+        # Les autres tests appellent les paquets : sans celui-ci, un import cassé dans un script passerait.
+        for f in sorted(self.SCRIPTS.glob("*.py")):
             with self.subTest(f.name):
                 self.assertTrue(callable(import_module(f.stem).main))
 
@@ -162,14 +162,15 @@ class Architecture(unittest.TestCase):
         self.assertEqual([w for w in workflows if w not in repli], [])
 
     def test_chaque_script_numerote_est_cite(self):
-        scripts = {f.name for f in self.SCRIPTS.glob("[0-9]-*.py")}
-        sommaire = set(re.findall(r"\d-[\w-]+\.py", (SKILL / "SKILL.md").read_text(encoding="utf-8")))
+        def cites(texte):
+            return set(re.findall(r"\b\d[a-z]?-[\w-]+\.py", texte))
+
+        scripts = {f.name for f in self.SCRIPTS.glob("*.py")}
+        sommaire = cites((SKILL / "SKILL.md").read_text(encoding="utf-8"))
         self.assertEqual(scripts - sommaire, set(), "scripts absents du tableau de SKILL.md")
         consignes = "".join(f.read_text(encoding="utf-8") for f in SKILL.rglob("*.md"))
-        self.assertEqual(
-            set(re.findall(r"\d-[\w-]+\.py", consignes)) - scripts, set(), "scripts cités qui n'existent pas"
-        )
-        # La notice du PDF décrit les étapes 1 à 7, la documentation ajoute la préparation et la livraison.
-        decrits = (self.SCRIPTS / "pdf" / "etapes.py").read_text(encoding="utf-8")
+        self.assertEqual(cites(consignes) - scripts, set(), "scripts cités qui n'existent pas")
+        # La notice du PDF décrit les phases 1 à 3, la documentation ajoute la préparation et la livraison.
+        decrits = (self.SCRIPTS / "phase3" / "pdf" / "etapes_du_skill.py").read_text(encoding="utf-8")
         decrits += (RACINE / "docs" / "textes.py").read_text(encoding="utf-8")
-        self.assertEqual(scripts - set(re.findall(r"\d-[\w-]+\.py", decrits)), set(), "scripts absents de la notice")
+        self.assertEqual(scripts - cites(decrits), set(), "scripts absents de la notice")

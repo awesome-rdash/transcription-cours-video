@@ -5,8 +5,8 @@ import unicodedata
 from pathlib import Path
 
 from phase3.dossier.demander_nom_court import donne_un_nom_court
-from socle.console import erreur
-from socle.noms import couper
+from socle.console_du_script import erreur
+from socle.nom_de_fichier_sur import couper
 
 # {clé stable: (libellé, vrai si le fichier change quand la personne tranche)}. Ces libellés ne sont écrits qu'ici.
 TYPES = {

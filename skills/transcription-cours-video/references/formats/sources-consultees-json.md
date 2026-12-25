@@ -12,4 +12,4 @@ Une liste, un objet par source **réellement ouverte** pour vérifier ce cours, 
 - `points_cherches` : combien de doutes, d'écarts et de termes y ont été cherchés, au moins 1. `points_trouves` : pour combien elle a répondu, qu'elle confirme ou qu'elle contredise ; `0` si elle n'a rien donné.
 - Aucune source ouverte, parce qu'il n'y avait rien à chercher : `[]`. Recherche pas faite : pas de fichier, et le PDF écrit alors « non notées pour ce cours ».
 
-`controler` refuse une liste mal remplie. `assembler` la reprend dans `verification.sources_consultees` (`references/formats/pivot-json.md`). La fiche technique du PDF la montre, avec « rien trouvé » pour une source sans réponse.
+`2b-controler-lots.py controler` refuse une liste mal remplie. `2b-assembler-pivot.py` la reprend dans `verification.sources_consultees` (`references/formats/pivot-json.md`). La fiche technique du PDF la montre, avec « rien trouvé » pour une source sans réponse.

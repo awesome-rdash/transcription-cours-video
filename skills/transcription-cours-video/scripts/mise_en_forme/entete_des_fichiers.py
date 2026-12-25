@@ -3,7 +3,7 @@
 from mise_en_forme.mention_relecture_humaine import relecture_humaine
 from mise_en_forme.origines_des_extraits import origines
 from mise_en_forme.personnes_du_cours import etiquette, intervenants, noms
-from socle.temps import hms
+from socle.horodatages_affiches import hms
 
 FIN_ENTETE = "\n---\n\n"
 

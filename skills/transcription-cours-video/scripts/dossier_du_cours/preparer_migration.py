@@ -18,7 +18,7 @@ from dossier_du_cours.convertir_fiche import convertir
 from dossier_du_cours.fiche_du_cours import refuser_fiche_fausse
 from dossier_du_cours.retours_en_attente import ecoute_en_attente
 from dossier_du_cours.retrouver_supports import retrouver
-from socle.fichiers import lire_json
+from socle.fichiers_de_donnees import lire_json
 
 
 def en_json(donnees):

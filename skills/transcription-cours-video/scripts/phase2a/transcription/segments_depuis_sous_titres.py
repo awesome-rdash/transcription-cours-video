@@ -1,10 +1,10 @@
-"""Prendre les sous-titres importés à l'étape 1 comme transcription, sans lancer Whisper."""
+"""Prendre les sous-titres importés avec les sources comme transcription, sans lancer Whisper."""
 
 import json
 from datetime import datetime
 
 from dossier_du_cours.chemins_du_cours import chemins_du_cours
-from socle.fichiers import ecrire, ecrire_json, lire_json, lire_jsonl
+from socle.fichiers_de_donnees import ecrire, ecrire_json, lire_json, lire_jsonl
 
 
 def prendre_sous_titres(dossier):

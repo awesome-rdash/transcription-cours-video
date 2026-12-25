@@ -4,7 +4,7 @@ Ce qui se lit et se donne est ailleurs, dans le dossier d'export (`references/fo
 
 ```
 <cours>/
-  fiche.json               identité, droits, réglages, avancement (`references/formats/infos-json.md`)
+  fiche.json               identité, droits, réglages, avancement (`references/formats/fiche-du-cours.md`)
   exports.json             les exports voulus, et où ils sont (`references/formats/exports-json.md`)
   sources/                 ce qui a été récupéré : audio, vidéo, diapos, documents (`references/formats/sources-du-cours.md`)
   images/                  012_00-35-10_titre-court.png : une image par diapo

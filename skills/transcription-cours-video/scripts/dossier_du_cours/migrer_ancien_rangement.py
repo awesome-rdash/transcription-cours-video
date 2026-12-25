@@ -8,7 +8,7 @@ from dossier_du_cours.faire_operations import Refus, faire
 from dossier_du_cours.journal_de_migration import inventaire, lire_journal
 from dossier_du_cours.preparer_migration import preparer
 from dossier_du_cours.sauvegarder_petits_fichiers import sauvegarder
-from socle.fichiers import ecrire_json
+from socle.fichiers_de_donnees import ecrire_json
 
 
 def etat_de_migration(dossier):

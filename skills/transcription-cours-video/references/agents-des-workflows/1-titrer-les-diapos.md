@@ -10,17 +10,17 @@ Consigne d'un agent. Il reçoit un seul cours, dont les diapos sont déjà extra
 ## 1. Le support, s'il y en a un
 
 ```
-<py> <skill>/scripts/2-analyser-support.py remplacer <cours> <support> [<autre support>]
+<py> <skill>/scripts/1-analyser-support.py remplacer <cours> <support> [<autre support>]
 ```
 
 Une page identique à la capture est prise d'office. Une page qui diffère par endroits est seulement proposée. Regarder **toutes** les planches `sources/support-NN.png` (à gauche la capture, à droite la page), les pages à choisir d'abord :
 
 | Ce qu'on voit | Faire |
 |---|---|
-| Différence sans portée : caméra dans un coin, pointeur, animation pas finie | `<py> <skill>/scripts/2-analyser-support.py page <cours> 3 7` |
+| Différence sans portée : caméra dans un coin, pointeur, animation pas finie | `<py> <skill>/scripts/1-analyser-support.py page <cours> 3 7` |
 | Annotation de l'intervenant, chiffre ou texte modifié depuis | garder la capture, c'est elle qui a été montrée ; l'écrire dans `signaler` |
 | Différence dont on ne sait pas dire si elle compte | garder la capture ; la mettre dans `a_decider` |
-| Mauvaise page prise d'office | `<py> <skill>/scripts/2-analyser-support.py capture <cours> 5` |
+| Mauvaise page prise d'office | `<py> <skill>/scripts/1-analyser-support.py capture <cours> 5` |
 | Presque aucune page ne correspond | garder les captures ; l'écrire dans `signaler` |
 
 ## 2. Les titres
@@ -34,7 +34,7 @@ Lire **toutes** les planches `sources/planche-NN.png` : neuf diapos par image, c
 **Tout en un seul appel**, car un retrait décale les numéros suivants :
 
 ```
-<py> <skill>/scripts/2-extraire-diapos.py titrer <cours> <<'FIN'
+<py> <skill>/scripts/1-extraire-diapos.py titrer <cours> <<'FIN'
 {"3": "Titre court", "7": null}
 FIN
 ```

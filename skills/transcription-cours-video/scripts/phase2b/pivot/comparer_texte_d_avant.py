@@ -8,7 +8,7 @@ from pathlib import Path
 from dossier_du_cours.chemins_du_cours import Chemins
 from mise_en_forme.titre_de_diapo import titre_diapo
 from phase2b.pivot.assembler_pivot import ecrire_pivot
-from socle.fichiers import lire_json
+from socle.fichiers_de_donnees import lire_json
 from texte_de_travail.contenu_du_cours import Cours
 
 

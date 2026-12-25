@@ -5,7 +5,7 @@
 
 Refuse si le cours a changé depuis son assemblage. Un cours provisoire s'exporte : ses fichiers le disent, dans leur
 nom et dedans. --definitif : refuser alors, et dire ce qui reste à faire.
-Le PDF se fait à part (7-creer-pdf.py) ; déjà fait, il est repris, sauf s'il est plus ancien que pivot.json.
+Le PDF se fait à part (3-exporter-pdf.py) ; déjà fait, il est repris, sauf s'il est plus ancien que pivot.json.
 Avec une destination : ni audio ni vidéo, sauf --complet. --pdf-seul : le PDF, et rien d'autre.
 --copier-la-video : si le disque ne permet pas de lien vers la vidéo, la copier quand même dans le dossier d'export.
 """
@@ -23,7 +23,7 @@ from phase3.dossier.lire_donnees_exportees import pdf_a_jour
 from phase3.dossier.nommer_fichiers_export import prefixe_du_dossier
 from pivot_du_cours.lire_pivot import lire_pivot
 from pivot_du_cours.refuser_provisoire import refuser_provisoire
-from socle.console import erreur
+from socle.console_du_script import erreur
 
 
 def exporter(dossier, pivot, voulus, copier_la_video):

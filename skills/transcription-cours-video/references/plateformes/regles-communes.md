@@ -6,7 +6,7 @@ Lire ces règles, puis le fichier de la plateforme :
 - Moodle : `references/plateformes/moodle.md`
 - Panopto : `references/plateformes/panopto.md`
 - YouTube : `references/plateformes/youtube.md`
-- Autre plateforme : `references/plateformes/autre.md`
+- Autre plateforme : `references/plateformes/autre-plateforme.md`
 
 ## Règles communes
 

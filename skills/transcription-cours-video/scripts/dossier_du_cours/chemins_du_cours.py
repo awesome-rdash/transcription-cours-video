@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from socle.console import erreur
+from socle.console_du_script import erreur
 
 
 class Chemins:

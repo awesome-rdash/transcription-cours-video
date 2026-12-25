@@ -1,10 +1,10 @@
 """La mention de relecture humaine, écrite dans les fichiers et le PDF."""
 
-from socle.temps import date_fr
+from socle.horodatages_affiches import date_fr
 
 
 def relecture_humaine(infos):
-    """Ce qu'une personne a écouté et relu, d'après 6-ecouter-et-corriger.py reprendre."""
+    """Ce qu'une personne a écouté et relu, d'après 2c-ecouter-cours.py reprendre."""
     r = infos.get("relecture_humaine")
     if not r:
         return "Pas de relecture humaine"

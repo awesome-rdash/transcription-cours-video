@@ -5,8 +5,8 @@
 
 import sys
 
-from recuperation.documents import lire_documents
-from socle.console import erreur
+from phase1.recuperation.extraire_texte_documents import lire_documents
+from socle.console_du_script import erreur
 
 
 def main():

@@ -1,7 +1,7 @@
 """Le nom de l'image d'une diapo : numéro, minute, titre."""
 
-from socle.noms import slug
-from socle.temps import hms
+from socle.horodatages_affiches import hms
+from socle.nom_de_fichier_sur import slug
 
 
 def nom_image(d):

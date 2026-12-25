@@ -4,7 +4,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
-from socle.fichiers import lire_json
+from socle.fichiers_de_donnees import lire_json
 
 TRAVAIL = "travail"
 FICHE = f"{TRAVAIL}/infos.json"

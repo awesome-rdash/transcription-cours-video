@@ -6,8 +6,8 @@ from pathlib import Path
 from dossier_du_cours.ancien_rangement import TRAVAIL, est_ancien, lire_ancienne_fiche
 from dossier_du_cours.arborescence_du_cours import regles_avec_perimetre
 from dossier_du_cours.chemins_du_cours import Chemins
-from socle.console import erreur
-from socle.fichiers import lire_json
+from socle.console_du_script import erreur
+from socle.fichiers_de_donnees import lire_json
 
 # Aucun cours dedans, et beaucoup de fichiers à parcourir.
 A_NE_PAS_PARCOURIR = {TRAVAIL, "images", "sources", "node_modules", "venv", "__pycache__"}

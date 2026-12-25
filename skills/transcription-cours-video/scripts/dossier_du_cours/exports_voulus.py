@@ -2,8 +2,8 @@
 
 from dossier_du_cours.arborescence_du_cours import regle_du_perimetre
 from dossier_du_cours.chemins_du_cours import chemins_du_cours
-from socle.console import erreur
-from socle.fichiers import ecrire_json, lire_json
+from socle.console_du_script import erreur
+from socle.fichiers_de_donnees import ecrire_json, lire_json
 
 
 def lire_exports(dossier):

@@ -3,8 +3,8 @@
 import unittest
 
 from banc import AvecDossier
-from socle.fichiers import lire_jsonl
-from socle.temps import en_secondes
+from socle.fichiers_de_donnees import lire_jsonl
+from socle.horodatages_affiches import en_secondes
 
 
 class Fichiers(AvecDossier):

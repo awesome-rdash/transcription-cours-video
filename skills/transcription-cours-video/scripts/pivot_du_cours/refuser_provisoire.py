@@ -1,6 +1,6 @@
 """Refus d'un export voulu définitif : ce que le pivot dit encore à faire."""
 
-from socle.console import erreur
+from socle.console_du_script import erreur
 
 
 def refuser_provisoire(pivot):

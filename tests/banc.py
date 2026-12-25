@@ -20,12 +20,12 @@ MAISON = tempfile.TemporaryDirectory()
 os.environ["TRANSCRIPTION_COURS_MAISON"] = MAISON.name
 sys.path.insert(0, str(SKILL / "scripts"))
 
-from cours import creation, registre  # noqa: E402
-from pdf.document import composer  # noqa: E402
+from dossier_du_cours import creer_cours, registre_des_cours  # noqa: E402
+from phase2a.lots.decouper_en_lots import ecrire_lots  # noqa: E402
+from phase2b.pivot.assembler_pivot import assembler  # noqa: E402
+from phase3.pdf.composer_document_html import composer  # noqa: E402
 from pivot_du_cours.lire_pivot import lire_pivot  # noqa: E402
-from redaction.assemblage import assembler  # noqa: E402
-from redaction.lots import ecrire_lots  # noqa: E402
-from socle.fichiers import ecrire, ecrire_json  # noqa: E402
+from socle.fichiers_de_donnees import ecrire, ecrire_json  # noqa: E402
 from texte_de_travail.contenu_du_cours import Cours  # noqa: E402
 
 
@@ -45,10 +45,10 @@ class AvecDossier(unittest.TestCase):
         self._tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self._tmp.cleanup)
         self.tmp = Path(self._tmp.name)
-        registre.REGISTRE.unlink(missing_ok=True)
+        registre_des_cours.REGISTRE.unlink(missing_ok=True)
 
     def creer(self, **infos):
-        return creation.creer(self.tmp, {"titre": "Cours d'essai", "id": "essai:1", **infos})[0]
+        return creer_cours.creer(self.tmp, {"titre": "Cours d'essai", "id": "essai:1", **infos})[0]
 
 
 class AvecTexte(AvecDossier):

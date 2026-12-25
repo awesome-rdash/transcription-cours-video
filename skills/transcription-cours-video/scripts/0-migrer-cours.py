@@ -16,17 +16,17 @@ import sys
 from functools import cache
 from pathlib import Path
 
-from cours.registre import REGISTRE, statut
 from dossier_du_cours.annuler_migration import annuler
 from dossier_du_cours.choisir_cours_a_migrer import choisir_perimetre, cours_du_registre, lire_fiche_avant_ou_apres
 from dossier_du_cours.migrer_ancien_rangement import migrer
 from dossier_du_cours.nettoyer_anciens_produits import nettoyer
 from dossier_du_cours.raconter_migration import dire_les_laisses, pour_chacun, simuler
+from dossier_du_cours.registre_des_cours import REGISTRE, statut
 from dossier_du_cours.sauvegarder_petits_fichiers import ouvrir_sauvegarde
 from dossier_du_cours.travaux_en_cours import refuser_travaux_en_cours
 from dossier_du_cours.verifier_migration import verifier_avec
 from phase2b.pivot.comparer_texte_d_avant import comparer_texte
-from socle.fichiers import lire_json
+from socle.fichiers_de_donnees import lire_json
 
 
 def etat(ident, registre):

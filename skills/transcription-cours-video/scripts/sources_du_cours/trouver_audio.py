@@ -1,7 +1,7 @@
 """Le fichier audio d'un cours."""
 
 from dossier_du_cours.chemins_du_cours import chemins_du_cours
-from socle.console import erreur
+from socle.console_du_script import erreur
 
 
 def audio_du_cours(dossier):

@@ -2,9 +2,9 @@
 
 from datetime import datetime
 
-from cours.corrections import a_lever
 from dossier_du_cours.niveau_de_relecture import niveau_du_cours
 from dossier_du_cours.retours_en_attente import ecoute_en_attente
+from texte_de_travail.corrections_jsonl import a_lever
 
 
 def raisons_du_provisoire(c, ouverts):

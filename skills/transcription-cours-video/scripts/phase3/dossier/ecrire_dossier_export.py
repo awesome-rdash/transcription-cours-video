@@ -4,8 +4,8 @@ from phase3.dossier.lier_entrees_du_cours import poser_entrees
 from phase3.dossier.lire_donnees_exportees import donnees_du_cours, fichiers_poses, images_du_pivot, noms_listes
 from phase3.dossier.nommer_fichiers_export import nom_fichier
 from phase3.markdown.ecrire_fichiers_markdown import fichiers_markdown
-from socle.console import erreur
-from socle.fichiers import copier, ecrire, ecrire_json
+from socle.console_du_script import erreur
+from socle.fichiers_de_donnees import copier, ecrire, ecrire_json
 
 
 def ecrire_dossier(source, pivot, dossier, prefixe, pdf=None, **entrees):

@@ -4,8 +4,8 @@ from dossier_du_cours.chemins_du_cours import chemins_du_cours
 from dossier_du_cours.dossier_des_regles import dossier_des_regles
 from dossier_du_cours.exports_voulus import noter_exports
 from dossier_du_cours.niveau_de_relecture import niveau_du_cours
-from socle.console import erreur
-from socle.fichiers import ecrire_json, lire_json
+from socle.console_du_script import erreur
+from socle.fichiers_de_donnees import ecrire_json, lire_json
 
 
 def lire_fiche(dossier):

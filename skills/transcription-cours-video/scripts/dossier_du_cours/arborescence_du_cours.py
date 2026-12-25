@@ -2,10 +2,10 @@
 
 import re
 
-from socle.chemins import MAISON
-from socle.console import erreur
-from socle.fichiers import lire_json
-from socle.noms import couper
+from socle.chemins_du_skill import MAISON
+from socle.console_du_script import erreur
+from socle.fichiers_de_donnees import lire_json
+from socle.nom_de_fichier_sur import couper
 
 SANS_REGLE = [{"court": "{type} {numero}", "long": "{type} {numero} {titre}"}]
 CHAMP = re.compile(r"\{(\w+)\}")

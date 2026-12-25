@@ -10,7 +10,8 @@
 1. **Un fichier, un sujet.** Son nom dit ce sujet. Jamais de fichier `commun`, `utils`, `outils`, `divers`, `helpers`.
    Un nom qui demande un « et » annonce deux fichiers.
 2. **Chaque information a un seul domicile.** Les autres fichiers y renvoient, ils ne la recopient pas.
-3. **Les dépendances vont dans un seul sens** : `socle` < `cours` < domaines < scripts numérotés.
+3. **Les dépendances vont dans un seul sens** : `socle` < paquets partagés < phases, dans l'ordre < scripts
+   numérotés. La phase 3 ne lit que le pivot.
 
 Avant de modifier, lire :
 - `conception/architecture.md` : où se range chaque chose ;
