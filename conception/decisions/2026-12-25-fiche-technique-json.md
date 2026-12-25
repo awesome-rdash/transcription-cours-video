@@ -11,6 +11,7 @@ La personne veut afficher sur un site les informations techniques de chaque cour
 - **Un fichier `fiche-technique.json` à la racine du cours**, écrit dès la fin de la transcription, puis par `assembler` ; `completer` le tient à jour. Un cours seulement transcrit a donc ses métadonnées. Pour cela, la question 8 demande les informations du cours même sans PDF. C'est un résultat recalculé à chaque assemblage, pas une nouvelle source.
 - **Deux versions de l'outil** : celle qui a transcrit (`version_outil`, notée dans `travail/transcription.json`) et celle du dernier assemblage. Des mois peuvent les séparer.
 - **Les champs sont choisis un par un**, car le fichier est fait pour être publié : ni `accord`, ni chemin de la machine.
+- **Un cours recomposé a sa fiche dès sa recomposition** (0.11.0), avec ses vidéos d'origine ; la fiche d'une vidéo répartie dit dans quels cours, pour qu'un site ne montre pas les deux.
 - **`livrer` ne le copie pas** : il est demandé dans le dossier de travail.
 
 ## Ce qui reste ouvert

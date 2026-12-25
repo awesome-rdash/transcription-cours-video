@@ -11,7 +11,9 @@ from socle.fichiers import ecrire_json, lire_json
 
 # Choisis un par un : infos.json contient aussi des chemins de la machine et l'état de l'autorisation.
 COURS = """id titre type numero date_video duree intervenants auteurs_support organisme diplome annee_etude
-annee_universitaire semestre ue_numero ue_nom ressource lien date_acces realise_par partage manques""".split()
+annee_universitaire semestre ue_numero ue_nom ressource lien date_acces realise_par partage manques
+repartie_dans""".split()
+EXTRAIT = "id titre lien date_video debut fin".split()
 TRANSCRIPTION = "version_outil date logiciel modele langue materiel appareil duree_audio calcul_s mots".split()
 REDACTION = "redaction_modele redaction_effort relecture_modele resume_modele relecture_humaine".split()
 OUTIL = "outil version auteur licence depot".split()
@@ -28,6 +30,8 @@ def fiche_technique(c):
     types = [x["type"] for x in corrections]
     gens = {"intervenants": intervenants(c.infos), "auteurs_support": auteurs_support(c.infos)}
     cours = garder({**c.infos, **gens}, COURS)
+    if extraits := c.infos.get("extraits"):
+        cours["extraits"] = [garder(e, EXTRAIT) for e in extraits]
     if c.infos.get("fichier"):
         cours["fichier"] = Path(c.infos["fichier"]).name
     fiche = {

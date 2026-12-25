@@ -43,9 +43,11 @@ DETAILS = [
         "Une page du support qui diffère de la vidéo n'est pas prise d'office : l'intervenant a pu annoter sa diapo.",
     ),
     (
-        "Tu donnes le feu vert après un extrait de 90 secondes et une durée estimée.",
-        ["travail/segments.jsonl"],
-        "Chaque passage est écrit dès qu'il est prêt : après une coupure, la transcription repart de là.",
+        "Tu donnes le feu vert après un extrait de 90 secondes et une durée estimée. Ensuite, si une vidéo ne contient "
+        "pas le cours de son titre, tu valides ou tu corriges la répartition proposée.",
+        ["travail/segments.jsonl", "cours-recomposes/, si un cours est à cheval sur plusieurs vidéos"],
+        "Chaque passage est écrit dès qu'il est prêt : après une coupure, la transcription repart de là. "
+        "Une vidéo au contenu pas vérifié ne peut pas être rédigée.",
     ),
     (
         "",

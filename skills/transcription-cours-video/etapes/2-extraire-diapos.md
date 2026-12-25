@@ -5,7 +5,7 @@ Une image par diapo :
 - horodatages fournis par la plateforme : `2-extraire-diapos.py horodatages <cours> [vidéo]`, liste `[{"t", "titre", "texte"}]` sur l'entrée standard ;
 - sinon : `2-extraire-diapos.py detecter <cours> <vidéo>`. Trop ou trop peu de diapos : relancer avec un autre `--seuil` (plus bas, plus de diapos).
 
-**Support projeté fourni** : remplacer les captures par ses pages.
+**Support projeté fourni** : remplacer les captures par ses pages. Une vidéo au titre suspect (`etapes/0-preparer.md`) attend la fin de l'étape 3 : le support se pose sur le cours recomposé, et c'est celui du vrai cours.
 
 ```
 <py> <skill>/scripts/2-analyser-support.py remplacer <cours> <support>

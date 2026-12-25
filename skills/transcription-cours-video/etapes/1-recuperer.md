@@ -10,7 +10,7 @@ FIN
 
 Lire `references/formats/infos-json.md` avant de lancer cette commande : il donne les champs et leurs valeurs. Ce que contiendra le dossier : `references/formats/dossier-du-cours.md`.
 
-Si l'utilisateur a choisi de partir de sous-titres existants : `1-recuperer-video.py sous-titres <cours> <fichier|url>`. L'étape 3 est alors inutile.
+Si l'utilisateur a choisi de partir de sous-titres existants : `1-recuperer-video.py sous-titres <cours> <fichier|url>`. De l'étape 3, il ne reste que « Vérifier le contenu ».
 
 ```
 <py> <skill>/scripts/1-recuperer-video.py audio <cours> <source>

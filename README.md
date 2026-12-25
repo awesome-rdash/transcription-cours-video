@@ -25,6 +25,8 @@ Trois choix, indépendants :
 
 C'est toujours toi qui tranches.
 
+**Titre faux, cours à cheval sur deux vidéos** : après un changement d'emploi du temps, une vidéo peut contenir un autre cours que celui de son titre, ou la fin de l'un et le début du suivant. Claude compare le contenu de chaque vidéo à son titre avant de rédiger, te montre ce qu'il a trouvé dans un tableau et te demande ton avis. Chaque cours réel a ensuite son document, recomposé dans l'ordre, qui dit de quelles vidéos et de quelles minutes il vient. Une vidéo pas encore vérifiée ne peut pas être rédigée.
+
 Sources : fichier vidéo ou audio, YouTube, Panopto (aussi depuis Moodle), autres plateformes au flux lisible.
 
 ## Installer

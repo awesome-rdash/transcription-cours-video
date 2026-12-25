@@ -1,6 +1,7 @@
 """Les lots à rédiger : transcription-brute.md et travail/lots/NN.md."""
 
 from cours.parties import compter_mots, titre_diapo
+from cours.verrous import refuser_contenu_non_verifie
 from redaction.entete import entete
 from socle.console import erreur
 from socle.fichiers import ecrire
@@ -45,6 +46,7 @@ def ecrire_lots(c, mots_max):
         erreur("transcription pas terminée : relancer 3-transcrire-audio.py lancer.")
     if any(f.exists() for f in c.morceaux("redige.md")):
         erreur("des lots sont déjà rédigés : un nouveau découpage les décalerait. Les déplacer d'abord.")
+    refuser_contenu_non_verifie(c.infos)
     corps = "\n".join(f"## {titre_diapo(d)}\n\n" + "".join(f"{x}\n" for x in horodater(segs)) for d, segs in c.parties)
     ecrire(c.dossier / "transcription-brute.md", entete(c.infos, c.transcription, "Transcription brute") + corps)
     for f in c.lots:

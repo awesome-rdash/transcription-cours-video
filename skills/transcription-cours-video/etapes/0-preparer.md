@@ -10,6 +10,8 @@ Sans rien télécharger. Demander d'abord la source si elle manque : fichier, pa
 
 Pour une plateforme lue dans le navigateur, donner à `0-suivre-cours.py lister` un tableau JSON `[{"titre", "date", "duree" (secondes), "lien"}]` sur l'entrée standard. Recopier le tableau obtenu dans la réponse : ✅ fait, 🟠 commencé, 🔴 pas encore fait.
 
+**Le titre affiché peut être faux** : après un changement d'emploi du temps, une vidéo peut contenir un autre cours, ou la fin de l'un et le début du suivant. Quand la plateforme donne les titres des diapos sans rien télécharger (`references/plateformes/panopto.md`), les comparer aux titres des vidéos, voisines comprises, et marquer ⚠ dans le tableau ce qui ne correspond pas. Ce n'est qu'une alerte : la répartition se décide à la fin de l'étape 3.
+
 Relever au passage ce que la page et la première page de la ressource disent de l'intervenant, de l'organisme et du cours, et si des sous-titres existent : autant de questions en moins.
 
 ## Tout demander en un seul bloc

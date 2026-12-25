@@ -13,3 +13,5 @@ Dans le dossier de travail ; `livrer` copie `texte-redige.md`, `images/`, `resum
   images/                  012_00-35-10_titre-court.png
   travail/                 données des scripts : reprise, lots, informations de la page de garde
 ```
+
+Un cours recomposé à partir de plusieurs vidéos (`references/repartir-les-cours.md`) a le même contenu, dans `<dossier de travail>/cours-recomposes/<cours>/`. Les dossiers des vidéos d'origine restent, avec leur transcription et leur audio complets, sans texte rédigé.

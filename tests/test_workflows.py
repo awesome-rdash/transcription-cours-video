@@ -91,7 +91,7 @@ class Workflows(unittest.TestCase):
         self.assertEqual((r["a_ecrire"], r["a_relire"]), (["04"], []))
 
     def test_args_incomplets_refuses(self):
-        for nom in ("texte.js", "resume.js", "plusieurs-cours.js", "reprise.js"):
+        for nom in ("repartition.js", "texte.js", "resume.js", "plusieurs-cours.js", "reprise.js"):
             for args in (json.dumps({**COURS, "lots": ["01"]}), {**COURS, "lots": []}):
                 with self.assertRaisesRegex(ValueError, "args attendus"):
                     self.jouer(nom, args)
@@ -196,3 +196,19 @@ class Workflows(unittest.TestCase):
             self.assertEqual((len(r["a_voir_avec_la_personne"]), len(appels)), (1, 2), controle)
         r, appels, _ = self.reprendre({"assemble": False, "signaler": ["erreur"]})
         self.assertEqual((r["echecs"][0]["raison"], len(appels)), ("pas assemblé : erreur", 2))
+
+    def test_repartition_un_agent_par_groupe(self):
+        def rendu(*cours):
+            videos = [{"cours": c, "conforme": True, "morceaux": []} for c in cours]
+            return {"videos": videos, "cours_reels": [], "signaler": []}
+
+        groupes = [{"nom": n, "cours": [f"D/{n}1", f"D/{n}2"]} for n in "abc"]
+        reponses = {"repérer a": rendu("D\\a1", "D/a2"), "repérer b": None, "repérer c": rendu("D/c1")}
+        r, appels = self.jouer("repartition.js", {"skill": "S", "py": "P", "groupes": groupes}, reponses)
+        # Un groupe en panne est relancé une fois, puis n'arrête pas les autres.
+        self.assertEqual(sorted(a["label"] for a in appels), ["repérer a", "repérer b", "repérer b", "repérer c"])
+        self.assertEqual({(a["modele"], a["effort"]) for a in appels}, {("opus", "medium")})
+        self.assertEqual(r["echecs"], ["b"])
+        # Une vidéo dont l'agent ne dit rien ne passe pas inaperçue.
+        self.assertEqual([(g["nom"], g["oubliees"]) for g in r["groupes"]], [("a", []), ("c", ["D/c2"])])
+        self.assertIn("D/a1\nD/a2", appels[0]["consigne"])

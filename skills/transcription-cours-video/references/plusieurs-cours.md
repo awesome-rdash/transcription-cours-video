@@ -4,7 +4,8 @@ Pour deux cours ou plus, avec l'outil Workflow. Un seul lancement fait les étap
 
 ## Avant
 
-- Chaque cours a fini l'étape 3. Un cours déjà entamé à la main au-delà de l'étape 4 se finit à la main.
+- Chaque cours a fini l'étape 3, répartition comprise (`references/repartir-les-cours.md`) : le workflow ne peut rien demander, il rédigerait un cours sous le titre d'un autre. Lui donner les cours recomposés et les vidéos conformes, jamais une vidéo répartie.
+- Un cours déjà entamé à la main au-delà de l'étape 4 se finit à la main.
 - **Dix cours au plus par lancement.** Au-delà, en faire plusieurs, l'un après l'autre.
 - Le premier lancement d'une longue série porte sur un seul cours. Dire à la personne ce qu'il a consommé et duré, puis demander son accord pour la suite.
 
@@ -27,7 +28,7 @@ Workflow({scriptPath: "<skill>/workflows/plusieurs-cours.js", args: {
 - `prets` : cours assemblés, avec `points`, le nombre de points à trancher, et `signaler`, à redire à la personne.
   - `deuxieme_lecture` à « à faire » : le dire, et faire plus tard le point 2 de 5b (`etapes/5-relire.md`) puis `assembler`, avant que la personne n'écoute ce cours.
 - `deja_finis` : rien n'a été touché.
-- `echecs`, avec leur `raison` : relancer une fois avec ces seuls cours. Ce qui est déjà fait n'est pas refait. Encore en échec : finir ce cours à la main, en reprenant à l'étape où il en est.
+- `echecs`, avec leur `raison` : relancer une fois avec ces seuls cours. Ce qui est déjà fait n'est pas refait. Sauf « contenu pas vérifié » et « vidéo répartie », qui ne se relancent pas : revenir à « Vérifier le contenu », `etapes/3-transcrire.md`. Encore en échec : finir ce cours à la main, en reprenant à l'étape où il en est.
 - Coupé dans la même session : relancer avec `resumeFromRunId`. Dans une autre : relancer avec les mêmes cours.
 
 Ensuite, l'étape 6 de tous ces cours : `references/ecouter-sans-claude.md`.

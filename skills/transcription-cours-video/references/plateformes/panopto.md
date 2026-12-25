@@ -4,6 +4,8 @@
 
 **Durées et dates de plusieurs vidéos** : pour chaque identifiant, `POST /Panopto/Pages/Viewer/DeliveryInfo.aspx` avec `deliveryId`, `isEmbed=false`, `responseType=json`, depuis une page Panopto ouverte. Ne renvoyer que `Delivery.SessionName`, `Duration` et `SessionStartTime` (secondes depuis 1601), jamais `Streams` en entier.
 
+**Ce que montre chaque vidéo**, par la même requête : dans `Delivery.Timestamps`, la minute (`Time`, en secondes) et le titre (`Caption`) des diapos. Renvoyer les trois premiers titres, les trois derniers et un tous les quarts d'heure : assez pour voir un titre de vidéo faux (`etapes/0-preparer.md`). Peu ou pas de titres ne prouve rien.
+
 **Une vidéo** :
 
 1. Ouvrir sa page (depuis Moodle si elle y est), mettre la lecture en pause.

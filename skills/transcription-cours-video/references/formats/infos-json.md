@@ -12,4 +12,10 @@ Ce que `0-suivre-cours.py creer` reçoit sur l'entrée standard, à l'étape 1 :
 
 `intervenants` (qui parle) et `auteurs_support` (qui a fait les diapos) : des listes, même pour une seule personne. `nom` : prénom et nom, sans titre. `statut` : `"Dr"`, `"Pr"`, `"IDE"`, `"MCU-PH"`, `"cadre de santé"`..., tel que le support ou la personne le donne, omis s'il est inconnu, jamais deviné. Plusieurs statuts affichés : garder `Dr` ou `Pr`. `Dr` et `Pr` s'affichent devant le nom, le reste entre parenthèses. Un remplaçant est l'intervenant ; la personne nommée sur la diapo reste auteur du support. Les anciens cours ont `intervenant`, un simple texte : il est encore lu, `intervenants` le remplace.
 
+Champs écrits par `3-repartir-cours.py` seulement, jamais à la main (`references/repartir-les-cours.md`) :
+
+- `contenu_verifie` : `true` une fois le contenu comparé au titre. Sans lui, pas de rédaction.
+- `extraits` : dans un cours recomposé, les vidéos d'où il vient, avec leur début et leur fin en secondes. Affiché dans le texte, le résumé et le PDF sous « Vidéos d'origine ».
+- `repartie_dans` : dans une vidéo répartie, les identifiants des cours qui en sont tirés.
+
 Champs remplis plus tard : `redaction_modele`, `redaction_effort`, `relecture_modele`, `resume_modele` et `manques` (`etapes/5-relire.md`), `relecture_humaine` (`etapes/6-trancher.md`).

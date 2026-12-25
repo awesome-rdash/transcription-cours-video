@@ -3,6 +3,7 @@
 À poser en un seul message, comme le dit `etapes/0-preparer.md`.
 
 1. **Vidéos**, s'il y en a plusieurs : lesquelles faire, même si l'utilisateur a donné le lien de tout le cours. Annoncer :
+   - les titres suspects (`etapes/0-preparer.md`) : ce que la vidéo semble contenir, et la vidéo voisine à ajouter si le début ou la fin d'un cours demandé paraît s'y trouver ;
    - la durée totale ;
    - le temps de calcul : environ 27 min par heure de cours sur un processeur courant avec `large-v3-turbo`, bien plus avec `large-v3` ; l'étape 3 le mesure ;
    - la place : environ 50 Mo par heure d'audio, 150 Mo à 1 Go par heure de vidéo.

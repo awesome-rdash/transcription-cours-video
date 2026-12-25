@@ -137,7 +137,7 @@ class Support(AvecDossier):
         ImageDraw.Draw(annotee).ellipse((40, 150, 500, 330), outline="red", width=12)
         vues = [pages[0], pages[2], annotee, None, pages[1]]
         camera = Image.fromarray(np.random.default_rng(1).integers(0, 255, (9, 16, 3), np.uint8)).resize((640, 360))
-        d = self.creer()
+        d = self.creer(contenu_verifie=True)
         fiche = []
         for n, v in enumerate(vues, 1):
             (camera if v is None else self.capture(v)).save(d / "images" / f"{n}.png")
