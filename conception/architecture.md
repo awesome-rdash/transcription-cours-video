@@ -115,6 +115,8 @@ assets/
 
 ## Tests
 
-`tests/test_<domaine>.py` par domaine testé (`environnement/` n'a pas le sien), `tests/banc.py` pour le banc d'essai que les tests partagent (chemin des scripts, dossier durable jetable, cours d'essai), `tests/test_depot.py` pour les règles de ce fichier : tailles, noms interdits, couches, chemins cités dans les consignes, scripts cités dans `SKILL.md` et dans `pdf/etapes.py`, workflows cités par une étape, chargement de chaque point d'entrée.
+`tests/test_<domaine>.py` par domaine testé (`environnement/` n'a pas le sien), `tests/banc.py` pour le banc d'essai que les tests partagent (chemin des scripts, dossier durable jetable, cours d'essai), `tests/test_depot.py` pour les règles de ce fichier : tailles, noms interdits, chemins cités dans les consignes, scripts cités dans `SKILL.md` et dans `pdf/etapes.py`, workflows cités par une étape, chargement de chaque point d'entrée.
 
-Un test qui échoue dans `test_depot.py` signale une règle d'architecture rompue. Corriger le rangement, pas le test.
+`tests/test_frontieres.py` vérifie qui importe quoi et comment un fichier se nomme. Il applique déjà la règle visée par `conception/plans/2026-12-25-refactor-trois-phases.md` (sections 3.1 et 3.4), plus stricte que les couches ci-dessus : ce qui l'enfreint encore est dans ses listes d'exceptions, sous le lot qui le retire. Ne pas y ajouter un lien nouveau.
+
+Un test qui échoue dans l'un de ces deux fichiers signale une règle d'architecture rompue. Corriger le rangement, pas le test.

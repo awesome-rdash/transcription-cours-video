@@ -11,7 +11,7 @@ uvx ruff check
 uvx ruff format --check
 ```
 
-Les tests tournent sans réseau ni modèle. `tests/test_depot.py` vérifie les règles de `conception/architecture.md`.
+Les tests tournent sans réseau ni modèle. `tests/test_depot.py` et `tests/test_frontieres.py` vérifient les règles de `conception/architecture.md`.
 
 ## Rangement sans changement de comportement
 

@@ -62,10 +62,10 @@ class Architecture(unittest.TestCase):
         relatif = f.relative_to(self.SCRIPTS)
         return relatif.parts[0] if len(relatif.parts) > 1 else "entree"
 
-    def importes(self, f, en_tete=False):
-        """Premier nom de chaque module importé, où que ce soit dans le fichier, ou en tête seulement."""
-        noms, arbre = set(), ast.parse(f.read_text(encoding="utf-8"))
-        for n in arbre.body if en_tete else ast.walk(arbre):
+    def importes_en_tete(self, f):
+        """Premier nom de chaque module importé en tête du fichier."""
+        noms = set()
+        for n in ast.parse(f.read_text(encoding="utf-8")).body:
             if isinstance(n, ast.Import):
                 noms |= {a.name.split(".")[0] for a in n.names}
             elif isinstance(n, ast.ImportFrom) and not n.level:
@@ -95,45 +95,17 @@ class Architecture(unittest.TestCase):
                 fautes.append(f.relative_to(RACINE).as_posix())
         self.assertEqual(fautes, [])
 
-    def test_scripts_a_la_racine_tous_numerotes(self):
-        self.assertEqual([f.name for f in self.SCRIPTS.glob("*.py") if not re.match(r"\d-", f.name)], [])
+    def test_chaque_dossier_de_scripts_a_un_init_vide(self):
         for dossier in self.SCRIPTS.rglob("*"):
             if dossier.is_dir() and dossier.name != "__pycache__":
                 self.assertEqual((dossier / "__init__.py").read_text(encoding="utf-8"), "", dossier)
-
-    def test_les_dependances_vont_dans_un_seul_sens(self):
-        paquets = {d.name for d in self.SCRIPTS.iterdir() if d.is_dir() and d.name != "__pycache__"}
-        domaines = paquets - {"socle", "cours"}
-        fautes, vers = [], {d: set() for d in domaines}
-        for f in self.modules():
-            couche, importes = self.couche(f), self.importes(f)
-            nom = f.relative_to(self.SCRIPTS).as_posix()
-            # L'installation tourne avant que l'environnement existe : bibliothèque standard seulement.
-            if couche in {"socle", "environnement"}:
-                permis = set(sys.stdlib_module_names) | {"socle", couche}
-                fautes += [f"{nom} importe {m}" for m in importes - permis]
-            elif couche == "cours":
-                fautes += [f"{nom} importe {m}" for m in importes & domaines]
-            elif couche in domaines:
-                vers[couche] |= importes & domaines - {couche}
-            if "import_module" in f.read_text(encoding="utf-8"):
-                fautes.append(f"{nom} : import_module sert à charger un point d'entrée, ce qui est interdit")
-
-        def atteints(d, vus):
-            for suivant in vers[d] - vus:
-                vus.add(suivant)
-                atteints(suivant, vus)
-            return vus
-
-        fautes += [f"cycle entre domaines autour de {d}" for d in sorted(domaines) if d in atteints(d, set())]
-        self.assertEqual(fautes, [])
 
     def test_bibliotheques_installees_importees_dans_les_fonctions(self):
         permis = set(sys.stdlib_module_names) | {d.name for d in self.SCRIPTS.iterdir() if d.is_dir()}
         fautes = [
             f"{f.relative_to(self.SCRIPTS).as_posix()} importe {m} en tête"
             for f in self.modules()
-            for m in self.importes(f, en_tete=True) - permis
+            for m in self.importes_en_tete(f) - permis
         ]
         self.assertEqual(fautes, [])
 

@@ -1276,6 +1276,13 @@ Ce que cela implique :
 ### Lot A — Les deux tests
 Écrire les tests de la section 3.1 et de la section 3.4, d'après une table « module actuel → phase » : `recuperation`, `diapos` en 1 ; `transcription`, `repartition`, `redaction/lots.py` en 2a ; `redaction/controles`, `redaction/assemblage.py`, `transcription/relecture.py` en 2b ; `ecoute`, `redaction/decisions.py` en 2c ; `pdf`, `livraison` en 3. Chaque ligne des tableaux 2.2 et 2.3 devient une exception, avec son lot. Les points « deux mots » et « aucun doublon » du test de convention reçoivent la liste des noms actuels comme exceptions du lot I. Aucun fichier du skill ne change.
 
+**Fait. Ce que les tests ont montré, à reprendre dans les lots suivants** (`tests/test_frontieres.py` range chaque exception sous son lot) :
+- **B** : `mise_en_forme/markdown_en_html.py` ne peut pas importer `pdf/reperes.py`. Les repères lui sont donnés en argument dès ce lot, pas au lot C. Deux messages d'erreur de plus citent un script : `cours/dossier.py:27` et `diapos/support/remplacement.py:47`.
+- **E** : `cours/fiche_technique.py` est aussi importé par `cours/creation.py` et `repartition/composition.py` ; `redaction/assemblage.py` importe `redaction/tableau.py`, de la phase 3 ; `8-livrer-fichiers.py` importe `livraison/nettoyage.py`, de la phase 1. `pdf/document.py` et `livraison/copie.py` importent `cours/verrous.py`, qui ne part qu'au lot F : entre les deux, le script d'entrée fait ces refus.
+- **H** : `cours/dossier.py` importe `cours/lots.py` et `cours/parties.py` : `dossier_du_cours` dépendrait de `texte_de_travail`. À défaire en récrivant ce fichier.
+- **I** : couper `relire` de `3-transcrire-audio.py`. Dans `test_depot.py`, les motifs `[0-9]-*.py` et `\d-` ne verraient pas les scripts `2a-`, `2b-`, `2c-` : les changer avant de renommer.
+- Les tests ne voient ni les attributs lus (`cours.lots`), ni les fichiers Markdown relus par la phase 3 : `bilans.py:14-25`, `notice.py:19`, `document.py:28`, `contenu.py:13-15`, `registre.py:14,54`, `flux.py:107`, et les segments écrits par `sous_titres.py`. À vérifier à la main dans leur lot.
+
 ### Lot B — Défaire les liens croisés
 Créer `sources_du_cours/`, `texte_de_travail/`, `mise_en_forme/`, et y déplacer sans récrire :
 - `redaction/marques.py` et `ENCADRE_DOUTE` vers `texte_de_travail/marques_du_texte.py` ;
