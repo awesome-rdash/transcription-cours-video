@@ -83,10 +83,10 @@ section h2.section {
 
 /* Fiche technique */
 .blocs { columns: 2; column-gap: 4mm; margin-top: 4mm; }
-.bloc { margin-bottom: 3mm; padding: 3mm 4mm; border-radius: 3mm; background: #f2f4f9; break-inside: avoid; }
+.bloc { margin-bottom: 2.5mm; padding: 2.5mm 4mm; border-radius: 3mm; background: #f2f4f9; break-inside: avoid; }
 .bloc h3 { margin: 0 0 1mm; font-size: 11.5pt; color: #3b55c4; }
 .bloc dl { margin: 0; font-size: 9pt; line-height: 1.4; }
-.bloc dt { margin-top: .8mm; font-size: 8pt; color: #51606f; }
+.bloc dt { margin-top: .4mm; font-size: 8pt; color: #51606f; }
 .bloc dd { margin: 0; overflow-wrap: anywhere; }
 .fiche .provisoire { margin-bottom: 3mm; padding: 3mm 4mm; border-radius: 3mm; background: #fdf3dc; font-size: 9.5pt; }
 .alerte { padding: 3mm 4mm; border-radius: 3mm; background: #fdecea; font-size: 9.5pt; }
