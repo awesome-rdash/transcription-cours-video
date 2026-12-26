@@ -35,7 +35,7 @@ Cinq lots de cinq cours, 2 373 secondes, comparés à une référence faite à l
 - Heure calculée d'après les lettres : 0,3 s d'erreur médiane, 1,5 s au plus 19 fois sur 20 (9 924 mots).
 - Sur 1 552 heures, 3 étaient mal recopiées. Le script les a toutes trouvées.
 - Coût : environ 100 000 jetons Sonnet et une minute pour trois lots.
-- À l'oreille, huit passages jugés : 6 justes, 1 un peu décalé, 1 faux (les sauts en arrière, corrigés depuis).
+- À l'oreille, huit passages jugés : 6 justes, 1 un peu décalé, 1 faux (les sauts en arrière, corrigés depuis). Puis, sur vingt nouveaux passages tirés au hasard, la personne en a écouté quelques-uns : « ça semble très bon ».
 
 ## Ce qui a été écarté
 
@@ -47,5 +47,4 @@ Cinq lots de cinq cours, 2 373 secondes, comparés à une référence faite à l
 - **Les cours déjà rédigés** : reporté par la personne. Même outil, après leur migration : environ 7 millions de jetons Sonnet pour 49 cours.
 - Une puce s'allume avec ses sous-puces.
 - Un paragraphe dit dans le lot voisin, à la frontière de deux lots, reste « non dit ».
-- Vingt nouveaux passages à faire juger à l'oreille.
 - Le site ne lit pas encore `blocs`.
