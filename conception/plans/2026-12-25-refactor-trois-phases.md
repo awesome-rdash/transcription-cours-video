@@ -1508,9 +1508,28 @@ Les étapes sont celles de la section 8. Fusion dans `main` seulement après l'a
 > 10. Vidéo répartie : `cours.repartie_dans` n'est pas vide, et des cours recomposés la remplacent, en général tout à fait. Elle n'a alors pas de dossier d'export, et la règle « garder figée » de la spec 008 s'applique. Si elle en a un, c'est voulu : elle garde un cours à elle. `catalogue.json` décide (`publier`) ; dis-le dans le bilan. Les cours recomposés ont un `id` qui commence par `cours:`, des `extraits`, et pas de `lien`. Trois reprennent l'entrée de leur vidéo au catalogue, avec les mêmes `id`, `nom` et accord : `s6yyaj` (Introduction à l'UE 2.8), `7d2tat` (BPCO), `af7jqr` (Vaccinations). Leurs heures, leurs numéros de diapo et leur audio ont changé : l'audio en ligne ne va plus avec le nouveau texte. L'introduction contient 7 min 35 de la vidéo BPCO, qui est « sans audio » : demande à la personne si l'accord avec audio vaut pour ce passage. « Particularités des infections chez les enfants » (`duwxix`) est le cas du dossier voulu : seules ses 31 dernières secondes vont à Vaccinations.
 > 11. `format` vaut `2`. Refuser tout autre numéro, avec un message clair.
 > 12. `page_video` et `controler_adresses` restent des règles du site : il choisit quel lien il affiche. `cours.lien` est l'adresse de la page donnée par l'étudiant, jamais une adresse de flux.
-> 13. **Support de l'enseignant** (`trouver_supports`, spec 011). Le site le cherchait à côté du dossier du cours, sous le nom `Support - *.pdf` : il est maintenant dans le dossier d'export. Prends `fichiers.support`. S'il est absent ou vide, prends dans `fichiers.documents` le seul PDF dont le `nom_d_origine` commence par `Support - ` : quelques cours l'ont rangé là. Un support peut aussi être un PowerPoint : garde ta règle, un seul PDF, sinon la raison.
+> 13. **Support de l'enseignant** (`trouver_supports`, spec 011). Le site le cherchait à côté du dossier du cours, sous le nom `Support - *.pdf` : il est maintenant dans le dossier d'export. Prends `fichiers.support`. S'il est absent ou vide, prends dans `fichiers.documents` le seul PDF dont le `nom_d_origine` commence par `Support - ` : quelques cours l'ont rangé là. Un support peut aussi être un PowerPoint : garde ta règle, un seul PDF, sinon la raison. Une entrée `{"absent": "raison"}` compte comme une absence. Rien d'autre ne change : publie-le seulement si l'accord du cours couvre `support`, et garde ta limite de taille pour l'ensemble des supports.
 > 14. **`catalogue.json`, champ `dossier`.** Il contient le chemin de l'ancien dossier du cours, qui ne mène plus à rien. Désigne plutôt un cours par `cours.id`, qui ne change jamais ; le dossier d'export, lui, change si le titre ou le numéro est corrigé. `correspondance.json`, à côté des exemples, donne pour chaque cours l'ancien dossier, l'`id` et le dossier d'export ; le même fichier sera refait pour tous les cours après la migration. Garde les `id` et les `nom` du catalogue : aucune adresse ne change.
 > 15. **« Modifié le » et les empreintes.** `etat.assemble_le` change à chaque assemblage, même sans changement du texte : ne le mets dans aucune empreinte. Au premier passage, toutes les empreintes changent de forme : ne marque pas les 46 cours en ligne « modifiés aujourd'hui » si leur contenu est resté le même. `date_sources` d'un cours nouveau : la date de `etat.assemble_le`.
+> 16. **Texte allumé pendant l'écoute : pas encore.** Ne lis pas `diapos[].blocs` pour l'instant : les heures qu'il contient ont été jugées fausses à l'écoute, et sont en train d'être refaites. Garde ce que le site fait aujourd'hui. La règle à suivre te sera donnée quand la personne aura jugé les nouvelles heures. Ce sera toujours le texte rédigé qui s'allume, jamais la transcription (`paroles`).
+>
+> **Glossaire** (`tools/definitions.py`, spec 009). Le générateur de cartes écrira un seul fichier pour tout le périmètre, « glossaire IFSI.json ». Le site n'exécute plus aucun code du générateur.
+>
+> ```
+> {"format": 1, "perimetre": "IFSI", "ecrit_le": "2026-12-26",
+>  "termes": [{"terme": "Ataxie", "motif": "(?i:ataxi)",
+>              "definition": "Trouble de la coordination des mouvements.",
+>              "sources": [{"titre": "Collège de Neurologie, …", "lien": null}]}]}
+> ```
+>
+> - **Importe-le seulement quand la personne le demande**, par une commande à part. Jamais pendant une publication ordinaire.
+> - Vérifie d'abord tout le fichier : `format`, `perimetre`, champs, aucun terme en double, motifs qui se compilent en Python. S'il est refusé, l'ancienne copie reste entière.
+> - Montre combien de termes arrivent, changent et partent, avec leurs noms, et attends l'accord. Puis remplace toutes les définitions d'un coup.
+> - Garde ta copie, et n'utilise qu'elle ensuite. Elle ne va pas en clair dans git.
+> - Cherche toi-même les termes dans chaque cours, avec `motif` tel quel : ne le transforme pas. Garde tes règles de recherche (`emplois`, `rang`) et `termes_ecartes`. Si un terme écarté n'est plus dans le fichier, dis-le : il a pu changer de nom.
+> - Supprime le champ `glossaire` des cours du catalogue, les clés `generateur` et `cartes` de `chemins.local.json`, `commun()` et tout `runpy`.
+> - **Deux règles de la spec 009 changent.** Un terme n'a plus qu'une définition, la même dans tous les cours. Un terme qui venait du glossaire d'un seul cours est maintenant souligné partout où il est employé : montre à la personne combien de mots soulignés gagne chaque cours avant de publier.
+> - Tant que ce fichier n'existe pas, garde le fonctionnement d'aujourd'hui. Prépare et teste l'import avec un fichier inventé.
 >
 > **Calendrier.** Écris d'abord ce lecteur sur une branche, avec les dossiers d'export d'exemple : `<dossier des exemples>/exports`, à lire seulement. Ce sont des œuvres d'autrui : ne les copie ni dans le dépôt ni en ligne. Ne publie pas. Quand les vrais cours auront été migrés et exportés, tu fusionneras et tu publieras. Entre les deux, ne lance pas l'export du site : il ne trouverait plus les cours à l'ancien endroit.
 >
@@ -1520,27 +1539,64 @@ Les étapes sont celles de la section 8. Fusion dans `main` seulement après l'a
 
 ### Pour la session du générateur de cartes
 
-**À réécrire avant de l'envoyer.** Depuis la version 0.13.0, `fichiers.texte`, `resume`, `corrections` et `transcription` n'existent plus : le générateur prend « Cours pour les cartes » (`references/formats/cours-pour-les-cartes.md`).
+Deux prompts, à donner à deux sessions différentes. Le second ne dépend pas de ce dépôt : il peut partir tout de suite.
 
-> Le skill `transcription-cours-video` écrit, pour chaque cours, un dossier d'export autonome, qui peut servir de source à un cours du générateur. Format : `skills/transcription-cours-video/references/formats/dossier-d-export.md`, dans le dépôt du skill.
->
-> **Trouver les fichiers.** Dans le dossier d'export du cours, un seul fichier finit par ` - Données du cours.json`. Il donne, dans `fichiers`, le nom de chaque fichier sous une clé stable. Ne devine jamais un nom : ils sont longs, et changent si le titre est corrigé.
->
-> **Quel fichier pour quoi.**
-> - `fichiers.support` : le support de cours d'origine. Une liste : il peut y en avoir plusieurs, ou aucun. Souvent un PDF, parfois un PowerPoint, avec son extension d'origine.
-> - `fichiers.texte` : « Cours complet rédigé », en Markdown, un titre par diapo avec sa minute. C'est le texte de la source.
-> - `fichiers.resume`, `fichiers.documents`, `images/` : au choix.
-> - Données du cours : titre, UE, intervenants, `etat.version`.
-> - **Jamais** `fichiers.transcription` (« Transcription brute non corrigée ») : elle contient les erreurs de Whisper.
->
-> - **Jamais** `fichiers.corrections` (« Corrections et doutes ») comme contenu : sa colonne « entendu » est la version fausse.
->
-> **Le cours complet** ne contient que la version finale. Dans une version provisoire, un encadré « Écart » qui finit par « Pas de décision humaine prise. » suit chaque point pas encore tranché : ne fais pas de carte sur ce point, ou signale-le. Une « Précision de … » est un ajout de l'étudiant, pas de l'intervenant.
->
-> **Ce que disent les sources externes** (collèges, HAS…) est dans Données du cours, à la diapo concernée : `diapos[].points[].sources`, avec `apport` (ce qu'elle dit), `titre`, `page` et `lien`. C'est complet. Dans « Cours complet rédigé », un encadré « Écart » n'en montre qu'une partie : une source qui confirme l'oral n'en a pas. Un encadré qui finit par « Doute maintenu : … » dit un point resté incertain : pas de carte dessus, ou signale-le. Il n'y a pas de fichier à part. Ces points ne remplacent pas ta recherche : tu cherches déjà dans les collèges (`perimetres/ifsi/7-extraire-passages-colleges.py`, `refs/extraits.md`). Sers-t'en comme de pistes : la source, le chapitre et la page disent où chercher. Relis la source à cet endroit et prends ton propre extrait ; ne fais pas une carte depuis cette seule phrase. Une carte tirée de ce que dit une source cite la source, jamais l'intervenant. Dis comment éviter de chercher deux fois le même passage.
->
+**Prompt 1 : lire l'oral des cours.** À envoyer après la fusion de `refactor-trois-phases` dans `main` et l'export des vrais cours.
 
-> Dis ce qu'il faut pour qu'un cours du générateur prenne ce dossier comme source : comment `1-copier-sources.py` l'inscrit, si le cours complet peut entrer tel quel dans `texte/` (titre par repère de temps, `commun/fichiers.md`), et quoi faire quand `etat.version` vaut `provisoire` (le signaler à l'étudiant avant de générer). N'importe aucun fichier du skill de transcription. Si une donnée manque, dis laquelle.
+> Traite R-258 : l'oral des cours vidéo devient une source des cartes, au même rang que le PDF du cours (D454). Lis d'abord `docs/retours/Retours oral des cours vidéo Panopto (R-258).md` : les décisions et les constats y sont, je ne les répète pas ici. Numérote au journal les décisions du 26 décembre 2026.
+>
+> Le format est maintenant codé dans le skill de transcription. Il fait foi : `skills/transcription-cours-video/references/formats/cours-pour-les-cartes.md`, dans son dépôt. N'importe et n'exécute aucun fichier de ce skill, et ne le modifie pas.
+>
+> **Prendre les fichiers.** Dans le dossier d'export du cours, prends le seul fichier qui finit par ` - Cours pour les cartes.md`. Copie-le tel quel sous `texte/cours_oral.md`. Il est déjà découpé en `## p. <n>` : n'écris aucun script pour le convertir. Sa deuxième ligne donne le nom d'origine du PDF de l'enseignant et son nombre de pages. Si le PDF donné pour le cours n'a pas ce nombre de pages, arrête-toi et dis-le : les pages ne correspondraient pas. Le nom, lui, peut changer. Ne lis pas « Données du cours ».
+>
+> **Lire.** L'agent lit les pages du PDF et l'oral de ces pages avant d'écrire une carte. Ce qui n'est dit qu'à l'oral peut devenir une carte. Un désaccord entre les deux est montré à l'étudiant au plan.
+>
+> **Les marques du fichier :**
+> - 🗣 : la suite n'est dite qu'à l'oral. La carte ne cite pas la page du PDF pour ce fait, mais la minute.
+> - « Page non sûre. » ou `## Page inconnue` : la page sert seulement à ranger le texte. Ni la page ni son image ne vont sur la carte ; cite la minute.
+> - `[NON TRANCHÉ]` : le point va au rapport. Aucune des versions n'entre dans l'inventaire ni dans une carte, même sous une forme voisine. Le reste de la diapo sert normalement.
+> - Encadré `**Écart** :` qui finit par « Doute maintenu : … » : l'étudiant a vu le point, qui reste incertain. Même règle que `[NON TRANCHÉ]`.
+> - `**Précision de <nom>** :` : ajout de l'étudiant, pas de l'intervenant. Ne l'attribue jamais à l'enseignant.
+>
+> **Avant de générer**, dis à l'étudiant si la première ligne du fichier annonce une version provisoire, et combien de points sont `[NON TRANCHÉ]`. Il choisit de les trancher d'abord ou de continuer sans eux.
+>
+> **Pas de fichier des cartes** dans le dossier d'export : l'export du cours a dit pourquoi, demande-le à l'étudiant. Si l'enseignant n'a pas donné de PDF, le PDF transcrit (` - PDF transcrit.pdf`, ou ` - PDF transcrit (provisoire).pdf`) sert de PDF du cours. Ses pages peuvent se voir au verso d'une carte, même publiée.
+>
+> **Confidentialité, à régler avant le premier cours.** L'audio, la transcription et le fichier du texte de l'oral ne vont jamais dans git ni sur un site. `texte/` et `relecture/lots/` sont suivis par git aujourd'hui : exclus `texte/cours_oral*` et les copies dans les lots, et cesse de suivre celles qui contiendraient de l'oral. Regarde aussi `cours.md` d'un cours sans PDF, `extraits.md`, `lot.md`, `croisement.md` et `phase1/`, qui peuvent le citer. Les cartes et leurs notes courtes peuvent être publiées.
+>
+> **À ne pas faire pour l'instant** : « Tuberculose » et « Méningites et encéphalites ». Leur PDF est plus récent que leur vidéo : attendre le bon.
+>
+> Montre un plan à l'étudiant avant de coder. Essaie ensuite sur un seul vrai cours, jusqu'aux cartes : seule la lecture de l'oral a été essayée. Si une donnée manque dans le fichier, dis laquelle : elle sera ajoutée dans le skill de transcription.
+
+**Prompt 2 : le glossaire IFSI.** À envoyer dès que possible : le site l'attend pour ne plus exécuter le code du générateur.
+
+> Écris un script qui réunit les glossaires de l'IFSI dans un seul fichier JSON, « glossaire IFSI.json ». Le site des cours l'importera quand l'étudiant le demandera, et n'exécutera plus ton code. Lis d'abord R-285 (un glossaire par périmètre), qui touche les mêmes fichiers : dis à l'étudiant s'il vaut mieux le traiter avant, ou dans le même travail.
+>
+> **Ce qu'il réunit** : le glossaire commun (`regles/scripts/glossaire.py`) et tous les `glossaire_cours.py` sous `ifsi/`. Ni les essais, ni les autres périmètres. Au 26 décembre 2026 : 109 termes communs et 21 glossaires de cours, 1112 termes différents.
+>
+> ```
+> {"format": 1, "perimetre": "IFSI", "ecrit_le": "2026-12-26",
+>  "termes": [{"terme": "Ataxie", "motif": "(?i:ataxi)",
+>              "definition": "Trouble de la coordination des mouvements.",
+>              "sources": [{"titre": "Collège de Neurologie, …", "lien": null}]}]}
+> ```
+>
+> - `motif` est le résultat de `_rx` (`_rx(p).pattern`), pas le motif écrit dans le glossaire : le site n'a plus ta fonction et l'utilise tel quel.
+> - `sources` : titre et lien de chaque source, `null` sans lien.
+>
+> **Termes à plusieurs définitions : 131.** Le script ne choisit jamais seul.
+> - Montre les définitions avec leur cours et leurs sources, conseilles-en une, et laisse l'étudiant choisir. Procède par petits lots.
+> - Il peut aussi garder deux sens sous deux noms : « Dissection » d'une artère du cou et de l'aorte.
+> - Garde ses choix dans un fichier, et ne repose la question que si une définition change.
+> - Un terme sans choix n'est pas écrit dans le JSON, et le bilan le dit. Préviens l'étudiant : importer avant d'avoir fini retirerait du site des définitions déjà en ligne.
+>
+> **À signaler aussi**, sans rien décider :
+> - 78 termes ont plusieurs motifs selon le cours. Propose celui à garder ;
+> - 7 motifs servent à plusieurs termes, par exemple « Glaucome » et « Glaucome à angle fermé », ou « Parenchyme » et « Parenchyme pulmonaire ».
+>
+> Une définition écrite pour un cours s'affichera dans tous les cours du site : signale celles qui ne sont justes que dans leur cours.
+>
+> Tes cartes continuent d'utiliser le glossaire de leur cours : ce fichier est seulement pour le site. Il ne contient aucun texte de l'oral. Montre un plan avant de coder.
 
 ## 11. Questions ouvertes
 
