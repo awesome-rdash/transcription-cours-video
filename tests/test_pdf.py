@@ -221,12 +221,12 @@ class Documents(AvecTexte):
         for present in (
             '<span class="seance">CM 7</span><span class="ue">UE 2.11</span>',
             "<span>Période</span><b>Semestre 3 / 2025-2026</b>",
-            "relu en partie par Zoé &amp; co.",
+            "rédigée par une IA, relue en partie par un humain (Zoé &amp; co).",
         ):
             self.assertIn(present, page)
         self.assertRegex(page, r'<li><a href="#texte-redige-[^"]+">Doses &amp; ')
         page = lire("{{diapo 1}}\n\n5 mg\n\n{{diapo 2}}", id="essai:nu")
-        self.assertIn("sans relecture humaine", page)
+        self.assertIn("sans relecture humaine. Version provisoire", page)
         for absent in ("Dans ce cours", "Période", "seance", "None"):
             self.assertNotIn(absent, page)
 
@@ -345,10 +345,13 @@ class Documents(AvecTexte):
         self.addCleanup(pdf.close)
         pages = [page.get_textpage().get_text_range() for page in pdf]
         self.assertIn("Partie 24", pages[0])
-        self.assertIn("Document non officiel", pages[0])
-        self.assertIn("Fiche technique", pages[1])
-        self.assertIn("Sommaire", pages[2])
-        self.assertIn("Notice", pages[2])
+        self.assertIn("Version provisoire", pages[0])
+        self.assertIn("Sommaire", pages[1])
+        self.assertIn("Notice", pages[1])
+        self.assertNotIn("Fiche technique", pages[1])
+        self.assertIn("Traitement", pages[2])
+        self.assertIn("Fiche technique", pages[3])
+        self.assertIn("Texte rédigé", pages[4])
         self.assertIn("Notice : comment", pages[-1])
 
     def test_notice_cite_des_scripts_qui_existent(self):

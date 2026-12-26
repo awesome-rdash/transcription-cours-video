@@ -89,7 +89,7 @@ section h2.section {
 }
 .garde li::before { flex: 0 0 9mm; content: counter(partie); font-weight: 700; color: #3b55c4; }
 .garde li a { color: inherit; }
-.garde .origine { margin: auto 0 0; padding: 5mm 20mm 14mm; font-size: 9.5pt; color: #51606f; }
+.garde .origine { margin: auto 0 0; padding: 5mm 20mm 14mm; font-size: 9.5pt; text-align: center; color: #51606f; }
 
 /* Fiche technique : tient sur une page, réduite s'il le faut par placement.js */
 /* La source sur toute la largeur, puis l'outil et les sources externes côte à côte. */

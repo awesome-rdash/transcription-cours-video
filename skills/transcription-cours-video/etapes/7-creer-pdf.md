@@ -8,7 +8,7 @@ Le script refuse tant que des textes ou des réponses de la page d'écoute n'ont
 <py> <skill>/scripts/7-creer-pdf.py <cours>
 ```
 
-Regarder les deux premières pages du PDF, une page avec un encadré, et la notice en dernière page. Elle dit comment le document a été fait et se remplit seule.
+Regarder la page de garde, la fiche technique (après le résumé), une page avec un encadré, et la notice en dernière page. Elle dit comment le document a été fait et se remplit seule.
 
 **Mot de passe**, avec `"pdf": "protégé"` (ou `--proteger`) :
 

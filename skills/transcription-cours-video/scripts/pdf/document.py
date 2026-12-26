@@ -26,7 +26,7 @@ ASSETS = SKILL / "assets" / "pdf"
 
 def composer(cours):
     """Document complet, en un seul fichier : images, style et icônes sont dedans."""
-    infos = cours.infos
+    infos, credits = cours.infos, lire_json(SKILL / "credits.json")
     sections, sommaire, page_de_garde = [], [], ""
     for nom, titre in SECTIONS.items():
         ecrit, reperes = corps(cours.dossier / f"{nom}.md"), ""
@@ -38,9 +38,10 @@ def composer(cours):
         sous_titres = ""
         if nom == "texte-redige":
             sous_titres, page_de_garde = plan, garde(cours, contenu)
+            # Juste avant le texte rédigé, et absente du sommaire : choix de la personne.
+            sections.insert(-1, fiche(infos, cours.transcription, credits, cours.corrections()))
         sommaire.append(f'<li><a href="#{nom}"><b>{titre}</b></a>{sous_titres}</li>')
     sommaire.append('<li><a href="#notice"><b>Notice</b></a></li>')
-    credits = lire_json(SKILL / "credits.json")
     style = (ASSETS / "document.css").read_text(encoding="utf-8")
     placement = (ASSETS / "placement.js").read_text(encoding="utf-8")
     empreinte = base64.b64encode(hashlib.sha256(placement.encode()).digest()).decode()
@@ -56,7 +57,6 @@ def composer(cours):
 </head>
 <body>
 {page_de_garde}
-{fiche(infos, cours.transcription, credits, cours.corrections())}
 <section class="sommaire"><h2 class="section">Sommaire</h2><ul>{"".join(sommaire)}</ul></section>
 {"".join(sections)}
 {notice(cours, credits)}

@@ -48,15 +48,12 @@ def plan(texte_redige):
 
 
 def origine(infos):
-    """Sans elle, le nom de l'organisme ferait passer le document pour officiel."""
     r = infos.get("relecture_humaine")
-    relu = "sans relecture humaine"
-    if r:
-        relu = f"relu{' en partie' if etendue(r) else ''} par {texte(r.get('par')) or 'une personne'}"
-    return (
-        f"Texte rédigé par une IA d'après l'enregistrement du cours, {relu}. "
-        "Document non officiel, non relu par l'intervenant."
-    )
+    debut = "Transcription du cours rédigée par une IA"
+    if not r:
+        return f"{debut} sans relecture humaine. Version provisoire dans l'attente de la validation humaine."
+    qui = f" ({texte(r['par'])})" if r.get("par") else ""
+    return f"{debut}, relue{' en partie' if etendue(r) else ''} par un humain{qui}."
 
 
 def logo(infos):
