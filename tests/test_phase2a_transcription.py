@@ -12,6 +12,7 @@ from phase2a.transcription import attendre_tour_whisper, essayer_transcription, 
 from phase2a.transcription.lire_audio_pour_whisper import HZ
 from phase2a.transcription.modele_whisper import modele_du_cours
 from phase2a.transcription.recouper_en_phrases import en_phrases
+from phase2a.transcription.reprendre_transcription import ecrire_au_fil
 from phase2b import reecouter_passages
 from socle.fichiers_de_donnees import ecrire, lire_json, lire_jsonl
 
@@ -82,6 +83,17 @@ class Reprise(AvecDossier):
         self.assertEqual("".join(p.text for p in r), "".join(m.word for m in mots) + "fin")
         self.assertEqual([p.text.strip() for p in r[:2]], ["Un deux trois quatre cinq six.", "Sept huit"])
         self.assertTrue(all(p.end - p.start <= 26 for p in r))
+
+    def test_l_heure_de_chaque_mot_est_gardee(self):
+        mots = [
+            SimpleNamespace(word=w, start=t, end=t + 1)
+            for t, w in enumerate([" Aujourd", "'hui,", " on", " y", " va."])
+        ]
+        ecrire_au_fil(self.tmp / "s.jsonl", en_phrases([SimpleNamespace(words=mots)]), 100)
+        (ligne,) = lire_jsonl(self.tmp / "s.jsonl")
+        self.assertEqual(
+            (ligne["texte"].split(), ligne["mots"]), (["Aujourd'hui,", "on", "y", "va."], [100, 102, 103, 104])
+        )
 
     def test_modele_choisi_pour_le_cours(self):
         self.assertEqual(modele_du_cours(self.creer()), "large-v3-turbo")

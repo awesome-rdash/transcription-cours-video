@@ -23,6 +23,7 @@ class Chemins:
         t = self.travail = d / "travail"
         self.transcription, self.segments = t / "transcription.json", t / "segments.jsonl"
         self.lots, self.sources_consultees = t / "lots", t / "sources-consultees.json"
+        self.heures = t / "heures"
         self.ecoute, self.retours = t / "ecoute.json", t / "retours.md"
 
     def audios(self):

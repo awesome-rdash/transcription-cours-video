@@ -65,7 +65,7 @@ Un nom se comprend seul, hors de son dossier : ce que fait le fichier (verbe et 
 | `SKILL.md` | but, « ne jamais modifier le skill », démarrer, règles jamais négociables, tableau étape, fichier, scripts | l'agent, toujours |
 | `etapes/N-nom.md` | le déroulé d'une étape de la phase N : commandes, ordre, ce qu'on dit à la personne | l'agent, à cette étape |
 | `references/questions-de-depart.md`, `questions-des-exports.md` (ce que la personne veut en sortie), `installer-environnement.md`, `reecrire-un-cours.md`, `repartir-les-cours.md`, `plusieurs-cours.md`, `ecouter-sans-claude.md`, `migrer-les-anciens-cours.md` | un sujet annexe | l'agent, sur renvoi |
-| `references/agents-des-workflows/` | une consigne par rôle de `1-titrer-diapos.js`, `2-produire-texte-du-cours.js`, `2c-reprendre-cours.js` et `3-exporter-cours.js`, et `regles-de-chaque-agent.md`, lue par tous les rôles des trois derniers. Elles renvoient aux fichiers d'étape sans les recopier | le sous-agent |
+| `references/agents-des-workflows/` | une consigne par rôle de `1-titrer-diapos.js`, `2-produire-texte-du-cours.js`, `2b-dater-paragraphes.js`, `2c-reprendre-cours.js` et `3-exporter-cours.js`, et `regles-de-chaque-agent.md`, lue par tous les rôles de `2-produire-texte-du-cours.js`, `2c-reprendre-cours.js` et `3-exporter-cours.js`. Elles renvoient aux fichiers d'étape sans les recopier | le sous-agent |
 | `references/travailler-sans-workflow.md` | ce que chaque workflow fait, avec des sous-agents lancés à la main | l'agent, si l'outil Workflow manque |
 | `references/plateformes/` | une plateforme par fichier | l'agent, selon la source |
 | `references/formats/` | contrats de données : `reglages.json`, `fiche.json` (décrit dans `fiche-du-cours.md`), `sources/`, contrat entre la phase 1 et la suite, `corrections.jsonl`, texte de travail (marques et encadrés), dossier du cours, `exports.json`, `sources-consultees.json`, et deux contrats écrits pour quelqu'un qui n'a pas le code : `pivot.json`, seul lu par les exports, et le dossier d'export | l'agent, le concepteur, et les sous-agents pour `corrections-jsonl.md` et `texte-de-travail.md` |
@@ -113,7 +113,8 @@ scripts/
   phase2a/lots/           découpage en lots, refus de rédiger une vidéo dont le contenu n'est pas vérifié
   phase2b/                seconde écoute d'un passage par Whisper
   phase2b/controles/      contrôles des lots rédigés, des sources et de la liste des sources consultées
-  phase2b/pivot/          pivot.json, ses champs publics, l'heure de chaque paragraphe, l'état provisoire ou définitif, comparaison avec un ancien texte
+  phase2b/heures/         l'heure de chaque paragraphe : fiche pour l'agent, vérification, passages à allumer
+  phase2b/pivot/          pivot.json, ses champs publics, l'état provisoire ou définitif, comparaison avec un ancien texte
   phase2c/                décisions sur les points à trancher
   phase2c/ecoute/         page d'écoute, liste des cours, paragraphes déplacés, notes, report des corrections
   phase3/diapos_exportees/ les diapos que les exports montrent, et leur titre
@@ -189,10 +190,11 @@ Les bibliothèques installées par le skill (`av`, `numpy`, `PIL`, `pypdfium2`, 
 | l'encadré d'un point ouvert, ses lignes et sa place | `phase3/markdown/encadrer_points_ouverts.py`, seul ; dans le fichier des cartes, un point ouvert tient en une ligne, `phase3/cartes/noter_points_non_tranches.py` |
 | quelles diapos un export montre, et leur titre | `phase3/diapos_exportees/`, seul, pour que le PDF et les cartes disent les mêmes numéros |
 | le découpage d'un texte en paragraphes | `texte_de_travail/decouper_en_paragraphes.py`, seul : la page d'écoute et le pivot découpent pareil |
-| l'heure d'un paragraphe | `phase2b/pivot/caler_blocs.py` |
+| l'heure d'un paragraphe | `phase2b/heures/`. Elle est notée par un agent, à part du texte (`travail/heures/`), jamais dans `NN.redige.md` |
+| une ligne de parole de quelques secondes, l'heure d'un mot | `texte_de_travail/decouper_en_lignes.py` |
 | le numéro d'une partie | `phase2b/pivot/numeroter_parties.py`, seul : les exports le lisent dans le titre |
 | pourquoi un cours est provisoire | `phase2b/pivot/calculer_etat_provisoire.py` ; les exports affichent ses `raisons` sans les juger |
-| une écriture qui change le cours après l'assemblage | elle doit rendre un lot, `fiche.json`, `sources/diapos.json`, `sources-consultees.json` ou `ecoute.json` plus récent que `pivot.json`, et seulement alors : `dossier_du_cours/refuser_pivot_perime.py` |
+| une écriture qui change le cours après l'assemblage | elle doit rendre un lot, `travail/heures/NN.json`, `fiche.json`, `sources/diapos.json`, `sources-consultees.json` ou `ecoute.json` plus récent que `pivot.json`, et seulement alors : `dossier_du_cours/refuser_pivot_perime.py` |
 | la description des étapes, reprise par la notice du PDF et par `docs/` | `phase3/pdf/etapes_du_skill.py` |
 | les mots des encadrés, leur sens, les légendes, les seuils des contrôles | `regles/<profil>/profil.json`, lu par `texte_de_travail/profil_de_regles.py` ; Écart : `texte_de_travail/marques_du_texte.py` |
 | une plateforme | `phase1/recuperation/lire_page_<plateforme>.py` ou `acces_<plateforme>.py`, et `references/plateformes/<plateforme>.md` |
@@ -201,7 +203,7 @@ Un module fait 200 lignes au plus. Au-delà, il porte deux sujets : le couper.
 
 ## Workflows
 
-Un fichier `.js` par résultat produit : `1-titrer-diapos.js` (un agent par vidéo), `2a-repartir-cours.js` (les cours réels à proposer), `2-rediger-lots.js` (rédaction, puis relecture complète), `2b-resumer-lots.js` (écriture, puis relecture), `2-produire-texte-du-cours.js` (de la rédaction à l'assemblage de plusieurs cours, qui lance les deux précédents), `2c-reprendre-cours.js` (retours des cours écoutés, intégrés puis contrôlés), `3-exporter-cours.js` (PDF, dossier d'export, livraison). L'agent les lance par `scriptPath`, depuis l'étape qui les cite : un dossier `workflows/` de plugin ne serait pas trouvé quand le skill est installé par un lien.
+Un fichier `.js` par résultat produit : `1-titrer-diapos.js` (un agent par vidéo), `2a-repartir-cours.js` (les cours réels à proposer), `2-rediger-lots.js` (rédaction, puis relecture complète), `2b-resumer-lots.js` (écriture, puis relecture), `2b-dater-paragraphes.js` (l'heure de chaque paragraphe), `2-produire-texte-du-cours.js` (de la rédaction à l'assemblage de plusieurs cours, qui lance les trois précédents), `2c-reprendre-cours.js` (retours des cours écoutés, intégrés puis contrôlés), `3-exporter-cours.js` (PDF, dossier d'export, livraison). L'agent les lance par `scriptPath`, depuis l'étape qui les cite : un dossier `workflows/` de plugin ne serait pas trouvé quand le skill est installé par un lien.
 
 - Le script dit qui fait quoi, avec quel modèle et dans quel ordre. Ce que fait chaque agent reste dans `regles/` ou `references/` : le script donne le chemin, il ne recopie rien.
 - Il commence par `export const meta`, sans rien avant. Il n'a ni fichiers, ni shell, ni `import` : l'agent principal lui passe tout dans `args`, et le résultat dit les lots à refaire.
@@ -220,7 +222,7 @@ assets/
 
 ## Tests
 
-`tests/test_<paquet>.py` par paquet, ou `tests/test_<phase>_<dossier>.py` par dossier d'une phase (`phase0/` et les décisions de `phase2c/` n'ont pas le leur), `tests/banc.py` pour le banc d'essai que les tests partagent (chemin des scripts, dossier durable jetable, cours d'essai), `tests/test_depot.py` pour les règles de ce fichier : tailles, noms interdits, chemins cités dans les consignes, scripts cités dans `SKILL.md` et dans `phase3/pdf/etapes_du_skill.py`, workflows cités par une étape et par leur voie de repli, profils complets, chargement de chaque point d'entrée. `tests/test_pivot_du_cours.py` compare le pivot à son format, et vérifie qu'il n'a rien de privé. `phase2b/pivot/` n'a pas d'autre fichier de tests que `test_phase2b_calage.py`, pour l'heure des paragraphes. Trois paquets en ont plus d'un. `phase2c/ecoute/` : `test_phase2c_ecoute.py`, et `test_phase2c_ecoute_markdown.py` pour le texte corrigé remis en Markdown. `phase3/dossier/` : `test_phase3_dossier.py`, et `test_phase3_dossier_noms.py` pour les noms. `dossier_du_cours/` : `test_dossier_du_cours.py`, et pour la migration, qui partira avec l'outil, `test_dossier_du_cours_migration.py` et `test_dossier_du_cours_migration_coupee.py`, qui l'arrête à chaque geste sur le disque ; `tests/ancien_cours.py` leur fabrique un cours à l'ancien rangement.
+`tests/test_<paquet>.py` par paquet, ou `tests/test_<phase>_<dossier>.py` par dossier d'une phase (`phase0/` et les décisions de `phase2c/` n'ont pas le leur), `tests/banc.py` pour le banc d'essai que les tests partagent (chemin des scripts, dossier durable jetable, cours d'essai), `tests/test_depot.py` pour les règles de ce fichier : tailles, noms interdits, chemins cités dans les consignes, scripts cités dans `SKILL.md` et dans `phase3/pdf/etapes_du_skill.py`, workflows cités par une étape et par leur voie de repli, profils complets, chargement de chaque point d'entrée. `tests/test_pivot_du_cours.py` compare le pivot à son format, et vérifie qu'il n'a rien de privé. `phase2b/pivot/` n'a pas d'autre fichier de tests. Trois paquets en ont plus d'un. `phase2c/ecoute/` : `test_phase2c_ecoute.py`, et `test_phase2c_ecoute_markdown.py` pour le texte corrigé remis en Markdown. `phase3/dossier/` : `test_phase3_dossier.py`, et `test_phase3_dossier_noms.py` pour les noms. `dossier_du_cours/` : `test_dossier_du_cours.py`, et pour la migration, qui partira avec l'outil, `test_dossier_du_cours_migration.py` et `test_dossier_du_cours_migration_coupee.py`, qui l'arrête à chaque geste sur le disque ; `tests/ancien_cours.py` leur fabrique un cours à l'ancien rangement.
 
 `tests/test_frontieres.py` vérifie qui importe et cite quoi, et comment un fichier se nomme (« Qui importe, lit et écrit quoi » et « Nommer un fichier », plus haut).
 

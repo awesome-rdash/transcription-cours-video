@@ -97,7 +97,7 @@
 | `points` | les doutes et les écarts de cette diapo |
 | `paroles` | ce que la machine a entendu : une liste de `[début, fin, texte]` |
 
-**Lire `blocs`.** Pour suivre l'audio, allumer le bloc du dernier passage commencé, et le garder jusqu'au suivant. Il peut être plus haut ou plus bas que le précédent : un complément dit au milieu d'une liste est écrit après elle. `passages` vide : aucune parole reconnue, ne pas l'allumer. Ces heures sont calculées d'après les mots communs, et peuvent être fausses.
+**Lire `blocs`.** Pour suivre l'audio, allumer un bloc entre le `début` et la `fin` de chacun de ses passages, et rien en dehors : l'intervenant parle alors d'autre chose (plaisanterie, question, logistique). Deux passages ne se chevauchent jamais. Le suivant peut être plus haut dans le texte : un complément dit au milieu d'une liste est écrit après elle. `passages` vide : jamais dit à l'oral, ou pas daté. Vide partout : ce cours n'a pas d'heures, ne pas proposer le suivi. Ces heures sont notées par une IA d'après le sens, à une ou deux secondes près.
 
 **Lire `texte`.** 🗣 : la suite du paragraphe ou de la puce n'est dite qu'à l'oral. `[⚠ à vérifier, mm:ss]`, ou `h:mm:ss` après une heure : un doute ouvert, à ce moment. Une grande partie qui s'ouvre sans changer de diapo y reste, en titre `##` numéroté. Une liste n'a pas toujours de ligne vide avant elle. Dans un encadré Écart, chaque ligne se lit seule, et la dernière dit ce qui est retenu ou « Doute maintenu : ». Un point ouvert n'a pas d'encadré ici : l'export l'ajoute d'après `points`, un autre programme l'affiche à sa façon ; dans un encadré Question, **Réponse** ouvre la seconde ligne. Dans `resume`, ❓ marque un doute maintenu et ❗ ce sur quoi l'intervenant insiste.
 

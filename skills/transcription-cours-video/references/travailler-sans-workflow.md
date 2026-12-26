@@ -44,6 +44,10 @@ Deux sous-agents (`model: "opus"`) :
 
 Sans Opus disponible : un sous-agent Sonnet écrit le résumé, un autre sous-agent, qui ne l'a pas écrit, le relit, avec les mêmes consignes. Sans sous-agent du tout : l'écrire, puis comparer soi-même chaque puce au texte, et dire dans le bilan que le résumé n'a pas eu de relecteur distinct.
 
+## Dater (`workflows/2b-dater-paragraphes.js`)
+
+Un sous-agent (`model: "sonnet"`) pour trois lots au plus, avec `references/agents-des-workflows/2b-dater-les-paragraphes.md` pour consigne. Lui donner `<py>`, le dossier du cours et ses lots. Sans sous-agent : le faire soi-même, un lot après l'autre.
+
 ## Plusieurs cours (`workflows/2-produire-texte-du-cours.js`)
 
 Un cours après l'autre, selon `etapes/2a-rediger-les-lots.md` et `etapes/2b-mener-la-relecture.md`.

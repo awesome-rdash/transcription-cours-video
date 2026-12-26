@@ -134,6 +134,7 @@ class Workflows(unittest.TestCase):
         return {
             f"préparer {nom}": {**self.PREPARE, **prepare},
             f"enquêter {nom}": {"deuxieme_lecture": "faite", "signaler": ["trou"]},
+            "dater 01, 02": {"enregistres": ["01", "02"], "signaler": []},
             f"finir {nom}": {"assemble": True, "points": 3, "signaler": ["dépassé"]},
         }
 
@@ -152,6 +153,7 @@ class Workflows(unittest.TestCase):
                 ("relire 01, 02", "opus", "medium"),
                 ("enquêter a", "sonnet", "high"),
                 ("écrire 01, 02", "opus", "medium"),
+                ("dater 01, 02", "sonnet", "medium"),
                 ("relire 01, 02", "opus", "medium"),
                 ("finir a", "sonnet", "high"),
             ],
@@ -167,7 +169,22 @@ class Workflows(unittest.TestCase):
         self.assertIn("12:00-12:40", appels[4]["consigne"])
         # Chaque agent sait où sont les règles, ceux des workflows lancés par celui-ci compris.
         for a in appels:
-            self.assertIn("<regles> est R.", a["consigne"], a["label"])
+            attendu = "<py> est P." if a["label"].startswith("dater") else "<regles> est R."
+            self.assertIn(attendu, a["consigne"], a["label"])
+
+    def test_dater_un_agent_pour_trois_lots(self):
+        args = {"skill": "S", "py": "P", "cours": "C", "lots": ["01", "02", "03", "04"]}
+        pannes = {"dater 01, 02, 03": {"enregistres": ["01", "03"], "signaler": ["bizarre"]}, "dater 04": None}
+        r, appels = self.jouer("2b-dater-paragraphes.js", args, pannes)
+        self.assertEqual({a["modele"] for a in appels}, {"sonnet"})
+        self.assertEqual(r, {"a_dater": ["02", "04"], "signaler": ["bizarre"]})
+        with self.assertRaisesRegex(ValueError, "args attendus"):
+            self.jouer("2b-dater-paragraphes.js", {**args, "py": ""})
+
+    def test_des_heures_manquantes_n_arretent_pas_le_cours(self):
+        r, appels = self.plusieurs(["D/a"], {**self.agents("a"), "dater 01, 02": None})
+        self.assertEqual(sum(a["label"] == "dater 01, 02" for a in appels), 2)
+        self.assertIn("heures des paragraphes pas notées, lots 01, 02", r["prets"][0]["signaler"])
 
     def test_a_chaque_niveau_seules_les_sources_changent(self):
         consigne = re.compile(r"[SR]/[\w./-]+\.md")

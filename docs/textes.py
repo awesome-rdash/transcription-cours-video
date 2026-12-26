@@ -59,7 +59,8 @@ DETAILS = [
         "",
         ["travail/lots/, relus", "pivot.json"],
         "La relecture est faite par Opus, dans un agent qui n'a pas rédigé. Le résumé est écrit après elle, "
-        "puis relu par un autre agent. Aucun doute n'est tranché ici.",
+        "puis relu par un autre agent. L'agent qui note l'heure des paragraphes ne touche pas au texte. "
+        "Aucun doute n'est tranché ici.",
     ),
     (
         "Dans une page, tu écoutes chaque passage douteux et tu cliques ta réponse, ou « impossible à savoir ». "

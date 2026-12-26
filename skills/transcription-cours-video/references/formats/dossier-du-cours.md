@@ -9,8 +9,9 @@ Ce qui se lit et se donne est ailleurs, dans le dossier d'export (`references/fo
   sources/                 ce qui a été récupéré : audio, vidéo, diapos, documents (`references/formats/sources-du-cours.md`)
   images/                  012_00-35-10_titre-court.png : une image par diapo
   travail/                 données de la transcription, de la rédaction et de la relecture
-    transcription.json, segments.jsonl     ce que la machine a entendu, et comment
+    transcription.json, segments.jsonl     ce que la machine a entendu, et comment ; `mots` : le début de chaque mot
     lots/                                  les lots à rédiger, rédigés, relus (`references/formats/texte-de-travail.md`)
+    heures/                                NN.json, l'heure de chaque paragraphe ; NN.a-dater.md, la fiche de l'agent qui la note
     sources-consultees.json                (`references/formats/sources-consultees-json.md`)
     ecoute.json, retours.md                la page d'écoute, et ce qui en est reporté
   transcription-brute.md   sortie de la reconnaissance vocale, jamais modifiée

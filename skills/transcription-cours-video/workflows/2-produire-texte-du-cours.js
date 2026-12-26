@@ -77,6 +77,18 @@ const resumer = async (c, p) => {
   return bilan
 }
 
+// Des heures manquantes ne retiennent pas le cours : seul le site s'en sert.
+const dater = async (c, p) => {
+  let lots = p.lots
+  const signaler = []
+  for (let essai = 0; essai < 2 && lots.length; essai++) {
+    const r = await workflow({ scriptPath: `${skill}/workflows/2b-dater-paragraphes.js` }, { skill, py, cours: c, lots }).catch(() => null)
+    signaler.push(...(r?.signaler ?? []))
+    lots = r ? r.a_dater : lots
+  }
+  return lots.length ? [...signaler, `heures des paragraphes pas notées, lots ${lots.join(', ')}`] : signaler
+}
+
 // `rendu` se remplit en route : un cours en échec garde ce qui était à signaler.
 const traiter = async (c, rendu) => {
   const p = await faire('Préparer', '2a-preparer-la-redaction.md', c, PREPARE, `Niveau de relecture demandé : ${niveau ?? 'aucun, garder celui du cours'}.`)
@@ -93,7 +105,9 @@ Ce que le workflow a fait : ${JSON.stringify(texte)}`)
     rendu.deuxieme_lecture = enquete.deuxieme_lecture
     rendu.signaler.push(...enquete.signaler)
   }
-  const resume = await resumer(c, p)
+  // Le texte est fini : le résumer et le dater n'y touchent pas, donc en même temps.
+  const [resume, heures] = await Promise.all([resumer(c, p), dater(c, p)])
+  rendu.signaler.push(...heures)
   const fin = await faire('Finir', '2b-finir-la-relecture.md', c, FIN, `Ce que le workflow du résumé a fait : ${JSON.stringify(resume)}`)
   if (!fin.assemble) throw new Error(`pas assemblé : ${fin.signaler.join(' ; ')}`)
   return { ...rendu, etat: 'prêt', points: fin.points, signaler: [...rendu.signaler, ...fin.signaler] }

@@ -8,7 +8,7 @@ from socle.console_du_script import erreur
 def refuser_pivot_perime(dossier):
     c = chemins_du_cours(dossier)
     sources = [f for fin in ("redige.md", "resume.md", "corrections.jsonl") for f in c.lots.glob(f"*.{fin}")]
-    sources += [c.fiche, c.diapos, c.sources_consultees]
+    sources += [c.fiche, c.diapos, c.sources_consultees, *c.heures.glob("*.json")]
     # Écouter sans rien écrire ne change pas le document, même si la page note où on en est.
     # shortcut: écouter encore après une note déjà connue du pivot fait aussi refuser ; à revoir si cela gêne.
     if ecoute_en_attente(dossier):

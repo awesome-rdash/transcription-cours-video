@@ -10,11 +10,15 @@ def garder(segments, debut, fin):
 
 
 def recaler_segments(segments, debut, fin, place):
+    def recaler(t):
+        return round(min(max(t, debut), fin) - debut + place, 2)
+
     return [
         {
             **s,
-            "debut": round(max(s["debut"], debut) - debut + place, 2),
-            "fin": round(min(s["fin"], fin) - debut + place, 2),
+            "debut": recaler(s["debut"]),
+            "fin": recaler(s["fin"]),
+            **({"mots": [recaler(t) for t in s["mots"]]} if s.get("mots") else {}),
         }
         for s in garder(segments, debut, fin)
     ]

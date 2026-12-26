@@ -1,4 +1,4 @@
-# 2b. Relire, préparer les doutes, résumer
+# 2b. Relire, préparer les doutes, résumer, dater
 
 Tout ce que la machine peut faire seule se fait ici, pour que la personne ne soit sollicitée qu'une fois (`etapes/2c-trancher-les-points.md`).
 
@@ -12,7 +12,7 @@ La personne choisit le `niveau` au départ (`etapes/0-preparer-le-cours.md`) ; `
 | 2. Courant | + écoute de tout le cours par la personne (`etapes/2c-trancher-les-points.md`) |
 | 3. Complet, par défaut | + vérification des doutes, des écarts et des termes absents dans des **sources externes**. « Activées » veut dire : niveau 3 |
 
-**L'ordre réel**, quel que soit le niveau : contrôles, relecture par Opus, sources externes, seconde écoute, résumé, assemblage, écoute humaine et reprise (`etapes/2c-trancher-les-points.md`). À tout niveau, un point à trancher garde le cours provisoire, et la personne peut y répondre quand elle veut. Aux niveaux 2 et 3, il l'est aussi tant que l'écoute n'est pas finie.
+**L'ordre réel**, quel que soit le niveau : contrôles, relecture par Opus, sources externes, seconde écoute, résumé, heures des paragraphes, assemblage, écoute humaine et reprise (`etapes/2c-trancher-les-points.md`). À tout niveau, un point à trancher garde le cours provisoire, et la personne peut y répondre quand elle veut. Aux niveaux 2 et 3, il l'est aussi tant que l'écoute n'est pas finie.
 
 **Changer de niveau** : `0-suivre-cours.py completer <cours>` avec `{"niveau": 2}`, par exemple, puis ce que dit la liste, et `2b-assembler-pivot.py` en dernier :
 
@@ -81,10 +81,22 @@ Puis, dans les deux cas :
 
 La personne n'a pas à relire le résumé. Si elle le veut, elle lit les `travail/lots/NN.resume.md` et dit ses corrections dans la conversation : elles s'intègrent avec ses autres retours (« Intégrer ses retours », `etapes/2c-trancher-les-points.md`).
 
-Relancer `2b-controler-lots.py controler`, puis assembler :
+## Dater les paragraphes
+
+Le site allume le texte pendant l'écoute : il lui faut l'heure de chaque paragraphe. Un agent Sonnet la note, à part du texte, qu'il ne change pas. **Après la relecture par Opus et « Enquêter », jamais avant** : ni le rédacteur ni le relecteur n'ont à s'occuper des heures. En même temps que le résumé, si l'on veut.
+
+```
+Workflow({scriptPath: "<skill>/workflows/2b-dater-paragraphes.js", args: {"skill": "<skill>", "py": "<py>", "cours": "<cours>", "lots": ["01", "02"]}})
+```
+
+`lots` : tous. Un paragraphe déjà daté n'est pas refait. `a_dater` : relancer une fois avec ces seuls lots, puis finir avec des sous-agents s'il en reste. Sans l'outil Workflow : « Dater » dans `references/travailler-sans-workflow.md`. Une heure manquante ne bloque rien : le dire dans le bilan.
+
+## Assembler
+
+Relancer `2b-controler-lots.py controler`, puis :
 
 ```
 <py> <skill>/scripts/2b-assembler-pivot.py <cours>
 ```
 
-Il écrit `pivot.json`, que lisent tous les exports (`references/formats/pivot-json.md`). « pivot.json pas écrit » : faire ce que la ligne demande, puis relancer.
+Il écrit `pivot.json`, que lisent tous les exports (`references/formats/pivot-json.md`). « pivot.json pas écrit » : faire ce que la ligne demande, puis relancer. Des heures « à noter » : un texte a changé depuis ; refaire « Dater les paragraphes » avec les lots cités, puis relancer. « Jamais notées », pour un cours fait avant cette étape : ne les noter que si la personne le demande.

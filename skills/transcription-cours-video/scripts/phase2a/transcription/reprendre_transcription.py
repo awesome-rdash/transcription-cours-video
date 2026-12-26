@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 
+from phase2a.transcription.recouper_en_phrases import heures_des_mots
 from socle.fichiers_de_donnees import ecrire, lire_jsonl
 
 
@@ -21,6 +22,9 @@ def ecrire_au_fil(chemin, passages, decalage, suivi=None):
                 continue
             debut, fin = (round(float(x) + decalage, 2) for x in (p.start, p.end))
             ligne = {"debut": debut, "fin": fin, "texte": texte}
+            # Sans elles, l'heure d'un paragraphe se calcule d'après les lettres, moins juste.
+            if heures := heures_des_mots(p, decalage):
+                ligne["mots"] = heures
             f.write(json.dumps(ligne, ensure_ascii=False) + "\n")
             f.flush()
             os.fsync(f.fileno())

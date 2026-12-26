@@ -41,7 +41,7 @@ ETAPES = [
             "IA": "un modèle qui n'a pas rédigé relit tout le texte contre l'oral et les diapos et en corrige les "
             "fautes, avec des sources externes si demandé. Le résumé est écrit ensuite, puis relu.",
         },
-        "2b-controler-lots.py, 2b-reecouter-passages.py, 2b-assembler-pivot.py",
+        "2b-controler-lots.py, 2b-reecouter-passages.py, 2b-dater-paragraphes.py, 2b-assembler-pivot.py",
     ),
     (
         "Trancher, intégrer, contrôler",

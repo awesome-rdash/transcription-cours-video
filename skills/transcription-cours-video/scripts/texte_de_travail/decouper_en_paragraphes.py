@@ -27,3 +27,8 @@ def paragraphes(texte):
         trouves.append((reste + blanc, p.rstrip()))
         reste = p[len(p.rstrip()) :]
     return trouves
+
+
+def paragraphes_numerotes(diapo, texte):
+    """[(« d9-b4 », paragraphe)], titres de partie compris."""
+    return [(f"d{diapo}-b{rang}", p) for rang, (_, p) in enumerate(paragraphes(texte), 1)]

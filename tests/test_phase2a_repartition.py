@@ -8,7 +8,7 @@ from phase2a.lots.decouper_en_lots import ecrire_lots
 from phase2a.repartition.apercu_de_video import apercu
 from phase2a.repartition.composer_cours_reel import composer, montrer_coupures
 from phase2a.repartition.confirmer_contenu import confirmer
-from phase2a.repartition.recaler_extraits import garder, recaler_diapos
+from phase2a.repartition.recaler_extraits import garder, recaler_diapos, recaler_segments
 from phase2c.ecoute import avancement_des_ecoutes
 from socle.fichiers_de_donnees import ecrire, ecrire_json, lire_json
 from texte_de_travail.contenu_du_cours import Cours
@@ -40,6 +40,10 @@ class Recalage(AvecDossier):
         segments = [seg(i, i + 1.5, f"m{i}") for i in range(60)]
         for coupure in (20, 20.75, 21.2):
             self.assertEqual(garder(segments, 0, coupure) + garder(segments, coupure, 100), segments)
+
+    def test_l_heure_des_mots_suit_le_passage(self):
+        (s,) = recaler_segments([{**seg(58, 64, "un deux"), "mots": [58, 62]}], 60, 100, 5)
+        self.assertEqual((s["debut"], s["fin"], s["mots"]), (5, 9, [5, 7]))
 
     def test_diapo_deja_affichee_gardee_seulement_si_on_en_parle(self):
         d = [{"debut": t, "titre": nom} for t, nom in ((0, "A"), (50.8, "B"), (90, "C"))]

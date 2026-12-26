@@ -1,39 +1,25 @@
 """pivot.json : tout ce qu'un export doit savoir d'un cours, en un seul fichier (references/formats/pivot-json.md)."""
 
-import re
 from pathlib import Path
 
 from dossier_du_cours.dossier_des_regles import dossier_des_regles
 from phase2b.controles.controler_lots_rediges import relever
+from phase2b.heures.calculer_passages import passages_du_cours
 from phase2b.pivot.calculer_etat_provisoire import calculer_etat
-from phase2b.pivot.caler_blocs import blocs
 from phase2b.pivot.choisir_champs_publics import champs_publics, garder, source_publique
 from phase2b.pivot.numeroter_parties import numeroter_parties
 from pivot_du_cours.lire_pivot import FORMAT
 from socle.console_du_script import erreur
 from socle.fichiers_de_donnees import ecrire_json
 from texte_de_travail.corrections_jsonl import TYPES, maintenus
-from texte_de_travail.marques_du_texte import LEGENDE_DOUTE, LEGENDE_ECART, MARQUE
+from texte_de_travail.decouper_en_paragraphes import paragraphes_numerotes
+from texte_de_travail.marques_du_texte import LEGENDE_DOUTE, LEGENDE_ECART
 from texte_de_travail.passages_par_diapo import diapo_au_moment
 from texte_de_travail.profil_de_regles import profil_du_cours
+from texte_de_travail.textes_par_diapo import textes_par_diapo
 
 # Ressemblance à partir de laquelle la page trouvée est la bonne, même si l'image montrée est celle de la vidéo.
 NOTE_SURE = 0.9
-# Une marque de diapo, avec les titres de partie qui la précèdent.
-OUVERTURE = re.compile(r"((?:^## .+\s+)*)" + MARQUE.pattern, re.M)
-
-
-def textes_par_diapo(redige):
-    """{diapo: ([titre de partie], texte)}. Un titre suivi de texte reste dans le texte : la diapo n'a pas changé."""
-    avant, *suite = OUVERTURE.split(redige)
-    textes = [
-        (int(n), re.findall(r"^## (.+)", titres, re.M), texte.strip())
-        for titres, n, texte in zip(suite[::3], suite[1::3], suite[2::3])
-    ]
-    if avant := avant.strip():  # écrit avant la première marque : rien ne se perd
-        n, titres, texte = textes[0]
-        textes[0] = n, titres, f"{avant}\n\n{texte}".strip()
-    return {n: (titres, texte) for n, titres, texte in textes}
 
 
 def correction_publique(x):
@@ -123,9 +109,16 @@ def explications_du_profil(profil):
     }
 
 
+def blocs(diapo, passages):
+    """Les paragraphes, et quand chacun est dit. Pas daté ou jamais dit : aucun passage, jamais d'heure devinée."""
+    numerotes = paragraphes_numerotes(diapo["n"], diapo["texte"])
+    return [{"id": id_, "texte": texte, "passages": passages.get(id_, [])} for id_, texte in numerotes]
+
+
 def pivot(c):
     corrections, champs = c.corrections(), champs_publics(c)
     diapos = diapos_publiques(c, corrections)
+    passages, _ = passages_du_cours(c)
     resume = numeroter_parties(diapos, c.assemble("resume.md"))
     return {
         "format": FORMAT,
@@ -137,7 +130,7 @@ def pivot(c):
         **explications_du_profil(profil_du_cours(c.infos)),
         "fichiers": fichiers_du_cours(c),
         "resume": resume,
-        "diapos": [{**d, "blocs": blocs(d)} for d in diapos],
+        "diapos": [{**d, "blocs": blocs(d, passages)} for d in diapos],
         "corrections": [correction_publique(x) for x in corrections],
     }
 
@@ -173,3 +166,14 @@ def assembler(c):
     if raison := ecrire_pivot(c):
         erreur(f"pivot.json pas écrit : {raison}. Corriger, puis relancer l'assemblage.")
     print("Écrit : pivot.json.")
+    dire_les_heures(c)
+
+
+def dire_les_heures(c):
+    """Le document reste juste sans elles : seul le site s'en sert. Rien ne bloque."""
+    _, a_dater = passages_du_cours(c)
+    if a_dater is None:
+        print("Heures des paragraphes : jamais notées pour ce cours.")
+    elif a_dater:
+        lots = ", ".join(dict.fromkeys(b["lot"] for b in a_dater))
+        print(f"Heures des paragraphes : {len(a_dater)} à noter, lots {lots}. Les noter, puis relancer l'assemblage.")

@@ -39,6 +39,7 @@ LIGNES = """
 2b-reecouter-passages.py C
 2a-decouper-lots.py C
 2b-controler-lots.py controler C
+2b-dater-paragraphes.py preparer C 01
 2b-assembler-pivot.py C
 2c-ecouter-cours.py ouvrir C
 2c-ecouter-cours.py reprendre C

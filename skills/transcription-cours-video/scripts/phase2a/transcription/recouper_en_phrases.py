@@ -15,7 +15,13 @@ def fin_de_phrase(mots, suivant):
 
 
 def reunir(mots):
-    return SimpleNamespace(start=mots[0].start, end=mots[-1].end, text="".join(m.word for m in mots))
+    return SimpleNamespace(start=mots[0].start, end=mots[-1].end, text="".join(m.word for m in mots), words=mots)
+
+
+def heures_des_mots(passage, decalage):
+    """Le début de chaque mot, au sens de split(). Whisper coupe parfois un mot en deux : la suite n'a pas d'espace."""
+    mots = [m for m in passage.words or [] if m.word.strip()]
+    return [round(float(m.start) + decalage, 2) for n, m in enumerate(mots) if not n or m.word[0].isspace()]
 
 
 def en_phrases(segments):

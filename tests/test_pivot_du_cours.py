@@ -5,11 +5,12 @@ import re
 
 from banc import SKILL, AvecTexte, muet
 from dossier_du_cours.fiche_du_cours import completer
-from phase2b.pivot.assembler_pivot import assembler, support_public, textes_par_diapo
+from phase2b.pivot.assembler_pivot import assembler, support_public
 from phase2b.pivot.numeroter_parties import sans_numero
 from pivot_du_cours.lire_pivot import FORMAT, lire_pivot
 from socle.fichiers_de_donnees import ecrire, ecrire_json, lire_json
 from texte_de_travail.contenu_du_cours import Cours
+from texte_de_travail.textes_par_diapo import textes_par_diapo
 
 REDIGE = "## Traitement\n\n{{diapo 1}}\n\nOn donne **5 mg**, 2 fois.\n\n{{diapo 2}}\n\n🗣 Attention à la suite%s."
 DOUTE = {"t": 30, "type": "doute", "sujet": "terme", "origine": "la suite"}
