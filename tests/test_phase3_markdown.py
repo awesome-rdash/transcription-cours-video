@@ -170,5 +170,4 @@ class Documents(AvecTexte):
             page, markdown = self.page(d), cours_redige(self.pivot(d))
             self.assertEqual((page.count(FIN), page.count('class="encadre ecart"')), (n, n))
             self.assertEqual(markdown.count(FIN), n)
-            self.assertEqual("Encadré Écart" in markdown, bool(n))
             self.assertNotIn(FIN, (d / "pivot.json").read_text(encoding="utf-8"))

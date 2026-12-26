@@ -16,6 +16,12 @@ def hms(secondes, separateur=":"):
     return f"{h}:{m:02d}:{s:02d}" if h else f"{m:02d}:{s:02d}"
 
 
+def duree_fr(secondes):
+    """1 h 13, ou 45 min : à la minute près."""
+    h, m = divmod(round(secondes / 60), 60)
+    return f"{h} h {m:02d}" if h else f"{m} min"
+
+
 def en_secondes(moment):
     try:
         s = 0

@@ -36,7 +36,8 @@ from mise_en_forme.markdown_en_html import mettre_en_valeur  # noqa: E402
 from mise_en_forme.mention_sans_decision import SANS_DECISION  # noqa: E402
 from phase2b.pivot.assembler_pivot import explications_du_profil  # noqa: E402
 from phase3.pdf.etapes_du_skill import ETAPES  # noqa: E402
-from phase3.pdf.notice_du_pdf import a_savoir, qui_fait_quoi, reperes  # noqa: E402
+from phase3.pdf.legende_des_reperes import reperes  # noqa: E402
+from phase3.pdf.notice_du_pdf import a_savoir, qui_fait_quoi  # noqa: E402
 from socle.fichiers_de_donnees import lire_json  # noqa: E402
 from texte_de_travail.profil_de_regles import profil_du_cours  # noqa: E402
 
@@ -178,7 +179,7 @@ def page():
         (
             "pdf",
             "Lire le PDF",
-            "Ses parties, dans l'ordre, puis les repères que sa notice explique.",
+            "Ses parties, dans l'ordre, puis les repères expliqués en tête du texte rédigé.",
             f'<ol class="pages">{"".join(f"<li><b>{t}</b>{d}</li>" for t, d in PARTIES_PDF)}</ol>'
             f'<h3>Les repères</h3><div class="reperes">{reperes(EXPLICATIONS)}</div>'
             "<h3>Ce que la notice rappelle à chaque lecteur</h3>"

@@ -9,8 +9,13 @@ from socle.chemins_du_skill import SKILL
 ASSETS = SKILL / "assets" / "icones"
 
 
-def rendre(contenu, dossier, prefixe, encadres):
-    """Markdown vers (HTML, plan des titres). `prefixe` évite deux ancres du même nom, `encadres` : {mot: classe}."""
+def source_integree(chemin):
+    return f'src="{integrer(chemin)}"'
+
+
+def rendre(contenu, dossier, prefixe, encadres, balise=source_integree):
+    """Markdown vers (HTML, plan des titres). `prefixe` évite deux ancres du même nom, `encadres` : {mot: classe},
+    `balise` : les attributs de <img>, d'après le chemin de l'image."""
     import markdown
 
     def ancre(titre, _separateur):
@@ -18,7 +23,7 @@ def rendre(contenu, dossier, prefixe, encadres):
 
     def image(m):
         chemin = dossier / m[1]
-        return f'src="{integrer(chemin)}"' if chemin.is_file() else m[0]
+        return balise(chemin) if chemin.is_file() else m[0]
 
     # Markdown veut une ligne vide avant une liste ; le texte rédigé n'en met pas toujours.
     contenu = re.sub(r"(?m)^(?!\s*[-*|]|\s*\d+\.|\s*$)(.*)\n(?=[-*] )", r"\1\n\n", contenu)

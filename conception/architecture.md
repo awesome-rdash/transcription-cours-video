@@ -178,7 +178,7 @@ Les bibliothèques installées par le skill (`av`, `numpy`, `PIL`, `pypdfium2`, 
 | l'ancien rangement (`travail/infos.json`) | `dossier_du_cours/ancien_rangement.py`, lu par la migration seulement. Aucun autre script ne le lit, même en secours |
 | trouver l'audio, nommer une image de diapo, recaler des horodatages | `sources_du_cours/` |
 | une marque du texte rédigé, un encadré du moteur, le découpage en blocs, la lecture du profil | `texte_de_travail/` |
-| le rendu commun au PDF et à la page d'écoute, l'en-tête de `transcription-brute.md`, les noms des personnes, le titre d'une diapo, la justification d'un point, la mention de la relecture humaine | `mise_en_forme/` |
+| le rendu commun au PDF et à la page d'écoute, l'en-tête de `transcription-brute.md`, les noms des personnes, les parties manquantes, le titre d'une diapo, la justification d'un point, la mention de la relecture humaine | `mise_en_forme/` |
 | ce que la personne veut en sortie, où c'est, où le cours se range | `dossier_du_cours/`, lu par les scripts d'entrée `3-…`, jamais par `phase3/` |
 | un type de fichier exporté, son libellé, une limite de longueur | `phase3/dossier/nommer_fichiers_export.py`, seul à fabriquer un nom, et `references/formats/dossier-d-export.md` |
 | écrire, copier ou lier un fichier sans jamais ouvrir l'ancien | `socle/fichiers_de_donnees.py` : un fichier exporté peut être un lien vers l'audio |
@@ -192,6 +192,8 @@ Les bibliothèques installées par le skill (`av`, `numpy`, `PIL`, `pypdfium2`, 
 | le découpage d'un texte en paragraphes | `texte_de_travail/decouper_en_paragraphes.py`, seul : la page d'écoute et le pivot découpent pareil |
 | l'heure d'un paragraphe | `phase2b/heures/`. Elle est notée par un agent, à part du texte (`travail/heures/`), jamais dans `NN.redige.md` |
 | une ligne de parole de quelques secondes, l'heure d'un mot | `texte_de_travail/decouper_en_lignes.py` |
+| la durée d'un cours, sans les blancs de l'enregistrement | `texte_de_travail/calculer_duree_du_cours.py`, seul ; `duree` reste celle de l'enregistrement |
+| la taille et le poids d'une image dans le PDF | `phase3/pdf/images_du_pdf.py` ; sa place dans la page : `assets/3-pdf/placer-avant-impression.js` |
 | le numéro d'une partie | `phase2b/pivot/numeroter_parties.py`, seul : les exports le lisent dans le titre |
 | pourquoi un cours est provisoire | `phase2b/pivot/calculer_etat_provisoire.py` ; les exports affichent ses `raisons` sans les juger |
 | une écriture qui change le cours après l'assemblage | elle doit rendre un lot, `travail/heures/NN.json`, `fiche.json`, `sources/diapos.json`, `sources-consultees.json` ou `ecoute.json` plus récent que `pivot.json`, et seulement alors : `dossier_du_cours/refuser_pivot_perime.py` |
@@ -217,7 +219,7 @@ Un fichier `.js` par résultat produit : `1-titrer-diapos.js` (un agent par vid�
 assets/
   icones/       un fichier .svg par encadré, au nom de son `genre`
   2c-ecoute/    page d'un cours (page-ecoute.html, .css et .js, et leurs modules) et liste des cours (page-accueil.html et .css, lister-cours-a-ecouter.js)
-  3-pdf/        mise-en-page.css
+  3-pdf/        mise-en-page.css, placer-avant-impression.js (mesures avant l'impression)
 ```
 
 ## Tests

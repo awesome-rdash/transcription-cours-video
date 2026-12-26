@@ -50,7 +50,7 @@ def produits(dossier, export):
         "corrections.md": tableau_corrections(pivot["corrections"]),
         "cartes.md": "".join(cartes),
         "controle.txt": controle,
-        "document.html": re.sub(r"PDF créé le [^,<]+", "PDF créé le <date>", html),
+        "document.html": re.sub(r"(PDF créé le</dt><dd>)[^<]+", r"\1<date>", html),
         "pivot.json": json.dumps(pivot, ensure_ascii=False, indent=1),
         "ecoute.json": json.dumps(donnees(cours), ensure_ascii=False, indent=1),
     }

@@ -14,7 +14,7 @@ L'utilisateur peut aussi le demander plus tard : poser alors la question 8 de `r
 
 Il range le PDF dans le dossier d'export du cours, avec les autres fichiers exportés (`references/formats/dossier-d-export.md`), et affiche ce dossier. L'ancien PDF est remplacé.
 
-Regarder les deux premières pages du PDF, une page avec un encadré, et la notice en dernière page. Elle dit comment le document a été fait et se remplit seule. Dans un PDF provisoire, vérifier que la page de garde, la fiche technique et le bas des pages le disent.
+Regarder les trois premières pages du PDF (page de garde, fiche technique, notice) et une page avec un encadré. La notice dit comment le document a été fait et ne change pas d'un cours à l'autre. Dans un PDF provisoire, vérifier que la page de garde, la fiche technique et le bas des pages le disent.
 
 **Mot de passe**, avec `"pdf": "protégé"` dans les exports voulus (ou `--proteger`) :
 

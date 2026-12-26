@@ -6,6 +6,7 @@ from phase2a.lots.refuser_contenu_non_verifie import refuser_contenu_non_verifie
 from socle.console_du_script import erreur
 from socle.fichiers_de_donnees import ecrire
 from socle.horodatages_affiches import hms
+from texte_de_travail.calculer_duree_du_cours import duree_du_cours
 from texte_de_travail.passages_par_diapo import compter_mots
 
 RESERVE_SUPPORT = " (diffère par endroits de ce qui était projeté : l'image fait foi)"
@@ -49,7 +50,7 @@ def ecrire_lots(c, mots_max):
         erreur("des lots sont déjà rédigés : un nouveau découpage les décalerait. Les déplacer d'abord.")
     refuser_contenu_non_verifie(c.infos)
     corps = "\n".join(f"## {titre_diapo(d)}\n\n" + "".join(f"{x}\n" for x in horodater(segs)) for d, segs in c.parties)
-    ecrire(c.chemins.transcription_brute, entete(c.infos, c.transcription) + corps)
+    ecrire(c.chemins.transcription_brute, entete(c.infos, c.transcription, duree_du_cours(c)) + corps)
     for f in c.lots:
         f.unlink()
     lots = en_lots(c.parties, mots_max)

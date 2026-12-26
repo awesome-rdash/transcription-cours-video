@@ -1,47 +1,61 @@
-"""La page de garde."""
+"""La page de garde : de quel cours il s'agit, son plan, et comment le texte a été fait."""
 
-from html import escape
+import re
 
 from mise_en_forme.markdown_en_html import integrer
+from mise_en_forme.mention_relecture_humaine import etendue
 from mise_en_forme.personnes_du_cours import etiquette, intervenants, noms
-from socle.horodatages_affiches import date_fr, hms
+from phase3.pdf.briques_html import reunir, texte
+from phase3.pdf.intitules_du_cours import periode, seance, unite
+from socle.horodatages_affiches import date_fr, duree_fr
 
 
-def garde(infos, logo, provisoire=False):
+def garde(infos, logo, texte_redige, provisoire=False):
     """Une information absente ne laisse ni ligne ni étiquette vide."""
-
-    def champ(cle):
-        return escape(str(infos.get(cle) or ""))
-
-    def reunir(separateur, *morceaux):
-        return separateur.join(m for m in morceaux if m)
-
-    ue = reunir(" · ", f"UE {champ('ue_numero')}" if infos.get("ue_numero") else "", champ("ue_nom"))
-    seance = reunir(" ", champ("type"), champ("numero"))
+    # Un pivot assemblé avant la 0.16.0 n'a que la durée de l'enregistrement.
+    duree = infos.get("duree_du_cours") or infos.get("duree")
     orateurs = intervenants(infos)
     faits = {
-        etiquette("Intervenant", "Intervenants", orateurs): escape(noms(orateurs)),
-        "Année universitaire": champ("annee_universitaire"),
-        "Semestre": champ("semestre"),
-        "Date de la vidéo": escape(date_fr(infos.get("date_video")) or ""),
-        "Durée": hms(infos["duree"]) if infos.get("duree") else "",
+        etiquette("Intervenant", "Intervenants", orateurs): noms(orateurs),
+        "Période": periode(infos),
+        "Mise en ligne": date_fr(infos.get("date_video")),
+        "Durée": duree_fr(duree) if duree else "",
     }
-    diplome = reunir(" · ", champ("diplome"), champ("annee_etude"))
-    ecole = reunir(
-        "",
-        f'<div class="organisme">{champ("organisme")}</div>' if infos.get("organisme") else "",
-        f'<div class="diplome">{diplome}</div>' if diplome else "",
-    )
-    etablissement = reunir("", image(logo), f"<div>{ecole}</div>" if ecole else "")
+    diplome = reunir(" · ", texte(infos.get("diplome")), texte(infos.get("annee_etude")))
     return f"""<div class="garde">
-<div class="centre">{'<div class="provisoire">Version provisoire</div>' if provisoire else ""}
-{f'<div class="ue">{ue}</div>' if ue else ""}
-<h1>{champ("titre")}</h1>
-{f'<div class="seance">{seance}</div>' if seance else ""}
+<div class="haut">
+<div class="etablissement"><div><b>{texte(infos.get("organisme"))}</b>{diplome}</div>{image(logo)}</div>
+{'<div class="provisoire">Version provisoire</div>' if provisoire else ""}
+<div>{etiquettes(infos)}</div>
+<h1>{texte(infos["titre"])}</h1>
+<div class="faits">{"".join(f"<div><span>{k}</span><b>{texte(v)}</b></div>" for k, v in faits.items() if v)}</div>
 </div>
-<div class="bas">{"".join(f"<div><span>{k}</span><b>{v}</b></div>" for k, v in faits.items() if v)}</div>
-{f'<div class="etablissement">{etablissement}</div>' if etablissement else ""}
+{plan(texte_redige)}
+<p class="origine">{origine(infos, provisoire)}</p>
 </div>"""
+
+
+def etiquettes(infos):
+    classes = {"seance": seance(infos), "ue": unite(infos)}
+    return "".join(f'<span class="{classe}">{texte(v)}</span>' for classe, v in classes.items() if v)
+
+
+def plan(texte_redige):
+    """Les grandes parties du texte rédigé, en liens, avec leur numéro. Rien si le texte n'en a pas."""
+    parties = re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', texte_redige)
+    liens = "".join(f'<li><a href="#{ancre}">{titre}</a></li>' for ancre, titre in parties)
+    return f'<div class="plan"><h2>Dans ce cours</h2><ol>{liens}</ol></div>' if liens else ""
+
+
+def origine(infos, provisoire):
+    """« Provisoire » vient de l'état du cours : sans relecture humaine, un cours peut être définitif."""
+    r, debut = infos.get("relecture_humaine"), "Transcription du cours rédigée par une IA"
+    if not r:
+        attente = " Version provisoire dans l'attente de la validation humaine." if provisoire else ""
+        return f"{debut} sans relecture humaine.{attente}"
+    qui = f" ({texte(r['par'])})" if r.get("par") else ""
+    fin = " Version provisoire." if provisoire else ""
+    return f"{debut}, relue{' en partie' if etendue(r) else ''} par un humain{qui}.{fin}"
 
 
 def image(chemin):

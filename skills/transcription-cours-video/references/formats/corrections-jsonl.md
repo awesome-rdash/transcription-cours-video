@@ -16,7 +16,7 @@ Doutes et écarts sont ensuite tranchés par la personne qui génère le documen
 
 La liste des sources réellement ouvertes et utiles à ce point :
 
-- `titre`, obligatoire : organisme, titre complet, année, écrit de la même façon chaque fois : un encadré `**Écart** :` le recopie ;
+- `titre`, obligatoire : organisme, titre complet, année, dans cet ordre et séparés par des virgules (le PDF met le titre du document en italique), écrit de la même façon chaque fois : un encadré `**Écart** :` le recopie ;
 - `page` (ou section) et `lien`, si on les a ;
 - `apport` : ce que cette source dit de ce point, en une phrase reformulée, la valeur ou la conduite en gras, 400 caractères au plus. Jamais un passage recopié. Il s'affiche avec la source, dans la page d'écoute et dans les corrections : ne pas le répéter dans `justification`. Les cours plus anciens ne l'ont pas : leur `justification` le dit.
 

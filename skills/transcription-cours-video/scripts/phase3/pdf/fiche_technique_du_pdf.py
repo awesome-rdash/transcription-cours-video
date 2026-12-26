@@ -1,77 +1,33 @@
 """La fiche technique : d'où vient le texte, comment il a été fait, à quelles conditions il se partage."""
 
-from mise_en_forme.markdown_en_html import icone
-from mise_en_forme.mention_relecture_humaine import relecture_humaine
+from datetime import datetime
+
+from mise_en_forme.mention_relecture_humaine import etendue
 from mise_en_forme.origines_des_extraits import origines
+from mise_en_forme.parties_manquantes import manques
 from mise_en_forme.personnes_du_cours import auteurs_support, etiquette, intervenants, noms
-from phase3.pdf.briques_html import enumerer, lien, texte
+from phase3.pdf.bilans_de_la_fiche import bilan_diapos, bilan_doutes
+from phase3.pdf.briques_html import lien, reunir, texte
+from phase3.pdf.intitules_du_cours import periode, seance, unite
+from phase3.pdf.titre_dans_une_source import decouper
 from socle.horodatages_affiches import date_fr
+
+# Un texte que personne n'a relu.
+ALERTE = """<div class="alerte">Texte produit par une IA à partir de l'enregistrement, non relu par l'intervenant.
+<b>Pas de relecture humaine.</b> Corrections, doutes et écarts : voir la fin du document.</div>"""
 
 
 def fiche(infos, pivot, credits):
     """D'où vient le texte, comment il a été fait, à quelles conditions il se partage."""
-    transcription, verification = pivot["transcription"], pivot["verification"]
-
-    def info(cle):
-        return texte(infos.get(cle))
-
-    def releve(cle):
-        return texte(transcription.get(cle))
-
-    orateurs, auteurs = intervenants(infos), auteurs_support(infos)
-    est_relu, relue = bool(infos.get("relecture_humaine")), texte(relecture_humaine(infos))
-    source = lien(infos.get("lien")) or texte(infos.get("fichier"))
-    videos = "<br>".join(f"{lien(url, titre)}, {minutes}" for titre, url, minutes in origines(infos))
-    supports = sorted({d["support"]["fichier"] for d in pivot["diapos"] if d["support"]})
-    calcul = f"{transcription['calcul_s'] / 60:.0f} min" if transcription.get("calcul_s") else ""
-    volume = f"{transcription['mots']} mots" if transcription.get("mots") else ""
-    blocs = {
-        "Source": {
-            "Vidéo récupérée depuis": source,
-            "Vidéos d'origine": videos,
-            "Par": info("realise_par"),
-            "Accès le": texte(date_fr(infos.get("date_acces"))),
-            "Ressource associée": info("ressource"),
-            "Support du cours": enumerer(supports, " ; "),
-            "Parties manquantes": enumerer(infos.get("manques"), " ; "),
-        },
-        "Droits": {
-            etiquette("Intervenant", "Intervenants", orateurs): texte(noms(orateurs)),
-            etiquette("Auteur du support", "Auteurs du support", auteurs): texte(noms(auteurs)),
-            "Organisme": info("organisme"),
-            "Partage": info("partage") or "usage personnel, ne pas diffuser",
-        },
-        "Transcription audio": {
-            "Logiciel": releve("logiciel"),
-            "Modèle": releve("modele"),
-            "Langue": releve("langue"),
-            "Machine": releve("materiel"),
-            "Temps de calcul": calcul,
-            "Faite le": texte(date_fr(transcription.get("date"))),
-            "Volume": volume,
-        },
-        "Rédaction, résumé et relecture": {
-            "Modèle d'IA": info("redaction_modele"),
-            "Niveau d'effort": info("redaction_effort"),
-            "Relecture par l'IA": info("relecture_modele"),
-            "Résumé écrit par": info("resume_modele"),
-            "Relecture humaine": relue.removeprefix("Relecture humaine ") if est_relu else "aucune",
-        },
-        "Vérification des doutes": sources(verification, pivot["etat"].get("niveau")),
-        "Outil": {
-            "Nom": texte(credits["outil"]),
-            "Conçu par": texte(credits["auteur"]),
-            "Version": texte(credits["version"]),
-            "Licence": texte(credits["licence"]) + " (outil seulement, pas le contenu du cours)",
-            "Code source": lien(credits["depot"]),
-            "Ça vous aide ? Faites un don": lien(credits.get("don")),
-        },
-    }
-    etat = pivot["etat"]
-    rouge = "" if est_relu else alerte(infos, verification, etat["points_ouverts"])
+    etat, verification = pivot["etat"], pivot["verification"]
+    en_tete = bandeau_provisoire(etat["raisons"]) + ("" if infos.get("relecture_humaine") else ALERTE)
+    transcrire = definitions(transcription(pivot["transcription"]), "Transcription audio")
+    rediger = definitions(redaction(infos, verification, etat["points_ouverts"]), "Rédaction, résumé et relecture")
     return f"""<section class="fiche"><h2 class="section">Fiche technique</h2>
-{bandeau_provisoire(etat["raisons"])}{rouge}
-<div class="blocs">{"".join(definitions(titre, lignes) for titre, lignes in blocs.items())}</div>
+{en_tete}
+<div class="blocs">{bloc("Source", "".join(map(definitions, source(infos, pivot["diapos"]))))}
+{bloc("Outil", definitions(outil(credits)) + transcrire + rediger)}
+{bloc("Sources externes", sources(verification, etat.get("niveau")))}</div>
 <p class="avertissement">{texte(credits["avertissement"])}</p></section>"""
 
 
@@ -81,38 +37,110 @@ def bandeau_provisoire(raisons):
     return f'<div class="provisoire"><b>Version provisoire</b> : {texte(" ; ".join(raisons))}.</div>'
 
 
-def alerte(infos, verification, ouverts):
-    """Le bandeau rouge d'un texte que personne n'a relu."""
-    points = verification["doutes"] + verification["ecarts"]
-    juge = texte(infos.get("realise_par")) or "la personne qui a réalisé ce document"
-    restants = verification["doutes_maintenus"]
-    issue = f"tous tranchés par {juge}"
-    if restants:
-        issue = (
-            f"tranchés par {juge}, sauf {restants} doute(s) maintenu(s) et signalé(s) par {icone('ecart')} dans le "
-            f"texte, {icone('doute')} dans le résumé"
-        )
-    if ouverts:
-        issue = f"dont {ouverts} que personne n'a encore tranché(s), signalé(s) par {icone('ecart')} dans le texte"
-    return f"""<div class="alerte">Texte produit par une IA à partir de l'enregistrement, non relu par l'intervenant.
-<b>{texte(relecture_humaine(infos))}.</b>
-{verification["corrections"]} correction(s) de la transcription.
-{points} incertitude(s) ou écart(s), {issue} : voir la fin du document.</div>"""
+def source(infos, diapos):
+    """Ordre de préséance choisi par la personne, un groupe par ligne."""
+
+    def info(cle):
+        return texte(infos.get(cle))
+
+    orateurs, auteurs = intervenants(infos), auteurs_support(infos)
+    annee_etude = f"({info('annee_etude')})" if infos.get("annee_etude") else ""
+    videos = "<br>".join(f"{lien(url, titre)}, {minutes}" for titre, url, minutes in origines(infos))
+    return [
+        {"Cours": reunir(" · ", texte(seance(infos)) if infos.get("numero") else "", info("titre"))},
+        {"Unité d'enseignement": texte(unite(infos)), "Période": texte(periode(infos))},
+        {"Diplôme": reunir(" ", info("diplome"), annee_etude)},
+        {
+            "Structure": info("organisme"),
+            etiquette("Intervenant", "Intervenants", orateurs): texte(noms(orateurs)),
+        },
+        {etiquette("Auteur du support", "Auteurs du support", auteurs): texte(noms(auteurs))},
+        {
+            "Mise en ligne": texte(date_fr(infos.get("date_video"))),
+            "Accès": texte(date_fr(infos.get("date_acces"))),
+        },
+        {"Lien d'origine": lien(infos.get("lien"))},
+        {"Fichier d'origine": info("fichier")},
+        {"Vidéos d'origine": videos},
+        {"Diapos": bilan_diapos(diapos)},
+        {"Licence d'utilisation": info("partage") or "usage personnel, ne pas diffuser"},
+        {"Notes": texte(manques(infos))},
+    ]
+
+
+def outil(credits):
+    return {
+        "Nom": texte(credits["outil"]),
+        "Conçu par": texte(credits["auteur"]),
+        "Version": texte(credits["version"]),
+        "Licence": texte(credits["licence"]) + " (l'outil, pas le cours)",
+        "Code source": lien(credits["depot"]),
+        "Ça vous aide ? Faites un don": lien(credits.get("don")),
+    }
+
+
+def transcription(releve):
+    return {
+        "Logiciel": texte(releve.get("logiciel")),
+        "Modèle": texte(releve.get("modele")),
+        "Langue": texte(releve.get("langue")),
+        "Temps de calcul": f"{releve['calcul_s'] / 60:.0f} min" if releve.get("calcul_s") else "",
+        "Volume": f"{releve['mots']} mots" if releve.get("mots") else "",
+        "Faite le": texte(date_fr(releve.get("date"))),
+        "Machine": texte(releve.get("materiel")),
+    }
+
+
+def redaction(infos, verification, ouverts):
+    points, juge = verification["doutes"] + verification["ecarts"], texte(infos.get("realise_par"))
+    return {
+        "Modèle d'IA": texte(infos.get("redaction_modele")),
+        "Niveau d'effort": texte(infos.get("redaction_effort")),
+        "Relecture par l'IA": texte(infos.get("relecture_modele")),
+        "Résumé écrit par": texte(infos.get("resume_modele")),
+        "Corrections": str(verification["corrections"]),
+        "Doutes et écarts": bilan_doutes(points, verification["doutes_maintenus"], ouverts, juge),
+        "Relecture humaine": relecteur(infos.get("relecture_humaine")),
+        "PDF créé le": texte(date_fr(datetime.now().date().isoformat())),
+    }
+
+
+def relecteur(relecture):
+    """Qui, quand, et l'étendue si elle est partielle, chacun sur sa ligne."""
+    if not relecture:
+        return "aucune"
+    partie = etendue(relecture)
+    lignes = [relecture.get("par"), f"Le {date_fr(relecture['date'])}", f"Partielle : {partie}" if partie else ""]
+    return "<br>".join(texte(ligne) for ligne in lignes if ligne)
 
 
 def sources(verification, niveau):
     """Consultées et citées. Une liste jamais notée se dit, si le cours devait en avoir une."""
-    citees = "<br>".join(lien(s.get("lien"), s["titre"]) for s in verification["sources"])
+    citees = [reference(s["titre"], s.get("lien")) for s in verification["sources"]]
     consultees = verification.get("sources_consultees")
-    if consultees is not None:
-        liste = "<br>".join(texte(s["titre"]) + ("" if s["points_trouves"] else ", rien trouvé") for s in consultees)
-    elif citees or niveau == 3:
-        liste = "non notées pour ce cours"
+    if consultees is None and not citees and niveau != 3:
+        return liste([])
+    if consultees is None:
+        ouvertes = "<p>non notées pour ce cours</p>"
     else:
-        return {}
-    return {"Sources consultées": liste or "aucune", "Sources citées": citees or "aucune"}
+        ouvertes = liste([reference(s["titre"]) + ("" if s["points_trouves"] else ", rien trouvé") for s in consultees])
+    return f"<h4>Consultées</h4>{ouvertes}<h4>Citées</h4>{liste(citees)}"
 
 
-def definitions(titre, lignes):
-    pleines = "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in lignes.items() if v)
-    return f'<div class="bloc"><h3>{titre}</h3><dl>{pleines}</dl></div>' if pleines else ""
+def liste(lignes):
+    return f"<ul>{''.join(f'<li>{x}</li>' for x in lignes)}</ul>" if lignes else "<p>aucune</p>"
+
+
+def reference(titre, url=None):
+    """Le nom du document en italique, comme dans une bibliographie."""
+    avant, document, apres = map(texte, decouper(titre))
+    return lien(url, titre).replace(texte(titre), f"{avant}<i>{document}</i>{apres}")
+
+
+def bloc(titre, contenu):
+    return f'<div class="bloc"><h3>{titre}</h3>{contenu}</div>'
+
+
+def definitions(lignes, sous_titre=""):
+    pleines = "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in lignes.items() if v)
+    return (f"<h4>{sous_titre}</h4>" if sous_titre else "") + f"<dl>{pleines}</dl>" if pleines else ""

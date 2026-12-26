@@ -46,7 +46,7 @@
 | `arborescence` | sa place dans ce périmètre, du plus large au plus précis : une liste de `dossier` (« UE 2.11 Pharmacologie ») et `fichier` (« UE 2.11 »), ce que chaque élément donne au nom d'un dossier et à celui des fichiers |
 | `intervenants`, `auteurs_support` | qui parle, et qui a fait les diapos : des listes de `nom` et `statut` (absent si inconnu). `Dr` et `Pr` s'affichent devant le nom, le reste entre parenthèses |
 | `date_video`, `duree`, `lien`, `fichier` | de l'enregistrement : sa date, sa durée, l'adresse de la page de la vidéo, ou le nom du fichier donné |
-| `date_acces`, `ressource`, `realise_par`, `partage` | quand la vidéo a été récupérée, le document associé, qui a produit ce texte, les conditions de partage |
+| `duree_du_cours`, `date_acces`, `ressource`, `realise_par`, `partage` | la durée à afficher, de la première à la dernière parole, sans les blancs du début et de la fin (absente d'un pivot assemblé avant la 0.16.0 : montrer `duree`) ; quand la vidéo a été récupérée, le document associé, qui a produit ce texte, les conditions de partage |
 | `manques` | ce que le texte ne contient pas (passage inaudible, enregistrement coupé) : une liste, ou un seul texte dans un ancien cours |
 | `extraits` | dans un cours recomposé, les vidéos d'origine : `id`, `titre`, `lien`, `date_video`, `debut` et `fin` dans cette vidéo |
 | `repartie_dans` | dans une vidéo répartie, les `id` des cours qui en sont tirés, à montrer à sa place |
@@ -62,7 +62,7 @@
 
 ## `reperes` et `explications`
 
-`reperes` : les encadrés, dans l'ordre où une notice les explique.
+`reperes` : les encadrés, dans l'ordre où une légende les explique.
 
 | Clé | Contenu |
 |---|---|

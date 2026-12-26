@@ -40,53 +40,70 @@ section h2.section {
 }
 
 /* Page de garde */
-.garde {
-  page: garde;
+.garde { page: garde; display: flex; flex-direction: column; height: 296.9mm; }
+.garde .haut {
   display: flex;
   flex-direction: column;
-  height: 296.9mm;
-  padding: 22mm 20mm;
+  min-height: 128mm;
+  padding: 18mm 20mm 14mm;
   background: #1b2a4a;
   color: #fff;
 }
-.garde .centre { margin: auto 0; }
-.garde .ue {
-  display: inline-block;
-  margin-bottom: 5mm;
-  padding: 1.5mm 4mm;
-  border-radius: 4mm;
-  background: #5eead4;
-  font-size: 11pt;
-  font-weight: 600;
-  color: #10302b;
-}
-.garde .provisoire { margin-bottom: 5mm; font-size: 14pt; font-weight: 600; color: #ffd98a; }
-.garde h1 { margin: 0; font-size: 38pt; line-height: 1.1; overflow-wrap: break-word; }
-.garde .seance { margin-top: 5mm; font-size: 14pt; color: #aebbd6; }
-.garde .bas { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
-.garde .bas div { padding: 3mm 4mm; border-radius: 2.5mm; background: #263a63; }
-.garde .bas span { display: block; font-size: 9pt; color: #aebbd6; }
-.garde .bas b { font-size: 12pt; font-weight: 600; }
 .garde .etablissement {
   display: flex;
-  align-items: center;
+  justify-content: space-between;
+  align-items: flex-start;
   gap: 6mm;
-  margin-top: 6mm;
-  padding: 6mm 7mm;
-  border-radius: 3mm;
-  background: #fff; /* un logo est souvent sombre */
-  color: #1b2a4a;
+  margin-bottom: auto;
+  padding-bottom: 14mm;
+  font-size: 11pt;
+  color: #aebbd6;
 }
-.garde img { max-width: 50mm; max-height: 24mm; }
-.garde .organisme { font-size: 21pt; line-height: 1.2; font-weight: 700; }
-.garde .diplome { margin-top: 1.5mm; font-size: 14pt; font-weight: 600; color: #3b55c4; }
+.garde .etablissement b { display: block; font-size: 14pt; color: #fff; }
+.garde img { max-width: 50mm; max-height: 20mm; padding: 2mm; border-radius: 2mm; background: #fff; } /* un logo est souvent sombre */
+.garde :is(.seance, .ue) {
+  display: inline-block;
+  margin: 0 2mm 1mm 0;
+  padding: 1.5mm 4mm;
+  border-radius: 4mm;
+  font-size: 11pt;
+  font-weight: 600;
+}
+.garde .seance { box-shadow: inset 0 0 0 .5mm #5eead4; color: #5eead4; }
+.garde .ue { background: #5eead4; color: #10302b; }
+.garde .provisoire { margin-bottom: 4mm; font-size: 14pt; font-weight: 600; color: #ffd98a; }
+.garde h1 { margin: 4mm 0 8mm; font-size: 34pt; line-height: 1.12; overflow-wrap: break-word; }
+.garde .faits { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 8mm; }
+.garde .faits span { display: block; font-size: 9pt; color: #aebbd6; }
+.garde .faits b { font-size: 12pt; font-weight: 600; }
+.garde .plan { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 10mm 20mm 0; }
+.garde .plan h2 { margin: 0 0 2mm; font-size: 13pt; color: #3b55c4; }
+.garde ol { display: flex; flex-direction: column; flex: 1; min-height: 0; margin: 0; padding: 0; font-size: 12pt; }
+/* 10 mm par partie, moins s'il y en a beaucoup : le plan tient sur la page. */
+.garde li {
+  display: flex;
+  flex: 0 1 10mm;
+  align-items: center;
+  border-bottom: .3mm solid #e2e7f0;
+  line-height: 1.3;
+}
+.garde li a { color: inherit; }
+.garde .origine { margin: auto 0 0; padding: 5mm 20mm 14mm; font-size: 9.5pt; text-align: center; color: #51606f; }
 
-/* Fiche technique */
-.blocs { columns: 2; column-gap: 4mm; margin-top: 4mm; }
-.bloc { margin-bottom: 2.5mm; padding: 2.5mm 4mm; border-radius: 3mm; background: #f2f4f9; break-inside: avoid; }
+/* Fiche technique : tient sur une page, réduite s'il le faut par placer-avant-impression.js */
+/* La source sur toute la largeur, puis l'outil et les sources externes côte à côte. */
+.blocs { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 3mm 4mm; margin-top: 4mm; }
+.bloc:first-child { grid-column: 1 / -1; }
+.bloc { padding: 3mm 4mm; border-radius: 3mm; background: #f2f4f9; break-inside: avoid; }
 .bloc h3 { margin: 0 0 1mm; font-size: 11.5pt; color: #3b55c4; }
-.bloc dl { margin: 0; font-size: 9pt; line-height: 1.4; }
-.bloc dt { margin-top: .4mm; font-size: 8pt; color: #51606f; }
+.bloc h4 { margin: 2.5mm 0 0; padding-top: 2mm; border-top: .3mm solid #d5dbea; font-size: 10pt; }
+/* Deux informations par ligne quand elles y tiennent. */
+.bloc dl { display: flex; flex-wrap: wrap; column-gap: 3mm; margin: 0; font-size: 9pt; line-height: 1.4; }
+.bloc dl div { flex: 0 1 44%; min-width: fit-content; } /* 44 % : une date avec son heure tient à droite */
+.bloc:first-child dl:first-of-type dd { font-weight: 700; }
+.bloc :is(p, ul) { margin: 0; padding: 0; font-size: 9pt; line-height: 1.4; list-style: none; }
+.bloc li { margin-top: 1mm; }
+.bloc dt { margin-top: .8mm; font-size: 8pt; color: #51606f; }
 .bloc dd { margin: 0; overflow-wrap: anywhere; }
 .fiche .provisoire { margin-bottom: 3mm; padding: 3mm 4mm; border-radius: 3mm; background: #fdf3dc; font-size: 9.5pt; }
 .alerte { padding: 3mm 4mm; border-radius: 3mm; background: #fdecea; font-size: 9.5pt; }
@@ -110,10 +127,28 @@ section h2.section {
   break-after: avoid;
 }
 .contenu h3 { margin: 6mm 0 2mm; font-size: 11.5pt; break-after: avoid; }
-.contenu p { margin: 0 0 2.5mm; }
+.contenu p { margin: 0 0 2.5mm; break-inside: avoid; }
+.contenu p:has(+ ul, + ol) { break-after: avoid; } /* la phrase qui annonce une liste reste avec elle */
+.contenu ul, .contenu ol { margin: 0 0 3mm; padding: 0; list-style: none; }
+/* Liste de six puces au plus : d'un seul tenant. Plus longue : jamais une puce seule en haut ou en bas de page. */
+.contenu :is(ul, ol):not(:has(> li:nth-child(7))) { break-inside: avoid; }
+.contenu li:is(:first-child, :nth-last-child(2)) { break-after: avoid; }
+/* Chaque puce est un bloc à part : à côté d'une image, elle garde son retrait. */
+.contenu li { display: flow-root list-item; position: relative; padding-left: 6mm; break-inside: avoid; }
+.contenu li::before { position: absolute; left: 1.5mm; content: "•"; }
+.contenu ol > li::before { left: 0; content: counter(list-item) "."; }
+
+/* Images : largeur et classe choisies par scripts/phase3/pdf/images_du_pdf.py, place réservée par placer-avant-impression.js */
+.contenu h2, .contenu h3 { clear: both; }
 .contenu p:has(> img) { break-after: avoid; }
-.contenu img { display: block; max-width: 120mm; max-height: 72mm; border: .3mm solid #c9d3dc; }
-.contenu ul, .contenu ol { margin: 0 0 3mm; padding-left: 6mm; }
+.contenu img { display: block; max-width: 100%; margin: 0 auto; border: .3mm solid #c9d3dc; }
+.contenu p:has(> img.a-cote) { margin: 0; }
+.contenu img.a-cote { float: left; margin: 1mm 6mm 6mm 0; shape-outside: inset(0 0 4mm); } /* le texte revient à gauche dès le pied */
+.contenu :is(h2, h3):has(+ p > img.a-cote) {
+  break-inside: avoid;
+  padding-bottom: var(--image, 0);
+  margin-bottom: calc(2mm - var(--image, 0mm));
+}
 table { width: 100%; border-collapse: collapse; font-size: 8.5pt; }
 th, td {
   padding: 1.6mm 2mm;
@@ -126,9 +161,27 @@ th, td {
 th { background: #1b2a4a; color: #fff; white-space: nowrap; }
 tr { break-inside: avoid; }
 
+/* Repères, en tête du texte rédigé */
+.reperes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.2mm 6mm;
+  padding: 3mm 4mm;
+  border-radius: 3mm;
+  background: #f2f4f9;
+  font-size: 9pt;
+  line-height: 1.4;
+}
+.reperes div { display: flex; gap: 2mm; }
+.reperes div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.reperes span { flex: 0 0 6mm; text-align: center; }
+.reperes .icone { width: 4.2mm; height: 4.2mm; vertical-align: -.9mm; }
+.contenu .reperes p { margin: 0; }
+
 /* Icônes et encadrés */
 .icone { width: 1.15em; height: 1.15em; vertical-align: -.22em; }
 .contenu .encadre {
+  display: flow-root;
   position: relative;
   margin: 3mm 0 4mm;
   padding: 2.5mm 4mm 2.5mm 12mm;
@@ -144,19 +197,14 @@ tr { break-inside: avoid; }
 .contenu .ecart { border-color: #a8326b; background: #fbeaf2; }
 .contenu .question { border-color: #2e7d4f; background: #e9f5ee; }
 
-/* Notice : doit tenir sur une page */
+/* Notice : tient sur une page, comme la fiche technique */
 .notice { font-size: 8.6pt; line-height: 1.32; }
 .notice h2.section { margin-bottom: 2mm; }
 .notice p { margin: 0; }
-.notice .insecable { white-space: nowrap; }
 .notice .chapeau { margin-bottom: 3mm; font-size: 9.5pt; color: #51606f; }
-.notice h3 { margin: 3mm 0 1.2mm; font-size: 11.5pt; color: #3b55c4; }
-.etapes { display: grid; grid-template-columns: 7mm 1fr 60mm; }
-.etapes > div { padding: 1mm 0; border-top: .3mm solid #dde4ea; }
-.etapes .tete { padding: 1mm 0; border: 0; font-size: 8pt; font-weight: 600; color: #51606f; }
-.etapes .fixe { padding-right: 5mm; }
-.etapes .ici { padding-left: 4mm; padding-right: 3mm; background: #f2f4f9; overflow-wrap: anywhere; }
-.etapes .tete.ici { color: #3b55c4; }
+.notice h3 { margin: 4mm 0 1.5mm; font-size: 11.5pt; color: #3b55c4; }
+.etapes { display: grid; grid-template-columns: 7mm 1fr; }
+.etapes > div { padding: 1.6mm 0; border-top: .3mm solid #dde4ea; }
 .etapes .n { font-size: 11pt; line-height: 1.15; font-weight: 700; color: #3b55c4; }
 .etapes h4 { margin: 0; font-size: 9.2pt; }
 .etapes p { padding-left: 3.5mm; }
@@ -172,8 +220,4 @@ tr { break-inside: avoid; }
 .etapes p.IA::before { background: #3b55c4; }
 .etapes p.humain::before { background: #c77700; }
 .etapes code { font: 7.8pt Consolas, "Courier New", monospace; color: #51606f; }
-.reperes { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2mm 8mm; }
-.reperes div { display: flex; gap: 2mm; }
-.reperes span { flex: 0 0 6mm; text-align: center; }
-.reperes .icone { width: 4.2mm; height: 4.2mm; vertical-align: -.9mm; }
 .notice ul { margin: 0; padding-left: 4.5mm; }

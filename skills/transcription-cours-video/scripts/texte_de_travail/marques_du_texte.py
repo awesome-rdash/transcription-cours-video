@@ -6,9 +6,13 @@ MARQUE = re.compile(r"\{\{diapo (\d+)\}\}")
 DOUTE = re.compile(r"\[⚠ à vérifier, ([\d:]+)\]")
 ENCADRE_ECART = re.compile(r"^(?:🗣\ufe0f?\s*)?\*\*Écart\*\*.*(?:\n.*\S.*)*", re.M)  # tout le paragraphe
 
-# Mot en gras qui ouvre le paragraphe, classe CSS et nom de l'icône, sens donné par la notice.
+# Mot en gras qui ouvre le paragraphe, classe CSS et nom de l'icône, sens donné en tête du texte rédigé.
 ENCADRES_DU_MOTEUR = [
-    {"mot": "Écart", "genre": "ecart", "sens": "<b>Écart</b> : l'oral, une source, puis la décision ou le doute."},
+    {
+        "mot": "Écart",
+        "genre": "ecart",
+        "sens": "<b>Écart</b> : différence possible entre l'oral et la diapo ou une source fiable.",
+    },
 ]
 LEGENDE_DOUTE = (
     "Encadré Écart qui finit par « Doute maintenu », ou ❓ dans le résumé : point resté incertain, "

@@ -28,7 +28,7 @@ La personne choisit le `niveau` au départ (`etapes/0-preparer-le-cours.md`) ; `
 ```
 
 - `redaction_modele` : le modèle qui a rédigé. `redaction_effort` : seulement si l'utilisateur ou la session l'indique. `relecture_modele` : le modèle qui a fait la relecture complète, à remplir **une fois faite**, jamais avant. Tant qu'il est vide, `2b-assembler-pivot.py` refuse, donc ni export, ni PDF, ni livraison.
-- `manques` : ce que le document ne contient pas, passage inaudible ou enregistrement coupé au début ou à la fin (« l'enregistrement s'arrête à 05:00, pendant la diapo 6 »). Affiché en tête du texte et du résumé, sinon le lecteur croirait le cours complet.
+- `manques` : ce que le document ne contient pas, passage inaudible ou enregistrement coupé au début ou à la fin (« l'enregistrement s'arrête à 05:00, pendant la diapo 6 »). Pour un mot non compris ou des questions de la salle inaudibles, dire que c'est le cas, sans les heures. Affiché en tête du texte et du résumé, sinon le lecteur croirait le cours complet.
 - `intervenants`, s'il manque : les noms affichés sur la diapo de titre (ouvrir l'image, une planche est trop petite), au format de `references/formats/fiche-du-cours.md`. Si la personne dit remplacer celle de la diapo, le nom affiché va dans `auteurs_support`. Un nom seulement entendu est souvent mal écrit : ne pas l'écrire, le donner dans le bilan.
 - `controler` : corriger tout ce qui est « À CORRIGER » ; examiner « À REGARDER », où un nombre absent de la source peut être une invention. Il ne lit pas le résumé, qui n'existe pas encore.
 

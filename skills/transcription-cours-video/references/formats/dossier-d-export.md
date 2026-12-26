@@ -20,7 +20,7 @@ Tout ce qui se lit, s'imprime ou se donne à un autre programme. Écrit par `3-e
 | Clé | Type, dans le nom | Contenu |
 |---|---|---|
 | `donnees` | Données du cours (`.json`) | tout le cours en données, et les noms des autres fichiers |
-| `pdf` | PDF transcrit (`.pdf`) | s'il est voulu : page de garde, fiche technique, sommaire, résumé, texte, corrections et décisions, notice |
+| `pdf` | PDF transcrit (`.pdf`) | s'il est voulu : page de garde, fiche technique, notice, sommaire, résumé, texte, corrections et décisions |
 | `cartes` | Cours pour les cartes (`.md`) | le texte rédigé, rangé par page du support, pour un générateur de cartes (`references/formats/cours-pour-les-cartes.md`). Absent si un repère de page serait faux ou impossible : l'export dit pourquoi |
 | `support`, `documents` | Support de cours, Document complémentaire | les fichiers donnés pour ce cours, s'ils ont été gardés |
 | `texte_des_documents` | Texte extrait des documents (`.md`) | leur texte, page par page |
