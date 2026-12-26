@@ -1,7 +1,11 @@
 """Tests du PDF : page composée, notice, fiche, refus, protection."""
 
+import base64
+import hashlib
+import io
 import json
 import re
+import unittest
 
 from banc import RACINE, SKILL, AvecTexte, muet
 from cours import creation
@@ -9,7 +13,8 @@ from cours.corrections import a_lever
 from cours.dossier import Cours
 from livraison.copie import livrer
 from pdf.document import page_html
-from pdf.impression import paginer
+from pdf.images import balise
+from pdf.impression import navigateur, paginer, produire
 from pdf.pied import pied
 from pdf.protection import chiffrer
 from redaction.decisions import lever
@@ -122,6 +127,76 @@ class Documents(AvecTexte):
         self.assertRegex(page, r"<li><svg.*?</svg> 5 mg")
         self.assertNotIn("❗", page)
         self.assertIn("tous tranchés", page)
+
+    def test_images_du_pdf(self):
+        from PIL import Image, ImageDraw, ImageFont
+
+        def attributs(nom, taille_du_texte=None, lignes=0):
+            image = Image.new("RGBA", (1600, 1200), (0, 0, 0, 0))
+            if taille_du_texte is None:  # photo : du bruit, aucun texte
+                image = Image.effect_noise((1600, 1200), 80)
+            trait = ImageDraw.Draw(image)
+            for n in range(lignes):
+                police = ImageFont.load_default(taille_du_texte)
+                texte = "Insuffisance hépatique et rénale " * 5
+                trait.text((80, 60 + 2 * n * taille_du_texte), texte, fill="black", font=police)
+            chemin = self.tmp / nom
+            image.save(chemin)
+            avant = chemin.read_bytes()
+            rendu = balise(chemin)
+            self.assertEqual(chemin.read_bytes(), avant)
+            jpeg = Image.open(io.BytesIO(base64.b64decode(re.search(r'base64,([^"]+)"', rendu)[1])))
+            self.assertEqual(jpeg.format, "JPEG")
+            return rendu, jpeg
+
+        petit, jpeg = attributs("petit.png", 16, 30)
+        self.assertIn('class="agrandie" style="width:178mm"', petit)
+        self.assertEqual(jpeg.size, (1600, 1200))
+        self.assertGreater(min(jpeg.getpixel((5, 5))), 250, "le fond transparent devient blanc")
+        grand, jpeg = attributs("grand.png", 60, 6)
+        self.assertIn('class="a-cote" style="width:100mm"', grand)
+        self.assertEqual(jpeg.size, (1280, 960))
+        self.assertIn('class="a-cote"', attributs("photo.png")[0])
+
+        illisible = self.tmp / "a.png"
+        ecrire(illisible, "x")
+        self.assertEqual(balise(illisible), 'src="data:image/png;base64,eA=="')
+
+    def test_seul_le_script_de_placement_s_execute(self):
+        html, _ = muet(page_html, self.preparer("{{diapo 1}}\n\n{{diapo 2}}"))
+        scripts = re.findall(r"<script>(.*?)</script>", html, re.S)
+        self.assertEqual(len(scripts), 1)
+        empreinte = base64.b64encode(hashlib.sha256(scripts[0].encode()).digest()).decode()
+        self.assertIn(f"script-src 'sha256-{empreinte}'\"", html)
+
+    @unittest.skipUnless(navigateur(), "demande Chrome, Edge ou Chromium")
+    def test_placement_autour_d_une_image(self):
+        """À droite de l'image ce qui y tient ; à gauche, dessous, l'encadré qui laisserait un blanc sous elle."""
+        import pypdfium2
+        from PIL import Image
+
+        d = self.preparer(
+            "{{diapo 1}}\n\nDébut court.\n\n**Attention** : " + "un encadré très long " * 40 + "\n\n{{diapo 2}}"
+        )
+        fiche = lire_json(d / "travail" / "diapos.json")
+        fiche[0]["image"] = "images/a.png"
+        ecrire_json(d / "travail" / "diapos.json", fiche)
+        (d / "images").mkdir(exist_ok=True)
+        Image.new("RGB", (1600, 900), "navy").save(d / "images" / "a.png")
+        html, _ = muet(page_html, d)
+        self.assertTrue(produire(html, self.tmp / "essai.pdf", None))
+
+        def gauche(texte):
+            for page in pdf:
+                lue = page.get_textpage()
+                if trouve := lue.search(texte).get_next():
+                    return lue.get_charbox(trouve[0])[0] * 25.4 / 72
+            return self.fail(f"« {texte} » absent du PDF")
+
+        pdf = pypdfium2.PdfDocument(self.tmp / "essai.pdf")
+        self.addCleanup(pdf.close)
+        self.assertGreater(gauche("Début court"), 100)
+        self.assertLess(gauche("un encadré très long"), 60)
 
     def test_bas_de_page(self):
         def lire(**infos):

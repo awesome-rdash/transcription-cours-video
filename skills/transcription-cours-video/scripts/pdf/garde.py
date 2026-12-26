@@ -4,7 +4,7 @@ from html import escape
 from pathlib import Path
 
 from cours.personnes import etiquette, intervenants, noms
-from pdf.contenu import integrer
+from pdf.images import integrer
 from socle.temps import date_fr, hms
 
 

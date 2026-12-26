@@ -1,9 +1,8 @@
-"""Le contenu : Markdown vers HTML, encadrés, icônes et images."""
+"""Le contenu : Markdown vers HTML, encadrés et icônes."""
 
-import base64
-import mimetypes
 import re
 
+from pdf.images import balise
 from pdf.reperes import ENCADRES
 from socle.chemins import SKILL
 
@@ -24,7 +23,7 @@ def rendre(contenu, dossier, prefixe):
 
     def image(m):
         chemin = dossier / m[1]
-        return f'src="{integrer(chemin)}"' if chemin.is_file() else m[0]
+        return balise(chemin) if chemin.is_file() else m[0]
 
     # Markdown veut une ligne vide avant une liste ; le texte rédigé n'en met pas toujours.
     contenu = re.sub(r"(?m)^(?!\s*[-*|]|\s*\d+\.|\s*$)(.*)\n(?=[-*] )", r"\1\n\n", contenu)
@@ -55,9 +54,3 @@ def mettre_en_valeur(html):
 
 def icone(nom):
     return (ASSETS / f"{nom}.svg").read_text(encoding="utf-8").strip()
-
-
-def integrer(chemin):
-    """Image dans le HTML : le fichier reste lisible où qu'on le déplace."""
-    genre = mimetypes.guess_type(chemin.name)[0] or "image/png"
-    return f"data:{genre};base64," + base64.b64encode(chemin.read_bytes()).decode()

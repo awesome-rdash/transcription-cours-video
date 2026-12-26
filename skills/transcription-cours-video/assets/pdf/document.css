@@ -108,10 +108,28 @@ section h2.section {
   break-after: avoid;
 }
 .contenu h3 { margin: 6mm 0 2mm; font-size: 11.5pt; break-after: avoid; }
-.contenu p { margin: 0 0 2.5mm; }
+.contenu p { margin: 0 0 2.5mm; break-inside: avoid; }
+.contenu p:has(+ ul, + ol) { break-after: avoid; } /* la phrase qui annonce une liste reste avec elle */
+.contenu ul, .contenu ol { margin: 0 0 3mm; padding: 0; list-style: none; }
+/* Liste de six puces au plus : d'un seul tenant. Plus longue : jamais une puce seule en haut ou en bas de page. */
+.contenu :is(ul, ol):not(:has(> li:nth-child(7))) { break-inside: avoid; }
+.contenu li:is(:first-child, :nth-last-child(2)) { break-after: avoid; }
+/* Chaque puce est un bloc à part : à côté d'une image, elle garde son retrait. */
+.contenu li { display: flow-root list-item; position: relative; padding-left: 6mm; break-inside: avoid; }
+.contenu li::before { position: absolute; left: 1.5mm; content: "•"; }
+.contenu ol > li::before { left: 0; content: counter(list-item) "."; }
+
+/* Images : largeur et classe choisies par scripts/pdf/images.py, place réservée par placement.js */
+.contenu h2, .contenu h3 { clear: both; }
 .contenu p:has(> img) { break-after: avoid; }
-.contenu img { display: block; max-width: 120mm; max-height: 72mm; border: .3mm solid #c9d3dc; }
-.contenu ul, .contenu ol { margin: 0 0 3mm; padding-left: 6mm; }
+.contenu img { display: block; max-width: 100%; margin: 0 auto; border: .3mm solid #c9d3dc; }
+.contenu p:has(> img.a-cote) { margin: 0; }
+.contenu img.a-cote { float: left; margin: 1mm 6mm 6mm 0; shape-outside: inset(0 0 4mm); } /* le texte revient à gauche dès le pied */
+.contenu :is(h2, h3):has(+ p > img.a-cote) {
+  break-inside: avoid;
+  padding-bottom: var(--image, 0);
+  margin-bottom: calc(2mm - var(--image, 0mm));
+}
 table { width: 100%; border-collapse: collapse; font-size: 8.5pt; }
 th, td {
   padding: 1.6mm 2mm;
@@ -127,6 +145,7 @@ tr { break-inside: avoid; }
 /* Icônes et encadrés */
 .icone { width: 1.15em; height: 1.15em; vertical-align: -.22em; }
 .contenu .encadre {
+  display: flow-root;
   position: relative;
   margin: 3mm 0 4mm;
   padding: 2.5mm 4mm 2.5mm 12mm;

@@ -1,5 +1,7 @@
 """Le document HTML complet : contrôle, assemble, puis met en page."""
 
+import base64
+import hashlib
 from html import escape
 
 from cours.corrections import a_lever
@@ -32,13 +34,17 @@ def composer(cours):
     sommaire.append('<li><a href="#notice"><b>Notice</b></a></li>')
     credits = lire_json(SKILL / "credits.json")
     style = (ASSETS / "document.css").read_text(encoding="utf-8")
+    placement = (ASSETS / "placement.js").read_text(encoding="utf-8")
+    empreinte = base64.b64encode(hashlib.sha256(placement.encode()).digest()).decode()
+    regle = f"default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-{empreinte}'"
     return f"""<!DOCTYPE html>
 <html lang="{escape(infos.get("langue_document") or "fr")}">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="{regle}">
 <title>{escape(infos["titre"])}</title>
 <style>{style}{pied(infos)}</style>
+<script>{placement}</script>
 </head>
 <body>
 {garde(infos)}

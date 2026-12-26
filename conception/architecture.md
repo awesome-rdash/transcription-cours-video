@@ -109,7 +109,7 @@ Un fichier `.js` par résultat produit : `repartition.js` (fin de l'étape 3, le
 ```
 assets/
   icones/    un fichier .svg par encadré
-  pdf/       document.css
+  pdf/       document.css, placement.js (mesures avant l'impression)
   ecoute/    page d'un cours (ecoute.html, ecoute.css, modules JavaScript) et liste des cours (accueil.*)
 ```
 
