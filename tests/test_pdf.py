@@ -57,7 +57,7 @@ class Documents(AvecTexte):
         self.assertIn("Cours d&#x27;essai", page)
         self.assertIn("usage personnel, ne pas diffuser", page)
         self.assertNotIn("<dt>Mode</dt>", page)
-        self.assertIn("<dt>Sources consultées</dt><dd>aucune</dd>", page)
+        self.assertIn("<h3>Sources externes</h3><p>aucune</p>", page)
 
     def test_pdf_d_un_cours_recompose(self):
         extraits = [
@@ -76,15 +76,25 @@ class Documents(AvecTexte):
             "{{diapo 1}}\n\n{{diapo 2}}",
             ue_numero="2.11",
             ue_nom="Pharmaco & co",
+            type="CM",
+            numero="7",
             semestre="3",
             realise_par="Camille Exemple",
             date_acces="2026-12-01T09:05+01:00",
             resume_modele="Opus",
         )
         page, _ = muet(page_html, d)
-        champs = ("UE 2.11 · Pharmaco &amp; co", "Camille Exemple", "1er décembre 2026 à 9 h 05")
+        champs = (
+            "<dd>CM 7 · Cours d&#x27;essai</dd>",
+            "UE 2.11 · Pharmaco &amp; co",
+            "Camille Exemple",
+            "1er décembre 2026 à 9 h 05",
+        )
         for present in (*champs, "<dt>Résumé écrit par</dt><dd>Opus</dd>"):
             self.assertIn(present, page)
+        bloc = page.split("<h3>Source</h3>")[1].split("<h3>")[0]
+        ordre = ["Cours", "Unité d'enseignement", "Période", "Accès", "Licence d'utilisation"]
+        self.assertEqual([x for x in re.findall("<dt>(.*?)</dt>", bloc) if x in ordre], ordre)
 
     def test_relecture_humaine_ou_son_absence_ecrite_partout(self):
         d = self.preparer("{{diapo 1}}\n\n5 mg, 2 fois.\n\n{{diapo 2}}", relecture_modele="Opus")
@@ -99,7 +109,8 @@ class Documents(AvecTexte):
             # Notice, et bandeau de la fiche technique seulement si personne n'a relu.
             self.assertEqual(page.count(voulu.replace("&", "&amp;") + "."), 1 if relecture else 2)
             self.assertEqual(page.count('class="alerte"'), 0 if relecture else 1)
-            bloc = voulu.removeprefix("Relecture humaine ").replace("&", "&amp;") if relecture else "aucune"
+            bloc = "Zoé &amp; co<br>Le 1er décembre 2026" if relecture else "aucune"
+            bloc += "<br>Partielle : 1 diapo sur 2" if relecture == r else ""
             self.assertIn(f"<dt>Relecture humaine</dt><dd>{bloc}</dd>", page)
             for nom in ("texte-redige.md", "resume.md", "corrections.md"):
                 self.assertIn(f"- **Relecture** : {voulu}\n", (d / nom).read_text(encoding="utf-8"))
@@ -198,6 +209,27 @@ class Documents(AvecTexte):
         self.assertGreater(gauche("Début court"), 100)
         self.assertLess(gauche("un encadré très long"), 60)
 
+    def test_page_de_garde(self):
+        def lire(redige, **infos):
+            page, _ = muet(page_html, self.preparer(redige, **infos))
+            return page.split('<div class="garde">')[1].split("<section")[0]
+
+        relecture = {"par": "Zoé & co", "date": "2026-12-01", "ecoutees": 1, "total": 2, "unite": "diapo"}
+        champs = {"type": "CM", "numero": "7", "ue_numero": "2.11", "semestre": "3", "annee_universitaire": "2025-2026"}
+        texte = "## Doses & <b>\n\n{{diapo 1}}\n\n5 mg\n\n{{diapo 2}}"
+        page = lire(texte, relecture_humaine=relecture, **champs)
+        for present in (
+            '<span class="seance">CM 7</span><span class="ue">UE 2.11</span>',
+            "<span>Période</span><b>Semestre 3 / 2025-2026</b>",
+            "relu en partie par Zoé &amp; co.",
+        ):
+            self.assertIn(present, page)
+        self.assertRegex(page, r'<li><a href="#texte-redige-[^"]+">Doses &amp; ')
+        page = lire("{{diapo 1}}\n\n5 mg\n\n{{diapo 2}}", id="essai:nu")
+        self.assertIn("sans relecture humaine", page)
+        for absent in ("Dans ce cours", "Période", "seance", "None"):
+            self.assertNotIn(absent, page)
+
     def test_bas_de_page(self):
         def lire(**infos):
             contenu = re.search(r'content: "(.*?)"', pied(infos))[1]
@@ -240,17 +272,18 @@ class Documents(AvecTexte):
         self.assertRegex(page, r'<p class="encadre doute"><svg.*?</svg>🗣 <strong>Doute</strong> : 5 mg')
         self.assertRegex(page, r"<li><svg.*?</svg> 5 mg")
         self.assertIn("sauf 1 doute(s) maintenu(s)", page)
-        self.assertIn("Encadré Doute", page)
+        self.assertIn("Encadré Doute", (d / "texte-redige.md").read_text(encoding="utf-8"))
 
     def test_ecart_avec_une_source_signale_dans_le_pdf(self):
         point = {"t": 5, "type": "ecart", "origine": "5 mg", "decision": "garder l'oral", "ecart_source": True}
         point |= {"justification": "HAS : 10 mg.", "sources": [{"titre": "HAS, 2023"}]}
         ecart = "**Écart** : à l'oral, 5 mg.\nHAS, 2023 : 10 mg.  \nRetenu : 5 mg."
         redige = f"{{{{diapo 1}}}}\n\n5 mg, 2 fois.\n\n{ecart}\n\n{{{{diapo 2}}}}"
-        page, _ = muet(page_html, self.preparer(redige, json.dumps(point) + "\n"))
+        d = self.preparer(redige, json.dumps(point) + "\n")
+        page, _ = muet(page_html, d)
         lignes = r"<strong>Écart</strong> : à l'oral, 5 mg.<br>HAS, 2023 : 10 mg.<br>Retenu : 5 mg.</p>"
         self.assertRegex(page, r'<p class="encadre ecart"><svg.*?</svg>' + lignes)
-        self.assertIn("Encadré Écart", page)
+        self.assertIn("Encadré Écart", (d / "texte-redige.md").read_text(encoding="utf-8"))
 
     def test_ni_pdf_ni_livraison_sans_relecture_complete(self):
         d = self.preparer("{{diapo 1}}\n\n5 mg, 2 fois.\n\n{{diapo 2}}", relecture_modele=None)
@@ -290,6 +323,34 @@ class Documents(AvecTexte):
         ):
             self.assertIn(present, page)
 
+    def test_reperes_en_tete_du_texte_redige(self):
+        page, _ = muet(page_html, self.preparer("{{diapo 1}}\n\n**5 mg**\n\n{{diapo 2}}"))
+        self.assertIn('<h2 class="section">Texte rédigé</h2><div class="reperes">', page)
+        self.assertEqual(page.count('class="reperes"'), 1)
+        self.assertNotIn("Gras et encadrés", page, "la légende du fichier ferait double emploi")
+
+    @unittest.skipUnless(navigateur(), "demande Chrome, Edge ou Chromium")
+    def test_garde_fiche_et_notice_sur_une_page(self):
+        import pypdfium2
+
+        sources = [{"titre": f"Source numéro {n}, au titre assez long pour deux lignes"} for n in range(24)]
+        point = {"t": 5, "type": "ecart", "origine": "5 mg", "decision": "garder l'oral", "sources": sources}
+        parties = [f"## Partie {n} au titre assez long pour un plan\n\nTexte.\n\n" for n in range(25)]
+        redige = f"{{{{diapo 1}}}}\n\n5 mg\n\n{''.join(parties)}{{{{diapo 2}}}}"
+        titre = "Développement psychoaffectif de l'enfant et ses principaux troubles"
+        d = self.preparer(redige, json.dumps(point) + "\n", titre=titre)
+        html, _ = muet(page_html, d)
+        self.assertTrue(produire(html, self.tmp / "essai.pdf", None))
+        pdf = pypdfium2.PdfDocument(self.tmp / "essai.pdf")
+        self.addCleanup(pdf.close)
+        pages = [page.get_textpage().get_text_range() for page in pdf]
+        self.assertIn("Partie 24", pages[0])
+        self.assertIn("Document non officiel", pages[0])
+        self.assertIn("Fiche technique", pages[1])
+        self.assertIn("Sommaire", pages[2])
+        self.assertIn("Notice", pages[2])
+        self.assertIn("Notice : comment", pages[-1])
+
     def test_notice_cite_des_scripts_qui_existent(self):
         page, _ = muet(page_html, self.preparer("{{diapo 1}} {{diapo 2}}"))
         cites = set(re.findall(r"\d-[\w-]+\.py", page))
@@ -314,7 +375,8 @@ class Documents(AvecTexte):
         redige = "{{diapo 1}}\n\n5 mg, 2 fois.\n\n{{diapo 2}}"
         page, _ = muet(page_html, self.preparer(redige, "".join(json.dumps(x) + "\n" for x in points)))
         lien = '<a href="https://example.org/has">HAS, Titre &amp; suite, 2023</a>'
-        self.assertIn(f"<dt>Sources consultées</dt><dd>{lien}<br>Collège X</dd>", page)
+        italique = '<a href="https://example.org/has">HAS, <i>Titre &amp; suite</i>, 2023</a>'
+        self.assertIn("<h3>Sources externes</h3><ul><li>" + italique + "</li><li><i>Collège X</i></li></ul>", page)
         self.assertIn(f"Source : {lien}, p. 12.", page)
         self.assertIn("2 sources citées, voir la fiche technique.", page)
 

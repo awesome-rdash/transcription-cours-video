@@ -1,48 +1,62 @@
-"""La page de garde."""
+"""La page de garde : de quel cours il s'agit, son plan, et comment le texte a été fait."""
 
-from html import escape
+import re
 from pathlib import Path
 
+from cours.duree import duree_du_cours
+from cours.intitules import periode, seance, unite
 from cours.personnes import etiquette, intervenants, noms
+from cours.relecture import etendue
+from pdf.balises import reunir, texte
 from pdf.images import integrer
-from socle.temps import date_fr, hms
+from socle.temps import date_fr, duree_fr
 
 
-def garde(infos):
+def garde(cours, texte_redige):
     """Une information absente ne laisse ni ligne ni étiquette vide."""
-
-    def champ(cle):
-        return escape(str(infos.get(cle) or ""))
-
-    def reunir(separateur, *morceaux):
-        return separateur.join(m for m in morceaux if m)
-
-    ue = reunir(" · ", f"UE {champ('ue_numero')}" if infos.get("ue_numero") else "", champ("ue_nom"))
-    seance = reunir(" ", champ("type"), champ("numero"))
+    infos, duree = cours.infos, duree_du_cours(cours)
     orateurs = intervenants(infos)
     faits = {
-        etiquette("Intervenant", "Intervenants", orateurs): escape(noms(orateurs)),
-        "Année universitaire": champ("annee_universitaire"),
-        "Semestre": champ("semestre"),
-        "Date de la vidéo": escape(date_fr(infos.get("date_video")) or ""),
-        "Durée": hms(infos["duree"]) if infos.get("duree") else "",
+        etiquette("Intervenant", "Intervenants", orateurs): noms(orateurs),
+        "Période": periode(infos),
+        "Mise en ligne": date_fr(infos.get("date_video")),
+        "Durée": duree_fr(duree) if duree else "",
     }
-    diplome = reunir(" · ", champ("diplome"), champ("annee_etude"))
-    ecole = reunir(
-        "",
-        f'<div class="organisme">{champ("organisme")}</div>' if infos.get("organisme") else "",
-        f'<div class="diplome">{diplome}</div>' if diplome else "",
-    )
-    etablissement = reunir("", logo(infos), f"<div>{ecole}</div>" if ecole else "")
+    diplome = reunir(" · ", texte(infos.get("diplome")), texte(infos.get("annee_etude")))
     return f"""<div class="garde">
-<div class="centre">
-{f'<div class="ue">{ue}</div>' if ue else ""}
-<h1>{champ("titre")}</h1>
-{f'<div class="seance">{seance}</div>' if seance else ""}
+<div class="haut">
+<div class="etablissement"><div><b>{texte(infos.get("organisme"))}</b>{diplome}</div>{logo(infos)}</div>
+<div>{etiquettes(infos)}</div>
+<h1>{texte(infos["titre"])}</h1>
+<div class="faits">{"".join(f"<div><span>{k}</span><b>{texte(v)}</b></div>" for k, v in faits.items() if v)}</div>
 </div>
-<div class="bas">{"".join(f"<div><span>{k}</span><b>{v}</b></div>" for k, v in faits.items() if v)}</div>
-{f'<div class="etablissement">{etablissement}</div>' if etablissement else ""}
+{plan(texte_redige)}
+<p class="origine">{origine(infos)}</p>
 </div>"""
+
+
+def etiquettes(infos):
+    classes = {"seance": seance(infos), "ue": unite(infos)}
+    return "".join(f'<span class="{classe}">{texte(v)}</span>' for classe, v in classes.items() if v)
+
+
+def plan(texte_redige):
+    """Les grandes parties du texte rédigé, en liens. Rien si le texte n'en a pas."""
+    parties = re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', texte_redige)
+    liens = "".join(f'<li><a href="#{ancre}">{titre}</a></li>' for ancre, titre in parties)
+    return f'<div class="plan"><h2>Dans ce cours</h2><ol>{liens}</ol></div>' if liens else ""
+
+
+def origine(infos):
+    """Sans elle, le nom de l'organisme ferait passer le document pour officiel."""
+    r = infos.get("relecture_humaine")
+    relu = "sans relecture humaine"
+    if r:
+        relu = f"relu{' en partie' if etendue(r) else ''} par {texte(r.get('par')) or 'une personne'}"
+    return (
+        f"Texte rédigé par une IA d'après l'enregistrement du cours, {relu}. "
+        "Document non officiel, non relu par l'intervenant."
+    )
 
 
 def logo(infos):

@@ -58,6 +58,6 @@ def assembler(c):
         "corrections.md": ("Corrections", tableau_corrections(corrections)),
     }
     for nom, (nature, contenu) in documents.items():
-        ecrire(c.dossier / nom, entete(c.infos, c.transcription, nature) + contenu)
+        ecrire(c.dossier / nom, entete(c, nature) + contenu)
     ecrire_fiche(c.dossier)
     print("Écrits :", ", ".join([*documents, "fiche-technique.json"]))

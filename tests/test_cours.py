@@ -1,11 +1,14 @@
 """Tests du dossier d'un cours : découpage en parties, registre, création."""
 
 import unittest
+from types import SimpleNamespace
 
 from banc import AvecDossier, seg
 from cours import creation, registre
+from cours.duree import duree_du_cours
 from cours.parties import decouper
 from cours.personnes import intervenants, noms, personnes
+from cours.reference import decouper as decouper_reference
 from redaction.lots import en_lots
 from socle.fichiers import ecrire_json, lire_json
 
@@ -49,6 +52,21 @@ class Decoupage(unittest.TestCase):
         self.assertEqual([len(s) for _, s in p], [1, 1, 1])
 
 
+class Duree(unittest.TestCase):
+    def duree(self, *segments):
+        return duree_du_cours(SimpleNamespace(segments=segments, infos={"duree": 6000}))
+
+    def test_sans_les_blancs_ni_les_mots_isoles_autour(self):
+        long = "mot " * 100
+        self.assertEqual(self.duree(seg(1, 3), seg(450, 900, long), seg(1500, 2000, long), seg(2100, 2102)), 1550)
+
+    def test_enregistrement_presque_muet(self):
+        self.assertEqual(self.duree(seg(10, 12), seg(100, 110)), 100)
+
+    def test_avant_la_transcription_celle_de_l_enregistrement(self):
+        self.assertEqual(self.duree(), 6000)
+
+
 class Registre(AvecDossier):
     def test_vert_orange_rouge(self):
         d = self.creer(id="youtube:aaaaaaaaaaa")
@@ -90,3 +108,21 @@ class Registre(AvecDossier):
         self.assertEqual(
             registre.identifiant({"lien": "https://www.youtube.com/watch?list=x&v=abcdefghijk"}), "youtube:abcdefghijk"
         )
+
+
+class Reference(unittest.TestCase):
+    def test_nom_du_document_repere(self):
+        for marquee in (
+            "HAS, [Grossesse et VIH], avril 2024",
+            "ANSM, [T3 (liothyronine), résumé des caractéristiques du produit], 2026",
+            "CNPM et CNET, [Thérapeutique : le bon usage du médicament], 6e édition, Med-Line, 2024",
+            "FMC-HGE, L. Vuitton, [Détection de la dysplasie dans les MICI], POST'U 2025",
+            "SF2H, SPILF, AFU, [Révision des recommandations], 2015",
+            "Singer et al., [Definitions for Sepsis (Sepsis-3)], JAMA, 2016",
+            "Collège de pneumologie, [item 209 BPCO], 2023",
+            "Current Cardiology Reports, [MINOCA], 2023",
+            "[RCP Albunorm 4 %], 2025",
+            "[Collège X]",
+        ):
+            avant, document, apres = decouper_reference(marquee.replace("[", "").replace("]", ""))
+            self.assertEqual(f"{avant}[{document}]{apres}", marquee)

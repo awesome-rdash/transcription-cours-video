@@ -5,6 +5,7 @@ from pathlib import Path
 
 from cours.corrections import maintenus, sources_citees
 from cours.dossier import Cours
+from cours.duree import duree_du_cours
 from cours.personnes import auteurs_support, intervenants
 from socle.chemins import SKILL
 from socle.fichiers import ecrire_json, lire_json
@@ -29,7 +30,7 @@ def fiche_technique(c):
     corrections = c.corrections()
     types = [x["type"] for x in corrections]
     gens = {"intervenants": intervenants(c.infos), "auteurs_support": auteurs_support(c.infos)}
-    cours = garder({**c.infos, **gens}, COURS)
+    cours = garder({**c.infos, **gens, "duree": duree_du_cours(c)}, COURS)
     if extraits := c.infos.get("extraits"):
         cours["extraits"] = [garder(e, EXTRAIT) for e in extraits]
     if c.infos.get("fichier"):

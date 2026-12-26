@@ -33,7 +33,8 @@ from textes import (  # noqa: E402
 
 from pdf.contenu import mettre_en_valeur  # noqa: E402
 from pdf.etapes import ETAPES  # noqa: E402
-from pdf.notice import qui_fait_quoi, reperes  # noqa: E402
+from pdf.legende import reperes  # noqa: E402
+from pdf.notice import qui_fait_quoi  # noqa: E402
 from pdf.reperes import A_SAVOIR, REPERE_ORAL, REPERES  # noqa: E402
 from socle.fichiers import lire_json  # noqa: E402
 
@@ -162,7 +163,7 @@ def page():
         (
             "pdf",
             "Lire le PDF",
-            "Ses parties, dans l'ordre, puis les repères que sa notice explique.",
+            "Ses parties, dans l'ordre, puis les repères expliqués en tête du texte rédigé.",
             f'<ol class="pages">{"".join(f"<li><b>{t}</b>{d}</li>" for t, d in PARTIES_PDF)}</ol>'
             f'<h3>Les repères</h3><div class="reperes">{reperes([*REPERES, REPERE_ORAL])}</div>'
             "<h3>Ce que la notice rappelle à chaque lecteur</h3>"

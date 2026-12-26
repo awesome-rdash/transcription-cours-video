@@ -19,7 +19,7 @@ Doutes et écarts sont ensuite tranchés par la personne qui génère le documen
 
 ## Le champ `sources`
 
-- `sources` : la liste des sources réellement ouvertes et utiles à ce point. `titre` : organisme, titre, année, écrit de la même façon chaque fois. `page` (ou section) et `lien` si on les a.
+- `sources` : la liste des sources réellement ouvertes et utiles à ce point. `titre` : organisme, titre, année, dans cet ordre et séparés par des virgules (le PDF met le titre du document en italique), écrit de la même façon chaque fois. `page` (ou section) et `lien` si on les a.
 
 ```
 "justification": "Diapo 14 : « 50 mg ».\nHAS : 50 mg par jour chez l'adulte.",

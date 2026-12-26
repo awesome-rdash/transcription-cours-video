@@ -3,10 +3,11 @@
 from datetime import datetime
 
 from cours.corrections import maintenus
+from cours.duree import duree_du_cours
 from cours.relecture import relecture_humaine
 from pdf.balises import compter, insecable, texte
 from pdf.contenu import icone
-from socle.temps import date_fr, hms
+from socle.temps import date_fr, duree_fr
 
 
 def bilans(cours, credits):
@@ -14,12 +15,12 @@ def bilans(cours, credits):
     infos, corrections = cours.infos, cours.corrections()
     corriges = sum(c["type"] == "correction" for c in corrections)
     citees = len({s["titre"] for c in corrections for s in c.get("sources") or []})
-    duree = f" de {hms(infos['duree'])}" if infos.get("duree") else ""
+    duree = duree_du_cours(cours)
     acces = f", récupéré le {date_fr(infos['date_acces'][:10])}" if infos.get("date_acces") else ""
     modele, relecture = insecable(infos.get("redaction_modele")), infos.get("relecture_modele")
     sources_citees = f" {compter(citees, 'source')} citée{'s' if citees > 1 else ''}, voir la fiche technique."
     return [
-        f"Enregistrement{duree}{acces}.",
+        f"{f'Cours de {duree_fr(duree)}' if duree else 'Enregistrement'}{acces}.",
         bilan_diapos(cours.diapos),
         bilan_transcription(cours.transcription),
         f"{compter(len(cours.lots), 'lot')}, {compter(corriges, 'correction')}."

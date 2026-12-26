@@ -14,6 +14,12 @@ def hms(secondes, separateur=":"):
     return f"{h}:{m:02d}:{s:02d}" if h else f"{m:02d}:{s:02d}"
 
 
+def duree_fr(secondes):
+    """1 h 13, ou 45 min : à la minute près."""
+    h, m = divmod(round(secondes / 60), 60)
+    return f"{h} h {m:02d}" if h else f"{m} min"
+
+
 def date_fr(valeur):
     """2026-12-22 ou 2026-12-22T23:40+01:00 ; tout autre texte est rendu tel quel."""
     try:

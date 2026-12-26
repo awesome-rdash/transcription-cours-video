@@ -1,4 +1,4 @@
-"""Les signes et les encadrés du document, et leur sens."""
+"""Les signes et les encadrés du document, leur sens, et ce que la notice rappelle."""
 
 from pdf.sections import SECTIONS
 
@@ -9,7 +9,7 @@ REPERES = [
     ("savoir", "<b>À savoir</b> : l'intervenant l'a demandé lui-même."),
     ("pas-savoir", "<b>Pas à savoir</b> : l'intervenant l'a dit lui-même."),
     ("doute", "<b>Doute</b> : à vérifier avant de s'en servir."),
-    ("ecart", "<b>Écart</b> : l'oral, une source, et ce qui est retenu."),
+    ("ecart", "<b>Écart</b> : différence possible entre le cours et une source fiable."),
     ("question", "<b>Question</b> d'un participant et réponse."),
     ("<b>G</b>", "Gras : mise en valeur faite à la rédaction."),
 ]

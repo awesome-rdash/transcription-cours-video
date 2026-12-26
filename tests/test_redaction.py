@@ -5,6 +5,7 @@ import json
 from banc import SKILL, AvecTexte, muet
 from cours.creation import completer
 from cours.dossier import Cours
+from cours.manques import manques
 from redaction.assemblage import assembler
 from redaction.controles.ensemble import controler
 from redaction.controles.longueurs import controler_longueurs
@@ -86,13 +87,24 @@ class Controles(AvecTexte):
 
     def test_ce_qui_manque_est_dit_en_tete_du_texte_et_du_resume(self):
         texte = "## Traitement\n\n{{diapo 1}}\n\nOn donne 5 mg, 2 fois.\n\n{{diapo 2}}"
-        for manques, attendu in ((["début coupé", "00:30 inaudible"], 1), ([], 0)):
-            d = self.preparer(texte, id=f"essai:{attendu}", manques=manques)
+        for notes, attendu in ((["début coupé", "00:30 inaudible"], 1), ([], 0)):
+            d = self.preparer(texte, id=f"essai:{attendu}", manques=notes)
             muet(assembler, Cours(d))
             for nom in ("texte-redige.md", "resume.md"):
                 lu = (d / nom).read_text(encoding="utf-8")
                 self.assertEqual(lu.count("- **Parties manquantes** : début coupé ; 00:30 inaudible\n"), attendu)
                 self.assertEqual(lu.count("Parties manquantes"), attendu)
+
+    def test_question_ou_mot_inaudible_sans_les_heures(self):
+        coupure = "L'enregistrement s'arrête à 05:00, pendant la diapo 6"
+        for note, voulue in (
+            ("18:39 : un mot de la patiente non compris.", "Un mot de la patiente non compris"),
+            ("Questions de la salle inaudibles : 17:04, 34:46, 1:01:43.", "Questions de la salle inaudibles"),
+            ("Questions non audibles (vers 42:01-42:17 et 47:06)", "Questions non audibles"),
+            ("Deux questions inaudibles, vers 39:35 et 40:40 ; lues.", "Deux questions inaudibles ; lues"),
+            (coupure, coupure),
+        ):
+            self.assertEqual(manques({"manques": [note]}), voulue)
 
     def test_fiche_technique_sans_rien_de_prive(self):
         s = {"titre": "HAS, 2023", "lien": "https://has.fr"}

@@ -45,8 +45,8 @@ ETAPES = [
     (
         "Trancher, intégrer, contrôler",
         {
-            "humain": "décide pour chaque doute et chaque écart entre l'oral et la diapo. Sans cela, pas de PDF. "
-            "Peut aussi écouter tout le cours et corriger le texte : c'est facultatif.",
+            "humain": "décide pour chaque doute et chaque écart entre l'oral, la diapo ou une source externe. "
+            "Sans cela, pas de PDF. Peut aussi écouter tout le cours et corriger le texte : c'est facultatif.",
             "IA": "reporte ses décisions et ses corrections partout où elles s'appliquent, sans rien changer d'autre, "
             "puis contrôle chaque point modifié.",
         },
@@ -54,7 +54,10 @@ ETAPES = [
     ),
     (
         "Mettre en page",
-        {"ordinateur": "réunit les textes, les images et la liste des corrections dans ce PDF."},
+        {
+            "ordinateur": "réunit les textes, les images et la liste des corrections dans ce PDF, et agrandit les "
+            "diapos au texte trop petit."
+        },
         "7-creer-pdf.py",
     ),
 ]
