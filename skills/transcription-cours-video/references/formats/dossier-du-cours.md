@@ -4,7 +4,7 @@ Dans le dossier de travail ; `livrer` copie `texte-redige.md`, `images/`, `resum
 
 ```
 <cours>/
-  document.pdf             seulement si demandé : page de garde, sommaire, résumé, fiche technique, texte, corrections et décisions, notice
+  document.pdf             seulement si demandé : page de garde, fiche technique, notice, sommaire, résumé, texte, corrections et décisions
   texte-redige.md          texte rédigé, avec les images
   resume.md                liste à puces par partie
   corrections.md           corrections, incertitudes, écarts avec la ressource, décisions

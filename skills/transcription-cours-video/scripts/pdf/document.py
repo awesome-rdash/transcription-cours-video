@@ -38,10 +38,7 @@ def composer(cours):
         sous_titres = ""
         if nom == "texte-redige":
             sous_titres, page_de_garde = plan, garde(cours, contenu)
-            # Juste avant le texte rédigé, et absente du sommaire : choix de la personne.
-            sections.insert(-1, fiche(infos, cours.transcription, credits, cours.corrections()))
         sommaire.append(f'<li><a href="#{nom}"><b>{titre}</b></a>{sous_titres}</li>')
-    sommaire.append('<li><a href="#notice"><b>Notice</b></a></li>')
     style = (ASSETS / "document.css").read_text(encoding="utf-8")
     placement = (ASSETS / "placement.js").read_text(encoding="utf-8")
     empreinte = base64.b64encode(hashlib.sha256(placement.encode()).digest()).decode()
@@ -57,9 +54,10 @@ def composer(cours):
 </head>
 <body>
 {page_de_garde}
+{fiche(cours, credits)}
+{notice(credits)}
 <section class="sommaire"><h2 class="section">Sommaire</h2><ul>{"".join(sommaire)}</ul></section>
 {"".join(sections)}
-{notice(cours, credits)}
 </body>
 </html>
 """

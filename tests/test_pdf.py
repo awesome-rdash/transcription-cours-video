@@ -46,7 +46,7 @@ class Documents(AvecTexte):
         f = d / "travail" / "lots" / "01.redige.md"
         ecrire(f, f.read_text(encoding="utf-8").replace(" [⚠ à vérifier, 00:30]", ""))
         page, _ = muet(page_html, d)
-        self.assertIn("2 incertitude(s)", page)
+        self.assertIn("<dt>Doutes et écarts</dt><dd>2 tranchés<", page)
         self.assertIn("la suite » confirmé", page)
 
     def test_pdf_sans_les_champs_facultatifs(self):
@@ -79,7 +79,6 @@ class Documents(AvecTexte):
             type="CM",
             numero="7",
             semestre="3",
-            realise_par="Camille Exemple",
             date_acces="2026-12-01T09:05+01:00",
             resume_modele="Opus",
         )
@@ -87,7 +86,6 @@ class Documents(AvecTexte):
         champs = (
             "<dd>CM 7 · Cours d&#x27;essai</dd>",
             "UE 2.11 · Pharmaco &amp; co",
-            "Camille Exemple",
             "1er décembre 2026 à 9 h 05",
         )
         for present in (*champs, "<dt>Résumé écrit par</dt><dd>Opus</dd>"):
@@ -106,8 +104,7 @@ class Documents(AvecTexte):
         ):
             creation.completer(d, {"relecture_humaine": relecture})
             page, _ = muet(page_html, d)
-            # Notice, et bandeau de la fiche technique seulement si personne n'a relu.
-            self.assertEqual(page.count(voulu.replace("&", "&amp;") + "."), 1 if relecture else 2)
+            # Bandeau de la fiche technique, seulement si personne n'a relu.
             self.assertEqual(page.count('class="alerte"'), 0 if relecture else 1)
             bloc = "Zoé &amp; co<br>Le 1er décembre 2026" if relecture else "aucune"
             bloc += "<br>Partielle : 1 diapo sur 2" if relecture == r else ""
@@ -137,7 +134,6 @@ class Documents(AvecTexte):
         self.assertEqual(page.count('class="encadre '), 5)
         self.assertRegex(page, r"<li><svg.*?</svg> 5 mg")
         self.assertNotIn("❗", page)
-        self.assertIn("tous tranchés", page)
 
     def test_images_du_pdf(self):
         from PIL import Image, ImageDraw, ImageFont
@@ -251,9 +247,11 @@ class Documents(AvecTexte):
     def test_numeros_de_page_du_sommaire(self):
         d = self.preparer("{{diapo 1}}\n\n5 mg, 2 fois.\n\n{{diapo 2}}")
         page, _ = muet(page_html, d)
-        numerotee = paginer(page, {"resume": 4, "notice": 9})
+        numerotee = paginer(page, {"resume": 4, "corrections": 9})
         self.assertIn('<a href="#resume"><b>Résumé</b><span class="page">4</span></a>', numerotee)
-        self.assertIn('<a href="#notice"><b>Notice</b><span class="page">9</span></a>', numerotee)
+        self.assertIn(
+            '<a href="#corrections"><b>Corrections et décisions</b><span class="page">9</span></a>', numerotee
+        )
         self.assertEqual(numerotee.count('class="page"'), 2)  # ancre sans page connue : lien laissé tel quel
         accent = '<section class="sommaire"><a href="#a-%C3%A9">x</a></section>'
         self.assertIn('x<span class="page">2</span>', paginer(accent, {"a-é": 2}))
@@ -271,7 +269,7 @@ class Documents(AvecTexte):
         page, _ = muet(page_html, d)
         self.assertRegex(page, r'<p class="encadre doute"><svg.*?</svg>🗣 <strong>Doute</strong> : 5 mg')
         self.assertRegex(page, r"<li><svg.*?</svg> 5 mg")
-        self.assertIn("sauf 1 doute(s) maintenu(s)", page)
+        self.assertIn("<dt>Doutes et écarts</dt><dd>1, présentés et gardés en doute", page)
         self.assertIn("Encadré Doute", (d / "texte-redige.md").read_text(encoding="utf-8"))
 
     def test_ecart_avec_une_source_signale_dans_le_pdf(self):
@@ -293,10 +291,14 @@ class Documents(AvecTexte):
             self.assertIn("relecture_modele", str(e.exception))
         self.assertFalse((self.tmp / "final").exists())
 
-    def test_notice_selon_le_cours(self):
+    def test_fiche_selon_le_cours(self):
         d = self.preparer("{{diapo 1}}\n\n5 mg, 2 fois.\n\n{{diapo 2}}", relecture_modele="aucune")
         page, _ = muet(page_html, d)
-        for present in ("Pas d'image de diapo", "Pas de relecture complète.", "Aucun point", "Origine : <span"):
+        for present in (
+            "<dt>Diapos</dt><dd>aucune image",
+            "<dt>Relecture par l'IA</dt><dd>aucune",
+            "<dt>Doutes et écarts</dt><dd>aucun<",
+        ):
             self.assertIn(present, page)
         self.assertNotIn("Dit à l'oral seulement", page)
 
@@ -315,10 +317,9 @@ class Documents(AvecTexte):
         creation.completer(d, {"relecture_modele": "Opus", "realise_par": "Camille Exemple"})
         page = re.sub(r"</?span[^>]*>", "", muet(page_html, d)[0])
         for present in (
-            "2 diapos : 1 page du support et 1 capture de la vidéo.",
-            "9 mots. 2 min de calcul. Logiciel : whisper 1, modèle turbo.",
-            "Relecture complète par Opus.",
-            "2 points tranchés par Camille Exemple.",
+            "1 page du support et 1 capture de la vidéo",
+            "<dt>Corrections</dt><dd>0<",
+            "2 tranchés par Camille Exemple",
             "Dit à l'oral seulement",
         ):
             self.assertIn(present, page)
@@ -346,13 +347,10 @@ class Documents(AvecTexte):
         pages = [page.get_textpage().get_text_range() for page in pdf]
         self.assertIn("Partie 24", pages[0])
         self.assertIn("Version provisoire", pages[0])
-        self.assertIn("Sommaire", pages[1])
-        self.assertIn("Notice", pages[1])
-        self.assertNotIn("Fiche technique", pages[1])
-        self.assertIn("Traitement", pages[2])
-        self.assertIn("Fiche technique", pages[3])
-        self.assertIn("Texte rédigé", pages[4])
-        self.assertIn("Notice : comment", pages[-1])
+        for n, attendu in enumerate(
+            ["Fiche technique", "Notice : comment", "Sommaire", "Traitement", "Texte rédigé"], 1
+        ):
+            self.assertIn(attendu, pages[n])
 
     def test_notice_cite_des_scripts_qui_existent(self):
         page, _ = muet(page_html, self.preparer("{{diapo 1}} {{diapo 2}}"))
@@ -381,7 +379,6 @@ class Documents(AvecTexte):
         italique = '<a href="https://example.org/has">HAS, <i>Titre &amp; suite</i>, 2023</a>'
         self.assertIn("<h3>Sources externes</h3><ul><li>" + italique + "</li><li><i>Collège X</i></li></ul>", page)
         self.assertIn(f"Source : {lien}, p. 12.", page)
-        self.assertIn("2 sources citées, voir la fiche technique.", page)
 
     def test_pdf_protege(self):
         from pypdf import PasswordType, PdfReader, PdfWriter

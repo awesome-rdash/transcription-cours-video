@@ -13,11 +13,6 @@ def reunir(separateur, *morceaux):
     return separateur.join(m for m in morceaux if m)
 
 
-def insecable(valeur):
-    """Un nom de modèle ne se coupe pas à ses tirets."""
-    return f'<span class="insecable">{texte(valeur)}</span>' if valeur else ""
-
-
 def compter(n, mot):
     return f"{n} {mot}{'s' if n > 1 else ''}"
 

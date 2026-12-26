@@ -1,5 +1,6 @@
 """La fiche technique : d'où vient le texte, comment il a été fait, à quelles conditions il se partage."""
 
+from datetime import datetime
 from pathlib import Path
 
 from cours.corrections import maintenus, sources_citees
@@ -8,14 +9,21 @@ from cours.intitules import periode, seance, unite
 from cours.manques import manques
 from cours.personnes import auteurs_support, etiquette, intervenants, noms
 from cours.reference import decouper
-from cours.relecture import etendue, relecture_humaine
+from cours.relecture import etendue
 from pdf.balises import lien, reunir, texte
-from pdf.contenu import icone
+from pdf.bilans import bilan_diapos, bilan_doutes
 from socle.temps import date_fr
 
+# Un texte que personne n'a relu.
+ALERTE = """<div class="alerte">Texte produit par une IA à partir de l'enregistrement, non relu par l'intervenant.
+<b>Pas de relecture humaine.</b> Corrections, doutes et écarts : voir la fin du document.</div>"""
 
-def fiche(infos, transcription, credits, corrections):
+
+def fiche(cours, credits):
     """D'où vient le texte, comment il a été fait, à quelles conditions il se partage."""
+    infos, transcription, corrections = cours.infos, cours.transcription, cours.corrections()
+    corrigees = sum(c["type"] == "correction" for c in corrections)
+    doutes = bilan_doutes(len(corrections) - corrigees, len(maintenus(corrections)), texte(infos.get("realise_par")))
 
     def info(cle):
         return texte(infos.get(cle))
@@ -49,6 +57,7 @@ def fiche(infos, transcription, credits, corrections):
         {"Lien d'origine": lien(infos.get("lien"))},
         {"Fichier d'origine": texte(fichier)},
         {"Vidéos d'origine": videos},
+        {"Diapos": bilan_diapos(cours.diapos)},
         {"Licence d'utilisation": info("partage") or "usage personnel, ne pas diffuser"},
         {"Notes": texte(manques(infos))},
     ]
@@ -66,7 +75,10 @@ def fiche(infos, transcription, credits, corrections):
         "Niveau d'effort": info("redaction_effort"),
         "Relecture par l'IA": info("relecture_modele"),
         "Résumé écrit par": info("resume_modele"),
+        "Corrections": str(corrigees),
+        "Doutes et écarts": doutes,
         "Relecture humaine": relecteur(infos.get("relecture_humaine")),
+        "PDF créé le": texte(date_fr(datetime.now().date().isoformat())),
     }
     outil = {
         "Nom": texte(credits["outil"]),
@@ -78,27 +90,11 @@ def fiche(infos, transcription, credits, corrections):
     }
     details = definitions(transcrire, "Transcription audio") + definitions(rediger, "Rédaction, résumé et relecture")
     return f"""<section class="fiche"><h2 class="section">Fiche technique</h2>
-{"" if infos.get("relecture_humaine") else alerte(infos, corrections)}
+{"" if infos.get("relecture_humaine") else ALERTE}
 <div class="blocs">{bloc("Source", "".join(map(definitions, source)))}
 {bloc("Outil", definitions(outil) + details)}
 {bloc("Sources externes", sources(corrections))}</div>
 <p class="avertissement">{texte(credits["avertissement"])}</p></section>"""
-
-
-def alerte(infos, corrections):
-    """Le bandeau rouge d'un texte que personne n'a relu."""
-    types = [c.get("type") for c in corrections]
-    corrigees = types.count("correction")
-    tranchees = types.count("doute") + types.count("ecart")
-    juge = texte(infos.get("realise_par")) or "la personne qui a réalisé ce document"
-    restants = len(maintenus(corrections))
-    issue = f"tous tranchés par {juge}"
-    if restants:
-        issue = f"tranchés par {juge}, sauf {restants} doute(s) maintenu(s) et signalé(s) par {icone('doute')}"
-    return f"""<div class="alerte">Texte produit par une IA à partir de l'enregistrement, non relu par l'intervenant.
-<b>{texte(relecture_humaine(infos))}.</b>
-{corrigees} correction(s) de la transcription.
-{tranchees} incertitude(s) ou écart(s), {issue} : voir la fin du document.</div>"""
 
 
 def sources(corrections):

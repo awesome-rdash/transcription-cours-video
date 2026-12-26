@@ -177,12 +177,12 @@ CHOIX = [
 
 PARTIES_PDF = [
     ("Page de garde", "titre, UE, intervenant, période, plan du cours"),
+    ("Fiche technique", "source, droits, modèles, sources consultées"),
+    ("Notice", "comment le document a été fait"),
     ("Sommaire", "liens vers chaque partie"),
     (SECTIONS["resume"], "les points clés, en puces"),
-    ("Fiche technique", "source, droits, modèles, sources consultées"),
     (SECTIONS["texte-redige"], "les repères, puis tout le contenu, avec les diapos"),
     (SECTIONS["corrections"], "chaque point, avec sa minute"),
-    ("Notice", "comment le document a été fait"),
 ]
 
 
