@@ -5,10 +5,10 @@ import json
 import re
 
 from phase2c.ecoute.bloc_en_html import en_html
-from phase2c.ecoute.decouper_en_paragraphes import paragraphes
 from phase2c.ecoute.deplacer_paragraphe import coller, detacher, lies, suivre
 from socle.fichiers_de_donnees import ecrire_json, lire_json
 from texte_de_travail.blocs_modifiables import texte_actuel
+from texte_de_travail.decouper_en_paragraphes import paragraphes
 from texte_de_travail.marques_du_texte import MARQUE
 
 

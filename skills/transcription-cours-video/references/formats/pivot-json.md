@@ -87,16 +87,17 @@
 
 ## `diapos`
 
-Un cours sans diapo est coupé en parties de dix minutes, sans image.
-
 | Clé | Contenu |
 |---|---|
-| `n`, `titre`, `debut`, `image` | numéro, titre (`null` si inconnu), moment où elle s'affiche, image ou `null` |
+| `n`, `titre`, `debut`, `image` | numéro, titre (`null` si inconnu), moment où elle s'affiche, image ou `null`. Un cours sans diapo est coupé en parties de dix minutes, sans image |
 | `support` | la page du support qui lui correspond : `fichier` (son nom), `page` (son rang dans ce fichier, pas le numéro imprimé), `pris` : `page` si l'image vient du support, `capture` si elle vient de la vidéo, et `page_sure`. À `false`, cette page n'est qu'une supposition : ne pas la citer. `null` sans page trouvée |
 | `parties` | les titres de grande partie qui s'ouvrent avec cette diapo, à afficher avant elle. Leur numéro est dedans (« 3. Cancer ») : ne pas en ajouter |
 | `texte` | le texte rédigé, en Markdown ; vide si rien n'en a été dit |
+| `blocs` | `texte` découpé en paragraphes et en puces, dans l'ordre : `id` (« d9-b4 », refait à chaque assemblage : ne pas s'y fier d'une version à l'autre), `texte`, et `passages`, une liste de `[début, fin]` où il est dit |
 | `points` | les doutes et les écarts de cette diapo |
 | `paroles` | ce que la machine a entendu : une liste de `[début, fin, texte]` |
+
+**Lire `blocs`.** Pour suivre l'audio, allumer le bloc du dernier passage commencé, et le garder jusqu'au suivant. Il peut être plus haut ou plus bas que le précédent : un complément dit au milieu d'une liste est écrit après elle. `passages` vide : aucune parole reconnue, ne pas l'allumer. Ces heures sont calculées d'après les mots communs, et peuvent être fausses.
 
 **Lire `texte`.** 🗣 : la suite du paragraphe ou de la puce n'est dite qu'à l'oral. `[⚠ à vérifier, mm:ss]`, ou `h:mm:ss` après une heure : un doute ouvert, à ce moment. Une grande partie qui s'ouvre sans changer de diapo y reste, en titre `##` numéroté. Une liste n'a pas toujours de ligne vide avant elle. Dans un encadré Écart, chaque ligne se lit seule, et la dernière dit ce qui est retenu ou « Doute maintenu : ». Un point ouvert n'a pas d'encadré ici : l'export l'ajoute d'après `points`, un autre programme l'affiche à sa façon ; dans un encadré Question, **Réponse** ouvre la seconde ligne. Dans `resume`, ❓ marque un doute maintenu et ❗ ce sur quoi l'intervenant insiste.
 
@@ -116,5 +117,4 @@ Un cours sans diapo est coupé en parties de dix minutes, sans image.
 
 ## Version : `2` (`dossier` et `fichier` au lieu de `court` et `long`, `fichiers.transcription` retiré, parties numérotées)
 
-- Une clé qui s'ajoute ne change pas `format` : ignorer une clé inconnue.
-- Une clé renommée, retirée, ou qui change de sens ajoute 1 à `format`. Refuser un numéro inconnu, et demander de relancer l'assemblage.
+Une clé qui s'ajoute ne change pas `format` : ignorer une clé inconnue. Une clé renommée, retirée, ou qui change de sens ajoute 1 à `format`. Refuser un numéro inconnu, et demander de relancer l'assemblage.

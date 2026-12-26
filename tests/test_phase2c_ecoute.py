@@ -13,7 +13,6 @@ from dossier_du_cours.fiche_du_cours import completer
 from mise_en_forme.mention_relecture_humaine import relecture_humaine
 from phase2b.pivot.assembler_pivot import assembler
 from phase2c.ecoute import avancement_des_ecoutes, page_accueil_ecoutes, poser_raccourci_bureau
-from phase2c.ecoute.decouper_en_paragraphes import paragraphes
 from phase2c.ecoute.deplacer_paragraphe import coller, detacher
 from phase2c.ecoute.donnees_page_ecoute import donnees
 from phase2c.ecoute.etat_ecoute_json import enregistrer, lire_etat
@@ -23,6 +22,7 @@ from phase2c.noter_decisions import lever
 from socle.fichiers_de_donnees import ecrire, lire_json
 from texte_de_travail.blocs_modifiables import morceaux, remplacer
 from texte_de_travail.contenu_du_cours import Cours
+from texte_de_travail.decouper_en_paragraphes import paragraphes
 
 
 class AvecCours(AvecTexte):

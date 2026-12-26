@@ -1,4 +1,4 @@
-"""Un bloc découpé en paragraphes, que la page montre et corrige un par un."""
+"""Un texte découpé en paragraphes : la page d'écoute les corrige un par un, le pivot donne leur heure."""
 
 import re
 

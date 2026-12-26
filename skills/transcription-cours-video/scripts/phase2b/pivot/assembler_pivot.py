@@ -6,6 +6,7 @@ from pathlib import Path
 from dossier_du_cours.dossier_des_regles import dossier_des_regles
 from phase2b.controles.controler_lots_rediges import relever
 from phase2b.pivot.calculer_etat_provisoire import calculer_etat
+from phase2b.pivot.caler_blocs import blocs
 from phase2b.pivot.choisir_champs_publics import champs_publics, garder, source_publique
 from phase2b.pivot.numeroter_parties import numeroter_parties
 from pivot_du_cours.lire_pivot import FORMAT
@@ -125,6 +126,7 @@ def explications_du_profil(profil):
 def pivot(c):
     corrections, champs = c.corrections(), champs_publics(c)
     diapos = diapos_publiques(c, corrections)
+    resume = numeroter_parties(diapos, c.assemble("resume.md"))
     return {
         "format": FORMAT,
         "id": c.infos["id"],
@@ -134,8 +136,8 @@ def pivot(c):
         "redaction": {**champs["redaction"], "lots": len(c.lots)},
         **explications_du_profil(profil_du_cours(c.infos)),
         "fichiers": fichiers_du_cours(c),
-        "resume": numeroter_parties(diapos, c.assemble("resume.md")),
-        "diapos": diapos,
+        "resume": resume,
+        "diapos": [{**d, "blocs": blocs(d)} for d in diapos],
         "corrections": [correction_publique(x) for x in corrections],
     }
 

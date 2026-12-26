@@ -1,7 +1,7 @@
 """Un paragraphe qui change de diapo : le prendre au bord d'un bloc, le poser au bord de l'autre, et savoir quels
 blocs il lie."""
 
-from phase2c.ecoute.decouper_en_paragraphes import PUCE, paragraphes
+from texte_de_travail.decouper_en_paragraphes import PUCE, paragraphes
 
 
 def detacher(texte, premier):
